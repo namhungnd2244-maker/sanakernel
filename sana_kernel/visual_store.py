@@ -9,6 +9,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 from typing import List, Optional
+from urllib.parse import urlsplit
 
 from .visual_models import VisualAsset, VisualValidationError
 
@@ -378,9 +379,30 @@ class VisualSQLiteStore:
                 raise VisualValidationError("provenance can only be updated while the asset is DRAFT")
             for snapshot in snapshots:
                 snapshot_payload = snapshot["snapshot_payload"]
-                digest = hashlib.sha256(snapshot_payload.encode("utf-8")).hexdigest()
+                snapshot_bytes = snapshot_payload.encode("utf-8")
+                if len(snapshot_bytes) > 2_000_000:
+                    raise VisualValidationError("provider snapshot exceeds the 2 MB metadata limit")
+                digest = hashlib.sha256(snapshot_bytes).hexdigest()
                 if digest != snapshot["payload_sha256"]:
                     raise VisualValidationError("provider snapshot SHA-256 does not match its sanitized snapshot payload")
+                source_digest = snapshot.get("source_response_sha256", digest)
+                if (not isinstance(source_digest, str) or len(source_digest) != 64
+                        or any(ch not in "0123456789abcdefABCDEF" for ch in source_digest)):
+                    raise VisualValidationError("original provider response SHA-256 is invalid")
+                allowed_providers = ({"CROSSREF", "PUBMED"} if verification_type == "ARTICLE_SOURCE"
+                                     else {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"})
+                if snapshot.get("provider") not in allowed_providers or snapshot.get("http_status") != 200:
+                    raise VisualValidationError("provider identity or HTTP status is not accepted")
+                for url_field in ("request_url", "final_url"):
+                    parsed_url = urlsplit(snapshot.get(url_field, ""))
+                    if parsed_url.scheme != "https" or not parsed_url.hostname or parsed_url.username or parsed_url.password:
+                        raise VisualValidationError("provider snapshot URLs must be HTTPS without embedded credentials")
+                try:
+                    retrieved = datetime.fromisoformat(snapshot["retrieved_at"].replace("Z", "+00:00"))
+                except (TypeError, ValueError, AttributeError) as exc:
+                    raise VisualValidationError("provider snapshot retrieval time must be ISO-8601") from exc
+                if retrieved.tzinfo is None:
+                    raise VisualValidationError("provider snapshot retrieval time must include a timezone")
                 snapshot_id = "VKS-" + hashlib.sha256(
                     (asset.id + verification_type + snapshot["provider"] + digest).encode("utf-8")
                 ).hexdigest()[:32]
@@ -394,7 +416,7 @@ class VisualSQLiteStore:
                     (snapshot_id, asset.id, verification_type, snapshot["provider"],
                      snapshot["request_url"], snapshot["final_url"], snapshot["retrieved_at"],
                      snapshot["http_status"], snapshot["content_type"], digest, snapshot_payload,
-                     snapshot.get("source_response_sha256", digest),
+                     source_digest,
                      json.dumps(snapshot["normalized_payload"], ensure_ascii=False, sort_keys=True),
                      actor.issuer, actor.subject, actor.client_id, actor_role))
             if verification_type == "ARTICLE_SOURCE":
