@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 
+from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .visual_engine import VisualKnowledgeEngine
 from .visual_models import VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
@@ -29,9 +30,7 @@ def build_parser():
     transition = sub.add_parser("transition", help="advance a visual asset through governed lifecycle gates")
     transition.add_argument("asset_id")
     transition.add_argument("target_status", choices=["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"])
-    transition.add_argument("--actor-id", required=True)
-    transition.add_argument("--actor-role", required=True, choices=["source_verifier", "scientific_reviewer", "rights_officer", "knowledge_approver", "steward"])
-    transition.add_argument("--reason", required=True)
+    transition.add_argument("--reason", required=True, help="human-readable governance rationale")
     audit = sub.add_parser("audit", help="show lifecycle audit history")
     audit.add_argument("asset_id")
     backup = sub.add_parser("backup", help="create a consistent SQLite backup")
@@ -60,15 +59,18 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     store = VisualSQLiteStore(args.store)
-    try:
-        role_map = json.loads(os.environ.get("SANA_VKI_ROLE_MAP", "{}"))
-    except json.JSONDecodeError as exc:
-        print(f"ERROR: invalid SANA_VKI_ROLE_MAP: {exc}", file=sys.stderr)
-        return 2
-    if not isinstance(role_map, dict) or any(not isinstance(v, list) for v in role_map.values()):
-        print("ERROR: SANA_VKI_ROLE_MAP must map actor IDs to arrays of roles", file=sys.stderr)
-        return 2
-    engine = VisualKnowledgeEngine(store, role_map=role_map)
+    authenticator = None
+    access_token = None
+    if args.command in {"add", "transition"}:
+        try:
+            authenticator = OIDCAuthenticator(IAMSettings.from_env())
+            access_token = os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip()
+            if not access_token:
+                raise IAMAuthenticationError("SANA_IAM_ACCESS_TOKEN is required for write operations")
+        except IAMAuthenticationError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+    engine = VisualKnowledgeEngine(store, authenticator=authenticator)
     try:
         if args.command == "init":
             emit({"status": "OK", "database": str(store.path), "registry": "VKI metadata-only"})
@@ -80,13 +82,13 @@ def main(argv=None):
                   "rights_status": asset.rights_status})
         elif args.command == "add":
             raw = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
-            asset = engine.ingest(raw)
+            asset = engine.ingest(raw, access_token=access_token)
             emit({"status": "REGISTERED", "id": asset.id, "asset_status": asset.status})
         elif args.command == "get":
             emit(engine.get(args.asset_id).to_dict())
         elif args.command == "transition":
-            asset = engine.transition(args.asset_id, args.target_status, actor_id=args.actor_id,
-                                       actor_role=args.actor_role, reason=args.reason)
+            asset = engine.transition(args.asset_id, args.target_status,
+                                       access_token=access_token, reason=args.reason)
             emit({"status": "TRANSITIONED", "id": asset.id, "asset_status": asset.status})
         elif args.command == "audit":
             emit({"events": engine.audit_history(args.asset_id)})
@@ -109,7 +111,7 @@ def main(argv=None):
         elif args.command == "stats":
             emit(store.stats())
         return 0
-    except (OSError, json.JSONDecodeError, VisualValidationError) as exc:
+    except (OSError, json.JSONDecodeError, VisualValidationError, IAMAuthenticationError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
