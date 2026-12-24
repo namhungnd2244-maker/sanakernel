@@ -48,6 +48,19 @@ class VisualSQLiteStore:
             db.execute("CREATE INDEX IF NOT EXISTS idx_visual_q1 ON visual_assets(quartile_system, quartile, journal_verification)")
             # Atomic uniqueness closes the check-then-insert race; NULL hashes remain allowed.
             db.execute("""
+                CREATE TABLE IF NOT EXISTS visual_audit (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                    from_status TEXT NOT NULL,
+                    to_status TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    actor_role TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_audit_asset ON visual_audit(asset_id, event_id)")
+            db.execute("""
                 CREATE UNIQUE INDEX IF NOT EXISTS ux_visual_sha256
                 ON visual_assets(lower(sha256))
                 WHERE sha256 IS NOT NULL
@@ -76,6 +89,31 @@ class VisualSQLiteStore:
                         f"duplicate content hash: already registered as {existing}"
                     ) from exc
             raise VisualValidationError(f"visual asset already exists: {asset.id}") from exc
+
+    def transition(self, asset: VisualAsset, expected_status: str, actor_id: str,
+                   actor_role: str, reason: str, occurred_at: str) -> None:
+        asset.validate()
+        payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT status FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
+            if row is None:
+                raise VisualValidationError(f"visual asset not found: {asset.id}")
+            if row["status"] != expected_status:
+                raise VisualValidationError("asset status changed concurrently; reload before retrying")
+            db.execute("UPDATE visual_assets SET status=?, payload=?, updated_at=? WHERE id=?",
+                       (asset.status, payload, occurred_at, asset.id))
+            db.execute("""INSERT INTO visual_audit
+                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at)
+                VALUES(?,?,?,?,?,?,?)""",
+                (asset.id, expected_status, asset.status, actor_id, actor_role, reason, occurred_at))
+
+    def audit_history(self, asset_id: str):
+        with self._connect() as db:
+            rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
+                actor_id, actor_role, reason, occurred_at FROM visual_audit
+                WHERE asset_id=? ORDER BY event_id""", (asset_id,)).fetchall()
+        return [dict(row) for row in rows]
 
     def get(self, asset_id: str) -> Optional[VisualAsset]:
         with self._connect() as db:

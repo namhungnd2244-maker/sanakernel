@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 _TAXONOMY = json.loads(Path(__file__).with_name("taxonomy.json").read_text(encoding="utf-8"))
 DOMAINS = {item["id"] for item in _TAXONOMY["domains"]}
@@ -59,7 +60,13 @@ def _contains_forbidden(value: Any, path: str = "asset") -> Optional[str]:
 
 
 def _https(value: Optional[str]) -> bool:
-    return bool(value and re.match(r"^https://", value.strip(), re.I))
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = urlsplit(value.strip())
+        return parsed.scheme.lower() == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password
+    except ValueError:
+        return False
 
 
 @dataclass
@@ -141,8 +148,10 @@ class VisualAsset:
             raise VisualValidationError(f"unsupported visual_type: {self.visual_type}")
         if self.modality not in MODALITIES:
             raise VisualValidationError(f"unsupported modality: {self.modality}")
-        if not self.title.strip() or not self.article_title.strip() or not self.journal_title.strip():
-            raise VisualValidationError("title, article_title and journal_title are required")
+        for field_name in ("title", "article_title", "journal_title", "original_caption", "sana_annotation", "figure_number"):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not value.strip():
+                raise VisualValidationError(f"{field_name} must be a non-empty string")
         if not self.original_caption.strip():
             raise VisualValidationError("original_caption is required; preserve the publisher's caption verbatim")
         if not self.sana_annotation.strip():
@@ -155,23 +164,32 @@ class VisualAsset:
             raise VisualValidationError("article DOI or PMID is required for traceability")
         if self.publication_year < 1900 or self.publication_year > date.today().year + 1:
             raise VisualValidationError("publication_year is outside the accepted range")
+        if not self.age_groups:
+            raise VisualValidationError("at least one pediatric age group must be specified")
         unknown_ages = set(self.age_groups) - AGE_GROUPS
         if unknown_ages:
             raise VisualValidationError(f"unsupported age groups: {', '.join(sorted(unknown_ages))}")
         for name in ("age_groups", "anatomy", "clinical_concepts", "diagnostic_tasks", "permitted_uses",
                      "knowledge_record_ids", "tags"):
-            if not isinstance(getattr(self, name), list):
+            value = getattr(self, name)
+            if not isinstance(value, list):
                 raise VisualValidationError(f"{name} must be an array")
+            if any(not isinstance(entry, str) or not entry.strip() for entry in value):
+                raise VisualValidationError(f"{name} entries must be non-empty strings")
         if self.journal_verification not in JOURNAL_VERIFICATION:
             raise VisualValidationError("invalid journal_verification")
         if self.quartile_system and self.quartile_system not in QUARTILE_SYSTEMS:
             raise VisualValidationError("invalid quartile_system")
         if self.quartile and self.quartile not in {"Q1", "Q2", "Q3", "Q4"}:
             raise VisualValidationError("quartile must be Q1, Q2, Q3 or Q4")
+        if self.ranking_year is not None and (not isinstance(self.ranking_year, int) or self.ranking_year < 1900 or self.ranking_year > date.today().year + 1):
+            raise VisualValidationError("ranking_year is outside the accepted range")
         if self.journal_verification == "verified":
-            if not all((self.journal_issn, self.quartile_system, self.quartile,
+            if not all((self.journal_issn, self.ranking_year, self.quartile_system, self.quartile,
                         self.subject_category, self.quartile_evidence_url)):
-                raise VisualValidationError("verified journal requires ISSN, ranking system, quartile, category and evidence URL")
+                raise VisualValidationError("verified journal requires ISSN, ranking year, ranking system, quartile, category and evidence URL")
+            if not re.fullmatch(r"\d{4}-\d{3}[\dXx]", self.journal_issn):
+                raise VisualValidationError("journal_issn must use the NNNN-NNNN format")
             if not _https(self.quartile_evidence_url):
                 raise VisualValidationError("quartile_evidence_url must be HTTPS")
         if self.journal_rank is not None and self.journal_rank < 1:
@@ -199,6 +217,8 @@ class VisualAsset:
         if self.status == "RIGHTS_CLEARED":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("RIGHTS_CLEARED requires verified source and named scientific review")
+            if self.rights_status not in {"open_license", "permission_granted"}:
+                raise VisualValidationError("RIGHTS_CLEARED requires cleared reuse rights")
         if self.rights_status not in RIGHTS_STATES:
             raise VisualValidationError("invalid rights_status")
         if self.rights_status == "open_license" and not (self.license_name and self.license_url and _https(self.license_url)):
@@ -216,8 +236,11 @@ class VisualAsset:
         if self.status == "APPROVED_REFERENCE":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("APPROVED_REFERENCE requires verified journal and completed scientific review")
-        if self.created_at:
+        for timestamp_name in ("created_at", "updated_at"):
+            timestamp = getattr(self, timestamp_name)
             try:
-                datetime.fromisoformat(self.created_at.replace("Z", "+00:00"))
-            except ValueError as exc:
-                raise VisualValidationError("created_at must be ISO-8601") from exc
+                parsed_timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            except (TypeError, ValueError, AttributeError) as exc:
+                raise VisualValidationError(f"{timestamp_name} must be ISO-8601") from exc
+            if parsed_timestamp.tzinfo is None:
+                raise VisualValidationError(f"{timestamp_name} must include a timezone")

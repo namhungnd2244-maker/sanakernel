@@ -30,6 +30,7 @@ def sample_asset(**overrides):
         "source_url": "https://example.org/article",
         "figure_number": "Figure 1",
         "journal_verification": "verified",
+        "ranking_year": 2026,
         "quartile_system": "JCR_JIF",
         "quartile": "Q1",
         "subject_category": "Radiology",
@@ -41,7 +42,7 @@ def sample_asset(**overrides):
         "license_name": "CC BY 4.0",
         "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "permitted_uses": ["display", "annotate"],
-        "status": "APPROVED_REFERENCE",
+        "status": "DRAFT",
     }
     data.update(overrides)
     return data
@@ -49,7 +50,7 @@ def sample_asset(**overrides):
 
 class VisualModelTests(unittest.TestCase):
     def test_valid_q1_asset(self):
-        asset = VisualAsset.from_dict(sample_asset())
+        asset = VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE"))
         self.assertEqual(asset.quartile_system, "JCR_JIF")
 
     def test_q1_system_is_explicit(self):
@@ -70,7 +71,7 @@ class VisualModelTests(unittest.TestCase):
             VisualAsset.from_dict(dict(raw, status="RIGHTS_CLEARED"))
 
     def test_approval_requires_all_three_gates(self):
-        raw = sample_asset(journal_verification="unverified")
+        raw = sample_asset(status="APPROVED_REFERENCE", journal_verification="unverified")
         with self.assertRaisesRegex(VisualValidationError, "verified journal"):
             VisualAsset.from_dict(raw)
 
@@ -122,6 +123,22 @@ class VisualModelTests(unittest.TestCase):
             with self.subTest(key=key):
                 with self.assertRaises(VisualValidationError):
                     VisualAsset.from_dict(raw)
+
+    def test_pediatric_age_group_is_required(self):
+        with self.assertRaisesRegex(VisualValidationError, "at least one pediatric age group"):
+            VisualAsset.from_dict(sample_asset(age_groups=[]))
+
+    def test_verified_journal_requires_ranking_year_and_valid_issn(self):
+        with self.assertRaisesRegex(VisualValidationError, "ranking year"):
+            VisualAsset.from_dict(sample_asset(ranking_year=None))
+        with self.assertRaisesRegex(VisualValidationError, "ISSN"):
+            VisualAsset.from_dict(sample_asset(journal_issn="bad-issn"))
+
+    def test_approved_reference_requires_cleared_rights(self):
+        with self.assertRaisesRegex(VisualValidationError, "requires cleared reuse rights"):
+            VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE",
+                                               rights_status="unknown",
+                                               license_name=None, license_url=None))
 
 
 class VisualEngineTests(unittest.TestCase):
@@ -204,6 +221,39 @@ class VisualEngineTests(unittest.TestCase):
         results = self.engine.search("pediatric anatomy", limit=50)
         self.assertEqual(len(results), 50)
         self.assertEqual(self.store.stats()["total"], 10000)
+
+    def test_lifecycle_requires_ordered_independent_approvals_and_audit(self):
+        self.engine.ingest(sample_asset())
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="source_verifier", reason="Verified journal record")
+        self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+                               actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Reviewed article and figure")
+        self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+                               actor_id="rights-1", actor_role="rights_officer", reason="Verified CC BY license")
+        with self.assertRaisesRegex(VisualValidationError, "independent"):
+            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                                   actor_id="Test reviewer", actor_role="knowledge_approver", reason="Approve")
+        self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                               actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
+        history = self.engine.audit_history("SANA-VIS-D01-000001")
+        self.assertEqual([x["to_status"] for x in history],
+                         ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+
+    def test_lifecycle_rejects_skipped_states_and_wrong_roles(self):
+        self.engine.ingest(sample_asset())
+        with self.assertRaisesRegex(VisualValidationError, "invalid lifecycle transition"):
+            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                                   actor_id="approver", actor_role="knowledge_approver", reason="skip")
+        with self.assertRaisesRegex(VisualValidationError, "requires role"):
+            self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                                   actor_id="reviewer", actor_role="scientific_reviewer", reason="wrong role")
+
+    def test_failed_transition_does_not_write_audit(self):
+        self.engine.ingest(sample_asset())
+        with self.assertRaises(VisualValidationError):
+            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                                   actor_id="approver", actor_role="knowledge_approver", reason="skip")
+        self.assertEqual(self.engine.audit_history("SANA-VIS-D01-000001"), [])
 
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):

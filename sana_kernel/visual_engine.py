@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .visual_models import VisualAsset, VisualValidationError
@@ -20,6 +21,41 @@ class VisualKnowledgeEngine:
         # SQLite enforces uniqueness atomically; no racy preflight hash lookup.
         self.store.put(asset)
         return asset
+
+    def transition(self, asset_id: str, target_status: str, *, actor_id: str,
+                   actor_role: str, reason: str) -> VisualAsset:
+        if not actor_id or not actor_id.strip() or not reason or not reason.strip():
+            raise VisualValidationError("actor_id and reason are required for every lifecycle transition")
+        allowed = {
+            "DRAFT": ("SOURCE_VERIFIED", "source_verifier"),
+            "SOURCE_VERIFIED": ("SCIENTIFICALLY_REVIEWED", "scientific_reviewer"),
+            "SCIENTIFICALLY_REVIEWED": ("RIGHTS_CLEARED", "rights_officer"),
+            "RIGHTS_CLEARED": ("APPROVED_REFERENCE", "knowledge_approver"),
+        }
+        asset = self.get(asset_id)
+        old_status = asset.status
+        if target_status == "RETIRED":
+            required_role = "steward"
+        else:
+            expected = allowed.get(old_status)
+            if expected is None or target_status != expected[0]:
+                raise VisualValidationError(f"invalid lifecycle transition: {old_status} -> {target_status}")
+            required_role = expected[1]
+        if actor_role != required_role and actor_role != "steward":
+            raise VisualValidationError(f"{target_status} requires role {required_role}")
+        if target_status == "SCIENTIFICALLY_REVIEWED" and actor_role != "steward":
+            if asset.scientific_reviewer != actor_id or asset.scientific_review_status != "reviewed":
+                raise VisualValidationError("scientific transition actor must match the recorded reviewer")
+        if target_status == "APPROVED_REFERENCE" and actor_id == asset.scientific_reviewer:
+            raise VisualValidationError("final approver must be independent from the scientific reviewer")
+        asset.status = target_status
+        asset.updated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        self.store.transition(asset, old_status, actor_id, actor_role, reason, asset.updated_at)
+        return asset
+
+    def audit_history(self, asset_id: str):
+        self.get(asset_id)
+        return self.store.audit_history(asset_id)
 
     def get(self, asset_id: str) -> VisualAsset:
         asset = self.store.get(asset_id)
