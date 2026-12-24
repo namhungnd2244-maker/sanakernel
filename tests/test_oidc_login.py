@@ -114,7 +114,7 @@ class PKCELoginTests(unittest.TestCase):
 
     def test_rejects_id_token_nonce_mismatch(self):
         browser, captured = self._browser_callback()
-        def token_endpoint(_request, _timeout):
+        def token_endpoint(_request, timeout):
             access, identity = self._tokens("wrong-nonce")
             return io.BytesIO(json.dumps({
                 "token_type": "Bearer", "access_token": access, "id_token": identity,
