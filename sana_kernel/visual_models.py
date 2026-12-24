@@ -141,6 +141,13 @@ class VisualAsset:
         forbidden = _contains_forbidden(self.to_dict())
         if forbidden:
             raise VisualValidationError(forbidden)
+        for name in ("id", "primary_domain", "visual_type", "modality", "journal_verification", "scientific_review_status", "rights_status", "status"):
+            if not isinstance(getattr(self, name), str):
+                raise VisualValidationError(f"{name} must be a string")
+        if not isinstance(self.publication_year, int) or isinstance(self.publication_year, bool):
+            raise VisualValidationError("publication_year must be an integer")
+        if not isinstance(self.age_groups, list):
+            raise VisualValidationError("age_groups must be an array")
         if not re.fullmatch(r"SANA-VIS-D\d{2}-\d{6}", self.id):
             raise VisualValidationError("id must use SANA-VIS-Dxx-000001")
         if self.primary_domain not in DOMAINS:
@@ -163,6 +170,10 @@ class VisualAsset:
             raise VisualValidationError("source_url must be HTTPS")
         if not (self.article_doi or self.article_pmid):
             raise VisualValidationError("article DOI or PMID is required for traceability")
+        if self.article_doi and (not isinstance(self.article_doi, str) or not re.fullmatch(r"10\.\d{4,9}/\S+", self.article_doi)):
+            raise VisualValidationError("article_doi must use DOI syntax")
+        if self.article_pmid and (not isinstance(self.article_pmid, str) or not re.fullmatch(r"\d+", self.article_pmid)):
+            raise VisualValidationError("article_pmid must contain digits only")
         if self.publication_year < 1900 or self.publication_year > date.today().year + 1:
             raise VisualValidationError("publication_year is outside the accepted range")
         if not self.age_groups:
@@ -183,19 +194,22 @@ class VisualAsset:
             raise VisualValidationError("invalid quartile_system")
         if self.quartile and self.quartile not in {"Q1", "Q2", "Q3", "Q4"}:
             raise VisualValidationError("quartile must be Q1, Q2, Q3 or Q4")
-        if self.ranking_year is not None and (not isinstance(self.ranking_year, int) or self.ranking_year < 1900 or self.ranking_year > date.today().year + 1):
+        if any((self.quartile_system, self.quartile, self.ranking_year, self.subject_category,
+                self.quartile_evidence_url, self.journal_rank, self.category_size)) and self.journal_verification != "verified":
+            raise VisualValidationError("ranking claims require journal_verification=verified")
+        if self.ranking_year is not None and (not isinstance(self.ranking_year, int) or isinstance(self.ranking_year, bool) or self.ranking_year < 1900 or self.ranking_year > date.today().year + 1):
             raise VisualValidationError("ranking_year is outside the accepted range")
         if self.journal_verification == "verified":
             if not all((self.journal_issn, self.ranking_year, self.quartile_system, self.quartile,
                         self.subject_category, self.quartile_evidence_url)):
                 raise VisualValidationError("verified journal requires ISSN, ranking year, ranking system, quartile, category and evidence URL")
-            if not re.fullmatch(r"\d{4}-\d{3}[\dXx]", self.journal_issn):
+            if not isinstance(self.journal_issn, str) or not re.fullmatch(r"\d{4}-\d{3}[\dXx]", self.journal_issn):
                 raise VisualValidationError("ISSN must use the NNNN-NNNN format")
             if not _https(self.quartile_evidence_url):
                 raise VisualValidationError("quartile_evidence_url must be HTTPS")
-        if self.journal_rank is not None and self.journal_rank < 1:
+        if self.journal_rank is not None and (not isinstance(self.journal_rank, int) or isinstance(self.journal_rank, bool) or self.journal_rank < 1):
             raise VisualValidationError("journal_rank must be positive")
-        if self.category_size is not None and self.category_size < 1:
+        if self.category_size is not None and (not isinstance(self.category_size, int) or isinstance(self.category_size, bool) or self.category_size < 1):
             raise VisualValidationError("category_size must be positive")
         if self.journal_rank and self.category_size and self.journal_rank > self.category_size:
             raise VisualValidationError("journal_rank cannot exceed category_size")
