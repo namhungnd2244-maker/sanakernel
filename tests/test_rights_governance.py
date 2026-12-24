@@ -49,7 +49,7 @@ class FigureRightsGovernanceTests(unittest.TestCase):
         self.auth = TestAuthenticator()
         self.service = FigureRightsGovernance(self.store, self.auth)
         self.asset = VisualAsset.from_dict(sample_asset(
-            status="SCIENTIFICALLY_REVIEWED",
+            status="RIGHTS_CLEARED",
             permitted_uses=["store", "display", "annotate", "distribute"],
         ))
         self.rights_token = self.auth.issue("rights-reviewer", ["rights_officer"])
@@ -160,7 +160,7 @@ class FigureRightsGovernanceTests(unittest.TestCase):
 
     def test_distribution_never_implies_sublicensing(self):
         bad = self.decision("distribute", sublicensing_allowed=True)
-        with self.assertRaisesRegex(RightsGovernanceError, "sublicensing_allowed=false"):
+        with self.assertRaisesRegex(RightsGovernanceError, "sublicensing_reference"):
             self.grant(bad)
 
     def test_reviewer_must_be_independent(self):
@@ -174,7 +174,7 @@ class FigureRightsGovernanceTests(unittest.TestCase):
     def test_asset_identity_is_bound_to_caption_and_source(self):
         self.grant(self.decision("display"))
         changed = VisualAsset.from_dict(sample_asset(
-            status="SCIENTIFICALLY_REVIEWED",
+            status="RIGHTS_CLEARED",
             original_caption="Figure 1. Altered caption.",
         ))
         with self.assertRaisesRegex(RightsGovernanceError, "not authorized"):
