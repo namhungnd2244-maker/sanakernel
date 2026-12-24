@@ -91,6 +91,11 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "unsupported rights action"):
             VisualAsset.from_dict(raw)
 
+    def test_scientific_reviewer_must_be_independent(self):
+        raw = sample_asset(scientific_reviewer="article-source-1")
+        with self.assertRaisesRegex(VisualValidationError, "scientific review must be independent"):
+            VisualAsset.from_dict(raw)
+
     def test_q1_system_is_explicit(self):
         raw = sample_asset(quartile_system="JCR_JIF")
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JIF")
@@ -216,6 +221,8 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["verified_q1"], 1)
         self.assertEqual(stats["rights_cleared"], 0)
+        self.assertEqual(stats["article_sources_verified"], 1)
+        self.assertEqual(len(stats["by_domain"]), 18)
         self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
         self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
 

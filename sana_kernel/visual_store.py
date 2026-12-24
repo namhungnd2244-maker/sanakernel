@@ -216,19 +216,38 @@ class VisualSQLiteStore:
             verified_q1 = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
                 WHERE journal_verification='verified' AND quartile='Q1'
+                  AND quartile_system IN ('JCR_JIF','JCR_JCI','SCIMAGO_SJR','OTHER')
+                  AND json_extract(payload, '$.ranking_year') IS NOT NULL
+                  AND json_extract(payload, '$.subject_category') IS NOT NULL
+                  AND json_extract(payload, '$.quartile_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.journal_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.journal_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verification')='verified'
+            """).fetchone()[0]
+            article_sources_verified = db.execute("""
+                SELECT COUNT(*) FROM visual_assets
+                WHERE json_extract(payload, '$.article_source_verification')='verified'
+                  AND json_extract(payload, '$.article_source_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_evidence_url') IS NOT NULL
             """).fetchone()[0]
             rights_cleared = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
                 WHERE status IN ('RIGHTS_CLEARED','APPROVED_REFERENCE')
                   AND rights_status IN ('open_license','permission_granted')
+                  AND json_extract(payload, '$.rights_evidence_url') IS NOT NULL
+                  AND json_array_length(json_extract(payload, '$.permitted_uses')) > 0
+                  AND json_extract(payload, '$.rights_reviewer') IS NOT NULL
+                  AND json_extract(payload, '$.rights_reviewed_at') IS NOT NULL
             """).fetchone()[0]
         return {
             "total": total,
             "target": 10000,
             "progress": round(total / 10000, 6),
             "verified_q1": verified_q1,
+            "article_sources_verified": article_sources_verified,
             "rights_cleared": rights_cleared,
-            "by_domain": {r["primary_domain"]: r["n"] for r in domains},
+            "by_domain": {**{f"D{i:02d}": 0 for i in range(1, 19)}, **{r["primary_domain"]: r["n"] for r in domains}},
             "by_rights": {r["rights_status"]: r["n"] for r in rights},
             "by_status": {r["status"]: r["n"] for r in statuses},
         }
