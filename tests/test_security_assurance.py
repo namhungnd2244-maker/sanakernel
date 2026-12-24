@@ -109,6 +109,49 @@ class VerifiedBackupTests(unittest.TestCase):
         with self.assertRaisesRegex(SecurityAssuranceError, "exceeds the size limit"):
             restore_verified_backup(backup, self.root / "oversized-restore.sqlite3", key=self.key)
 
+    @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
+    def test_backup_rejects_insecure_live_database_permissions(self):
+        os.chmod(self.db_path, 0o644)
+        backup = self.root / "insecure-source-backup.sqlite3"
+        with self.assertRaisesRegex(SecurityAssuranceError, "source database or SQLite sidecars"):
+            create_verified_backup(self.db_path, backup, key=self.key)
+        self.assertFalse(backup.exists())
+
+    @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
+    def test_database_inspection_detects_insecure_wal_sidecar(self):
+        import sqlite3
+        connection = sqlite3.connect(str(self.db_path))
+        try:
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("CREATE TABLE IF NOT EXISTS wal_permission_probe (value TEXT)")
+            connection.execute("INSERT INTO wal_permission_probe(value) VALUES ('sensitive')")
+            connection.commit()
+            wal = Path(str(self.db_path) + "-wal")
+            self.assertTrue(wal.exists())
+            os.chmod(wal, 0o644)
+            report = inspect_database(self.db_path)
+            self.assertEqual(report["assessment"], "FAIL")
+            self.assertEqual(report["sidecar_permissions"]["-wal"], "NOT_VERIFIED")
+        finally:
+            connection.close()
+
+    @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
+    def test_backup_rejects_insecure_wal_sidecar(self):
+        import sqlite3
+        connection = sqlite3.connect(str(self.db_path))
+        try:
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("CREATE TABLE IF NOT EXISTS wal_backup_probe (value TEXT)")
+            connection.execute("INSERT INTO wal_backup_probe(value) VALUES ('sensitive')")
+            connection.commit()
+            wal = Path(str(self.db_path) + "-wal")
+            self.assertTrue(wal.exists())
+            os.chmod(wal, 0o644)
+            with self.assertRaisesRegex(SecurityAssuranceError, "source database or SQLite sidecars"):
+                create_verified_backup(self.db_path, self.root / "insecure-wal-backup.sqlite3", key=self.key)
+        finally:
+            connection.close()
+
     def test_backup_requires_existing_source_without_initializing_it(self):
         missing = self.root / "missing-registry.sqlite3"
         with self.assertRaisesRegex(SecurityAssuranceError, "existing regular non-symlink"):
