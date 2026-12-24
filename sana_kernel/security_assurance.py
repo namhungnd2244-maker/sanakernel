@@ -395,6 +395,8 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
     published_backup = False
     try:
         private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-"))
+        if not _file_permissions_verified(private_dir):
+            raise SecurityAssuranceError("private backup workspace permissions are not restricted to trusted principals")
         raw_fd, raw_name = tempfile.mkstemp(prefix="snapshot-", suffix=".sqlite", dir=str(private_dir))
         os.close(raw_fd)
         raw_temp = Path(raw_name)
@@ -510,7 +512,11 @@ def restore_verified_backup(backup_source: str | Path, destination: str | Path,
     private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-restore-"))
     plaintext = private_dir / "verified.sqlite"
     try:
+        if not _file_permissions_verified(private_dir):
+            raise SecurityAssuranceError("private restore workspace permissions are not restricted to trusted principals")
         _decrypt_file(source, plaintext, cipher_key, encryption)
+        if not _file_permissions_verified(plaintext):
+            raise SecurityAssuranceError("decrypted restore workspace file permissions are not restricted to trusted principals")
         if plaintext.stat().st_size != manifest.get("plaintext_size") or _sha256(plaintext) != manifest.get("plaintext_sha256"):
             raise SecurityAssuranceError("decrypted database digest or size does not match the authenticated manifest")
         report = _database_report(plaintext)
