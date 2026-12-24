@@ -87,6 +87,46 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(self.db_path.read_bytes(), before_bytes)
         self.assertEqual(self.db_path.stat().st_mtime_ns, before_mtime)
 
+    def test_spoofed_immutable_trigger_on_wrong_table_is_rejected(self):
+        tampered = self.root / "spoofed-trigger.sqlite3"
+        self.store.backup(tampered)
+        import sqlite3
+        db = sqlite3.connect(str(tampered))
+        try:
+            db.execute("DROP TRIGGER visual_audit_no_update")
+            db.execute("""
+                CREATE TRIGGER visual_audit_no_update
+                BEFORE UPDATE ON visual_assets BEGIN
+                    SELECT RAISE(ABORT, 'visual audit events are immutable');
+                END
+            """)
+            db.commit()
+        finally:
+            db.close()
+        report = inspect_database(tampered)
+        self.assertEqual(report["assessment"], "FAIL")
+        self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
+
+    def test_conditionally_disabled_immutable_trigger_is_rejected(self):
+        tampered = self.root / "conditional-trigger.sqlite3"
+        self.store.backup(tampered)
+        import sqlite3
+        db = sqlite3.connect(str(tampered))
+        try:
+            db.execute("DROP TRIGGER visual_audit_no_update")
+            db.execute("""
+                CREATE TRIGGER visual_audit_no_update
+                BEFORE UPDATE ON visual_audit WHEN 0 BEGIN
+                    SELECT RAISE(ABORT, 'visual audit events are immutable');
+                END
+            """)
+            db.commit()
+        finally:
+            db.close()
+        report = inspect_database(tampered)
+        self.assertEqual(report["assessment"], "FAIL")
+        self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
