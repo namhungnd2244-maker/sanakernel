@@ -34,6 +34,12 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("IAM principal identity is incomplete")
         return principal
 
+    def authorize(self, access_token: str, required_roles) -> AuthenticatedPrincipal:
+        principal = self._authenticate(access_token)
+        if not (set(required_roles) & set(principal.roles)):
+            raise VisualValidationError("IAM authorization denied; required role is not present")
+        return principal
+
     def ingest(self, raw: Dict[str, Any], *, access_token: str) -> VisualAsset:
         principal = self._authenticate(access_token)
         asset = self.validate(raw)
@@ -61,7 +67,7 @@ class VisualKnowledgeEngine:
             "SCIENTIFICALLY_REVIEWED": ("RIGHTS_CLEARED", "rights_officer"),
             "RIGHTS_CLEARED": ("APPROVED_REFERENCE", "knowledge_approver"),
         }
-        asset = self.get(asset_id)
+        asset = self._get(asset_id)
         old_status = asset.status
         if target_status == "RETIRED":
             required_role = "steward"
@@ -100,15 +106,24 @@ class VisualKnowledgeEngine:
         )
         return asset
 
-    def audit_history(self, asset_id: str):
-        self.get(asset_id)
+    def audit_history(self, asset_id: str, *, access_token: str):
+        self.authorize(access_token, {"vki_auditor", "steward"})
+        self._get(asset_id)
         return self.store.audit_history(asset_id)
 
-    def get(self, asset_id: str) -> VisualAsset:
+    def get(self, asset_id: str, *, access_token: str) -> VisualAsset:
+        self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
+        return self._get(asset_id)
+
+    def _get(self, asset_id: str) -> VisualAsset:
         asset = self.store.get(asset_id)
         if asset is None:
             raise VisualValidationError(f"visual asset not found: {asset_id}")
         return asset
+
+    def stats(self, *, access_token: str):
+        self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
+        return self.store.stats()
 
     def search(self, query: str = "", *, domain: Optional[str] = None,
                modality: Optional[str] = None, age_group: Optional[str] = None,
@@ -116,7 +131,8 @@ class VisualKnowledgeEngine:
                cross_cutting_domain: Optional[str] = None, quartile_system: Optional[str] = None,
                quartile: Optional[str] = None, rights_cleared: bool = False,
                permitted_use: Optional[str] = None, approved_only: bool = True,
-               limit: int = 50) -> List[Dict[str, Any]]:
+               limit: int = 50, access_token: str) -> List[Dict[str, Any]]:
+        self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
         if limit < 1 or limit > 200:
             raise VisualValidationError("limit must be between 1 and 200")
         if permitted_use is not None and permitted_use not in RIGHTS_ACTIONS:
