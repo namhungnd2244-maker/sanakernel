@@ -33,6 +33,11 @@ def build_parser():
     transition.add_argument("--reason", required=True)
     audit = sub.add_parser("audit", help="show lifecycle audit history")
     audit.add_argument("asset_id")
+    backup = sub.add_parser("backup", help="create a consistent SQLite backup")
+    backup.add_argument("destination")
+    export = sub.add_parser("export", help="export metadata and audit history as portable JSON")
+    export.add_argument("destination")
+    sub.add_parser("integrity-check", help="run SQLite integrity_check")
     search = sub.add_parser("search", help="search visual metadata")
     search.add_argument("query", nargs="?", default="")
     search.add_argument("--domain")
@@ -73,6 +78,15 @@ def main(argv=None):
             emit({"status": "TRANSITIONED", "id": asset.id, "asset_status": asset.status})
         elif args.command == "audit":
             emit({"events": engine.audit_history(args.asset_id)})
+        elif args.command == "backup":
+            emit({"status": "BACKUP_CREATED", "path": str(store.backup(args.destination))})
+        elif args.command == "export":
+            emit({"status": "EXPORTED", "path": str(store.export_json(args.destination)),
+                  "content_type": "metadata-only"})
+        elif args.command == "integrity-check":
+            result = store.integrity_check()
+            emit({"integrity": result})
+            return 0 if result == "ok" else 3
         elif args.command == "search":
             emit({"results": engine.search(args.query, domain=args.domain, modality=args.modality,
                 age_group=args.age_group, visual_type=args.visual_type,

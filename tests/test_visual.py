@@ -273,6 +273,30 @@ class VisualEngineTests(unittest.TestCase):
                 db.execute("UPDATE visual_audit SET reason='tampered' WHERE asset_id=?",
                            ("SANA-VIS-D01-000001",))
 
+    def test_backup_restores_registry_and_audit_history(self):
+        self.engine.ingest(sample_asset())
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="source_verifier", reason="Source verified")
+        backup_path = Path(self.tmp.name) / "backup.sqlite3"
+        self.store.backup(backup_path)
+        restored = VisualSQLiteStore(backup_path)
+        self.assertEqual(restored.integrity_check(), "ok")
+        self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 1)
+
+    def test_portable_export_contains_metadata_not_binary_payload(self):
+        self.engine.ingest(sample_asset())
+        destination = Path(self.tmp.name) / "export.json"
+        self.store.export_json(destination)
+        bundle = json.loads(destination.read_text(encoding="utf-8"))
+        self.assertEqual(bundle["content_type"], "metadata-only")
+        self.assertEqual(len(bundle["assets"]), 1)
+        self.assertEqual(bundle["assets"][0]["id"], "SANA-VIS-D01-000001")
+        self.assertNotIn("image_bytes", bundle["assets"][0])
+
+    def test_sqlite_integrity_check(self):
+        self.assertEqual(self.store.integrity_check(), "ok")
+
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):
             self.engine.get("SANA-VIS-D01-999999")

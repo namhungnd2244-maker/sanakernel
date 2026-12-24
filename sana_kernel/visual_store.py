@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import sqlite3
+import tempfile
 from typing import List, Optional
 
 from .visual_models import VisualAsset, VisualValidationError
@@ -123,6 +125,55 @@ class VisualSQLiteStore:
             rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
                 actor_id, actor_role, reason, occurred_at FROM visual_audit
                 WHERE asset_id=? ORDER BY event_id""", (asset_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def integrity_check(self) -> str:
+        with self._connect() as db:
+            result = db.execute("PRAGMA integrity_check").fetchone()[0]
+        return result
+
+    def backup(self, destination: str | Path) -> Path:
+        target = Path(destination).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.resolve() == self.path.resolve():
+            raise VisualValidationError("backup destination must differ from source database")
+        temporary = target.with_name(target.name + ".tmp")
+        if temporary.exists():
+            temporary.unlink()
+        with self._connect() as source:
+            with sqlite3.connect(str(temporary)) as backup_db:
+                source.backup(backup_db)
+                backup_db.execute("PRAGMA integrity_check")
+        os.replace(temporary, target)
+        return target
+
+    def export_json(self, destination: str | Path) -> Path:
+        target = Path(destination).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        bundle = {
+            "schema_version": "1.0",
+            "exported_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "content_type": "metadata-only",
+            "assets": [asset.to_dict() for asset in self.list()],
+            "audit_events": self.audit_all(),
+        }
+        fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(bundle, stream, ensure_ascii=False, sort_keys=True, indent=2)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp_name, target)
+        except Exception:
+            if os.path.exists(temp_name):
+                os.unlink(temp_name)
+            raise
+        return target
+
+    def audit_all(self):
+        with self._connect() as db:
+            rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
+                actor_id, actor_role, reason, occurred_at FROM visual_audit ORDER BY event_id""").fetchall()
         return [dict(row) for row in rows]
 
     def get(self, asset_id: str) -> Optional[VisualAsset]:
