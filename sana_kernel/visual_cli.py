@@ -61,7 +61,8 @@ def main(argv=None):
     store = VisualSQLiteStore(args.store)
     authenticator = None
     access_token = None
-    if args.command in {"add", "transition"}:
+    protected_commands = {"add", "transition", "get", "audit", "backup", "export", "integrity-check", "search", "stats"}
+    if args.command in protected_commands:
         try:
             authenticator = OIDCAuthenticator(IAMSettings.from_env())
             access_token = os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip()
@@ -85,19 +86,22 @@ def main(argv=None):
             asset = engine.ingest(raw, access_token=access_token)
             emit({"status": "REGISTERED", "id": asset.id, "asset_status": asset.status})
         elif args.command == "get":
-            emit(engine.get(args.asset_id).to_dict())
+            emit(engine.get(args.asset_id, access_token=access_token).to_dict())
         elif args.command == "transition":
             asset = engine.transition(args.asset_id, args.target_status,
                                        access_token=access_token, reason=args.reason)
             emit({"status": "TRANSITIONED", "id": asset.id, "asset_status": asset.status})
         elif args.command == "audit":
-            emit({"events": engine.audit_history(args.asset_id)})
+            emit({"events": engine.audit_history(args.asset_id, access_token=access_token)})
         elif args.command == "backup":
+            engine.authorize(access_token, {"vki_backup_operator", "vki_auditor", "steward"})
             emit({"status": "BACKUP_CREATED", "path": str(store.backup(args.destination))})
         elif args.command == "export":
+            engine.authorize(access_token, {"vki_backup_operator", "vki_auditor", "steward"})
             emit({"status": "EXPORTED", "path": str(store.export_json(args.destination)),
                   "content_type": "metadata-only"})
         elif args.command == "integrity-check":
+            engine.authorize(access_token, {"vki_auditor", "steward"})
             result = store.integrity_check()
             emit({"integrity": result})
             return 0 if result == "ok" else 3
@@ -109,7 +113,7 @@ def main(argv=None):
                 rights_cleared=args.rights_cleared, permitted_use=args.permitted_use,
                 approved_only=not args.include_unapproved, limit=args.limit)})
         elif args.command == "stats":
-            emit(store.stats())
+            emit(engine.stats(access_token=access_token))
         return 0
     except (OSError, json.JSONDecodeError, VisualValidationError, IAMAuthenticationError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
