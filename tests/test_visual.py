@@ -394,7 +394,7 @@ class VisualEngineTests(unittest.TestCase):
         engine.ingest(sample_asset())
         with self.assertRaisesRegex(VisualValidationError, "not authorized"):
             engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                              actor_id="unregistered", actor_role="source_verifier", reason="try")
+                              actor_id="unregistered", actor_role="journal_verifier", reason="try")
 
     def test_lifecycle_rejects_skipped_states_and_wrong_roles(self):
         self.engine.ingest(sample_asset())
@@ -419,7 +419,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_audit_history_is_immutable(self):
         self.engine.ingest(sample_asset())
         self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                               actor_id="source-1", actor_role="source_verifier", reason="Source verified")
+                               actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         with self.assertRaisesRegex(Exception, "immutable"):
             with self.store._connect() as db:
                 db.execute("UPDATE visual_audit SET reason='tampered' WHERE asset_id=?",
@@ -436,7 +436,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_backup_restores_registry_and_audit_history(self):
         self.engine.ingest(sample_asset())
         self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                               actor_id="source-1", actor_role="source_verifier", reason="Source verified")
+                               actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         backup_path = Path(self.tmp.name) / "backup.sqlite3"
         self.store.backup(backup_path)
         restored_path = Path(self.tmp.name) / "restored.sqlite3"
