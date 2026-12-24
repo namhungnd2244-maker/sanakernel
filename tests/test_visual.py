@@ -420,7 +420,7 @@ class VisualEngineTests(unittest.TestCase):
         with patch("sana_kernel.visual_engine.verify_article",
                    return_value=({"providers": ["Crossref", "PubMed"], "verified": True,
                                   "records": [article_record, pubmed_record]},
-                                 [article_snapshot, pubmed_snapshot])), \\
+                                 [article_snapshot, pubmed_snapshot])), \
              patch("sana_kernel.visual_engine.capture_figure_caption",
                    return_value=figure_snapshot):
             self.engine.verify_article_source(clean["id"], access_token=article_token,
