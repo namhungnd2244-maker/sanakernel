@@ -1,0 +1,100 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from sana_kernel.rights_governance import RightsGovernanceStore
+from sana_kernel.security_assurance import (
+    SecurityAssuranceError,
+    create_verified_backup,
+    inspect_database,
+    restore_verified_backup,
+)
+from sana_kernel.visual_store import VisualSQLiteStore
+
+
+class VerifiedBackupTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.db_path = self.root / "live.sqlite3"
+        self.store = VisualSQLiteStore(self.db_path)
+        RightsGovernanceStore(self.db_path)
+        self.key = b"test-only-hmac-key-material-32bytes-minimum"
+        self.env = patch.dict(os.environ, {
+            "SANA_BACKUP_HMAC_KEY_ID": "test-key-v1",
+        })
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def test_inspection_is_read_only_and_checks_immutability_guards(self):
+        before = self.db_path.stat().st_mtime_ns
+        report = inspect_database(self.db_path)
+        after = self.db_path.stat().st_mtime_ns
+        self.assertEqual(report["assessment"], "PASS")
+        self.assertEqual(report["missing_immutable_triggers"], [])
+        self.assertEqual(before, after)
+        self.assertEqual(report["independent_review"], "NOT_PERFORMED")
+
+    def test_signed_backup_restores_and_matches_row_counts(self):
+        backup = self.root / "nightly.sqlite3"
+        created = create_verified_backup(self.store, backup, key=self.key)
+        self.assertEqual(created["status"], "BACKUP_CREATED")
+        self.assertTrue(Path(str(backup) + ".manifest.json").is_file())
+        restored_path = self.root / "restored.sqlite3"
+        restored = restore_verified_backup(backup, restored_path, key=self.key)
+        self.assertEqual(restored["status"], "RESTORE_VERIFIED")
+        self.assertEqual(restored["assessment"], "PASS")
+        self.assertEqual(restored["table_counts"], created["table_counts"])
+
+    def test_backup_cannot_overwrite_existing_artifacts(self):
+        backup = self.root / "existing.sqlite3"
+        backup.write_bytes(b"do not overwrite")
+        with self.assertRaisesRegex(SecurityAssuranceError, "must both be new"):
+            create_verified_backup(self.store, backup, key=self.key)
+        self.assertEqual(backup.read_bytes(), b"do not overwrite")
+
+    def test_database_byte_tampering_is_detected(self):
+        backup = self.root / "tampered.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        with backup.open("ab") as stream:
+            stream.write(b"tampered")
+        with self.assertRaisesRegex(SecurityAssuranceError, "digest or size"):
+            restore_verified_backup(backup, self.root / "bad-restore.sqlite3", key=self.key)
+
+    def test_manifest_tampering_is_detected(self):
+        backup = self.root / "manifest-tamper.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        manifest_path = Path(str(backup) + ".manifest.json")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["key_id"] = "attacker-key"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(SecurityAssuranceError, "key ID"):
+            restore_verified_backup(backup, self.root / "bad-restore.sqlite3", key=self.key)
+
+    def test_wrong_hmac_key_is_rejected(self):
+        backup = self.root / "wrong-key.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        with self.assertRaisesRegex(SecurityAssuranceError, "authentication failed"):
+            restore_verified_backup(
+                backup, self.root / "bad-restore.sqlite3",
+                key=b"different-key-material-32-bytes-min",
+            )
+
+    def test_restore_refuses_existing_destination(self):
+        backup = self.root / "safe.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        target = self.root / "existing-target.sqlite3"
+        target.write_bytes(b"live data")
+        with self.assertRaisesRegex(SecurityAssuranceError, "new, non-symlink"):
+            restore_verified_backup(backup, target, key=self.key)
+        self.assertEqual(target.read_bytes(), b"live data")
+
+
+if __name__ == "__main__":
+    unittest.main()
