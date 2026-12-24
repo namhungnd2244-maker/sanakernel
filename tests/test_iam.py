@@ -1,4 +1,5 @@
 import unittest
+import time
 from types import SimpleNamespace
 
 import jwt
@@ -32,9 +33,9 @@ class OIDCAuthenticatorTests(unittest.TestCase):
             "sub": "user-123",
             "aud": self.settings.audience,
             "azp": self.settings.client_id,
-            "iat": 1800000000,
-            "exp": 1800003600,
-            "auth_time": 1799999990,
+            "iat": int(time.time()) - 5,
+            "exp": int(time.time()) + 3600,
+            "auth_time": int(time.time()) - 10,
             "jti": "jti-123",
             "amr": ["pwd", "otp"],
             "resource_access": {"sana-vki": {"roles": ["journal_verifier"]}},
@@ -87,7 +88,7 @@ class OIDCAuthenticatorTests(unittest.TestCase):
     def test_rejects_unsigned_algorithm(self):
         token = jwt.encode(
             {"iss": self.settings.issuer, "sub": "x", "aud": self.settings.audience,
-             "azp": self.settings.client_id, "iat": 1800000000, "exp": 1800003600},
+             "azp": self.settings.client_id, "iat": int(time.time()) - 5, "exp": int(time.time()) + 3600},
             key="",
             algorithm="none",
         )
