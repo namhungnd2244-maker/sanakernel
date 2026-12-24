@@ -383,9 +383,9 @@ class FigureRightsGovernance:
         first = next(iter(grants.values()))
         first_terms = first["terms"]
         publisher_permissions = [
-            event["terms"].get("permission_reference")
+            event["terms"].get("permission_reference") or event["evidence_url"]
             for event in grants.values()
-            if event["terms"]["basis"] == "PUBLISHER_PERMISSION"
+            if event["terms"]["basis"] != "CC_LICENSE"
         ]
         cc_terms = [
             event["terms"] for event in grants.values()
