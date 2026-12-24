@@ -639,7 +639,7 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
         history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
-                         ["DRAFT", "DRAFT", "DRAFT", "SOURCE_VERIFIED",
+                         ["DRAFT", "DRAFT", "DRAFT", "DRAFT", "SOURCE_VERIFIED",
                           "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
         self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
         self.assertTrue(all(x["authorization_decision"] == "ALLOW" for x in history))
