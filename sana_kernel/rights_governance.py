@@ -84,10 +84,23 @@ class RightsGovernanceStore:
 
     def _initialize(self):
         with self._connect() as db:
-            version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > self.SCHEMA_VERSION:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS figure_rights_schema (
+                    singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+                    version INTEGER NOT NULL
+                )
+            """)
+            schema = db.execute(
+                "SELECT version FROM figure_rights_schema WHERE singleton=1"
+            ).fetchone()
+            if schema and schema["version"] > self.SCHEMA_VERSION:
                 raise RightsGovernanceError(
-                    f"rights schema {version} is newer than supported {self.SCHEMA_VERSION}"
+                    f"rights schema {schema['version']} is newer than supported {self.SCHEMA_VERSION}"
+                )
+            if not schema:
+                db.execute(
+                    "INSERT INTO figure_rights_schema(singleton, version) VALUES(1, ?)",
+                    (self.SCHEMA_VERSION,),
                 )
             db.execute("PRAGMA journal_mode = WAL")
             db.execute("PRAGMA synchronous = FULL")
@@ -126,7 +139,10 @@ class RightsGovernanceStore:
                     SELECT RAISE(ABORT, 'figure rights events are immutable');
                 END
             """)
-            db.execute(f"PRAGMA user_version = {self.SCHEMA_VERSION}")
+            db.execute(
+                "UPDATE figure_rights_schema SET version=? WHERE singleton=1",
+                (self.SCHEMA_VERSION,),
+            )
 
     def append_event(self, *, asset_id: str, identity_sha256: str, action: str,
                      event_type: str, terms: Dict[str, Any], evidence_url: str,
