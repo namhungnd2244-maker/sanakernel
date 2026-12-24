@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
-from typing import List, Optional
+from typing import Callable, List, Optional
 from urllib.parse import urlsplit
 
 from .visual_models import VisualAsset, VisualValidationError
