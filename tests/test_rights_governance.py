@@ -62,6 +62,7 @@ class FigureRightsGovernanceTests(unittest.TestCase):
             "rights_holder": "Example publisher",
             "basis": "CC_LICENSE",
             "license_id": "CC-BY-4.0",
+                    "license_url": "https://creativecommons.org/licenses/by/4.0/",
             "territories": ["VN"],
             "valid_from": now,
             "valid_until": None,
