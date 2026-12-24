@@ -345,9 +345,14 @@ def _publish_exclusive(temp: Path, target: Path) -> None:
             temp.unlink()
 
 
-def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
+def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: str | Path,
                            *, key: Optional[bytes] = None,
                            encryption_key: Optional[bytes] = None) -> Dict[str, Any]:
+    # Accept a path so the CLI can back up an existing registry without constructing
+    # VisualSQLiteStore (whose initializer is intentionally schema-mutating).
+    source_path = Path(getattr(store, "path", store)).expanduser()
+    if not source_path.is_file() or source_path.is_symlink():
+        raise SecurityAssuranceError("backup source must be an existing regular non-symlink database file")
     signing_key = _hmac_key(key)
     cipher_key = _encryption_key(encryption_key)
     signing_key_id = _key_id("SANA_BACKUP_HMAC_KEY_ID")
@@ -356,7 +361,7 @@ def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
     target = Path(destination).expanduser()
     target.parent.mkdir(parents=True, exist_ok=True)
     manifest_path = Path(str(target) + ".manifest.json")
-    if target.resolve() == store.path.resolve():
+    if target.resolve() == source_path.resolve():
         raise SecurityAssuranceError("backup destination must differ from the live database")
     if target.exists() or target.is_symlink() or manifest_path.exists() or manifest_path.is_symlink():
         raise SecurityAssuranceError("backup and manifest destinations must both be new files")
@@ -368,7 +373,14 @@ def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
     try:
         private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-"))
         raw_temp = private_dir / "snapshot.sqlite"
-        store.backup(raw_temp)
+        source_db = _readonly(source_path)
+        snapshot_db = sqlite3.connect(str(raw_temp))
+        try:
+            source_db.backup(snapshot_db)
+            snapshot_db.commit()
+        finally:
+            snapshot_db.close()
+            source_db.close()
         database_report = _database_report(raw_temp)
         if not database_report["pass"]:
             raise SecurityAssuranceError("backup failed required database integrity or immutability checks")
