@@ -103,6 +103,20 @@ class VerifiedBackupTests(unittest.TestCase):
         with self.assertRaisesRegex(SecurityAssuranceError, "symbolic links"):
             restore_verified_backup(backup, self.root / "manifest-symlink-restore.sqlite3", key=self.key)
 
+    def test_restore_rejects_manifest_with_invalid_utf8(self):
+        backup = self.root / "invalid-utf8-manifest.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        Path(str(backup) + ".manifest.json").write_bytes(b"\\xff\\xfe")
+        with self.assertRaisesRegex(SecurityAssuranceError, "manifest is missing or invalid"):
+            restore_verified_backup(backup, self.root / "invalid-utf8-target.sqlite3", key=self.key)
+
+    def test_restore_rejects_excessively_nested_manifest(self):
+        backup = self.root / "nested-manifest.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        Path(str(backup) + ".manifest.json").write_text("[" * 12000 + "]" * 12000, encoding="utf-8")
+        with self.assertRaisesRegex(SecurityAssuranceError, "manifest is missing or invalid"):
+            restore_verified_backup(backup, self.root / "nested-manifest-target.sqlite3", key=self.key)
+
     def test_restore_rejects_oversized_manifest_before_parsing(self):
         backup = self.root / "oversized-manifest.sqlite3"
         create_verified_backup(self.store, backup, key=self.key)
