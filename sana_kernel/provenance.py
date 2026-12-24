@@ -188,20 +188,30 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
     if not asset.article_doi and not asset.article_pmid:
         raise ProvenanceError("article DOI or PMID is required")
 
-    # Resolve PubMed first so PMID-only records can supply the DOI for Crossref,
-    # while DOI-only records are independently resolved through PubMed ESearch.
-    pubmed, pubmed_snapshot = _pubmed_record(
-        pmid=asset.article_pmid, doi=None if asset.article_pmid else asset.article_doi,
-        timeout=timeout,
-    )
-    if asset.article_pmid and _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
-        raise ProvenanceError("PubMed: PMID not independently confirmed")
-    doi = asset.article_doi or pubmed.get("doi")
-    if not doi:
-        raise ProvenanceError("PubMed record does not expose a DOI; Crossref cross-provider reconciliation is impossible")
-    crossref, crossref_snapshot = _crossref_record(doi, timeout)
-    records = [("Crossref", crossref), ("PubMed", pubmed)]
+    crossref = None
+    crossref_snapshot = None
+    pubmed = None
+    pubmed_snapshot = None
+    if asset.article_doi:
+        # Fail fast on a known DOI mismatch before making the second provider request.
+        crossref, crossref_snapshot = _crossref_record(asset.article_doi, timeout)
+        if not crossref.get("doi") or _norm(crossref["doi"]) != _norm(asset.article_doi):
+            raise ProvenanceError("Crossref: DOI not independently confirmed")
+        pubmed, pubmed_snapshot = _pubmed_record(
+            pmid=asset.article_pmid, doi=None if asset.article_pmid else asset.article_doi,
+            timeout=timeout,
+        )
+    else:
+        # PMID-only input: PubMed resolves the DOI, which is then independently checked by Crossref.
+        pubmed, pubmed_snapshot = _pubmed_record(pmid=asset.article_pmid, timeout=timeout)
+        if _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
+            raise ProvenanceError("PubMed: PMID not independently confirmed")
+        doi = pubmed.get("doi")
+        if not doi:
+            raise ProvenanceError("PubMed record does not expose a DOI; Crossref cross-provider reconciliation is impossible")
+        crossref, crossref_snapshot = _crossref_record(doi, timeout)
 
+    records = [("Crossref", crossref), ("PubMed", pubmed)]
     mismatches: List[str] = []
     for provider, record in records:
         if not record.get("title") or not record.get("journal") or not record.get("publication_year"):
@@ -217,16 +227,17 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
             source_issns = [re.sub(r"[^0-9Xx]", "", str(value)) for value in record["issn"]]
             if expected_issn not in source_issns:
                 mismatches.append(provider + ": journal ISSN mismatch")
-    if not crossref.get("doi") or _norm(crossref["doi"]) != _norm(doi):
-        mismatches.append("Crossref: DOI not independently confirmed")
+    resolved_doi = asset.article_doi or pubmed.get("doi")
     if not pubmed.get("pmid") or not re.fullmatch(r"\d+", str(pubmed["pmid"])):
         mismatches.append("PubMed: PMID not independently confirmed")
-    if not pubmed.get("doi") or _norm(pubmed["doi"]) != _norm(doi):
-        mismatches.append("PubMed: DOI does not reconcile with Crossref")
-    if asset.article_doi and _norm(doi) != _norm(asset.article_doi):
-        mismatches.append("resolved DOI does not match the declared article_doi")
     if asset.article_pmid and _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
         mismatches.append("resolved PMID does not match the declared article_pmid")
+    if not pubmed.get("doi") or _norm(pubmed["doi"]) != _norm(resolved_doi):
+        mismatches.append("PubMed: DOI does not reconcile with Crossref")
+    if asset.article_doi and _norm(crossref.get("doi")) != _norm(asset.article_doi):
+        mismatches.append("resolved DOI does not match the declared article_doi")
+    if _norm(crossref.get("doi")) != _norm(pubmed.get("doi")):
+        mismatches.append("Crossref and PubMed disagree on DOI")
     if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
         mismatches.append("Crossref and PubMed disagree on article title")
     if _norm(crossref.get("journal")) != _norm(pubmed.get("journal")):
