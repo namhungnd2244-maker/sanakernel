@@ -43,7 +43,8 @@ def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
         "http_status": 200,
         "content_type": "application/json" if body.lstrip().startswith((b"{", b"[")) else "application/xml",
         "payload_sha256": hashlib.sha256(body).hexdigest(),
-        "raw_payload": body.decode("utf-8", errors="strict"),
+        "source_response_sha256": hashlib.sha256(body).hexdigest(),
+        "snapshot_payload": body.decode("utf-8", errors="strict"),
         "normalized_payload": normalized,
     }
 
@@ -97,8 +98,10 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
         }
     except Exception as exc:
         raise ProvenanceError("Crossref response is not a valid work metadata record") from exc
-    snap = _json_snapshot("CROSSREF", url, final_url, body, normalized, retrieved)
-    snap["content_type"] = content_type
+    snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    snap = _json_snapshot("CROSSREF", url, final_url, snapshot_body, normalized, retrieved)
+    snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
+    snap["content_type"] = "application/json"
     return normalized, snap
 
 
@@ -139,8 +142,10 @@ def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[s
         }
     except Exception as exc:
         raise ProvenanceError("PubMed response is not a valid article record") from exc
-    snap = _json_snapshot("PUBMED", url, final_url, body, normalized, retrieved)
-    snap["content_type"] = content_type
+    snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    snap = _json_snapshot("PUBMED", url, final_url, snapshot_body, normalized, retrieved)
+    snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
+    snap["content_type"] = "application/json"
     return normalized, snap
 
 
@@ -325,7 +330,8 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
         "http_status": 200,
         "content_type": content_type,
         "payload_sha256": hashlib.sha256(body).hexdigest(),
-        "raw_payload": body.decode("utf-8", errors="strict"),
+        "source_response_sha256": hashlib.sha256(body).hexdigest(),
+        "snapshot_payload": body.decode("utf-8", errors="strict"),
         "normalized_payload": normalized,
     }
     return normalized, snapshot
