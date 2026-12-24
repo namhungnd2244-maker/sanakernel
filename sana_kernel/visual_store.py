@@ -16,7 +16,7 @@ from .visual_models import VisualAsset, VisualValidationError
 class VisualSQLiteStore:
     """Metadata-only VKI registry. Image binaries belong in rights-aware object storage."""
 
-    SCHEMA_VERSION = 3
+    SCHEMA_VERSION = 4
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
@@ -96,7 +96,8 @@ class VisualSQLiteStore:
                     http_status INTEGER NOT NULL,
                     content_type TEXT NOT NULL,
                     payload_sha256 TEXT NOT NULL,
-                    raw_payload TEXT NOT NULL,
+                    snapshot_payload TEXT NOT NULL,
+                    source_response_sha256 TEXT NOT NULL,
                     normalized_payload TEXT NOT NULL,
                     actor_issuer TEXT NOT NULL,
                     actor_subject TEXT NOT NULL,
@@ -127,6 +128,25 @@ class VisualSQLiteStore:
                 ON visual_assets(lower(sha256))
                 WHERE sha256 IS NOT NULL
             """)
+            snapshot_columns = {row["name"] for row in db.execute("PRAGMA table_info(provenance_snapshots)").fetchall()}
+            if "raw_payload" in snapshot_columns and "snapshot_payload" not in snapshot_columns:
+                db.execute("ALTER TABLE provenance_snapshots ADD COLUMN snapshot_payload TEXT NOT NULL DEFAULT '{}'")
+                db.execute("ALTER TABLE provenance_snapshots ADD COLUMN source_response_sha256 TEXT NOT NULL DEFAULT ''")
+                # Existing v3 snapshots may contain publisher abstracts. Retain only the
+                # normalized bibliographic/ranking fields and preserve the original response hash.
+                db.execute("DROP TRIGGER IF EXISTS provenance_snapshots_no_update")
+                legacy_rows = db.execute("SELECT snapshot_id, payload_sha256, normalized_payload FROM provenance_snapshots").fetchall()
+                for legacy in legacy_rows:
+                    normalized_text = json.dumps(json.loads(legacy["normalized_payload"]), ensure_ascii=False, sort_keys=True)
+                    sanitized_hash = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
+                    db.execute("""UPDATE provenance_snapshots
+                        SET snapshot_payload=?, source_response_sha256=?, payload_sha256=?, raw_payload='{}'
+                        WHERE snapshot_id=?""",
+                        (normalized_text, legacy["payload_sha256"], sanitized_hash, legacy["snapshot_id"]))
+                db.execute("""CREATE TRIGGER IF NOT EXISTS provenance_snapshots_no_update
+                    BEFORE UPDATE ON provenance_snapshots BEGIN
+                    SELECT RAISE(ABORT, 'provenance snapshots are immutable');
+                END""")
             if version == 1:
                 additions = {
                     "actor_issuer": "TEXT NOT NULL DEFAULT ''",
@@ -353,8 +373,8 @@ class VisualSQLiteStore:
             if row["status"] != "DRAFT":
                 raise VisualValidationError("provenance can only be updated while the asset is DRAFT")
             for snapshot in snapshots:
-                raw_payload = snapshot["raw_payload"]
-                digest = hashlib.sha256(raw_payload.encode("utf-8")).hexdigest()
+                snapshot_payload = snapshot["snapshot_payload"]
+                digest = hashlib.sha256(snapshot_payload.encode("utf-8")).hexdigest()
                 if digest != snapshot["payload_sha256"]:
                     raise VisualValidationError("provider snapshot SHA-256 does not match its raw payload")
                 snapshot_id = "VKS-" + hashlib.sha256(
@@ -363,12 +383,14 @@ class VisualSQLiteStore:
                 snapshot_ids.append(snapshot_id)
                 db.execute("""INSERT OR IGNORE INTO provenance_snapshots
                     (snapshot_id, asset_id, verification_type, provider, request_url, final_url,
-                     retrieved_at, http_status, content_type, payload_sha256, raw_payload,
-                     normalized_payload, actor_issuer, actor_subject, actor_client_id, actor_role)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                     retrieved_at, http_status, content_type, payload_sha256, snapshot_payload,
+                     source_response_sha256, normalized_payload, actor_issuer, actor_subject,
+                     actor_client_id, actor_role)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (snapshot_id, asset.id, verification_type, snapshot["provider"],
                      snapshot["request_url"], snapshot["final_url"], snapshot["retrieved_at"],
-                     snapshot["http_status"], snapshot["content_type"], digest, raw_payload,
+                     snapshot["http_status"], snapshot["content_type"], digest, snapshot_payload,
+                     snapshot.get("source_response_sha256", digest),
                      json.dumps(snapshot["normalized_payload"], ensure_ascii=False, sort_keys=True),
                      actor.issuer, actor.subject, actor.client_id, actor_role))
             if verification_type == "ARTICLE_SOURCE":
@@ -406,7 +428,7 @@ class VisualSQLiteStore:
         for row in rows:
             item = dict(row)
             item["normalized_payload"] = json.loads(item["normalized_payload"])
-            item.pop("raw_payload", None)
+            item.pop("snapshot_payload", None)
             result.append(item)
         return result
 
@@ -418,7 +440,7 @@ class VisualSQLiteStore:
             item = dict(row)
             item["normalized_payload"] = json.loads(item["normalized_payload"])
             if not include_raw:
-                item.pop("raw_payload", None)
+                item.pop("snapshot_payload", None)
             result.append(item)
         return result
 
