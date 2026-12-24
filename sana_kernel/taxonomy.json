@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "domains": [
+    {"id":"D01","name":"Pediatric foundations","subdomains":["development","anatomy","physiology","growth","normal variants"]},
+    {"id":"D02","name":"Clinical imaging pathways","subdomains":["indications","appropriateness","differential diagnosis","modality choice"]},
+    {"id":"D03","name":"Imaging physics","subdomains":["x-ray","CT","MRI","ultrasound","nuclear physics","reconstruction"]},
+    {"id":"D04","name":"Modality practice","subdomains":["radiography","fluoroscopy","CT","MRI","ultrasound","PET/SPECT","intervention"]},
+    {"id":"D05","name":"Radiation protection","subdomains":["justification","optimization","diagnostic reference levels","dose metrics"]},
+    {"id":"D06","name":"Contrast and procedural safety","subdomains":["contrast","reactions","extravasation","sedation","anesthesia","MRI safety"]},
+    {"id":"D07","name":"Diagnostic science","subdomains":["perception","cognition","reporting","uncertainty","discrepancy","communication"]},
+    {"id":"D08","name":"Quality and safety","subdomains":["quality management","human factors","risk analysis","incident learning"]},
+    {"id":"D09","name":"Operations science","subdomains":["queueing","scheduling","capacity","workforce","turnaround time"]},
+    {"id":"D10","name":"Imaging informatics","subdomains":["DICOM","PACS","RIS","VNA","IHE","HL7/FHIR","terminology","identity"]},
+    {"id":"D11","name":"Data and research science","subdomains":["epidemiology","biostatistics","bias","causal inference","reproducibility"]},
+    {"id":"D12","name":"AI and computational imaging","subdomains":["machine learning","deep learning","foundation models","validation","drift"]},
+    {"id":"D13","name":"Privacy, ethics and child rights","subdomains":["guardian rights","adolescent rights","consent","secondary use","privacy"]},
+    {"id":"D14","name":"Cybersecurity and resilience","subdomains":["threat modeling","medical device security","incident response","continuity"]},
+    {"id":"D15","name":"Regulation and standards","subdomains":["medical devices","software as medical device","quality systems","regulatory compliance"]},
+    {"id":"D16","name":"Education and competency","subdomains":["competency","simulation","credentialing","continuing professional development"]},
+    {"id":"D17","name":"Health economics and strategy","subdomains":["cost effectiveness","procurement","value","equity"]},
+    {"id":"D18","name":"Research translation","subdomains":["implementation science","clinical trials","quality improvement","dissemination"]}
+  ],
+  "age_groups": ["neonate","infant","toddler","preschool","school_age","adolescent"],
+  "record_types": ["CONCEPT","EVIDENCE","GUIDELINE","STANDARD","SAFETY_ALERT","LOCAL_ASSESSMENT","PROTOCOL_REFERENCE","RESEARCH_QUESTION","LEARNING_MODULE","CHANGE_RECORD","AUTONOMY_USE_CASE","HUMAN_TASK_ALLOCATION","SAFETY_CASE","ROBOTICS_EVIDENCE","WORKFLOW_FAILURE","DOWNTIME_PLAYBOOK","PATIENT_JOURNEY_METRIC"]
+}
