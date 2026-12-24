@@ -119,17 +119,20 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
 
 def _windows_acl_report(path: Path) -> Dict[str, Any]:
     """Read and assess the Windows file DACL without changing permissions."""
-    command = "$p = $args[0]; (Get-Acl -LiteralPath $p).Sddl"
+    command = "(Get-Acl -LiteralPath $env:SANA_ACL_TARGET).Sddl"
+    environment = os.environ.copy()
+    environment["SANA_ACL_TARGET"] = str(path)
     try:
         result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command, str(path)],
-            capture_output=True, text=True, timeout=8, check=False,
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+            capture_output=True, text=True, timeout=8, check=False, env=environment,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.TimeoutExpired):
         return {"status": "NOT_VERIFIED", "reason": "PowerShell ACL inspection was unavailable"}
     if result.returncode != 0 or not result.stdout.strip():
-        return {"status": "NOT_VERIFIED", "reason": "PowerShell could not read the file DACL"}
+        detail = (result.stderr or result.stdout or "no PowerShell diagnostic").strip().splitlines()
+        return {"status": "NOT_VERIFIED", "reason": "PowerShell could not read the file DACL: " + detail[-1][:240]}
     return _assess_windows_sddl(result.stdout.strip())
 
 
