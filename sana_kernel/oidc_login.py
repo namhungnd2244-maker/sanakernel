@@ -101,7 +101,7 @@ def login_with_pkce(
         "client_id": settings.client_id,
         "response_type": "code",
         "redirect_uri": redirect_uri,
-        "scope": "openid profile",
+        "scope": "openid",
         "state": state,
         "nonce": nonce,
         "code_challenge": challenge,
