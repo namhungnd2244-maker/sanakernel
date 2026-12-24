@@ -9,6 +9,8 @@ import sqlite3
 import tempfile
 import shutil
 import stat
+import re
+import subprocess
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import quote
@@ -90,12 +92,55 @@ def _readonly(path: Path):
     return sqlite3.connect(uri, uri=True, timeout=10)
 
 
+def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
+    """Fail closed unless a file DACL grants access only to its owner and OS administrators."""
+    if not isinstance(sddl, str) or not sddl or "D:NO_ACCESS_CONTROL" in sddl:
+        return {"status": "NOT_VERIFIED", "reason": "missing or null Windows DACL"}
+    owner_match = re.match(r"^O:([^G]+)G:", sddl)
+    if not owner_match:
+        return {"status": "NOT_VERIFIED", "reason": "Windows ACL owner SID is unavailable"}
+    owner_sid = owner_match.group(1)
+    trusted_sids = {owner_sid, "S-1-5-18", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", "SY", "BA", "TI"}
+    allow_types = {"A", "OA", "XA", "ZA"}
+    allowed_principals = set()
+    for ace in re.findall(r"\\(([^()]*)\\)", sddl):
+        fields = ace.split(";")
+        if len(fields) < 6:
+            return {"status": "NOT_VERIFIED", "reason": "malformed Windows ACL entry"}
+        ace_type, sid = fields[0], fields[5]
+        if ace_type in allow_types:
+            allowed_principals.add(sid)
+            if sid not in trusted_sids:
+                return {"status": "NOT_VERIFIED", "reason": "DACL grants access to an untrusted principal"}
+    if owner_sid not in allowed_principals:
+        return {"status": "NOT_VERIFIED", "reason": "DACL does not explicitly grant the file owner access"}
+    return {"status": "VERIFIED", "reason": "DACL grants access only to owner, SYSTEM, Administrators or TrustedInstaller"}
+
+
+def _windows_acl_report(path: Path) -> Dict[str, Any]:
+    """Read and assess the Windows file DACL without changing permissions."""
+    command = "$p = $args[0]; (Get-Acl -LiteralPath $p).Sddl"
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command, str(path)],
+            capture_output=True, text=True, timeout=8, check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"status": "NOT_VERIFIED", "reason": "PowerShell ACL inspection was unavailable"}
+    if result.returncode != 0 or not result.stdout.strip():
+        return {"status": "NOT_VERIFIED", "reason": "PowerShell could not read the file DACL"}
+    return _assess_windows_sddl(result.stdout.strip())
+
+
 def _database_report(path: Path) -> Dict[str, Any]:
     db = _readonly(path)
     try:
         integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
         file_mode = stat.S_IMODE(path.stat().st_mode)
         permissions_restricted = None if os.name == "nt" else (file_mode & 0o077) == 0
+        windows_acl = _windows_acl_report(path) if os.name == "nt" else {"status": "NOT_APPLICABLE", "reason": "POSIX mode bits are authoritative"}
+        permissions_verified = windows_acl["status"] == "VERIFIED" if os.name == "nt" else permissions_restricted is True
         foreign_key_violations = db.execute("PRAGMA foreign_key_check").fetchall()
         tables = {row[0] for row in db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
@@ -127,7 +172,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
             "integrity": integrity,
             "file_mode_octal": oct(file_mode),
             "permissions_restricted": permissions_restricted,
-            "windows_acl": "NOT_VERIFIED" if os.name == "nt" else "NOT_APPLICABLE",
+            "windows_acl": windows_acl["status"],\n            "windows_acl_reason": windows_acl["reason"],
             "foreign_key_violations": len(foreign_key_violations),
             "missing_tables": missing_tables,
             "missing_immutable_triggers": missing_triggers,
@@ -138,7 +183,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
                 integrity == "ok" and not foreign_key_violations
                 and not missing_tables and not missing_triggers
                 and rights_schema == 1
-                and (permissions_restricted is not False)
+                and permissions_verified
             ),
         }
     finally:
