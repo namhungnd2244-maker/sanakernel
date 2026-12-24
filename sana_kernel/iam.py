@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+import os
+from typing import Any, Dict, FrozenSet, Optional, Sequence, Tuple
+from urllib.request import Request, urlopen
+
+import jwt
+from jwt import PyJWKClient
+
+
+class IAMAuthenticationError(ValueError):
+    """Raised when an OIDC identity token cannot be trusted."""
+
+
+@dataclass(frozen=True)
+class IAMSettings:
+    issuer: str
+    audience: str
+    client_id: str
+    roles_claim: str = "resource_access.sana-vki.roles"
+    discovery_url: Optional[str] = None
+    jwks_url: Optional[str] = None
+    algorithms: Tuple[str, ...] = ("RS256",)
+    leeway_seconds: int = 30
+    timeout_seconds: int = 5
+
+    @classmethod
+    def from_env(cls) -> "IAMSettings":
+        issuer = os.environ.get("SANA_IAM_ISSUER", "").strip().rstrip("/")
+        audience = os.environ.get("SANA_IAM_AUDIENCE", "").strip()
+        client_id = os.environ.get("SANA_IAM_CLIENT_ID", "").strip()
+        if not issuer or not audience or not client_id:
+            raise IAMAuthenticationError(
+                "SANA_IAM_ISSUER, SANA_IAM_AUDIENCE and SANA_IAM_CLIENT_ID are required"
+            )
+        roles_claim = os.environ.get("SANA_IAM_ROLES_CLAIM", "resource_access.sana-vki.roles").strip()
+        algorithms = tuple(x.strip() for x in os.environ.get("SANA_IAM_ALGORITHMS", "RS256").split(",") if x.strip())
+        if not algorithms or any(x.lower() == "none" for x in algorithms):
+            raise IAMAuthenticationError("IAM algorithms must be an explicit non-none allowlist")
+        return cls(
+            issuer=issuer,
+            audience=audience,
+            client_id=client_id,
+            roles_claim=roles_claim,
+            discovery_url=os.environ.get("SANA_IAM_DISCOVERY_URL") or None,
+            jwks_url=os.environ.get("SANA_IAM_JWKS_URL") or None,
+            algorithms=algorithms,
+        )
+
+
+@dataclass(frozen=True)
+class AuthenticatedPrincipal:
+    """Identity derived only from a successfully verified OIDC access token."""
+
+    issuer: str
+    subject: str
+    audience: Tuple[str, ...]
+    client_id: str
+    roles: FrozenSet[str]
+    token_id: Optional[str]
+    issued_at: int
+    expires_at: int
+    auth_time: Optional[int]
+    acr: Optional[str]
+    amr: Tuple[str, ...]
+
+
+class OIDCAuthenticator:
+    """OIDC JWT verifier using issuer discovery and cached JWKS; fail-closed."""
+
+    def __init__(self, settings: IAMSettings, *, jwks_client: Any = None,
+                 discovery: Optional[Dict[str, Any]] = None):
+        self.settings = settings
+        self._jwks_client = jwks_client
+        self._discovery = discovery
+
+    def _load_discovery(self) -> Dict[str, Any]:
+        if self._discovery is not None:
+            return self._discovery
+        url = self.settings.discovery_url or self.settings.issuer + "/.well-known/openid-configuration"
+        request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
+        try:
+            with urlopen(request, timeout=self.settings.timeout_seconds) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
+        if not isinstance(payload, dict) or payload.get("issuer") != self.settings.issuer:
+            raise IAMAuthenticationError("OIDC discovery issuer mismatch")
+        if not isinstance(payload.get("jwks_uri"), str) or not payload["jwks_uri"].startswith("https://"):
+            raise IAMAuthenticationError("OIDC discovery did not provide an HTTPS JWKS URI")
+        self._discovery = payload
+        return payload
+
+    def _get_jwks_client(self) -> Any:
+        if self._jwks_client is not None:
+            return self._jwks_client
+        jwks_url = self.settings.jwks_url or self._load_discovery()["jwks_uri"]
+        if not jwks_url.startswith("https://"):
+            raise IAMAuthenticationError("JWKS URL must use HTTPS")
+        self._jwks_client = PyJWKClient(jwks_url, timeout=self.settings.timeout_seconds)
+        return self._jwks_client
+
+    @staticmethod
+    def _claim(payload: Dict[str, Any], path: str) -> Any:
+        value: Any = payload
+        for key in path.split("."):
+            if not isinstance(value, dict):
+                return None
+            value = value.get(key)
+        return value
+
+    def verify_access_token(self, token: str) -> AuthenticatedPrincipal:
+        if not isinstance(token, str) or not token.strip() or len(token) > 16384:
+            raise IAMAuthenticationError("a bounded bearer access token is required")
+        try:
+            header = jwt.get_unverified_header(token)
+            algorithm = header.get("alg")
+            if algorithm not in self.settings.algorithms or algorithm == "none":
+                raise IAMAuthenticationError("token signing algorithm is not allowed")
+            signing_key = self._get_jwks_client().get_signing_key_from_jwt(token).key
+            claims = jwt.decode(
+                token,
+                signing_key,
+                algorithms=list(self.settings.algorithms),
+                audience=self.settings.audience,
+                issuer=self.settings.issuer,
+                leeway=self.settings.leeway_seconds,
+                options={
+                    "require": ["iss", "sub", "aud", "exp", "iat"],
+                    "verify_signature": True,
+                    "verify_exp": True,
+                    "verify_iat": True,
+                    "verify_nbf": True,
+                    "verify_aud": True,
+                    "verify_iss": True,
+                },
+            )
+        except IAMAuthenticationError:
+            raise
+        except Exception as exc:
+            raise IAMAuthenticationError("OIDC access token validation failed") from exc
+
+        subject = claims.get("sub")
+        issuer = claims.get("iss")
+        if not isinstance(subject, str) or not subject.strip() or issuer != self.settings.issuer:
+            raise IAMAuthenticationError("token subject or issuer is invalid")
+
+        audience = claims.get("aud")
+        audiences = (audience,) if isinstance(audience, str) else tuple(audience or ())
+        authorized_party = claims.get("azp")
+        if len(audiences) > 1 and authorized_party != self.settings.client_id:
+            raise IAMAuthenticationError("multi-audience token has an invalid authorized party")
+        if authorized_party is not None and authorized_party != self.settings.client_id:
+            raise IAMAuthenticationError("token was issued to a different OIDC client")
+
+        roles = self._claim(claims, self.settings.roles_claim)
+        if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
+            raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
+        allowed_roles = {
+            "article_source_verifier", "journal_verifier", "scientific_reviewer",
+            "rights_officer", "knowledge_approver", "steward",
+        }
+        if set(roles) - allowed_roles:
+            raise IAMAuthenticationError("IAM token contains an unknown SANA VKI role")
+
+        issued_at = claims.get("iat")
+        expires_at = claims.get("exp")
+        if not isinstance(issued_at, int) or not isinstance(expires_at, int):
+            raise IAMAuthenticationError("token timestamps are invalid")
+        auth_time = claims.get("auth_time")
+        if auth_time is not None and not isinstance(auth_time, int):
+            raise IAMAuthenticationError("auth_time is invalid")
+        amr = claims.get("amr", [])
+        if not isinstance(amr, list) or any(not isinstance(item, str) for item in amr):
+            raise IAMAuthenticationError("amr claim is invalid")
+
+        return AuthenticatedPrincipal(
+            issuer=issuer,
+            subject=subject,
+            audience=audiences,
+            client_id=authorized_party or self.settings.client_id,
+            roles=frozenset(roles),
+            token_id=claims.get("jti") if isinstance(claims.get("jti"), str) else None,
+            issued_at=issued_at,
+            expires_at=expires_at,
+            auth_time=auth_time,
+            acr=claims.get("acr") if isinstance(claims.get("acr"), str) else None,
+            amr=tuple(amr),
+        )

@@ -1,46 +1,56 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from types import MappingProxyType
 from typing import Any, Dict, List, Optional
 
+from .iam import AuthenticatedPrincipal, OIDCAuthenticator
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
 
 
 class VisualKnowledgeEngine:
-    """Traceable visual-asset catalog; not a diagnostic or journal-ranking authority."""
+    """VKI engine. All governed writes require a verified OIDC access token."""
 
-    def __init__(self, store: VisualSQLiteStore, role_map: Optional[Dict[str, List[str]]] = None):
+    def __init__(self, store: VisualSQLiteStore, authenticator: OIDCAuthenticator):
+        if authenticator is None or not callable(getattr(authenticator, "verify_access_token", None)):
+            raise VisualValidationError("a trusted OIDC authenticator is required; local role maps are disabled")
         self.store = store
-        self.role_map = MappingProxyType({
-            actor: frozenset(roles) for actor, roles in (role_map or {}).items()
-        })
+        self.authenticator = authenticator
 
     def validate(self, raw: Dict[str, Any]) -> VisualAsset:
         return VisualAsset.from_dict(raw)
 
-    def ingest(self, raw: Dict[str, Any]) -> VisualAsset:
+    def _authenticate(self, access_token: str) -> AuthenticatedPrincipal:
+        try:
+            principal = self.authenticator.verify_access_token(access_token)
+        except Exception as exc:
+            raise VisualValidationError("IAM authentication failed; operation denied") from exc
+        required = ("issuer", "subject", "client_id", "roles", "issued_at", "expires_at")
+        if any(not hasattr(principal, field) for field in required):
+            raise VisualValidationError("IAM authenticator returned an invalid principal")
+        if not principal.issuer or not principal.subject or not principal.client_id:
+            raise VisualValidationError("IAM principal identity is incomplete")
+        return principal
+
+    def ingest(self, raw: Dict[str, Any], *, access_token: str) -> VisualAsset:
+        principal = self._authenticate(access_token)
         asset = self.validate(raw)
         if asset.status != "DRAFT":
             raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
         if asset.article_source_verification == "verified":
-            assigned = self.role_map.get(asset.article_source_verifier, [])
-            if "article_source_verifier" not in assigned:
-                raise VisualValidationError("article source verifier is not authorized by the trusted role map")
-        # SQLite enforces uniqueness atomically; no racy preflight hash lookup.
-        self.store.put(asset)
+            if "article_source_verifier" not in principal.roles:
+                raise VisualValidationError("verified article source ingestion requires IAM role article_source_verifier")
+            if asset.article_source_verifier != principal.subject:
+                raise VisualValidationError("article source verifier must match the authenticated IAM subject")
+        # Ingest actor is recorded separately from the source verifier assertion.
+        self.store.put(asset, actor=principal, actor_role="metadata_ingestor", reason="Authenticated metadata ingestion")
         return asset
 
-    def transition(self, asset_id: str, target_status: str, *, actor_id: str,
-                   actor_role: str, reason: str) -> VisualAsset:
-        if (not isinstance(actor_id, str) or not actor_id.strip()
-                or not isinstance(actor_role, str) or not actor_role.strip()
-                or not isinstance(reason, str) or not reason.strip()):
-            raise VisualValidationError("actor_id, actor_role and reason must be non-empty strings for every lifecycle transition")
-        assigned_roles = self.role_map.get(actor_id, [])
-        if actor_role not in assigned_roles:
-            raise VisualValidationError("actor is not authorized for the asserted role; configure a trusted role map")
+    def transition(self, asset_id: str, target_status: str, *, access_token: str,
+                   reason: str) -> VisualAsset:
+        if not isinstance(reason, str) or not reason.strip():
+            raise VisualValidationError("reason must be a non-empty string for every lifecycle transition")
+        principal = self._authenticate(access_token)
         allowed = {
             "DRAFT": ("SOURCE_VERIFIED", "journal_verifier"),
             "SOURCE_VERIFIED": ("SCIENTIFICALLY_REVIEWED", "scientific_reviewer"),
@@ -56,29 +66,34 @@ class VisualKnowledgeEngine:
             if expected is None or target_status != expected[0]:
                 raise VisualValidationError(f"invalid lifecycle transition: {old_status} -> {target_status}")
             required_role = expected[1]
-        if actor_role != required_role:
-            raise VisualValidationError(f"{target_status} requires role {required_role}")
+        if required_role not in principal.roles:
+            raise VisualValidationError(f"{target_status} requires IAM role {required_role}")
         prior_events = self.store.audit_history(asset_id)
-        if target_status != "RETIRED" and any(event["actor_id"] == actor_id for event in prior_events):
-            raise VisualValidationError("each governance gate requires an independent actor")
+        if target_status != "RETIRED" and any(
+            event.get("actor_issuer") == principal.issuer and event["actor_id"] == principal.subject
+            for event in prior_events
+        ):
+            raise VisualValidationError("each governance gate requires an independent authenticated actor")
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         if target_status == "SOURCE_VERIFIED":
-            asset.journal_verifier = actor_id
+            asset.journal_verifier = principal.subject
             asset.journal_verified_at = now
         elif target_status == "SCIENTIFICALLY_REVIEWED":
             asset.scientific_review_status = "reviewed"
-            asset.scientific_reviewer = actor_id
+            asset.scientific_reviewer = principal.subject
             asset.scientific_reviewed_at = now
             asset.scientific_review_note = reason
         elif target_status == "RIGHTS_CLEARED":
-            asset.rights_reviewer = actor_id
+            asset.rights_reviewer = principal.subject
             asset.rights_reviewed_at = now
         elif target_status == "APPROVED_REFERENCE":
-            asset.approver = actor_id
+            asset.approver = principal.subject
             asset.approved_at = now
         asset.status = target_status
         asset.updated_at = now
-        self.store.transition(asset, old_status, actor_id, actor_role, reason, asset.updated_at)
+        self.store.transition(
+            asset, old_status, principal, required_role, reason, asset.updated_at
+        )
         return asset
 
     def audit_history(self, asset_id: str):

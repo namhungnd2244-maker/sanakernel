@@ -7,7 +7,7 @@ name = "sana-kernel"
 version = "1.0.0"
 description = "Evidence-traceable pediatric radiology knowledge registry and retrieval core"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = ["PyJWT[crypto]>=2.8,<3"]
 
 [project.scripts]
 sana-kernel = "sana_kernel.cli:main"
