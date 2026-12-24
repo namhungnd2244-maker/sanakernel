@@ -373,12 +373,24 @@ class VisualEngineTests(unittest.TestCase):
         token = self.auth.issue(actor_id, [actor_role])
         return self.engine.transition(asset_id, target_status, access_token=token, reason=reason)
 
+    def search(self, query="", **kwargs):
+        kwargs["access_token"] = self.auth.issue("reader", ["vki_reader"])
+        return self.engine.search(query, **kwargs)
+
+    def get(self, asset_id):
+        token = self.auth.issue("reader", ["vki_reader"])
+        return self.engine.get(asset_id, access_token=token)
+
+    def audit_history(self, asset_id):
+        token = self.auth.issue("auditor", ["vki_auditor"])
+        return self.engine.audit_history(asset_id, access_token=token)
+
     def tearDown(self):
         self.tmp.cleanup()
 
     def test_ingest_search_and_stats(self):
         self.ingest(sample_asset())
-        found = self.engine.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
+        found = self.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
         self.assertEqual(len(found), 1)
         stats = self.store.stats()
         self.assertEqual(stats["total"], 1)
@@ -386,8 +398,8 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(stats["rights_cleared"], 0)
         self.assertEqual(stats["article_sources_verified"], 1)
         self.assertEqual(len(stats["by_domain"]), 18)
-        self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
-        self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
+        self.assertEqual(len(self.search(anatomy_region="Brain", approved_only=False)), 1)
+        self.assertEqual(len(self.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
 
     def test_ingestion_rejects_unassigned_article_source_verifier(self):
         engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
@@ -397,12 +409,12 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_search_hides_unapproved_assets_by_default(self):
         self.ingest(sample_asset())
-        self.assertEqual(self.engine.search("pediatric anatomy"), [])
-        self.assertEqual(len(self.engine.search("pediatric anatomy", approved_only=False)), 1)
+        self.assertEqual(self.search("pediatric anatomy"), [])
+        self.assertEqual(len(self.search("pediatric anatomy", approved_only=False)), 1)
 
     def test_search_treats_injected_sql_as_plain_text(self):
         self.ingest(sample_asset())
-        self.assertEqual(self.engine.search("\\'; DROP TABLE visual_assets; --", approved_only=False), [])
+        self.assertEqual(self.search("\\'; DROP TABLE visual_assets; --", approved_only=False), [])
         self.assertEqual(self.store.stats()["total"], 1)
 
     def test_duplicate_sha256_rejected(self):
@@ -414,7 +426,7 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_rights_filter_requires_governed_rights_clearance_not_license_metadata_alone(self):
         self.ingest(sample_asset(rights_status="open_license", status="DRAFT"))
-        self.assertEqual(self.engine.search(rights_cleared=True), [])
+        self.assertEqual(self.search(rights_cleared=True), [])
         self.assertEqual(self.store.stats()["rights_cleared"], 0)
         self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
@@ -422,12 +434,12 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
         self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="License verified")
-        self.assertEqual(len(self.engine.search(rights_cleared=True, approved_only=False)), 1)
+        self.assertEqual(len(self.search(rights_cleared=True, approved_only=False)), 1)
         self.assertEqual(self.store.stats()["rights_cleared"], 1)
         self.assertEqual(self.store.stats()["rights_by_action"],
                          {"store": 0, "display": 1, "annotate": 1, "distribute": 0})
-        self.assertEqual(len(self.engine.search(permitted_use="display", approved_only=False)), 1)
-        self.assertEqual(self.engine.search(permitted_use="distribute", approved_only=False), [])
+        self.assertEqual(len(self.search(permitted_use="display", approved_only=False)), 1)
+        self.assertEqual(self.search(permitted_use="distribute", approved_only=False), [])
 
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
@@ -478,7 +490,7 @@ class VisualEngineTests(unittest.TestCase):
             """, rows)
         import time
         started = time.perf_counter()
-        results = self.engine.search("pediatric anatomy", limit=50, approved_only=False)
+        results = self.search("pediatric anatomy", limit=50, approved_only=False)
         elapsed = time.perf_counter() - started
         print(f"10k metadata search elapsed={elapsed:.3f}s")
         self.assertLess(elapsed, 30.0, "10k-record metadata search exceeded 30 seconds")
@@ -498,7 +510,7 @@ class VisualEngineTests(unittest.TestCase):
                                    actor_id="Test reviewer", actor_role="knowledge_approver", reason="Approve")
         self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
-        history = self.engine.audit_history("SANA-VIS-D01-000001")
+        history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
                          ["DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
         self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
@@ -524,9 +536,21 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "IAM is not configured"):
             engine.ingest(sample_asset(), access_token="untrusted")
 
+    def test_reads_require_iam_reader_role(self):
+        self.ingest(sample_asset())
+        token = self.auth.issue("unprivileged", ["metadata_ingestor"])
+        with self.assertRaisesRegex(VisualValidationError, "authorization denied"):
+            self.engine.search("pediatric", access_token=token)
+
+    def test_audit_requires_auditor_role(self):
+        self.ingest(sample_asset())
+        token = self.auth.issue("reader", ["vki_reader"])
+        with self.assertRaisesRegex(VisualValidationError, "authorization denied"):
+            self.engine.audit_history("SANA-VIS-D01-000001", access_token=token)
+
     def test_audit_captures_authenticated_identity_without_bearer_token(self):
         self.ingest(sample_asset())
-        event = self.engine.audit_history("SANA-VIS-D01-000001")[0]
+        event = self.audit_history("SANA-VIS-D01-000001")[0]
         self.assertEqual(event["actor_id"], "article-source-1")
         self.assertEqual(event["actor_issuer"], "https://iam.example.test/realms/sana")
         self.assertEqual(event["actor_client_id"], "sana-vki")
@@ -582,7 +606,7 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaises(VisualValidationError):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
-        history = self.engine.audit_history("SANA-VIS-D01-000001")
+        history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual(len(history), 1)
         self.assertEqual(history[0]["to_status"], "DRAFT")
 
@@ -646,7 +670,7 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):
-            self.engine.get("SANA-VIS-D01-999999")
+            self.get("SANA-VIS-D01-999999")
 
 
 if __name__ == "__main__":
