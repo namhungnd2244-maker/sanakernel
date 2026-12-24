@@ -34,8 +34,10 @@ class VisualKnowledgeEngine:
 
     def transition(self, asset_id: str, target_status: str, *, actor_id: str,
                    actor_role: str, reason: str) -> VisualAsset:
-        if not actor_id or not actor_id.strip() or not reason or not reason.strip():
-            raise VisualValidationError("actor_id and reason are required for every lifecycle transition")
+        if (not isinstance(actor_id, str) or not actor_id.strip()
+                or not isinstance(actor_role, str) or not actor_role.strip()
+                or not isinstance(reason, str) or not reason.strip()):
+            raise VisualValidationError("actor_id, actor_role and reason must be non-empty strings for every lifecycle transition")
         assigned_roles = self.role_map.get(actor_id, [])
         if actor_role not in assigned_roles:
             raise VisualValidationError("actor is not authorized for the asserted role; configure a trusted role map")

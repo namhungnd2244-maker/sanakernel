@@ -186,6 +186,12 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "original_caption"):
             VisualAsset.from_dict(sample_asset(original_caption=""))
 
+    def test_optional_metadata_fields_reject_non_string_types(self):
+        for field_name in ("article_source_verifier", "license_name", "rights_restrictions", "figure_source_url"):
+            with self.subTest(field=field_name):
+                with self.assertRaisesRegex(VisualValidationError, f"{field_name} must be a string"):
+                    VisualAsset.from_dict(sample_asset(**{field_name: 123}))
+
     def test_reject_patient_level_fields(self):
         raw = sample_asset()
         raw["patient_id"] = "123"

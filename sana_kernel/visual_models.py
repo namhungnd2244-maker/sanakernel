@@ -31,6 +31,18 @@ QUARTILE_SYSTEMS = {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"}
 RIGHTS_STATES = {"unknown", "open_license", "permission_granted", "permission_pending", "restricted"}
 RIGHTS_ACTIONS = {"store", "display", "annotate", "distribute"}
 ASSET_STATUSES = {"DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"}
+OPTIONAL_STRING_FIELDS = {
+    "journal_issn", "article_doi", "article_pmid", "panel_label",
+    "article_source_verifier", "article_source_verified_at", "article_source_evidence_url",
+    "article_source_record_title", "article_source_record_journal", "article_source_record_doi",
+    "article_source_record_pmid", "article_source_record_url", "figure_source_url",
+    "figure_caption_evidence_url", "figure_caption_verified_by", "figure_caption_verified_at",
+    "journal_verifier", "journal_verified_at", "quartile_system", "quartile", "subject_category",
+    "quartile_evidence_url", "scientific_reviewer", "scientific_reviewed_at", "scientific_review_note",
+    "rights_reviewer", "rights_reviewed_at", "rights_evidence_url", "rights_scope", "rights_restrictions",
+    "approver", "approved_at", "license_name", "license_url", "permission_reference",
+    "asset_uri", "sha256", "curator", "created_at", "updated_at",
+}
 FORBIDDEN_KEYS = {
     "patientname", "patientid", "mrn", "medicalrecordnumber", "accessionnumber",
     "dateofbirth", "dob", "dicom", "dicompath", "dicomstudyuid", "dicomseriesuid",
@@ -185,6 +197,10 @@ class VisualAsset:
                 raise VisualValidationError(f"{name} must be a string")
         if not isinstance(self.publication_year, int) or isinstance(self.publication_year, bool):
             raise VisualValidationError("publication_year must be an integer")
+        for field_name in OPTIONAL_STRING_FIELDS:
+            value = getattr(self, field_name)
+            if value is not None and not isinstance(value, str):
+                raise VisualValidationError(f"{field_name} must be a string when provided")
         if not isinstance(self.age_groups, list):
             raise VisualValidationError("age_groups must be an array")
         if not re.fullmatch(r"SANA-VIS-D\d{2}-\d{6}", self.id):
@@ -314,7 +330,8 @@ class VisualAsset:
         if self.scientific_review_status == "reviewed":
             if self.scientific_reviewer in {self.article_source_verifier, self.journal_verifier}:
                 raise VisualValidationError("scientific review must be independent from article-source and journal-ranking verification")
-            if not (self.scientific_reviewer and self.scientific_reviewed_at and self.scientific_review_note and self.scientific_review_note.strip()):
+            if not (self.scientific_reviewer and self.scientific_reviewed_at
+                    and isinstance(self.scientific_review_note, str) and self.scientific_review_note.strip()):
                 raise VisualValidationError("scientific review requires named reviewer, timestamp and review rationale")
             try:
                 reviewed_at = datetime.fromisoformat(self.scientific_reviewed_at.replace("Z", "+00:00"))
@@ -346,7 +363,7 @@ class VisualAsset:
                 raise VisualValidationError("rights review must be independent from source and scientific verification")
             if not self.permitted_uses:
                 raise VisualValidationError("RIGHTS_CLEARED requires at least one explicitly permitted action")
-            if not self.rights_restrictions or not self.rights_restrictions.strip():
+            if not isinstance(self.rights_restrictions, str) or not self.rights_restrictions.strip():
                 raise VisualValidationError("RIGHTS_CLEARED requires explicit rights restrictions or an explicit no-additional-restrictions statement")
             if self.rights_scope != "figure":
                 raise VisualValidationError("RIGHTS_CLEARED requires rights evidence scoped to the specific figure")
