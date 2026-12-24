@@ -162,6 +162,52 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(report["assessment"], "FAIL")
         self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
 
+    def test_backup_fails_closed_when_private_workspace_acl_is_broad(self):
+        backup = self.root / "broad-workspace.sqlite3"
+        original = __import__("sana_kernel.security_assurance", fromlist=["_file_permissions_verified"])._file_permissions_verified
+
+        def reject_workspace(path):
+            if path.name.startswith("sana-vki-backup-"):
+                return False
+            return original(path)
+
+        with patch("sana_kernel.security_assurance._file_permissions_verified", side_effect=reject_workspace):
+            with self.assertRaisesRegex(SecurityAssuranceError, "private backup workspace permissions"):
+                create_verified_backup(self.store, backup, key=self.key)
+        self.assertFalse(backup.exists())
+
+    def test_restore_fails_closed_when_private_workspace_acl_is_broad(self):
+        backup = self.root / "restore-broad-workspace.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        target = self.root / "restore-broad-workspace-target.sqlite3"
+        original = __import__("sana_kernel.security_assurance", fromlist=["_file_permissions_verified"])._file_permissions_verified
+
+        def reject_workspace(path):
+            if path.name.startswith("sana-vki-restore-"):
+                return False
+            return original(path)
+
+        with patch("sana_kernel.security_assurance._file_permissions_verified", side_effect=reject_workspace):
+            with self.assertRaisesRegex(SecurityAssuranceError, "private restore workspace permissions"):
+                restore_verified_backup(backup, target, key=self.key)
+        self.assertFalse(target.exists())
+
+    def test_restore_fails_closed_when_plaintext_file_acl_is_broad(self):
+        backup = self.root / "restore-broad-plaintext.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        target = self.root / "restore-broad-plaintext-target.sqlite3"
+        original = __import__("sana_kernel.security_assurance", fromlist=["_file_permissions_verified"])._file_permissions_verified
+
+        def reject_plaintext(path):
+            if path.name == "verified.sqlite":
+                return False
+            return original(path)
+
+        with patch("sana_kernel.security_assurance._file_permissions_verified", side_effect=reject_plaintext):
+            with self.assertRaisesRegex(SecurityAssuranceError, "decrypted restore workspace file permissions"):
+                restore_verified_backup(backup, target, key=self.key)
+        self.assertFalse(target.exists())
+
     def test_published_backup_and_manifest_permissions_are_restricted(self):
         backup = self.root / "private-artifact.sqlite3"
         create_verified_backup(self.store, backup, key=self.key)
