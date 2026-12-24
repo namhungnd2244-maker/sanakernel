@@ -197,6 +197,7 @@ class _VisibleTextParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.urls = []
+        self.ids = []
         self.figures = []
         self._figure = None
 
@@ -208,6 +209,11 @@ class _VisibleTextParser(HTMLParser):
                 self.urls.append(value.strip())
                 if self._figure is not None:
                     self._figure["urls"].append(value.strip())
+        element_id = attrs.get("id")
+        if element_id:
+            self.ids.append(element_id.strip())
+            if self._figure is not None:
+                self._figure["ids"].append(element_id.strip())
         srcset = attrs.get("srcset", "")
         for candidate in srcset.split(","):
             value = candidate.strip().split(" ")[0] if candidate.strip() else ""
@@ -216,7 +222,7 @@ class _VisibleTextParser(HTMLParser):
                 if self._figure is not None:
                     self._figure["urls"].append(value)
         if tag.lower() == "figure":
-            self._figure = {"parts": [], "urls": []}
+            self._figure = {"parts": [], "urls": [], "ids": [element_id.strip()] if element_id else []}
 
     def handle_endtag(self, tag):
         if tag.lower() == "figure" and self._figure is not None:
@@ -259,11 +265,14 @@ def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
     caption = _norm(asset.original_caption)
     target_url = urllib.parse.urljoin(final_url, asset.figure_source_url)
     page_urls = {urllib.parse.urljoin(final_url, value) for value in parser.urls}
-    if target_url not in page_urls:
-        raise ProvenanceError("declared figure image URL was not found in the publisher article page")
+    target_fragment = urllib.parse.urlsplit(target_url).fragment
+    target_present = (target_fragment in parser.ids if target_fragment else target_url in page_urls)
+    if not target_present:
+        raise ProvenanceError("declared figure URL or figure anchor was not found in the publisher article page")
     matching_figure = any(
         caption in _norm(" ".join(figure["parts"]))
-        and target_url in {urllib.parse.urljoin(final_url, value) for value in figure["urls"]}
+        and (target_url in {urllib.parse.urljoin(final_url, value) for value in figure["urls"]}
+             or (target_fragment and target_fragment in figure["ids"]))
         for figure in parser.figures
     )
     if parser.figures and not matching_figure:
