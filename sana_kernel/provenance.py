@@ -192,6 +192,63 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         snap["payload_sha256"] = hashlib.sha256(snapshot_body).hexdigest()
     return normalized, snap
 
+class _VisibleTextParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data):
+        if data and data.strip():
+            self.parts.append(data.strip())
+
+
+def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
+    """Capture a publisher-page hash and retain only the exact figure/caption metadata."""
+    if not asset.figure_source_url or not asset.original_caption or not asset.figure_number:
+        raise ProvenanceError("figure source URL, figure number and original publisher caption are required")
+    evidence_url = asset.figure_caption_evidence_url or asset.source_url
+    source_host = urllib.parse.urlsplit(asset.source_url).hostname
+    evidence_host = urllib.parse.urlsplit(evidence_url).hostname
+    if not source_host or evidence_host != source_host:
+        raise ProvenanceError("figure-caption evidence must be on the declared article publisher origin")
+    retrieved = _now()
+    body, final_url, content_type = _http_get(evidence_url, timeout=timeout)
+    if "html" not in content_type.lower() and not body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        raise ProvenanceError("figure-caption evidence must be a publisher HTML article page")
+    try:
+        parser = _VisibleTextParser()
+        parser.feed(body.decode("utf-8", errors="strict"))
+    except Exception as exc:
+        raise ProvenanceError("publisher figure-caption page could not be parsed") from exc
+    page_text = _norm(" ".join(parser.parts))
+    caption = _norm(asset.original_caption)
+    if not caption or caption not in page_text:
+        raise ProvenanceError("original publisher caption was not found verbatim in the captured article page")
+    normalized = {
+        "article_title": asset.article_title,
+        "article_doi": asset.article_doi,
+        "article_pmid": asset.article_pmid,
+        "figure_number": asset.figure_number,
+        "original_caption": asset.original_caption,
+        "figure_source_url": asset.figure_source_url,
+        "evidence_url": final_url,
+        "publisher_host": source_host,
+    }
+    snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return {
+        "provider": "PUBLISHER_FIGURE",
+        "request_url": evidence_url,
+        "final_url": final_url,
+        "retrieved_at": retrieved,
+        "http_status": 200,
+        "content_type": "application/json",
+        "payload_sha256": hashlib.sha256(snapshot_body).hexdigest(),
+        "source_response_sha256": hashlib.sha256(body).hexdigest(),
+        "snapshot_payload": snapshot_body.decode("utf-8"),
+        "normalized_payload": normalized,
+    }
+
+
 def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """Require independent Crossref AND PubMed reconciliation for every verified article."""
     if not asset.article_doi and not asset.article_pmid:
