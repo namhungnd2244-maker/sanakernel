@@ -100,7 +100,7 @@ class PKCELoginTests(unittest.TestCase):
                 "id_token": id_token, "expires_in": 300,
             }).encode("utf-8"))
 
-        with patch("sana_kernel.oidc_login.urllib.request.urlopen", side_effect=token_endpoint):
+        with patch("sana_kernel.oidc_login._post_token_endpoint", side_effect=token_endpoint):
             token = login_with_pkce(self.settings, self.auth, open_browser=browser)
         self.assertTrue(token)
         self.assertEqual(self.auth.verify_access_token(token).subject, "synthetic-user")
@@ -127,14 +127,28 @@ class PKCELoginTests(unittest.TestCase):
             threading.Thread(target=callback, daemon=True).start()
             return True
 
-        with patch("sana_kernel.oidc_login.urllib.request.urlopen") as exchange:
+        with patch("sana_kernel.oidc_login._post_token_endpoint") as exchange:
             with self.assertRaisesRegex(IAMAuthenticationError, "ambiguous duplicate parameters"):
                 login_with_pkce(self.settings, self.auth, open_browser=open_browser)
             exchange.assert_not_called()
 
+    def test_rejects_token_endpoint_redirect_without_forwarding_code_verifier(self):
+        from sana_kernel.oidc_login import _NoRedirectHandler
+        handler = _NoRedirectHandler()
+        request = urllib.request.Request(
+            self.settings.issuer + "/protocol/openid-connect/token",
+            data=b"code=synthetic-code&code_verifier=secret-verifier",
+            method="POST",
+        )
+        with self.assertRaisesRegex(IAMAuthenticationError, "redirects are not permitted"):
+            handler.redirect_request(
+                request, io.BytesIO(), 307, "Temporary Redirect", {},
+                "https://attacker.invalid/collect",
+            )
+
     def test_rejects_callback_state_mismatch_before_token_exchange(self):
         browser, _ = self._browser_callback(state_override="attacker-state")
-        with patch("sana_kernel.oidc_login.urllib.request.urlopen") as exchange:
+        with patch("sana_kernel.oidc_login._post_token_endpoint") as exchange:
             with self.assertRaisesRegex(IAMAuthenticationError, "state mismatch"):
                 login_with_pkce(self.settings, self.auth, open_browser=browser)
             exchange.assert_not_called()
@@ -157,7 +171,7 @@ class PKCELoginTests(unittest.TestCase):
                 "token_type": "Bearer", "access_token": access, "id_token": identity,
             }).encode("utf-8"))
 
-        with patch("sana_kernel.oidc_login.urllib.request.urlopen", side_effect=token_endpoint):
+        with patch("sana_kernel.oidc_login._post_token_endpoint", side_effect=token_endpoint):
             with self.assertRaisesRegex(IAMAuthenticationError, "Keycloak ID token"):
                 login_with_pkce(self.settings, self.auth, open_browser=browser)
 
@@ -168,7 +182,7 @@ class PKCELoginTests(unittest.TestCase):
             return io.BytesIO(json.dumps({
                 "token_type": "Bearer", "access_token": access, "id_token": identity,
             }).encode("utf-8"))
-        with patch("sana_kernel.oidc_login.urllib.request.urlopen", side_effect=token_endpoint):
+        with patch("sana_kernel.oidc_login._post_token_endpoint", side_effect=token_endpoint):
             with self.assertRaisesRegex(IAMAuthenticationError, "nonce mismatch"):
                 login_with_pkce(self.settings, self.auth, open_browser=browser)
 
