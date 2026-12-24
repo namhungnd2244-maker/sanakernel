@@ -766,6 +766,13 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "verification claims cannot be supplied"):
             self.engine.ingest(sample_asset(), access_token=token)
 
+    def test_store_put_cannot_bypass_provider_verification_service(self):
+        asset = VisualAsset.from_dict(sample_asset())
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        actor = self.auth.verify_access_token(token)
+        with self.assertRaisesRegex(VisualValidationError, "cannot self-assert provider verification"):
+            self.store.put(asset, actor=actor, actor_role="metadata_ingestor", reason="bypass attempt")
+
     def test_article_source_verification_requires_human_figure_caption_confirmation(self):
         raw = sample_asset(article_source_verification="unverified", article_source_verifier=None,
                            article_source_verified_at=None, article_source_evidence_url=None,
