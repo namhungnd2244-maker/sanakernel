@@ -14,6 +14,7 @@ DOMAINS = {item["id"] for item in _TAXONOMY["domains"]}
 AGE_GROUPS = set(_TAXONOMY["age_groups"])
 ANATOMY_REGIONS = set(_VISUAL_TAXONOMY["anatomy_regions"])
 CROSS_CUTTING_DOMAINS = set(_VISUAL_TAXONOMY["cross_cutting_domains"])
+DIAGNOSTIC_TASKS = set(_VISUAL_TAXONOMY["diagnostic_tasks"])
 
 VISUAL_TYPES = {
     "radiograph", "ultrasound_image", "ct_image", "mri_image", "nuclear_medicine_image",
@@ -234,6 +235,9 @@ class VisualAsset:
         invalid_cross_cutting = set(self.cross_cutting_domains) - CROSS_CUTTING_DOMAINS
         if invalid_cross_cutting:
             raise VisualValidationError(f"unsupported cross_cutting_domains: {', '.join(sorted(invalid_cross_cutting))}")
+        invalid_tasks = set(self.diagnostic_tasks) - DIAGNOSTIC_TASKS
+        if invalid_tasks:
+            raise VisualValidationError(f"unsupported diagnostic_tasks: {', '.join(sorted(invalid_tasks))})
         if self.article_source_verification not in JOURNAL_VERIFICATION:
             raise VisualValidationError("invalid article_source_verification")
         if self.article_source_verification == "verified":

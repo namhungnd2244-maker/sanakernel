@@ -228,7 +228,7 @@ class VisualModelTests(unittest.TestCase):
 
     def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
         from sana_kernel.visual_models import (AGE_GROUPS, ANATOMY_REGIONS, CROSS_CUTTING_DOMAINS,
-                                                DOMAINS, MODALITIES, VISUAL_TYPES,
+                                                DIAGNOSTIC_TASKS, DOMAINS, MODALITIES, VISUAL_TYPES,
                                                 _TAXONOMY, _VISUAL_TAXONOMY)
         domain_ids = [item["id"] for item in _TAXONOMY["domains"]]
         self.assertEqual(domain_ids, [f"D{i:02d}" for i in range(1, 19)])
@@ -237,6 +237,10 @@ class VisualModelTests(unittest.TestCase):
         self.assertEqual(len(_VISUAL_TAXONOMY["cross_cutting_domains"]), len(CROSS_CUTTING_DOMAINS))
         self.assertEqual(set(_VISUAL_TAXONOMY["modalities"]), MODALITIES)
         self.assertEqual(set(_VISUAL_TAXONOMY["visual_types"]), VISUAL_TYPES)
+        self.assertEqual(set(_VISUAL_TAXONOMY["diagnostic_tasks"]), DIAGNOSTIC_TASKS)
+        for axis in ("anatomy_regions", "cross_cutting_domains", "modalities", "visual_types", "diagnostic_tasks"):
+            values = _VISUAL_TAXONOMY[axis]
+            self.assertEqual(len(values), len(set(values)), f"{axis} contains duplicate taxonomy values")
         self.assertEqual(len(_TAXONOMY["age_groups"]), len(AGE_GROUPS))
 
     def test_anatomy_and_cross_cutting_taxonomies_are_controlled(self):
@@ -247,6 +251,8 @@ class VisualModelTests(unittest.TestCase):
             VisualAsset.from_dict(sample_asset(anatomy_regions=["Unknown Organ"]))
         with self.assertRaisesRegex(VisualValidationError, "unsupported cross_cutting_domains"):
             VisualAsset.from_dict(sample_asset(cross_cutting_domains=["Unknown Topic"]))
+        with self.assertRaisesRegex(VisualValidationError, "unsupported diagnostic_tasks"):
+            VisualAsset.from_dict(sample_asset(diagnostic_tasks=["invented-task"]))
 
     def test_duplicate_taxonomy_values_are_rejected(self):
         with self.assertRaisesRegex(VisualValidationError, "age_groups must not contain duplicates"):
