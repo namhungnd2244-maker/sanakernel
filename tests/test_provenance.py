@@ -78,6 +78,26 @@ class ArticleProvenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ProvenanceError, "exactly one article"):
                 _pubmed_record(doi="10.0000/example")
 
+    def test_pubmed_doi_lookup_captures_esearch_and_efetch_evidence(self):
+        search = json.dumps({"esearchresult": {"idlist": ["25256565"]}}).encode()
+        xml = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>25256565</PMID>
+        <Article><ArticleTitle>Synthetic test article</ArticleTitle><Journal>
+        <ISSN IssnType="Print">1234-5679</ISSN><Title>Example Journal</Title>
+        <JournalIssue><PubDate><Year>2026</Year></PubDate></JournalIssue></Journal>
+        <ELocationID EIdType="doi">10.0000/example</ELocationID></Article>
+        </MedlineCitation></PubmedArticle></PubmedArticleSet>""".encode()
+        with patch("sana_kernel.provenance._http_get", side_effect=[
+            (search, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi", "application/json"),
+            (xml, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi", "application/xml"),
+        ]):
+            record, snap = _pubmed_record(doi="10.0000/example")
+        self.assertEqual(record["pmid"], "25256565")
+        self.assertEqual(record["doi"], "10.0000/example")
+        lookup = snap["normalized_payload"]["pubmed_doi_lookup"]
+        self.assertEqual(lookup["response_sha256"], hashlib.sha256(search).hexdigest())
+        self.assertIn("esearch.fcgi", lookup["request_url"])
+        self.assertIn("efetch.fcgi", snap["request_url"])
+
     def test_crossref_snapshot_excludes_abstract_but_preserves_original_response_hash(self):
         payload = {"message": {
             "DOI": "10.0000/example", "title": ["Synthetic test article"],
