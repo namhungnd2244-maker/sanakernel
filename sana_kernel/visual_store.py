@@ -297,19 +297,20 @@ class VisualSQLiteStore:
 
     @classmethod
     def restore(cls, backup_source: str | Path, destination: str | Path) -> "VisualSQLiteStore":
-        """Restore a verified backup into a new database path; never overwrite a live registry."""
+        """Restore into a new path using exclusive publication; never overwrite an existing path."""
         source_path = Path(backup_source).expanduser()
         target = Path(destination).expanduser()
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not source_path.is_file():
-            raise VisualValidationError("backup source does not exist")
+        if not source_path.is_file() or source_path.is_symlink():
+            raise VisualValidationError("backup source must be an existing regular non-symlink file")
         if source_path.resolve() == target.resolve():
             raise VisualValidationError("restore destination must differ from backup source")
-        if target.exists():
+        if target.exists() or target.is_symlink():
             raise VisualValidationError("restore destination must not exist; refusing to overwrite a registry")
         fd, temporary_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".restore.tmp", dir=str(target.parent))
         os.close(fd)
         temporary = Path(temporary_name)
+        published = False
         try:
             source = sqlite3.connect(str(source_path))
             restored = sqlite3.connect(str(temporary))
@@ -321,7 +322,16 @@ class VisualSQLiteStore:
             finally:
                 restored.close()
                 source.close()
-            os.replace(temporary, target)
+            # A hard link is an atomic no-replace publication on the same filesystem.
+            # Unlike os.replace(), it cannot clobber a path created after the preflight check.
+            try:
+                os.link(str(temporary), str(target))
+            except FileExistsError as exc:
+                raise VisualValidationError("restore destination appeared during publication; refusing to overwrite") from exc
+            except OSError as exc:
+                raise VisualValidationError("filesystem does not support safe exclusive restore publication") from exc
+            published = True
+            temporary.unlink()
             result = cls(target)
             if result.integrity_check() != "ok":
                 raise VisualValidationError("restored database failed post-restore integrity check")
@@ -329,7 +339,8 @@ class VisualSQLiteStore:
         except Exception:
             if temporary.exists():
                 temporary.unlink()
-            if target.exists():
+            # Remove only the inode this invocation successfully published.
+            if published and target.exists():
                 target.unlink()
             raise
 
