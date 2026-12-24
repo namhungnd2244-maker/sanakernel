@@ -522,7 +522,7 @@ def restore_verified_backup(backup_source: str | Path, destination: str | Path,
         report = _database_report(plaintext)
         if not report["pass"] or report != manifest.get("database_report"):
             raise SecurityAssuranceError("decrypted database failed structural or integrity verification")
-        VisualSQLiteStore.restore(plaintext, target)
+        VisualSQLiteStore.restore(plaintext, target, permission_check=_file_permissions_verified)
         restored_report = inspect_database(target)
         if not restored_report["pass"] or restored_report["table_counts"] != report["table_counts"]:
             raise SecurityAssuranceError(
