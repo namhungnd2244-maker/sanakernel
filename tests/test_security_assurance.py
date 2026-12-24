@@ -163,7 +163,7 @@ class VerifiedBackupTests(unittest.TestCase):
         self.store.backup(source)
         target = self.root / "restore-cleanup-target.sqlite3"
 
-        def replace_after_publish(_store):
+        def replace_after_publish():
             target.unlink()
             target.write_bytes(b"competing replacement")
             raise RuntimeError("simulated post-publication verification failure")
