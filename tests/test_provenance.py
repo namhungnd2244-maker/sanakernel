@@ -1,0 +1,191 @@
+import hashlib
+import json
+import unittest
+from unittest.mock import patch
+
+from sana_kernel.provenance import (
+    ProvenanceError,
+    capture_journal_ranking,
+    verify_article,
+    _crossref_record,
+    _pubmed_record,
+)
+from test_visual import sample_asset
+
+
+def snapshot(provider, payload):
+    raw = json.dumps(payload, sort_keys=True)
+    return {
+        "provider": provider,
+        "request_url": "https://provider.example/record",
+        "final_url": "https://provider.example/record",
+        "retrieved_at": "2026-12-24T00:00:00+00:00",
+        "http_status": 200,
+        "content_type": "application/json",
+        "payload_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "snapshot_payload": raw,
+        "normalized_payload": payload,
+    }
+
+
+class ArticleProvenanceTests(unittest.TestCase):
+    def test_crossref_and_pubmed_are_checked_independently(self):
+        asset = type("Asset", (), sample_asset(article_pmid="25256565"))()
+        crossref = {"doi": asset.article_doi, "title": asset.article_title,
+                    "journal": asset.journal_title, "publication_year": asset.publication_year}
+        pubmed = {"doi": asset.article_doi, "pmid": asset.article_pmid,
+                  "title": asset.article_title, "journal": asset.journal_title,
+                  "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(crossref, snapshot("CROSSREF", crossref))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(pubmed, snapshot("PUBMED", pubmed))):
+            result, snapshots = verify_article(asset)
+        self.assertEqual(result["providers"], ["Crossref", "PubMed"])
+        self.assertTrue(result["verified"])
+        self.assertEqual(len(snapshots), 2)
+
+    def test_crossref_snapshot_excludes_abstract_but_preserves_original_response_hash(self):
+        payload = {"message": {
+            "DOI": "10.0000/example", "title": ["Synthetic test article"],
+            "container-title": ["Example Journal"], "published-print": {"date-parts": [[2026]]},
+            "ISSN": ["1234-5679"], "abstract": "<jats:p>copyrighted abstract</jats:p>",
+        }}
+        body = json.dumps(payload).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://api.crossref.org/works/10.0000%2Fexample",
+                                 "application/json")):
+            _, snap = _crossref_record("10.0000/example")
+        self.assertNotIn("copyrighted abstract", snap["snapshot_payload"])
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(body).hexdigest())
+        self.assertEqual(snap["payload_sha256"], hashlib.sha256(snap["snapshot_payload"].encode()).hexdigest())
+
+    def test_pubmed_snapshot_excludes_abstract_and_preserves_original_response_hash(self):
+        xml = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>25256565</PMID>
+        <Article><ArticleTitle>Synthetic test article</ArticleTitle><Journal>
+        <ISSN IssnType="Print">1234-5679</ISSN><Title>Example Journal</Title>
+        <JournalIssue><PubDate><Year>2026</Year></PubDate></JournalIssue></Journal>
+        <ELocationID EIdType="doi">10.0000/example</ELocationID>
+        <Abstract><AbstractText>copyrighted abstract</AbstractText></Abstract></Article>
+        </MedlineCitation><PubmedData><ArticleIdList>
+        <ArticleId IdType="pubmed">25256565</ArticleId><ArticleId IdType="doi">10.0000/example</ArticleId>
+        </ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>"""
+        body = xml.encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+                                 "application/xml")):
+            _, snap = _pubmed_record("25256565")
+        self.assertNotIn("copyrighted abstract", snap["snapshot_payload"])
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(body).hexdigest())
+
+    def test_article_title_mismatch_fails_closed(self):
+        asset = type("Asset", (), sample_asset(article_pmid=None))()
+        bad = {"doi": asset.article_doi, "title": "Different title",
+               "journal": asset.journal_title, "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(bad, snapshot("CROSSREF", bad))):
+            with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
+                verify_article(asset)
+
+    def test_journal_issn_mismatch_fails_closed(self):
+        asset = type("Asset", (), sample_asset(article_pmid=None))()
+        bad = {"doi": asset.article_doi, "title": asset.article_title,
+               "journal": asset.journal_title, "publication_year": asset.publication_year,
+               "issn": ["9999-9999"]}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(bad, snapshot("CROSSREF", bad))):
+            with self.assertRaisesRegex(ProvenanceError, "journal ISSN mismatch"):
+                verify_article(asset)
+
+    def test_pubmed_identifier_must_be_confirmed(self):
+        asset = type("Asset", (), sample_asset(article_doi=None, article_pmid="25256565"))()
+        bad = {"doi": "", "pmid": "", "title": asset.article_title,
+               "journal": asset.journal_title, "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(bad, snapshot("PUBMED", bad))):
+            with self.assertRaisesRegex(ProvenanceError, "PMID not independently confirmed"):
+                verify_article(asset)
+
+
+class JournalRankingSnapshotTests(unittest.TestCase):
+    def test_jcr_requires_licensed_api_key(self):
+        with self.assertRaisesRegex(ProvenanceError, "licensed Clarivate API key"):
+            capture_journal_ranking(
+                "JCR_JIF", "https://api.clarivate.com/test", "1869-4101", 2025, "Radiology"
+            )
+
+    def test_ranking_url_must_be_official_provider_domain(self):
+        with self.assertRaisesRegex(ProvenanceError, "official provider allowlist"):
+            capture_journal_ranking(
+                "SCIMAGO_SJR", "https://example.org/journal.csv", "1869-4101", 2025, "Radiology"
+            )
+
+    def test_scimago_csv_snapshot_matches_issn_year_category_and_quartile(self):
+        body = (
+            "Title,Issn,SJR,Category Quartile,Year,Categories\n"
+            "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\n"
+        ).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://www.scimagojr.com/journalrank.php?out=xls&year=2025",
+                                 "text/csv")):
+            record, snap = capture_journal_ranking(
+                "SCIMAGO_SJR",
+                "https://www.scimagojr.com/journalrank.php?out=xls&year=2025",
+                "1869-4101", 2025, "Radiology",
+            )
+        self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["metric_value"], 1.418)
+        self.assertEqual(snap["payload_sha256"], hashlib.sha256(body).hexdigest())
+
+    def test_scimago_official_profile_html_reads_category_year_matrix(self):
+        html = """<!doctype html><html><head><title>Insights into Imaging - SJR</title></head>
+        <body><h1>Insights into Imaging</h1><p>ISSN 18694101</p>
+        <table><tr><th>Year</th><th>Radiology, Nuclear Medicine and Imaging</th></tr>
+        <tr><td>2024</td><td>Q1</td></tr><tr><td>2025</td><td>Q1</td></tr></table>
+        </body></html>""".encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, "https://www.scimagojr.com/journalsearch.php?q=21100212112&tip=sid",
+                                 "text/html; charset=utf-8")):
+            record, snap = capture_journal_ranking(
+                "SCIMAGO_SJR",
+                "https://www.scimagojr.com/journalsearch.php?q=21100212112&tip=sid",
+                "1869-4101", 2025, "Radiology, Nuclear Medicine and Imaging",
+            )
+        self.assertEqual(record["journal_title"], "Insights into Imaging")
+        self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["ranking_year"], 2025)
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(html).hexdigest())
+
+    def test_scimago_best_quartile_is_not_accepted_as_category_quartile(self):
+        body = (
+            "Title,Issn,SJR,SJR Best Quartile,Year,Categories\n"
+            "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\n"
+        ).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://www.scimagojr.com/journalrank.php?year=2025", "text/csv")):
+            with self.assertRaisesRegex(ProvenanceError, "category-specific quartile"):
+                capture_journal_ranking(
+                    "SCIMAGO_SJR", "https://www.scimagojr.com/journalrank.php?year=2025",
+                    "1869-4101", 2025, "Radiology",
+                )
+
+    def test_jcr_json_snapshot_requires_exact_category_and_year(self):
+        payload = {"data": [{
+            "issn": "1869-4101", "title": "Insights into Imaging", "year": 2025,
+            "category": "Radiology", "quartile": "Q1", "jif": 4.2,
+            "rank": 12, "category_size": 150,
+        }]}
+        body = json.dumps(payload).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://api.clarivate.com/test", "application/json")):
+            record, _ = capture_journal_ranking(
+                "JCR_JIF", "https://api.clarivate.com/test", "1869-4101", 2025,
+                "Radiology", api_key="test-only",
+            )
+        self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["metric_value"], 4.2)
+        self.assertEqual(record["rank"], 12)
+
+
+if __name__ == "__main__":
+    unittest.main()

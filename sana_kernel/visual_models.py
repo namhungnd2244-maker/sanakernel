@@ -129,6 +129,8 @@ class VisualAsset:
     article_source_record_doi: Optional[str] = None
     article_source_record_pmid: Optional[str] = None
     article_source_record_url: Optional[str] = None
+    article_source_snapshot_ids: List[str] = field(default_factory=list)
+    ranking_snapshot_ids: List[str] = field(default_factory=list)
     figure_source_url: Optional[str] = None
     figure_caption_evidence_url: Optional[str] = None
     figure_caption_verified_by: Optional[str] = None
@@ -237,7 +239,7 @@ class VisualAsset:
         if unknown_ages:
             raise VisualValidationError(f"unsupported age groups: {', '.join(sorted(unknown_ages))}")
         for name in ("age_groups", "anatomy", "clinical_concepts", "diagnostic_tasks", "anatomy_regions", "cross_cutting_domains", "permitted_uses",
-                     "knowledge_record_ids", "tags"):
+                     "knowledge_record_ids", "tags", "article_source_snapshot_ids", "ranking_snapshot_ids"):
             value = getattr(self, name)
             if not isinstance(value, list):
                 raise VisualValidationError(f"{name} must be an array")
@@ -259,6 +261,8 @@ class VisualAsset:
         if self.article_source_verification == "verified":
             if not all((self.article_source_verifier, self.article_source_verified_at, self.article_source_evidence_url)):
                 raise VisualValidationError("verified article source requires independent verifier, timestamp and evidence URL")
+            if not self.article_source_snapshot_ids:
+                raise VisualValidationError("verified article source requires immutable Crossref/PubMed response snapshot IDs")
             if not _https(self.article_source_evidence_url):
                 raise VisualValidationError("article_source_evidence_url must be HTTPS")
             if not all((self.article_source_record_title, self.article_source_record_journal,
@@ -311,6 +315,8 @@ class VisualAsset:
         if self.ranking_year is not None and (not isinstance(self.ranking_year, int) or isinstance(self.ranking_year, bool) or self.ranking_year < 1900 or self.ranking_year > date.today().year + 1):
             raise VisualValidationError("ranking_year is outside the accepted range")
         if self.journal_verification == "verified":
+            if not self.ranking_snapshot_ids:
+                raise VisualValidationError("verified journal ranking requires immutable provider snapshot IDs")
             if not all((self.journal_issn, self.ranking_year, self.quartile_system, self.quartile,
                         self.subject_category, self.quartile_evidence_url, self.journal_verifier,
                         self.journal_verified_at)):

@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sqlite3
 import tempfile
 import unittest
@@ -72,6 +73,8 @@ def sample_asset(**overrides):
         "article_source_record_year": 2026,
         "article_source_record_doi": "10.0000/example",
         "article_source_record_url": "https://api.crossref.org/works/10.0000%2Fexample",
+        "article_source_snapshot_ids": ["VKS-ARTICLE-SOURCE-TEST"],
+        "ranking_snapshot_ids": ["VKS-JOURNAL-RANKING-TEST"],
         "figure_source_url": "https://example.org/article#figure-1",
         "figure_caption_evidence_url": "https://example.org/article#figure-1-caption",
         "figure_caption_verified_by": "article-source-1",
@@ -360,14 +363,61 @@ class VisualEngineTests(unittest.TestCase):
         self.engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
 
     def ingest(self, raw):
-        roles = ["metadata_ingestor"]
-        if raw.get("article_source_verification") == "verified":
-            roles.append("article_source_verifier")
-            subject = raw.get("article_source_verifier") or "article-source-1"
-        else:
-            subject = "metadata-ingestor-1"
-        token = self.auth.issue(subject, roles)
-        return self.engine.ingest(raw, access_token=token)
+        clean = dict(raw)
+        clean.update({
+            "article_source_verification": "unverified", "article_source_verifier": None,
+            "article_source_verified_at": None, "article_source_evidence_url": None,
+            "article_source_record_title": None, "article_source_record_journal": None,
+            "article_source_record_year": None, "article_source_record_doi": None,
+            "article_source_record_pmid": None, "article_source_record_url": None,
+            "article_source_snapshot_ids": [], "figure_caption_evidence_url": None,
+            "figure_caption_verified_by": None, "figure_caption_verified_at": None,
+            "journal_verification": "unverified", "journal_verifier": None,
+            "journal_verified_at": None, "quartile_system": None, "quartile": None,
+            "subject_category": None, "ranking_year": None, "journal_rank": None,
+            "category_size": None, "quartile_evidence_url": None,
+            "ranking_snapshot_ids": [], "status": "DRAFT",
+        })
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        self.engine.ingest(clean, access_token=token)
+        article_record = {"doi": clean.get("article_doi"), "title": clean["article_title"],
+                          "journal": clean["journal_title"], "publication_year": clean["publication_year"]}
+        article_raw = json.dumps(article_record, sort_keys=True)
+        article_snapshot = {
+            "provider": "CROSSREF", "request_url": "https://api.crossref.org/works/test",
+            "final_url": "https://api.crossref.org/works/test", "retrieved_at": "2026-12-24T00:00:00+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(article_raw.encode()).hexdigest(),
+            "snapshot_payload": article_raw, "normalized_payload": article_record,
+        }
+        article_token = self.auth.issue("article-source-1", ["article_source_verifier"])
+        with patch("sana_kernel.visual_engine.verify_article",
+                   return_value=({"providers": ["Crossref"], "verified": True, "records": [article_record]},
+                                 [article_snapshot])):
+            self.engine.verify_article_source(clean["id"], access_token=article_token,
+                                               confirm_figure_caption=True)
+        ranking_record = {"issn": clean["journal_issn"], "journal_title": clean["journal_title"],
+                          "ranking_year": clean.get("ranking_year") or 2026,
+                          "subject_category": clean.get("subject_category") or "Radiology",
+                          "quartile": "Q1", "quartile_system": "JCR_JIF",
+                          "metric_name": "JIF", "metric_value": 2.0, "rank": 10, "category_size": 100}
+        ranking_raw = json.dumps(ranking_record, sort_keys=True)
+        ranking_snapshot = {
+            "provider": "JCR_JIF", "request_url": "https://api.clarivate.com/test",
+            "final_url": "https://api.clarivate.com/test", "retrieved_at": "2026-12-24T00:01:00+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(ranking_raw.encode()).hexdigest(),
+            "snapshot_payload": ranking_raw, "normalized_payload": ranking_record,
+        }
+        journal_token = self.auth.issue("journal-source-1", ["journal_verifier"])
+        with patch("sana_kernel.visual_engine.capture_journal_ranking",
+                   return_value=(ranking_record, ranking_snapshot)):
+            self.engine.verify_journal_ranking(
+                clean["id"], access_token=journal_token, system="JCR_JIF",
+                source_url="https://api.clarivate.com/test", ranking_year=2026,
+                subject_category="Radiology",
+            )
+        return self.store.get(clean["id"])
 
     def transition(self, asset_id, target_status, *, actor_id, actor_role, reason):
         token = self.auth.issue(actor_id, [actor_role])
@@ -404,7 +454,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_ingestion_rejects_unassigned_article_source_verifier(self):
         engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
         token = self.auth.issue("source-1", ["metadata_ingestor"])
-        with self.assertRaisesRegex(VisualValidationError, "article_source_verifier"):
+        with self.assertRaisesRegex(VisualValidationError, "verification claims"):
             engine.ingest(sample_asset(), access_token=token)
 
     def test_search_hides_unapproved_assets_by_default(self):
@@ -512,7 +562,8 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
         history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
-                         ["DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+                         ["DRAFT", "DRAFT", "DRAFT", "SOURCE_VERIFIED",
+                          "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
         self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
         self.assertTrue(all(x["authorization_decision"] == "ALLOW" for x in history))
         verified = self.store.get("SANA-VIS-D01-000001")
@@ -550,11 +601,12 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_audit_captures_authenticated_identity_without_bearer_token(self):
         self.ingest(sample_asset())
-        event = self.audit_history("SANA-VIS-D01-000001")[0]
+        event = next(e for e in self.audit_history("SANA-VIS-D01-000001")
+                     if e["actor_id"] == "article-source-1")
         self.assertEqual(event["actor_id"], "article-source-1")
         self.assertEqual(event["actor_issuer"], "https://iam.example.test/realms/sana")
         self.assertEqual(event["actor_client_id"], "sana-vki")
-        self.assertEqual(event["actor_token_id"], "jti-1")
+        self.assertEqual(event["actor_token_id"], "jti-2")
         self.assertNotIn("test-token", repr(event))
 
     def test_ingestion_server_stamps_actor_and_timestamps(self):
@@ -604,7 +656,7 @@ class VisualEngineTests(unittest.TestCase):
         with migrated._connect() as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(visual_audit)")}
-        self.assertEqual(version, 2)
+        self.assertEqual(version, 4)
         self.assertTrue({"actor_issuer", "actor_client_id", "actor_token_id",
                          "actor_auth_time", "actor_audience", "actor_amr",
                          "authorization_decision"}.issubset(columns))
@@ -633,12 +685,13 @@ class VisualEngineTests(unittest.TestCase):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
         history = self.audit_history("SANA-VIS-D01-000001")
-        self.assertEqual(len(history), 1)
-        self.assertEqual(history[0]["to_status"], "DRAFT")
+        self.assertEqual(len(history), 3)
+        self.assertEqual(history[-1]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
-        with self.assertRaisesRegex(VisualValidationError, "DRAFT assets only"):
-            self.ingest(sample_asset(status="APPROVED_REFERENCE"))
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        with self.assertRaisesRegex(VisualValidationError, "verification claims"):
+            self.engine.ingest(sample_asset(status="APPROVED_REFERENCE"), access_token=token)
 
     def test_audit_history_is_immutable(self):
         self.ingest(sample_asset())
@@ -667,7 +720,7 @@ class VisualEngineTests(unittest.TestCase):
         restored = VisualSQLiteStore.restore(backup_path, restored_path)
         self.assertEqual(restored.integrity_check(), "ok")
         self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
-        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 2)
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 4)
         with self.assertRaisesRegex(VisualValidationError, "must not exist"):
             VisualSQLiteStore.restore(backup_path, restored_path)
 
@@ -683,6 +736,114 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_sqlite_integrity_check(self):
         self.assertEqual(self.store.integrity_check(), "ok")
+
+    def test_independent_provider_snapshots_are_persisted_and_hash_verifiable(self):
+        self.ingest(sample_asset())
+        snapshots = self.store.provenance_snapshots("SANA-VIS-D01-000001")
+        self.assertEqual({s["verification_type"] for s in snapshots},
+                         {"ARTICLE_SOURCE", "JOURNAL_RANKING"})
+        self.assertEqual({s["provider"] for s in snapshots}, {"CROSSREF", "JCR_JIF"})
+        with self.store._connect() as db:
+            rows = db.execute("SELECT payload_sha256, snapshot_payload FROM provenance_snapshots").fetchall()
+        for row in rows:
+            self.assertEqual(hashlib.sha256(row["snapshot_payload"].encode()).hexdigest(),
+                             row["payload_sha256"])
+        with self.assertRaisesRegex(Exception, "immutable"):
+            with self.store._connect() as db:
+                db.execute("UPDATE provenance_snapshots SET provider='FAKE'")
+
+    def test_verification_snapshots_are_included_in_portable_evidence_export(self):
+        self.ingest(sample_asset())
+        target = Path(self.tmp.name) / "provenance-export.json"
+        self.store.export_json(target)
+        bundle = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual(len(bundle["provenance_snapshots"]), 2)
+        self.assertTrue(all(item["snapshot_payload"] for item in bundle["provenance_snapshots"]))
+        self.assertEqual(bundle["content_type"], "metadata-only")
+
+    def test_ingestion_cannot_self_assert_verified_article_or_journal(self):
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor", "article_source_verifier"])
+        with self.assertRaisesRegex(VisualValidationError, "verification claims cannot be supplied"):
+            self.engine.ingest(sample_asset(), access_token=token)
+
+    def test_store_put_cannot_bypass_provider_verification_service(self):
+        asset = VisualAsset.from_dict(sample_asset())
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        actor = self.auth.verify_access_token(token)
+        with self.assertRaisesRegex(VisualValidationError, "cannot self-assert provider verification"):
+            self.store.put(asset, actor=actor, actor_role="metadata_ingestor", reason="bypass attempt")
+
+    def test_article_source_verification_requires_human_figure_caption_confirmation(self):
+        raw = sample_asset(article_source_verification="unverified", article_source_verifier=None,
+                           article_source_verified_at=None, article_source_evidence_url=None,
+                           article_source_record_title=None, article_source_record_journal=None,
+                           article_source_record_year=None, article_source_record_doi=None,
+                           article_source_record_url=None, article_source_snapshot_ids=[],
+                           journal_verification="unverified", journal_verifier=None,
+                           journal_verified_at=None, quartile_system=None, quartile=None,
+                           ranking_year=None, subject_category=None, quartile_evidence_url=None,
+                           ranking_snapshot_ids=[])
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        self.engine.ingest(raw, access_token=token)
+        verifier = self.auth.issue("article-source-1", ["article_source_verifier"])
+        with self.assertRaisesRegex(VisualValidationError, "human verifier must explicitly confirm"):
+            self.engine.verify_article_source(raw["id"], access_token=verifier,
+                                              confirm_figure_caption=False)
+
+    def test_schema_v3_migration_sanitizes_legacy_abstract_payload(self):
+        legacy_path = Path(self.tmp.name) / "legacy-v3.sqlite3"
+        db = sqlite3.connect(legacy_path)
+        original_payload = json.dumps({"title": "A journal record", "abstract": "copyrighted abstract"})
+        original_hash = hashlib.sha256(original_payload.encode()).hexdigest()
+        try:
+            db.execute("""CREATE TABLE visual_assets (
+                id TEXT PRIMARY KEY, primary_domain TEXT NOT NULL, visual_type TEXT NOT NULL,
+                modality TEXT NOT NULL, journal_verification TEXT NOT NULL, quartile_system TEXT,
+                quartile TEXT, rights_status TEXT NOT NULL, status TEXT NOT NULL, sha256 TEXT,
+                payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            )""")
+            db.execute("""CREATE TABLE visual_audit (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                from_status TEXT NOT NULL, to_status TEXT NOT NULL, actor_id TEXT NOT NULL,
+                actor_role TEXT NOT NULL, reason TEXT NOT NULL, occurred_at TEXT NOT NULL,
+                actor_issuer TEXT NOT NULL DEFAULT '', actor_client_id TEXT NOT NULL DEFAULT '',
+                actor_token_id TEXT, actor_auth_time INTEGER, actor_issued_at INTEGER,
+                actor_expires_at INTEGER, actor_audience TEXT NOT NULL DEFAULT '[]',
+                actor_amr TEXT NOT NULL DEFAULT '[]', authorization_decision TEXT NOT NULL DEFAULT 'ALLOW'
+            )""")
+            db.execute("""CREATE TABLE provenance_snapshots (
+                snapshot_id TEXT PRIMARY KEY, asset_id TEXT NOT NULL, verification_type TEXT NOT NULL,
+                provider TEXT NOT NULL, request_url TEXT NOT NULL, final_url TEXT NOT NULL,
+                retrieved_at TEXT NOT NULL, http_status INTEGER NOT NULL, content_type TEXT NOT NULL,
+                payload_sha256 TEXT NOT NULL, raw_payload TEXT NOT NULL, normalized_payload TEXT NOT NULL,
+                actor_issuer TEXT NOT NULL, actor_subject TEXT NOT NULL, actor_client_id TEXT NOT NULL,
+                actor_role TEXT NOT NULL, UNIQUE(asset_id, verification_type, provider, payload_sha256)
+            )""")
+            db.execute("""INSERT INTO visual_assets VALUES
+                ('legacy-asset','D01','diagram','not_applicable','unverified',NULL,NULL,'unknown',
+                 'DRAFT',NULL,'{}','2026-01-01T00:00:00+00:00','2026-01-01T00:00:00+00:00')""")
+            db.execute("""INSERT INTO provenance_snapshots VALUES
+                ('legacy-snapshot','legacy-asset','ARTICLE_SOURCE','CROSSREF',
+                 'https://api.crossref.org/works/test','https://api.crossref.org/works/test',
+                 '2026-01-01T00:00:00+00:00',200,'application/json',? ,? ,?,
+                 'https://issuer','actor','client','article_source_verifier')""",
+                (original_hash, original_payload, json.dumps({"title": "A journal record"})))
+            db.execute("PRAGMA user_version = 3")
+            db.commit()
+        finally:
+            db.close()
+        migrated = VisualSQLiteStore(legacy_path)
+        with migrated._connect() as connection:
+            row = connection.execute("""SELECT snapshot_payload, source_response_sha256,
+                payload_sha256, raw_payload FROM provenance_snapshots WHERE snapshot_id='legacy-snapshot'""").fetchone()
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+        self.assertEqual(version, 4)
+        self.assertEqual(row["source_response_sha256"], original_hash)
+        self.assertEqual(row["raw_payload"], "{}")
+        self.assertNotIn("copyrighted abstract", row["snapshot_payload"])
+        self.assertEqual(hashlib.sha256(row["snapshot_payload"].encode()).hexdigest(),
+                         row["payload_sha256"])
 
     def test_store_rejects_newer_schema_version(self):
         future_path = Path(self.tmp.name) / "future.sqlite3"
