@@ -24,7 +24,9 @@ class VerifiedBackupTests(unittest.TestCase):
         RightsGovernanceStore(self.db_path)
         self.key = b"test-only-hmac-key-material-32bytes-minimum"
         self.env = patch.dict(os.environ, {
-            "SANA_BACKUP_HMAC_KEY_ID": "test-key-v1",
+            "SANA_BACKUP_HMAC_KEY_ID": "test-hmac-v1",
+            "SANA_BACKUP_ENCRYPTION_KEY_ID": "test-aes-v1",
+            "SANA_BACKUP_ENCRYPTION_KEY": (b"e" * 32).hex(),
         })
         self.env.start()
 
@@ -82,9 +84,9 @@ class VerifiedBackupTests(unittest.TestCase):
         create_verified_backup(self.store, backup, key=self.key)
         manifest_path = Path(str(backup) + ".manifest.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest["key_id"] = "attacker-key"
+        manifest["hmac_key_id"] = "attacker-key"
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-        with self.assertRaisesRegex(SecurityAssuranceError, "key ID"):
+        with self.assertRaisesRegex(SecurityAssuranceError, "HMAC key ID"):
             restore_verified_backup(backup, self.root / "bad-restore.sqlite3", key=self.key)
 
     def test_wrong_hmac_key_is_rejected(self):
@@ -94,6 +96,15 @@ class VerifiedBackupTests(unittest.TestCase):
             restore_verified_backup(
                 backup, self.root / "bad-restore.sqlite3",
                 key=b"different-key-material-32-bytes-min",
+            )
+
+    def test_wrong_encryption_key_is_rejected(self):
+        backup = self.root / "wrong-aes-key.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        with self.assertRaisesRegex(SecurityAssuranceError, "AES-GCM authentication/decryption failed"):
+            restore_verified_backup(
+                backup, self.root / "bad-aes-restore.sqlite3", key=self.key,
+                encryption_key=b"x" * 32,
             )
 
     def test_restore_refuses_existing_destination(self):
