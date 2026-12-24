@@ -179,15 +179,16 @@ class VisualSQLiteStore:
         if temporary.exists():
             temporary.unlink()
         try:
-            with sqlite3.connect(str(source_path)) as source:
-                restored = sqlite3.connect(str(temporary))
-                try:
-                    source.backup(restored)
-                    integrity = restored.execute("PRAGMA integrity_check").fetchone()[0]
-                    if integrity != "ok":
-                        raise VisualValidationError(f"restore integrity check failed: {integrity}")
-                finally:
-                    restored.close()
+            source = sqlite3.connect(str(source_path))
+            restored = sqlite3.connect(str(temporary))
+            try:
+                source.backup(restored)
+                integrity = restored.execute("PRAGMA integrity_check").fetchone()[0]
+                if integrity != "ok":
+                    raise VisualValidationError(f"restore integrity check failed: {integrity}")
+            finally:
+                restored.close()
+                source.close()
             os.replace(temporary, target)
             result = cls(target)
             if result.integrity_check() != "ok":
@@ -260,6 +261,15 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.journal_verifier') IS NOT NULL
                   AND json_extract(payload, '$.journal_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_verification')='verified'
+                  AND json_extract(payload, '$.article_source_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_source_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.journal_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verifier') != json_extract(payload, '$.journal_verifier')
                   AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
                   AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
                   AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
@@ -283,6 +293,8 @@ class VisualSQLiteStore:
                   AND json_extract(assets.payload, '$.rights_evidence_url') IS NOT NULL
                   AND json_extract(assets.payload, '$.rights_reviewer') IS NOT NULL
                   AND json_extract(assets.payload, '$.rights_reviewed_at') IS NOT NULL
+                  AND ((assets.rights_status='open_license' AND json_extract(assets.payload, '$.license_url') IS NOT NULL)
+                    OR (assets.rights_status='permission_granted' AND json_extract(assets.payload, '$.permission_reference') IS NOT NULL))
                 GROUP BY action.value
             """).fetchall()
             rights_cleared = db.execute("""
@@ -294,6 +306,8 @@ class VisualSQLiteStore:
                   AND json_array_length(json_extract(payload, '$.permitted_uses')) > 0
                   AND json_extract(payload, '$.rights_reviewer') IS NOT NULL
                   AND json_extract(payload, '$.rights_reviewed_at') IS NOT NULL
+                  AND ((rights_status='open_license' AND json_extract(payload, '$.license_url') IS NOT NULL)
+                    OR (rights_status='permission_granted' AND json_extract(payload, '$.permission_reference') IS NOT NULL))
             """).fetchone()[0]
         result = {
             "total": total,

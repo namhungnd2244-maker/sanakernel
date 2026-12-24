@@ -254,7 +254,7 @@ class VisualEngineTests(unittest.TestCase):
         self.store = VisualSQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3")
         self.engine = VisualKnowledgeEngine(self.store, role_map={
             "article-source-1": ["article_source_verifier"],
-            "source-1": ["source_verifier"],
+            "source-1": ["journal_verifier"],
             "Test reviewer": ["scientific_reviewer", "knowledge_approver"],
             "rights-1": ["rights_officer"],
             "approver-1": ["knowledge_approver"],
@@ -305,7 +305,7 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(self.engine.search(rights_cleared=True), [])
         self.assertEqual(self.store.stats()["rights_cleared"], 0)
         self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                               actor_id="source-1", actor_role="source_verifier", reason="Source verified")
+                               actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
         self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
@@ -372,7 +372,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_lifecycle_requires_ordered_independent_approvals_and_audit(self):
         self.engine.ingest(sample_asset())
         self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                               actor_id="source-1", actor_role="source_verifier", reason="Verified journal record")
+                               actor_id="source-1", actor_role="journal_verifier", reason="Verified journal record")
         self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Reviewed article and figure")
         self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
@@ -385,6 +385,9 @@ class VisualEngineTests(unittest.TestCase):
         history = self.engine.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
                          ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+        verified = self.store.get("SANA-VIS-D01-000001")
+        self.assertEqual(verified.journal_verifier, "source-1")
+        self.assertNotEqual(verified.journal_verifier, verified.article_source_verifier)
 
     def test_lifecycle_fails_closed_without_trusted_role_assignment(self):
         engine = VisualKnowledgeEngine(self.store, role_map={"article-source-1": ["article_source_verifier"]})

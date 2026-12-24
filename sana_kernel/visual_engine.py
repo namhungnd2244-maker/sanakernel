@@ -37,7 +37,7 @@ class VisualKnowledgeEngine:
         if actor_role not in assigned_roles:
             raise VisualValidationError("actor is not authorized for the asserted role; configure a trusted role map")
         allowed = {
-            "DRAFT": ("SOURCE_VERIFIED", "source_verifier"),
+            "DRAFT": ("SOURCE_VERIFIED", "journal_verifier"),
             "SOURCE_VERIFIED": ("SCIENTIFICALLY_REVIEWED", "scientific_reviewer"),
             "SCIENTIFICALLY_REVIEWED": ("RIGHTS_CLEARED", "rights_officer"),
             "RIGHTS_CLEARED": ("APPROVED_REFERENCE", "knowledge_approver"),
