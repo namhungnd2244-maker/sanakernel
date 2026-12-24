@@ -372,7 +372,9 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
     published_backup = False
     try:
         private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-"))
-        raw_temp = private_dir / "snapshot.sqlite"
+        raw_fd, raw_name = tempfile.mkstemp(prefix="snapshot-", suffix=".sqlite", dir=str(private_dir))
+        os.close(raw_fd)
+        raw_temp = Path(raw_name)
         source_db = _readonly(source_path)
         snapshot_db = sqlite3.connect(str(raw_temp))
         try:
