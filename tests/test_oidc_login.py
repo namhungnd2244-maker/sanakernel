@@ -47,7 +47,7 @@ class PKCELoginTests(unittest.TestCase):
     def _tokens(self, nonce):
         now = int(time.time())
         access = jwt.encode({
-            "iss": self.settings.issuer, "sub": "synthetic-user",
+            "iss": self.settings.issuer, "typ": "Bearer", "sub": "synthetic-user",
             "aud": self.settings.audience, "azp": self.settings.client_id,
             "iat": now - 1, "exp": now + 300, "jti": "access-jti",
             "resource_access": {"sana-kernel": {"roles": ["vki_reader"]}},
