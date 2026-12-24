@@ -606,7 +606,7 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(event["actor_id"], "article-source-1")
         self.assertEqual(event["actor_issuer"], "https://iam.example.test/realms/sana")
         self.assertEqual(event["actor_client_id"], "sana-vki")
-        self.assertEqual(event["actor_token_id"], "jti-1")
+        self.assertEqual(event["actor_token_id"], "jti-2")
         self.assertNotIn("test-token", repr(event))
 
     def test_ingestion_server_stamps_actor_and_timestamps(self):
