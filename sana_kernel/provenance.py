@@ -186,6 +186,10 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             "final_url": lookup_final_url,
             "response_sha256": lookup_sha256,
         }
+        # Bind the DOI search evidence into the immutable sanitized snapshot hash.
+        snapshot_body = json.dumps(snap["normalized_payload"], ensure_ascii=False, sort_keys=True).encode("utf-8")
+        snap["snapshot_payload"] = snapshot_body.decode("utf-8")
+        snap["payload_sha256"] = hashlib.sha256(snapshot_body).hexdigest()
     return normalized, snap
 
 def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
