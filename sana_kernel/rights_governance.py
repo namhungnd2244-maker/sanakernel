@@ -84,6 +84,8 @@ class RightsGovernanceStore:
 
     def _initialize(self):
         with self._connect() as db:
+            db.execute("PRAGMA journal_mode = WAL")
+            db.execute("PRAGMA synchronous = FULL")
             db.execute("""
                 CREATE TABLE IF NOT EXISTS figure_rights_schema (
                     singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
@@ -102,8 +104,6 @@ class RightsGovernanceStore:
                     "INSERT INTO figure_rights_schema(singleton, version) VALUES(1, ?)",
                     (self.SCHEMA_VERSION,),
                 )
-            db.execute("PRAGMA journal_mode = WAL")
-            db.execute("PRAGMA synchronous = FULL")
             db.execute("""
                 CREATE TABLE IF NOT EXISTS figure_rights_events (
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
