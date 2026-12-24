@@ -100,7 +100,7 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
     if not owner_match:
         return {"status": "NOT_VERIFIED", "reason": "Windows ACL owner SID is unavailable"}
     owner_sid = owner_match.group(1)
-    trusted_sids = {owner_sid, "S-1-5-18", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", "SY", "BA", "TI"}
+    trusted_sids = {owner_sid, "S-1-5-18", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", "SY", "BA", "TI", "LA"}
     allow_types = {"A", "OA", "XA", "ZA"}
     allowed_principals = set()
     for ace in re.findall(r"\(([^()]*)\)", sddl):
