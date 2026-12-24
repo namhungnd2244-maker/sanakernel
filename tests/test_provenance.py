@@ -52,6 +52,16 @@ class ArticleProvenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
                 verify_article(asset)
 
+    def test_journal_issn_mismatch_fails_closed(self):
+        asset = type("Asset", (), sample_asset(article_pmid=None))()
+        bad = {"doi": asset.article_doi, "title": asset.article_title,
+               "journal": asset.journal_title, "publication_year": asset.publication_year,
+               "issn": ["9999-9999"]}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(bad, snapshot("CROSSREF", bad))):
+            with self.assertRaisesRegex(ProvenanceError, "journal ISSN mismatch"):
+                verify_article(asset)
+
     def test_pubmed_identifier_must_be_confirmed(self):
         asset = type("Asset", (), sample_asset(article_doi=None, article_pmid="25256565"))()
         bad = {"doi": "", "pmid": "", "title": asset.article_title,
