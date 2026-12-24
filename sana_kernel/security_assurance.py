@@ -119,7 +119,7 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
 
 def _windows_acl_report(path: Path) -> Dict[str, Any]:
     """Read and assess the Windows file DACL without changing permissions."""
-    command = "(Get-Acl -LiteralPath $env:SANA_ACL_TARGET).Sddl"
+    command = "Import-Module Microsoft.PowerShell.Security -ErrorAction Stop; (Microsoft.PowerShell.Security\\Get-Acl -LiteralPath $env:SANA_ACL_TARGET).Sddl"
     environment = os.environ.copy()
     environment["SANA_ACL_TARGET"] = str(path)
     try:
@@ -132,7 +132,8 @@ def _windows_acl_report(path: Path) -> Dict[str, Any]:
         return {"status": "NOT_VERIFIED", "reason": "PowerShell ACL inspection was unavailable"}
     if result.returncode != 0 or not result.stdout.strip():
         detail = (result.stderr or result.stdout or "no PowerShell diagnostic").strip().splitlines()
-        return {"status": "NOT_VERIFIED", "reason": "PowerShell could not read the file DACL: " + detail[-1][:240]}
+        diagnostic = " | ".join(part.strip() for part in detail[:2])
+        return {"status": "NOT_VERIFIED", "reason": "PowerShell could not read the file DACL: " + diagnostic[:320]}
     return _assess_windows_sddl(result.stdout.strip())
 
 
