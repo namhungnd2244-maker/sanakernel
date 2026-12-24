@@ -62,6 +62,20 @@ class VisualKnowledgeEngine:
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         asset.created_at = now
         asset.updated_at = now
+        # Caller-supplied rights assertions are untrusted at ingestion. Keep only
+        # requested action scope; grants and evidence are recorded by the rights service.
+        asset.rights_status = "unknown"
+        asset.rights_reviewer = None
+        asset.rights_reviewed_at = None
+        asset.rights_evidence_url = None
+        asset.rights_scope = None
+        asset.rights_restrictions = None
+        asset.license_name = None
+        asset.license_url = None
+        asset.permission_reference = None
+        asset.asset_uri = None
+        asset.approver = None
+        asset.approved_at = None
         if asset.article_source_verification == "verified":
             if "article_source_verifier" not in principal.roles:
                 raise VisualValidationError("verified article source ingestion requires IAM role article_source_verifier")
@@ -225,6 +239,15 @@ class VisualKnowledgeEngine:
             if self.rights_governance is None:
                 raise VisualValidationError("RIGHTS_CLEARED requires the independent figure rights governance service")
             self.rights_governance.assert_cleared(asset, asset.permitted_uses)
+            clearance = self.rights_governance.clearance_summary(asset)
+            asset.permitted_uses = clearance["permitted_uses"]
+            asset.rights_status = clearance["rights_status"]
+            asset.rights_evidence_url = clearance["rights_evidence_url"]
+            asset.rights_scope = clearance["rights_scope"]
+            asset.rights_restrictions = clearance["rights_restrictions"]
+            asset.license_name = clearance["license_name"]
+            asset.license_url = clearance["license_url"]
+            asset.permission_reference = clearance["permission_reference"]
         prior_events = self.store.audit_history(asset_id)
         if target_status != "RETIRED" and any(
             event.get("actor_issuer") == principal.issuer and event["actor_id"] == principal.subject
