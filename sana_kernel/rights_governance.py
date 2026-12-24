@@ -164,6 +164,28 @@ class RightsGovernanceStore:
             ))
             return int(cursor.lastrowid)
 
+    def append_events(self, events: Iterable[Dict[str, Any]]) -> Dict[str, int]:
+        """Persist a multi-action review atomically; partial grants are never committed."""
+        result = {}
+        with self._connect() as db:
+            for event in events:
+                cursor = db.execute("""
+                    INSERT INTO figure_rights_events (
+                        asset_id, figure_identity_sha256, action, event_type, terms_json,
+                        evidence_url, evidence_sha256, actor_issuer, actor_subject,
+                        actor_client_id, actor_token_id, actor_role, reason, occurred_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    event["asset_id"], event["identity_sha256"], event["action"],
+                    "GRANT", json.dumps(event["terms"], ensure_ascii=False, sort_keys=True),
+                    event["evidence_url"], event["evidence_sha256"],
+                    event["actor"].issuer, event["actor"].subject,
+                    event["actor"].client_id, getattr(event["actor"], "token_id", None),
+                    "rights_officer", event["reason"], event["occurred_at"],
+                ))
+                result[event["action"]] = int(cursor.lastrowid)
+        return result
+
     def latest_events(self, asset_id: str, identity_sha256: str) -> Dict[str, Dict[str, Any]]:
         with self._connect() as db:
             rows = db.execute("""
@@ -302,15 +324,18 @@ class FigureRightsGovernance:
             self._validate_terms(action, terms)
             prepared.append((action, evidence_url, evidence_sha256.lower(), terms))
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-        result = {}
-        for action, evidence_url, evidence_sha256, terms in prepared:
-            result[action] = self.store.append_event(
-                asset_id=asset.id, identity_sha256=identity, action=action,
-                event_type="GRANT", terms=terms, evidence_url=evidence_url,
-                evidence_sha256=evidence_sha256, actor=actor, actor_role="rights_officer",
-                reason=reason.strip(), occurred_at=now,
-            )
-        return result
+        events = [{
+            "asset_id": asset.id,
+            "identity_sha256": identity,
+            "action": action,
+            "terms": terms,
+            "evidence_url": evidence_url,
+            "evidence_sha256": evidence_sha256,
+            "actor": actor,
+            "reason": reason.strip(),
+            "occurred_at": now,
+        } for action, evidence_url, evidence_sha256, terms in prepared]
+        return self.store.append_events(events)
 
     def revoke(self, asset: VisualAsset, action: str, *, access_token: str,
                reason: str) -> int:
