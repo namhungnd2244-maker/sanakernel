@@ -112,7 +112,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     lookup_url = None
     lookup_sha256 = None
     if pmid:
-        if not re.fullmatch(r"\\d+", str(pmid)):
+        if not re.fullmatch(r"\d+", str(pmid)):
             raise ProvenanceError("PubMed lookup requires a numeric PMID")
     elif doi:
         # PubMed DOI lookup is a separate provider reconciliation, not a Crossref-only pass.
@@ -129,7 +129,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         if len(identifiers) != 1:
             raise ProvenanceError("PubMed DOI lookup must resolve to exactly one article")
         pmid = str(identifiers[0])
-        if not re.fullmatch(r"\\d+", pmid):
+        if not re.fullmatch(r"\d+", pmid):
             raise ProvenanceError("PubMed DOI lookup returned an invalid PMID")
         lookup_sha256 = hashlib.sha256(lookup_body).hexdigest()
         lookup_url = lookup_final
@@ -153,7 +153,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         if year_node is None:
             year_node = article.find(".//PubDate/MedlineDate")
         year_text = year_node.text if year_node is not None else ""
-        year_match = re.search(r"(19|20)\\d{2}", year_text or "")
+        year_match = re.search(r"(19|20)\d{2}", year_text or "")
         doi_value = ""
         for node in article.findall(".//ELocationID"):
             if node.attrib.get("EIdType", "").lower() == "doi":
@@ -219,7 +219,7 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
                 mismatches.append(provider + ": journal ISSN mismatch")
     if not crossref.get("doi") or _norm(crossref["doi"]) != _norm(doi):
         mismatches.append("Crossref: DOI not independently confirmed")
-    if not pubmed.get("pmid") or not re.fullmatch(r"\\d+", str(pubmed["pmid"])):
+    if not pubmed.get("pmid") or not re.fullmatch(r"\d+", str(pubmed["pmid"])):
         mismatches.append("PubMed: PMID not independently confirmed")
     if not pubmed.get("doi") or _norm(pubmed["doi"]) != _norm(doi):
         mismatches.append("PubMed: DOI does not reconcile with Crossref")
