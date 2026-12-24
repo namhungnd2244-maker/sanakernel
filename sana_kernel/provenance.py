@@ -546,16 +546,19 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
     if normalized.get("rank") is not None and normalized.get("category_size") is not None:
         if normalized["rank"] < 1 or normalized["category_size"] < normalized["rank"]:
             raise ProvenanceError("ranking position is invalid")
+    # Persist only the one matched journal/category/year record. Keep the exact
+    # provider response digest for integrity without retaining bulk/licensed exports.
+    snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
     snapshot = {
         "provider": system,
         "request_url": source_url,
         "final_url": final_url,
         "retrieved_at": retrieved,
         "http_status": 200,
-        "content_type": content_type,
-        "payload_sha256": hashlib.sha256(body).hexdigest(),
+        "content_type": "application/json",
+        "payload_sha256": hashlib.sha256(snapshot_body).hexdigest(),
         "source_response_sha256": hashlib.sha256(body).hexdigest(),
-        "snapshot_payload": body.decode("utf-8", errors="strict"),
+        "snapshot_payload": snapshot_body.decode("utf-8"),
         "normalized_payload": normalized,
     }
     return normalized, snapshot
