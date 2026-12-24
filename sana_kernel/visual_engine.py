@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 from .iam import AuthenticatedPrincipal, OIDCAuthenticator
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
-from .provenance import capture_journal_ranking, verify_article
+from .provenance import capture_figure_caption, capture_journal_ranking, verify_article
 
 
 class VisualKnowledgeEngine:
@@ -76,6 +76,8 @@ class VisualKnowledgeEngine:
         if not confirm_figure_caption or not asset.figure_source_url or not asset.original_caption.strip():
             raise VisualValidationError("human verifier must explicitly confirm the figure source and original publisher caption")
         result, snapshots = verify_article(asset)
+        figure_snapshot = capture_figure_caption(asset)
+        snapshots.append(figure_snapshot)
         preferred = next((r for r in result["records"] if r.get("doi")), result["records"][0])
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         asset.article_source_verification = "verified"
@@ -89,7 +91,7 @@ class VisualKnowledgeEngine:
         pubmed_record = next((r for r in result["records"] if r.get("pmid")), {})
         asset.article_source_record_pmid = pubmed_record.get("pmid") or preferred.get("pmid") or None
         asset.article_source_record_url = snapshots[0]["final_url"]
-        asset.figure_caption_evidence_url = asset.figure_source_url
+        asset.figure_caption_evidence_url = figure_snapshot["final_url"]
         asset.figure_caption_verified_by = principal.subject
         asset.figure_caption_verified_at = now
         self.store.persist_provenance(
