@@ -315,7 +315,7 @@ def _parse_scimago_profile(body: bytes, expected_issn: str,
     except Exception as exc:
         raise ProvenanceError("SCImago journal profile HTML could not be parsed") from exc
     page_text = " ".join(parser.text)
-    issns = re.findall(r"(?<!\\d)(?:ISSN\\s*)?(\\d{4}-?\\d{4})(?!\\d)", page_text, flags=re.IGNORECASE)
+    issns = re.findall(r"(?<!\d)(?:ISSN\s*)?(\d{4}-?\d{4})(?!\d)", page_text, flags=re.IGNORECASE)
     normalized_issn = re.sub(r"[^0-9Xx]", "", expected_issn)
     if normalized_issn not in {re.sub(r"[^0-9Xx]", "", value) for value in issns}:
         raise ProvenanceError("SCImago profile does not independently confirm the expected journal ISSN")
@@ -332,7 +332,7 @@ def _parse_scimago_profile(body: bytes, expected_issn: str,
             if category_index is None:
                 continue
             for data_row in table[header_index + 1:]:
-                if not data_row or not re.fullmatch(r"\\d{4}", data_row[0].strip()):
+                if not data_row or not re.fullmatch(r"\d{4}", data_row[0].strip()):
                     continue
                 if int(data_row[0]) != expected_year or category_index >= len(data_row):
                     continue
