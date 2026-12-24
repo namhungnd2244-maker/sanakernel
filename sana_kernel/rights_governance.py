@@ -242,6 +242,8 @@ class FigureRightsGovernance:
         if terms["basis"] == "CC_LICENSE":
             if not isinstance(terms.get("license_id"), str) or not terms["license_id"].strip():
                 raise RightsGovernanceError("CC license decisions require an exact license_id and version")
+            if not _https(terms.get("license_url")):
+                raise RightsGovernanceError("CC license decisions require the official HTTPS license URL")
         if terms["basis"] == "PUBLISHER_PERMISSION":
             if not isinstance(terms.get("permission_reference"), str) or not terms["permission_reference"].strip():
                 raise RightsGovernanceError("publisher permission requires a permission_reference")
@@ -271,6 +273,8 @@ class FigureRightsGovernance:
                 raise RightsGovernanceError("unsupported rights action")
             if action in seen:
                 raise RightsGovernanceError("duplicate action decision in one review")
+            if action not in asset.permitted_uses:
+                raise RightsGovernanceError("rights decision cannot exceed the asset's declared requested actions")
             seen.add(action)
             evidence_url = decision.get("evidence_url")
             evidence_sha256 = decision.get("evidence_sha256")
@@ -310,6 +314,50 @@ class FigureRightsGovernance:
             actor=actor, actor_role="rights_officer", reason=reason.strip(),
             occurred_at=datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         )
+
+    def clearance_summary(self, asset: VisualAsset) -> Dict[str, Any]:
+        identity = figure_identity_sha256(asset)
+        latest = self.store.latest_events(asset.id, identity)
+        grants = {}
+        for action, event in latest.items():
+            if event["event_type"] != "GRANT":
+                continue
+            terms = event["terms"]
+            now = datetime.now(timezone.utc)
+            if now < _parse_time(terms["valid_from"], "valid_from"):
+                continue
+            if terms.get("valid_until") and now >= _parse_time(terms["valid_until"], "valid_until"):
+                continue
+            grants[action] = event
+        if not grants:
+            raise RightsGovernanceError("no current action-level rights grants exist")
+        bases = {event["terms"]["basis"] for event in grants.values()}
+        first = next(iter(grants.values()))
+        first_terms = first["terms"]
+        publisher_permissions = [
+            event["terms"].get("permission_reference")
+            for event in grants.values()
+            if event["terms"]["basis"] == "PUBLISHER_PERMISSION"
+        ]
+        cc_terms = [
+            event["terms"] for event in grants.values()
+            if event["terms"]["basis"] == "CC_LICENSE"
+        ]
+        use_open_license = bases == {"CC_LICENSE"}
+        return {
+            "permitted_uses": sorted(grants),
+            "rights_status": "open_license" if use_open_license else "permission_granted",
+            "rights_evidence_url": first["evidence_url"],
+            "rights_scope": "figure",
+            "rights_restrictions": json.dumps(
+                {action: event["terms"] for action, event in grants.items()},
+                ensure_ascii=False, sort_keys=True,
+            ),
+            "license_name": cc_terms[0]["license_id"] if use_open_license else None,
+            "license_url": cc_terms[0]["license_url"] if use_open_license else None,
+            "permission_reference": ";".join(sorted(set(x for x in publisher_permissions if x)))
+                if not use_open_license else None,
+        }
 
     def assert_cleared(self, asset: VisualAsset, required_actions: Iterable[str]):
         """Lifecycle gate: every declared permitted action needs a current figure-bound grant."""
