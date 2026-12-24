@@ -573,6 +573,16 @@ class VisualEngineTests(unittest.TestCase):
                 from_status TEXT NOT NULL, to_status TEXT NOT NULL, actor_id TEXT NOT NULL,
                 actor_role TEXT NOT NULL, reason TEXT NOT NULL, occurred_at TEXT NOT NULL
             )""")
+            db.execute("""INSERT INTO visual_assets
+                (id, primary_domain, visual_type, modality, journal_verification,
+                 quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
+                VALUES('legacy-asset','D01','diagram','not_applicable','unverified',
+                       NULL,NULL,'unknown','DRAFT',NULL,'{}','2026-01-01T00:00:00+00:00',
+                       '2026-01-01T00:00:00+00:00')""")
+            db.execute("""INSERT INTO visual_audit
+                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at)
+                VALUES('legacy-asset','NONE','DRAFT','legacy-user','metadata_ingestor',
+                       'pre-IAM event','2026-01-01T00:00:00+00:00')""")
             db.execute("PRAGMA user_version = 1")
             db.commit()
         finally:
@@ -585,6 +595,9 @@ class VisualEngineTests(unittest.TestCase):
         self.assertTrue({"actor_issuer", "actor_client_id", "actor_token_id",
                          "actor_auth_time", "actor_audience", "actor_amr",
                          "authorization_decision"}.issubset(columns))
+        legacy_event = migrated.audit_history("legacy-asset")[0]
+        self.assertEqual(legacy_event["authorization_decision"], "LEGACY_UNVERIFIED")
+        self.assertEqual(legacy_event["actor_issuer"], "")
 
     def test_steward_cannot_bypass_governance_roles(self):
         self.ingest(sample_asset())
