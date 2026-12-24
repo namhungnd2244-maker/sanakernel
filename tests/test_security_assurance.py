@@ -11,6 +11,7 @@ from sana_kernel.security_assurance import (
     create_verified_backup,
     inspect_database,
     restore_verified_backup,
+    _assess_windows_sddl,
 )
 from sana_kernel.visual_store import VisualSQLiteStore
 
@@ -135,6 +136,34 @@ class VerifiedBackupTests(unittest.TestCase):
         with self.assertRaisesRegex(SecurityAssuranceError, "new, non-symlink"):
             restore_verified_backup(backup, target, key=self.key)
         self.assertEqual(target.read_bytes(), b"live data")
+
+
+class WindowsAclAssessmentTests(unittest.TestCase):
+    OWNER = "S-1-5-21-1000-2000-3000-1001"
+
+    def test_restricted_owner_system_admin_dacl_is_verified(self):
+        sddl = (
+            f"O:{self.OWNER}G:{self.OWNER}D:"
+            f"(A;;FA;;;{self.OWNER})(A;;FA;;;S-1-5-18)"
+            "(A;;FA;;;S-1-5-32-544)"
+        )
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
+    def test_broad_builtin_users_grant_is_rejected(self):
+        sddl = (
+            f"O:{self.OWNER}G:{self.OWNER}D:"
+            f"(A;;FA;;;{self.OWNER})(A;;FR;;;S-1-5-32-545)"
+        )
+        result = _assess_windows_sddl(sddl)
+        self.assertEqual(result["status"], "NOT_VERIFIED")
+        self.assertIn("untrusted principal", result["reason"])
+
+    def test_missing_owner_access_is_rejected(self):
+        sddl = f"O:{self.OWNER}G:{self.OWNER}D:(A;;FA;;;S-1-5-18)"
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "NOT_VERIFIED")
+
+    def test_null_dacl_is_rejected(self):
+        self.assertEqual(_assess_windows_sddl("O:SYG:SYD:NO_ACCESS_CONTROL")["status"], "NOT_VERIFIED")
 
 
 if __name__ == "__main__":
