@@ -350,7 +350,31 @@ def _encrypt_file(source: Path, destination: Path, key: bytes, key_id: str) -> D
         raise
 
 
-def _decrypt_file(source: Path, destination: Path, key: bytes, encryption: Dict[str, Any]) -> None:
+
+def _open_regular_readonly(path: Path) -> int:
+    """Open one regular file object without following POSIX symlinks.
+
+    The returned descriptor pins the opened object so later pathname replacement
+    cannot change the bytes consumed by the caller. Windows reparse-point hardening
+    remains dependent on the host filesystem/API and is tracked as a residual risk.
+    """
+    if os.name == "nt" and path.is_symlink():
+        raise SecurityAssuranceError("backup source must not be a symbolic link or reparse alias")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(str(path), flags)
+    except OSError as exc:
+        raise SecurityAssuranceError("backup source could not be opened as a regular non-symlink file") from exc
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise SecurityAssuranceError("backup source must be a regular file")
+        return fd
+    except Exception:
+        os.close(fd)
+        raise
+
+
+def _decrypt_file(source: Path, destination: Path, key: bytes, encryption: Dict[str, Any], *, expected_sha256: Optional[str] = None, expected_size: Optional[int] = None) -> None:
     if encryption.get("algorithm") != "AES-256-GCM":
         raise SecurityAssuranceError("unsupported backup encryption algorithm")
     try:
@@ -368,12 +392,22 @@ def _decrypt_file(source: Path, destination: Path, key: bytes, encryption: Dict[
     try:
         if hasattr(os, "fchmod"):
             os.fchmod(fd, 0o600)
-        with source.open("rb") as reader, os.fdopen(fd, "wb") as writer:
+        source_fd = _open_regular_readonly(source)
+        digest = hashlib.sha256()
+        consumed = 0
+        with os.fdopen(source_fd, "rb") as reader, os.fdopen(fd, "wb") as writer:
             for chunk in iter(lambda: reader.read(CHUNK_SIZE), b""):
+                consumed += len(chunk)
+                digest.update(chunk)
                 writer.write(decryptor.update(chunk))
             writer.write(decryptor.finalize())
             writer.flush()
             os.fsync(writer.fileno())
+        # Verify the exact descriptor consumed by AES-GCM, not a second path lookup.
+        if expected_size is not None and consumed != expected_size:
+            raise SecurityAssuranceError("encrypted backup changed after manifest verification")
+        if expected_sha256 is not None and not hmac.compare_digest(digest.hexdigest(), expected_sha256):
+            raise SecurityAssuranceError("encrypted backup changed after manifest verification")
         os.replace(temp, destination)
     except (InvalidTag, OSError, ValueError) as exc:
         if temp.exists():
@@ -555,7 +589,11 @@ def restore_verified_backup(backup_source: str | Path, destination: str | Path,
     try:
         if not _file_permissions_verified(private_dir):
             raise SecurityAssuranceError("private restore workspace permissions are not restricted to trusted principals")
-        _decrypt_file(source, plaintext, cipher_key, encryption)
+        _decrypt_file(
+            source, plaintext, cipher_key, encryption,
+            expected_sha256=manifest["database_sha256"],
+            expected_size=manifest["database_size"],
+        )
         if not _file_permissions_verified(plaintext):
             raise SecurityAssuranceError("decrypted restore workspace file permissions are not restricted to trusted principals")
         if plaintext.stat().st_size != manifest.get("plaintext_size") or _sha256(plaintext) != manifest.get("plaintext_sha256"):
