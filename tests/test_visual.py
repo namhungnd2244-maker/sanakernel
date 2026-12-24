@@ -255,6 +255,19 @@ class VisualEngineTests(unittest.TestCase):
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
         self.assertEqual(self.engine.audit_history("SANA-VIS-D01-000001"), [])
 
+    def test_ingestion_cannot_bypass_approval_lifecycle(self):
+        with self.assertRaisesRegex(VisualValidationError, "DRAFT assets only"):
+            self.engine.ingest(sample_asset(status="APPROVED_REFERENCE"))
+
+    def test_audit_history_is_immutable(self):
+        self.engine.ingest(sample_asset())
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="source_verifier", reason="Source verified")
+        with self.assertRaisesRegex(Exception, "immutable"):
+            with self.store._connect() as db:
+                db.execute("UPDATE visual_audit SET reason='tampered' WHERE asset_id=?",
+                           ("SANA-VIS-D01-000001",))
+
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):
             self.engine.get("SANA-VIS-D01-999999")

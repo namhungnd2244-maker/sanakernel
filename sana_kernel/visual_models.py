@@ -95,6 +95,7 @@ class VisualAsset:
     quartile_system: Optional[str] = None
     quartile: Optional[str] = None
     subject_category: Optional[str] = None
+    ranking_year: Optional[int] = None
     journal_rank: Optional[int] = None
     category_size: Optional[int] = None
     quartile_evidence_url: Optional[str] = None

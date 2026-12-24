@@ -18,6 +18,8 @@ class VisualKnowledgeEngine:
 
     def ingest(self, raw: Dict[str, Any]) -> VisualAsset:
         asset = self.validate(raw)
+        if asset.status != "DRAFT":
+            raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
         # SQLite enforces uniqueness atomically; no racy preflight hash lookup.
         self.store.put(asset)
         return asset

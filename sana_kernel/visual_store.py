@@ -60,6 +60,14 @@ class VisualSQLiteStore:
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS idx_visual_audit_asset ON visual_audit(asset_id, event_id)")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_update
+                BEFORE UPDATE ON visual_audit BEGIN
+                SELECT RAISE(ABORT, 'visual audit events are immutable');
+            END""")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_delete
+                BEFORE DELETE ON visual_audit BEGIN
+                SELECT RAISE(ABORT, 'visual audit events are immutable');
+            END""")
             db.execute("""
                 CREATE UNIQUE INDEX IF NOT EXISTS ux_visual_sha256
                 ON visual_assets(lower(sha256))
@@ -68,6 +76,8 @@ class VisualSQLiteStore:
 
     def put(self, asset: VisualAsset) -> None:
         asset.validate()
+        if asset.status != "DRAFT":
+            raise VisualValidationError("new visual assets must enter the registry as DRAFT; use governed transitions")
         payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
         try:
             with self._connect() as db:
