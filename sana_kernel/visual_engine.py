@@ -211,8 +211,40 @@ class VisualKnowledgeEngine:
                              reason: str):
         if self.rights_governance is None:
             raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
-        return self.rights_governance.revoke(
-            self._get(asset_id), action, access_token=access_token, reason=reason,
+        principal = self.authorize(access_token, {"rights_officer"})
+        asset = self._get(asset_id)
+        old_status = asset.status
+        event_id = self.rights_governance.revoke(
+            asset, action, access_token=access_token, reason=reason,
+        )
+        if old_status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+            # Revocation invalidates the prior clearance and any published reference state.
+            asset.status = "SCIENTIFICALLY_REVIEWED"
+            asset.rights_status = "unknown"
+            asset.rights_reviewer = None
+            asset.rights_reviewed_at = None
+            asset.rights_evidence_url = None
+            asset.rights_scope = None
+            asset.rights_restrictions = None
+            asset.license_name = None
+            asset.license_url = None
+            asset.permission_reference = None
+            asset.asset_uri = None
+            asset.approver = None
+            asset.approved_at = None
+            now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            asset.updated_at = now
+            self.store.transition(
+                asset, old_status, principal, "rights_officer",
+                f"Rights revoked for action '{action}': {reason}", now,
+            )
+        return event_id
+
+    def figure_rights_history(self, asset_id: str, *, access_token: str):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        return self.rights_governance.history(
+            self._get(asset_id), access_token=access_token,
         )
 
     def transition(self, asset_id: str, target_status: str, *, access_token: str,
