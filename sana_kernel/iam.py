@@ -20,7 +20,7 @@ class IAMSettings:
     issuer: str
     audience: str
     client_id: str
-    roles_claim: str = "resource_access.sana-vki.roles"
+    roles_claim: str = ""
     discovery_url: Optional[str] = None
     jwks_url: Optional[str] = None
     algorithms: Tuple[str, ...] = ("RS256",)
@@ -170,7 +170,8 @@ class OIDCAuthenticator:
         if authorized_party != self.settings.client_id:
             raise IAMAuthenticationError("token authorized party does not match the configured OIDC client")
 
-        roles = self._claim(claims, self.settings.roles_claim)
+        roles_claim = self.settings.roles_claim or f"resource_access.{self.settings.client_id}.roles"
+        roles = self._claim(claims, roles_claim)
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
         allowed_roles = {
