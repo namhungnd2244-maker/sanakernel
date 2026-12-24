@@ -295,6 +295,9 @@ class VisualAsset:
             raise VisualValidationError("sha256 must contain exactly 64 hexadecimal characters")
         if self.asset_uri and not _https(self.asset_uri):
             raise VisualValidationError("asset_uri must be HTTPS; do not store image bytes or local patient paths in metadata")
+        if self.asset_uri and not (self.rights_status in {"open_license", "permission_granted"}
+                                   and "store" in self.permitted_uses and self.rights_evidence_url):
+            raise VisualValidationError("asset_uri requires explicit storage permission and rights evidence")
         if self.status not in ASSET_STATUSES:
             raise VisualValidationError("invalid asset status")
         if self.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"} and self.rights_status not in {"open_license", "permission_granted"}:

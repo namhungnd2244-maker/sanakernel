@@ -205,6 +205,13 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "ISSN"):
             VisualAsset.from_dict(sample_asset(journal_issn="bad-issn"))
 
+    def test_asset_uri_requires_storage_rights(self):
+        with self.assertRaisesRegex(VisualValidationError, "explicit storage permission"):
+            VisualAsset.from_dict(sample_asset(asset_uri="https://cdn.example.org/figure.png"))
+        asset = VisualAsset.from_dict(sample_asset(asset_uri="https://cdn.example.org/figure.png",
+                                                   permitted_uses=["store", "display"]))
+        self.assertEqual(asset.asset_uri, "https://cdn.example.org/figure.png")
+
     def test_approved_reference_requires_q1_journal(self):
         with self.assertRaisesRegex(VisualValidationError, "requires independently evidenced Q1"):
             VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", quartile="Q2"))
