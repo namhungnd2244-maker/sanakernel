@@ -149,8 +149,13 @@ def login_with_pkce(
             raise IAMAuthenticationError("OIDC token response is missing Bearer token type")
         access_token = token_response.get("access_token")
         id_token = token_response.get("id_token")
-        if not isinstance(access_token, str) or not isinstance(id_token, str):
-            raise IAMAuthenticationError("OIDC response must contain access_token and id_token")
+        if (
+            not isinstance(access_token, str) or not access_token
+            or len(access_token) > 16384
+            or not isinstance(id_token, str) or not id_token
+            or len(id_token) > 16384
+        ):
+            raise IAMAuthenticationError("OIDC response must contain bounded access_token and id_token values")
 
         principal = authenticator.verify_access_token(access_token)
         try:
@@ -171,6 +176,8 @@ def login_with_pkce(
             raise
         except Exception as exc:
             raise IAMAuthenticationError("OIDC ID token validation failed") from exc
+        if id_claims.get("typ") != "ID":
+            raise IAMAuthenticationError("OIDC token response did not contain a Keycloak ID token")
         if not isinstance(id_claims.get("nonce"), str) or not hmac.compare_digest(id_claims["nonce"], nonce):
             raise IAMAuthenticationError("OIDC ID token nonce mismatch")
         if id_claims.get("azp") != settings.client_id:
