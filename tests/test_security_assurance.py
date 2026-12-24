@@ -106,7 +106,7 @@ class VerifiedBackupTests(unittest.TestCase):
     def test_restore_rejects_manifest_with_invalid_utf8(self):
         backup = self.root / "invalid-utf8-manifest.sqlite3"
         create_verified_backup(self.store, backup, key=self.key)
-        Path(str(backup) + ".manifest.json").write_bytes(b"\\xff\\xfe")
+        Path(str(backup) + ".manifest.json").write_bytes(b"\xff\xfe")
         with self.assertRaisesRegex(SecurityAssuranceError, "manifest is missing or invalid"):
             restore_verified_backup(backup, self.root / "invalid-utf8-target.sqlite3", key=self.key)
 
