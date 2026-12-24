@@ -196,9 +196,9 @@ class VisualAsset:
         if self.status == "SCIENTIFICALLY_REVIEWED":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("SCIENTIFICALLY_REVIEWED requires verified source and named scientific review")
-        if self.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+        if self.status == "RIGHTS_CLEARED":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
-                raise VisualValidationError(f"{self.status} requires verified source and named scientific review")
+                raise VisualValidationError("RIGHTS_CLEARED requires verified source and named scientific review")
         if self.rights_status not in RIGHTS_STATES:
             raise VisualValidationError("invalid rights_status")
         if self.rights_status == "open_license" and not (self.license_name and self.license_url and _https(self.license_url)):
