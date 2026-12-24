@@ -72,9 +72,12 @@ class ArticleProvenanceTests(unittest.TestCase):
                 verify_article(asset)
 
     def test_publisher_figure_caption_is_captured_without_storing_full_page(self):
-        asset = type("Asset", (), sample_asset())()
+        asset = type("Asset", (), sample_asset(
+            figure_source_url="https://example.org/images/figure-1.png"
+        ))()
         html = (b"<html><body><h1>Synthetic test article</h1>"
-                b"<figure><figcaption>Figure 1. Example original publisher caption.</figcaption></figure>"
+                b'<figure><img src="https://example.org/images/figure-1.png">'
+                b"<figcaption>Figure 1. Example original publisher caption.</figcaption></figure>"
                 b"<p>unrelated publisher page content</p></body></html>")
         with patch("sana_kernel.provenance._http_get",
                    return_value=(html, asset.source_url, "text/html; charset=utf-8")):
@@ -86,11 +89,26 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertNotIn("<html>", snap["snapshot_payload"])
 
     def test_publisher_figure_caption_must_match_page_text(self):
-        asset = type("Asset", (), sample_asset())()
-        html = b"<html><body><figcaption>Figure 1. A different caption.</figcaption></body></html>"
+        asset = type("Asset", (), sample_asset(
+            figure_source_url="https://example.org/images/figure-1.png"
+        ))()
+        html = (b'<html><body><figure><img src="https://example.org/images/figure-1.png">'
+                b"<figcaption>Figure 1. A different caption.</figcaption></figure></body></html>")
         with patch("sana_kernel.provenance._http_get",
                    return_value=(html, asset.source_url, "text/html")):
             with self.assertRaisesRegex(ProvenanceError, "not found verbatim"):
+                capture_figure_caption(asset)
+
+    def test_publisher_figure_image_and_caption_must_be_in_same_figure(self):
+        asset = type("Asset", (), sample_asset(
+            figure_source_url="https://example.org/images/figure-1.png"
+        ))()
+        html = (b'<html><body><figure><img src="https://example.org/images/figure-1.png"></figure>'
+                b"<figure><figcaption>Figure 1. Example original publisher caption.</figcaption></figure>"
+                b"</body></html>")
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, asset.source_url, "text/html")):
+            with self.assertRaisesRegex(ProvenanceError, "not associated"):
                 capture_figure_caption(asset)
 
     def test_publisher_figure_evidence_must_share_article_origin(self):
