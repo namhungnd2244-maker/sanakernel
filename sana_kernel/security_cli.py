@@ -8,14 +8,12 @@ import sys
 
 from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .oidc_login import login_with_pkce
-from .rights_governance import RightsGovernanceStore
 from .security_assurance import (
     SecurityAssuranceError,
     create_verified_backup,
     inspect_database,
     restore_verified_backup,
 )
-from .visual_store import VisualSQLiteStore
 
 
 def _principal(authenticator):
@@ -59,9 +57,7 @@ def main(argv=None):
         principal = _principal(authenticator)
         if args.command == "backup":
             _require_role(principal, {"vki_backup_operator", "steward"})
-            store = VisualSQLiteStore(args.store)
-            RightsGovernanceStore(store.path)
-            result = create_verified_backup(store, args.destination)
+            result = create_verified_backup(args.store, args.destination)
             _emit(result)
             return 0
         if args.command == "restore":
