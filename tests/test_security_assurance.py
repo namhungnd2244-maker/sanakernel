@@ -41,6 +41,16 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertEqual(report["independent_review"], "NOT_PERFORMED")
 
+    def test_missing_immutable_guard_is_reported_as_security_failure(self):
+        tampered = self.root / "trigger-dropped.sqlite3"
+        self.store.backup(tampered)
+        import sqlite3
+        with sqlite3.connect(str(tampered)) as db:
+            db.execute("DROP TRIGGER visual_audit_no_update")
+        report = inspect_database(tampered)
+        self.assertEqual(report["assessment"], "FAIL")
+        self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
