@@ -192,17 +192,33 @@ def _database_report(path: Path) -> Dict[str, Any]:
             "SELECT name FROM sqlite_master WHERE type='table'"
         ).fetchall()}
         trigger_rows = db.execute(
-            "SELECT name, sql FROM sqlite_master WHERE type='trigger'"
+            "SELECT name, tbl_name, sql FROM sqlite_master WHERE type='trigger'"
         ).fetchall()
-        trigger_sql = {row[0]: (row[1] or "").upper() for row in trigger_rows}
+        trigger_definitions = {row[0]: {"table": row[1], "sql": row[2] or ""} for row in trigger_rows}
+        expected_triggers = {
+            "visual_audit_no_update": ("visual_audit", "UPDATE", "visual audit events are immutable"),
+            "visual_audit_no_delete": ("visual_audit", "DELETE", "visual audit events are immutable"),
+            "provenance_snapshots_no_update": ("provenance_snapshots", "UPDATE", "provenance snapshots are immutable"),
+            "provenance_snapshots_no_delete": ("provenance_snapshots", "DELETE", "provenance snapshots are immutable"),
+            "figure_rights_no_update": ("figure_rights_events", "UPDATE", "figure rights events are immutable"),
+            "figure_rights_no_delete": ("figure_rights_events", "DELETE", "figure rights events are immutable"),
+        }
         missing_tables = sorted(REQUIRED_TABLES - tables)
-        missing_triggers = sorted(
-            name for name in REQUIRED_TRIGGERS
-            if name not in trigger_sql
-            or ("BEFORE UPDATE" not in trigger_sql[name] and name.endswith("_no_update"))
-            or ("BEFORE DELETE" not in trigger_sql[name] and name.endswith("_no_delete"))
-            or "RAISE(ABORT" not in trigger_sql[name]
-        )
+        missing_triggers = []
+        for name, (table, event, message) in expected_triggers.items():
+            definition = trigger_definitions.get(name)
+            expected_sql = (
+                f"CREATE TRIGGER {name} BEFORE {event} ON {table} "
+                f"BEGIN SELECT RAISE(ABORT, '{message}'); END"
+            )
+            normalize_sql = lambda value: re.sub(r"\\s+", " ", value).strip().upper()
+            if (
+                definition is None
+                or definition["table"] != table
+                or normalize_sql(definition["sql"]) != normalize_sql(expected_sql)
+            ):
+                missing_triggers.append(name)
+        missing_triggers.sort()
         counts = {}
         for table in COUNTED_TABLES:
             if table in tables:
