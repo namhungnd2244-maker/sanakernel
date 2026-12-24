@@ -311,8 +311,24 @@ class FigureRightsGovernance:
             occurred_at=datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         )
 
+    def assert_cleared(self, asset: VisualAsset, required_actions: Iterable[str]):
+        """Lifecycle gate: every declared permitted action needs a current figure-bound grant."""
+        identity = figure_identity_sha256(asset)
+        latest = self.store.latest_events(asset.id, identity)
+        now = datetime.now(timezone.utc)
+        for action in required_actions:
+            grant = latest.get(action)
+            if not grant or grant["event_type"] != "GRANT":
+                raise RightsGovernanceError(f"RIGHTS_CLEARED requires an independent figure-level grant for '{action}'")
+            terms = grant["terms"]
+            if now < _parse_time(terms["valid_from"], "valid_from"):
+                raise RightsGovernanceError(f"rights grant for '{action}' is not yet effective")
+            if terms.get("valid_until") and now >= _parse_time(terms["valid_until"], "valid_until"):
+                raise RightsGovernanceError(f"rights grant for '{action}' has expired")
+
     def authorize_action(self, asset: VisualAsset, action: str, *,
                          territory: str, access_token: str,
+                         derivative: bool = False,
                          at: Optional[str] = None) -> Dict[str, Any]:
         self._principal(access_token, "vki_reader")
         if action not in RIGHTS_ACTIONS:
@@ -331,11 +347,14 @@ class FigureRightsGovernance:
             raise RightsGovernanceError(f"figure action '{action}' is outside its authorized time window")
         if territory not in terms["territories"] and "*" not in terms["territories"]:
             raise RightsGovernanceError(f"figure action '{action}' is not authorized in territory '{territory}'")
+        if derivative and not terms["derivatives_allowed"]:
+            raise RightsGovernanceError("derivative use is not authorized by the figure rights grant")
         return {
             "authorized": True,
             "asset_id": asset.id,
             "action": action,
             "territory": territory,
+            "derivative": derivative,
             "rights_event_id": grant["event_id"],
             "evidence_url": grant["evidence_url"],
             "evidence_sha256": grant["evidence_sha256"],
