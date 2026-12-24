@@ -240,6 +240,13 @@ class WindowsAclAssessmentTests(unittest.TestCase):
         self.assertEqual(result["status"], "NOT_VERIFIED")
         self.assertIn("untrusted principal", result["reason"])
 
+    def test_owner_rights_alias_is_trusted(self):
+        sddl = (
+            f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})"
+            "(A;;FR;;;OW)"
+        )
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
     def test_builtin_local_administrator_alias_is_trusted(self):
         sddl = (
             f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})"
