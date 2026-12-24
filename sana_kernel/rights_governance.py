@@ -252,7 +252,7 @@ class FigureRightsGovernance:
     def _validate_terms(action: str, terms: Dict[str, Any]):
         if not isinstance(terms, dict):
             raise RightsGovernanceError("rights terms must be an object")
-        required = ("rights_holder", "basis", "territories", "valid_from",
+        required = ("rights_holder", "basis", "territories", "valid_from", "valid_until",
                     "derivatives_allowed", "sublicensing_allowed", "attribution_required")
         if any(key not in terms for key in required):
             raise RightsGovernanceError("rights terms are incomplete")
@@ -278,6 +278,8 @@ class FigureRightsGovernance:
             if not isinstance(terms.get("attribution_text"), str) or not terms["attribution_text"].strip():
                 raise RightsGovernanceError("attribution_text is required by the rights terms")
         if terms["basis"] == "CC_LICENSE":
+            if terms["attribution_required"] is not True:
+                raise RightsGovernanceError("Creative Commons BY-family licenses require explicit attribution")
             license_id = terms.get("license_id")
             match = re.fullmatch(r"CC-(BY(?:-SA|-NC(?:-SA|-ND)?|-ND)?)-([0-9.]+)", str(license_id or ""))
             if not match:
