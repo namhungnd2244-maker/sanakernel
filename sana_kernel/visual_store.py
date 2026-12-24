@@ -111,6 +111,15 @@ class VisualSQLiteStore:
                 for column, declaration in additions.items():
                     if column not in existing:
                         db.execute(f"ALTER TABLE visual_audit ADD COLUMN {column} {declaration}")
+                # Never relabel historical actor strings as IAM-authenticated events.
+                db.execute("DROP TRIGGER IF EXISTS visual_audit_no_update")
+                db.execute("""UPDATE visual_audit
+                    SET authorization_decision='LEGACY_UNVERIFIED'
+                    WHERE actor_issuer='' OR actor_issuer IS NULL""")
+                db.execute("""CREATE TRIGGER visual_audit_no_update
+                    BEFORE UPDATE ON visual_audit BEGIN
+                    SELECT RAISE(ABORT, 'visual audit events are immutable');
+                END""")
             db.execute(f"PRAGMA user_version = {self.SCHEMA_VERSION}")
 
     @staticmethod
