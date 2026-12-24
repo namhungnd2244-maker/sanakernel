@@ -215,15 +215,15 @@ def _pick(record: Dict[str, Any], names: Tuple[str, ...]) -> Any:
 
 def _normalise_ranking_record(record: Dict[str, Any], system: str) -> Dict[str, Any]:
     aliases = {
-        "issn": ("issn", "journal_issn", "print_issn", "eissn"),
-        "journal_title": ("journal_title", "title", "source_title", "journal"),
-        "ranking_year": ("ranking_year", "year", "jcr_year", "sjr_year"),
-        "subject_category": ("subject_category", "category", "wos_category", "categories"),
-        "quartile": ("quartile", "category_quartile", "quartile_in_category"),
-        "metric_name": ("metric_name", "metric", "indicator"),
-        "metric_value": ("metric_value", "metric_value_jif", "jif", "sjr"),
-        "rank": ("rank", "category_rank", "rank_in_category"),
-        "category_size": ("category_size", "total_in_category", "category_total"),
+        "issn": ("issn", "journal_issn", "journalissn", "print_issn", "eissn"),
+        "journal_title": ("journal_title", "journaltitle", "title", "source_title", "sourcetitle", "journal"),
+        "ranking_year": ("ranking_year", "rankingyear", "year", "jcr_year", "jcryear", "sjr_year", "sjryear"),
+        "subject_category": ("subject_category", "subjectcategory", "category", "wos_category", "woscategory", "categories"),
+        "quartile": ("quartile", "category_quartile", "categoryquartile", "quartile_in_category", "quartileincategory"),
+        "metric_name": ("metric_name", "metricname", "metric", "indicator"),
+        "metric_value": ("metric_value", "metricvalue", "metric_value_jif", "jif", "jci", "sjr"),
+        "rank": ("rank", "category_rank", "categoryrank", "rank_in_category", "rankincategory"),
+        "category_size": ("category_size", "categorysize", "total_in_category", "category_total", "categorytotal"),
     }
     out = {key: _pick(record, names) for key, names in aliases.items()}
     out["quartile_system"] = system
