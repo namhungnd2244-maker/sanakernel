@@ -336,12 +336,16 @@ class VisualSQLiteStore:
             if result.integrity_check() != "ok":
                 raise VisualValidationError("restored database failed post-restore integrity check")
             return result
-        except Exception:
+        except Exception as exc:
             if temporary.exists():
                 temporary.unlink()
-            # Remove only the inode this invocation successfully published.
-            if published and target.exists():
-                target.unlink()
+            if published:
+                # Never unlink by pathname after publication: another process may have
+                # replaced the path, and pathname cleanup could delete its unrelated file.
+                raise VisualValidationError(
+                    f"restore failed after publishing to {target}; the published path was retained "
+                    "for explicit inspection/quarantine and was not automatically deleted"
+                ) from exc
             raise
 
     def export_json(self, destination: str | Path) -> Path:
