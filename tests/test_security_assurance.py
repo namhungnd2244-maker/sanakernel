@@ -420,6 +420,41 @@ class VerifiedBackupTests(unittest.TestCase):
                 restore_verified_backup(backup, target, key=self.key)
         self.assertFalse(target.exists())
 
+    def test_restore_uses_pinned_verified_file_when_path_is_replaced_after_open(self):
+        backup = self.root / "pinned-source.sqlite3"
+        created = create_verified_backup(self.store, backup, key=self.key)
+        module = __import__("sana_kernel.security_assurance", fromlist=["_open_regular_readonly"])
+        original_open = module._open_regular_readonly
+
+        def open_then_replace_path(source):
+            fd = original_open(source)
+            replacement = source.with_name(source.name + ".attacker")
+            replacement.write_bytes(b"attacker-controlled replacement")
+            source.unlink()
+            replacement.rename(source)
+            return fd
+
+        target = self.root / "pinned-source-restored.sqlite3"
+        with patch("sana_kernel.security_assurance._open_regular_readonly", side_effect=open_then_replace_path):
+            restored = restore_verified_backup(backup, target, key=self.key)
+        self.assertEqual(restored["status"], "RESTORE_VERIFIED")
+        self.assertEqual(restored["table_counts"], created["table_counts"])
+
+    def test_open_regular_readonly_rejects_windows_reparse_point(self):
+        import sys
+        if sys.platform != "win32":
+            self.skipTest("Windows reparse-point handle validation")
+        outside = self.root / "outside-reparse-target.bin"
+        outside.write_bytes(b"must not be followed")
+        alias = self.root / "reparse-alias.bin"
+        try:
+            alias.symlink_to(outside)
+        except OSError as exc:
+            self.skipTest(f"Windows runner does not permit symlink creation: {exc}")
+        module = __import__("sana_kernel.security_assurance", fromlist=["_open_regular_readonly"])
+        with self.assertRaisesRegex(SecurityAssuranceError, "reparse point"):
+            module._open_regular_readonly(alias)
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
