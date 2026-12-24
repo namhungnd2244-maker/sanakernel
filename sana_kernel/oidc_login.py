@@ -71,15 +71,19 @@ def login_with_pkce(
                 self.send_error(414)
                 return
             params = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
-            returned_state = params.get("state", [""])[0]
-            if not hmac.compare_digest(returned_state, state):
+            states = params.get("state", [])
+            codes = params.get("code", [])
+            errors = params.get("error", [])
+            if len(states) != 1 or len(codes) > 1 or len(errors) > 1:
+                received["error"] = "OIDC callback contains ambiguous duplicate parameters"
+            elif not hmac.compare_digest(states[0], state):
                 received["error"] = "OIDC callback state mismatch"
-            elif params.get("error"):
+            elif errors:
                 received["error"] = "OIDC authorization was denied"
-            elif not params.get("code", [""])[0] or len(params["code"][0]) > 4096:
+            elif len(codes) != 1 or not codes[0] or len(codes[0]) > 4096:
                 received["error"] = "OIDC callback did not contain a valid authorization code"
             else:
-                received["code"] = params["code"][0]
+                received["code"] = codes[0]
             body = (b"Authentication completed. You may close this browser window."
                     if "code" in received else b"Authentication failed. Return to SANA Kernel.")
             self.send_response(200 if "code" in received else 400)
