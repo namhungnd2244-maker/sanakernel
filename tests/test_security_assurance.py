@@ -13,6 +13,7 @@ from sana_kernel.security_assurance import (
     inspect_database,
     restore_verified_backup,
     _assess_windows_sddl,
+    _sidecar_permissions,
     _windows_acl_report,
 )
 from sana_kernel.visual_models import VisualValidationError
@@ -116,6 +117,14 @@ class VerifiedBackupTests(unittest.TestCase):
         with self.assertRaisesRegex(SecurityAssuranceError, "source database or SQLite sidecars"):
             create_verified_backup(self.db_path, backup, key=self.key)
         self.assertFalse(backup.exists())
+
+    @unittest.skipIf(os.name == "nt", "symlink creation may require elevated Windows privileges")
+    def test_sidecar_permission_assessment_rejects_symlink(self):
+        target = self.root / "sidecar-target.bin"
+        target.write_bytes(b"untrusted")
+        wal = Path(str(self.db_path) + "-wal")
+        wal.symlink_to(target)
+        self.assertEqual(_sidecar_permissions(self.db_path)["-wal"], "NOT_VERIFIED")
 
     @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
     def test_database_inspection_detects_insecure_wal_sidecar(self):
