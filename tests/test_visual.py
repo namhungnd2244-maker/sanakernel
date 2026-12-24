@@ -307,6 +307,14 @@ class VisualEngineTests(unittest.TestCase):
                 db.execute("UPDATE visual_audit SET reason='tampered' WHERE asset_id=?",
                            ("SANA-VIS-D01-000001",))
 
+    def test_visual_store_connections_are_closed_after_context_exit(self):
+        connection = None
+        with self.store._connect() as db:
+            connection = db
+            self.assertEqual(db.execute("SELECT 1").fetchone()[0], 1)
+        with self.assertRaisesRegex(Exception, "closed"):
+            connection.execute("SELECT 1")
+
     def test_backup_restores_registry_and_audit_history(self):
         self.engine.ingest(sample_asset())
         self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
