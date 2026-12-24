@@ -159,7 +159,7 @@ class VisualAsset:
         forbidden = _contains_forbidden(self.to_dict())
         if forbidden:
             raise VisualValidationError(forbidden)
-        for name in ("id", "primary_domain", "visual_type", "modality", "journal_verification", "scientific_review_status", "rights_status", "status"):
+        for name in ("id", "primary_domain", "visual_type", "modality", "article_source_verification", "journal_verification", "scientific_review_status", "rights_status", "status"):
             if not isinstance(getattr(self, name), str):
                 raise VisualValidationError(f"{name} must be a string")
         if not isinstance(self.publication_year, int) or isinstance(self.publication_year, bool):
@@ -277,6 +277,8 @@ class VisualAsset:
                 raise VisualValidationError("RIGHTS_CLEARED requires cleared reuse rights")
             if not (self.rights_reviewer and self.rights_reviewed_at and self.rights_evidence_url):
                 raise VisualValidationError("RIGHTS_CLEARED requires named rights reviewer, timestamp and evidence URL")
+            if self.rights_reviewer in {self.article_source_verifier, self.journal_verifier, self.scientific_reviewer}:
+                raise VisualValidationError("rights review must be independent from source and scientific verification")
             if not self.permitted_uses:
                 raise VisualValidationError("RIGHTS_CLEARED requires at least one explicitly permitted action")
         if self.rights_status not in RIGHTS_STATES:
@@ -302,6 +304,8 @@ class VisualAsset:
                 raise VisualValidationError("APPROVED_REFERENCE requires verified journal and completed scientific review")
             if not (self.approver and self.approved_at):
                 raise VisualValidationError("APPROVED_REFERENCE requires named approver and approval timestamp")
+            if self.approver in {self.article_source_verifier, self.journal_verifier, self.scientific_reviewer, self.rights_reviewer}:
+                raise VisualValidationError("final approver must be independent from all prior verification gates")
         for timestamp_name in ("created_at", "updated_at", "article_source_verified_at", "journal_verified_at",
                                "scientific_reviewed_at", "rights_reviewed_at", "approved_at"):
             timestamp = getattr(self, timestamp_name)

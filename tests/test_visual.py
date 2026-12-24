@@ -96,6 +96,14 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "scientific review must be independent"):
             VisualAsset.from_dict(raw)
 
+    def test_rights_reviewer_and_final_approver_are_independent(self):
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_reviewer="article-source-1")
+        with self.assertRaisesRegex(VisualValidationError, "rights review must be independent"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="APPROVED_REFERENCE", approver="rights-1")
+        with self.assertRaisesRegex(VisualValidationError, "final approver must be independent"):
+            VisualAsset.from_dict(raw)
+
     def test_q1_system_is_explicit(self):
         raw = sample_asset(quartile_system="JCR_JIF")
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JIF")
@@ -135,6 +143,10 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "HTTPS"):
             VisualAsset.from_dict(sample_asset(source_url="http://example.org/article"))
 
+    def test_reject_url_credentials_in_source(self):
+        with self.assertRaisesRegex(VisualValidationError, "HTTPS"):
+            VisualAsset.from_dict(sample_asset(source_url="https://user:pass@example.org/article"))
+
     def test_reject_bad_hash(self):
         with self.assertRaisesRegex(VisualValidationError, "64 hexadecimal"):
             VisualAsset.from_dict(sample_asset(sha256="bad"))
@@ -169,6 +181,10 @@ class VisualModelTests(unittest.TestCase):
             with self.subTest(key=key):
                 with self.assertRaises(VisualValidationError):
                     VisualAsset.from_dict(raw)
+
+    def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
+        from sana_kernel.visual_models import DOMAINS
+        self.assertEqual(DOMAINS, {f"D{i:02d}" for i in range(1, 19)})
 
     def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
         from sana_kernel.visual_models import DOMAINS
@@ -230,6 +246,11 @@ class VisualEngineTests(unittest.TestCase):
         self.engine.ingest(sample_asset())
         self.assertEqual(self.engine.search("pediatric anatomy"), [])
         self.assertEqual(len(self.engine.search("pediatric anatomy", approved_only=False)), 1)
+
+    def test_search_treats_injected_sql_as_plain_text(self):
+        self.engine.ingest(sample_asset())
+        self.assertEqual(self.engine.search("\\'; DROP TABLE visual_assets; --", approved_only=False), [])
+        self.assertEqual(self.store.stats()["total"], 1)
 
     def test_duplicate_sha256_rejected(self):
         digest = "a" * 64
@@ -295,7 +316,11 @@ class VisualEngineTests(unittest.TestCase):
                  quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, rows)
+        import time
+        started = time.perf_counter()
         results = self.engine.search("pediatric anatomy", limit=50, approved_only=False)
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, 30.0, "10k-record metadata search exceeded 30 seconds")
         self.assertEqual(len(results), 50)
         self.assertEqual(self.store.stats()["total"], 10000)
 
