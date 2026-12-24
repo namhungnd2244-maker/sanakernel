@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
+import shutil
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import quote
