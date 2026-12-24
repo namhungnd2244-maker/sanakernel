@@ -7,6 +7,8 @@ from sana_kernel.provenance import (
     ProvenanceError,
     capture_journal_ranking,
     verify_article,
+    _crossref_record,
+    _pubmed_record,
 )
 from test_visual import sample_asset
 
@@ -42,6 +44,39 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertEqual(result["providers"], ["Crossref", "PubMed"])
         self.assertTrue(result["verified"])
         self.assertEqual(len(snapshots), 2)
+
+    def test_crossref_snapshot_excludes_abstract_but_preserves_original_response_hash(self):
+        payload = {"message": {
+            "DOI": "10.0000/example", "title": ["Synthetic test article"],
+            "container-title": ["Example Journal"], "published-print": {"date-parts": [[2026]]},
+            "ISSN": ["1234-5679"], "abstract": "<jats:p>copyrighted abstract</jats:p>",
+        }}
+        body = json.dumps(payload).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://api.crossref.org/works/10.0000%2Fexample",
+                                 "application/json")):
+            _, snap = _crossref_record("10.0000/example")
+        self.assertNotIn("copyrighted abstract", snap["snapshot_payload"])
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(body).hexdigest())
+        self.assertEqual(snap["payload_sha256"], hashlib.sha256(snap["snapshot_payload"].encode()).hexdigest())
+
+    def test_pubmed_snapshot_excludes_abstract_and_preserves_original_response_hash(self):
+        xml = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>25256565</PMID>
+        <Article><ArticleTitle>Synthetic test article</ArticleTitle><Journal>
+        <ISSN IssnType="Print">1234-5679</ISSN><Title>Example Journal</Title>
+        <JournalIssue><PubDate><Year>2026</Year></PubDate></JournalIssue></Journal>
+        <ELocationID EIdType="doi">10.0000/example</ELocationID>
+        <Abstract><AbstractText>copyrighted abstract</AbstractText></Abstract></Article>
+        </MedlineCitation><PubmedData><ArticleIdList>
+        <ArticleId IdType="pubmed">25256565</ArticleId><ArticleId IdType="doi">10.0000/example</ArticleId>
+        </ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>"""
+        body = xml.encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+                                 "application/xml")):
+            _, snap = _pubmed_record("25256565")
+        self.assertNotIn("copyrighted abstract", snap["snapshot_payload"])
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(body).hexdigest())
 
     def test_article_title_mismatch_fails_closed(self):
         asset = type("Asset", (), sample_asset(article_pmid=None))()
