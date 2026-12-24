@@ -519,6 +519,49 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             VisualKnowledgeEngine(self.store, role_map={"owner": ["steward"]})
 
+    def test_writes_fail_closed_without_oidc_authenticator(self):
+        engine = VisualKnowledgeEngine(self.store)
+        with self.assertRaisesRegex(VisualValidationError, "IAM is not configured"):
+            engine.ingest(sample_asset(), access_token="untrusted")
+
+    def test_audit_captures_authenticated_identity_without_bearer_token(self):
+        self.ingest(sample_asset())
+        event = self.engine.audit_history("SANA-VIS-D01-000001")[0]
+        self.assertEqual(event["actor_id"], "article-source-1")
+        self.assertEqual(event["actor_issuer"], "https://iam.example.test/realms/sana")
+        self.assertEqual(event["actor_client_id"], "sana-vki")
+        self.assertEqual(event["actor_token_id"], "jti-1")
+        self.assertNotIn("test-token", repr(event))
+
+    def test_schema_v1_migrates_audit_identity_columns(self):
+        legacy_path = Path(self.tmp.name) / "legacy-v1.sqlite3"
+        db = sqlite3.connect(legacy_path)
+        try:
+            db.execute("""CREATE TABLE visual_assets (
+                id TEXT PRIMARY KEY, primary_domain TEXT NOT NULL, visual_type TEXT NOT NULL,
+                modality TEXT NOT NULL, journal_verification TEXT NOT NULL, quartile_system TEXT,
+                quartile TEXT, rights_status TEXT NOT NULL, status TEXT NOT NULL, sha256 TEXT,
+                payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            )""")
+            db.execute("""CREATE TABLE visual_audit (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                from_status TEXT NOT NULL, to_status TEXT NOT NULL, actor_id TEXT NOT NULL,
+                actor_role TEXT NOT NULL, reason TEXT NOT NULL, occurred_at TEXT NOT NULL
+            )""")
+            db.execute("PRAGMA user_version = 1")
+            db.commit()
+        finally:
+            db.close()
+        migrated = VisualSQLiteStore(legacy_path)
+        with migrated._connect() as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(visual_audit)")}
+        self.assertEqual(version, 2)
+        self.assertTrue({"actor_issuer", "actor_client_id", "actor_token_id",
+                         "actor_auth_time", "actor_audience", "actor_amr",
+                         "authorization_decision"}.issubset(columns))
+
     def test_steward_cannot_bypass_governance_roles(self):
         self.ingest(sample_asset())
         with self.assertRaisesRegex(VisualValidationError, "requires IAM role journal_verifier"):
