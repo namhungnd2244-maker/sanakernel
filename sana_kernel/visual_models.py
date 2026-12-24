@@ -303,10 +303,10 @@ class VisualAsset:
         if self.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"} and self.rights_status not in {"open_license", "permission_granted"}:
             raise VisualValidationError(f"{self.status} requires cleared reuse rights")
         if self.status == "APPROVED_REFERENCE":
-            if self.quartile != "Q1" or self.quartile_system not in QUARTILE_SYSTEMS:
-                raise VisualValidationError("APPROVED_REFERENCE requires independently evidenced Q1 journal ranking")
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("APPROVED_REFERENCE requires verified journal and completed scientific review")
+            if self.quartile != "Q1" or self.quartile_system not in QUARTILE_SYSTEMS:
+                raise VisualValidationError("APPROVED_REFERENCE requires independently evidenced Q1 journal ranking")
             if not (self.approver and self.approved_at):
                 raise VisualValidationError("APPROVED_REFERENCE requires named approver and approval timestamp")
             if self.approver in {self.article_source_verifier, self.journal_verifier, self.scientific_reviewer, self.rights_reviewer}:
