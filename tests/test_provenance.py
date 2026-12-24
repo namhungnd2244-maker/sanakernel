@@ -44,7 +44,7 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertEqual(len(snapshots), 2)
 
     def test_article_title_mismatch_fails_closed(self):
-        asset = type("Asset", (), sample_asset())()
+        asset = type("Asset", (), sample_asset(article_pmid=None))()
         bad = {"doi": asset.article_doi, "title": "Different title",
                "journal": asset.journal_title, "publication_year": asset.publication_year}
         with patch("sana_kernel.provenance._crossref_record",
@@ -94,8 +94,8 @@ class JournalRankingSnapshotTests(unittest.TestCase):
 
     def test_scimago_best_quartile_is_not_accepted_as_category_quartile(self):
         body = (
-            "Title,Issn,SJR,SJR Best Quartile,Year,Categories\\n"
-            "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\\n"
+            "Title,Issn,SJR,SJR Best Quartile,Year,Categories\n"
+            "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\n"
         ).encode()
         with patch("sana_kernel.provenance._http_get",
                    return_value=(body, "https://www.scimagojr.com/journalrank.php?year=2025", "text/csv")):
