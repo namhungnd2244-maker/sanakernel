@@ -129,7 +129,7 @@ def main(argv=None):
             asset = engine.verify_article_source(args.asset_id, access_token=access_token,
                                                  confirm_figure_caption=args.confirm_figure_caption)
             emit({"status": "ARTICLE_SOURCE_VERIFIED", "id": asset.id,
-                  "providers": ["Crossref" if asset.article_doi else "PubMed"],
+                  "providers": sorted({s["provider"] for s in store.provenance_snapshots(asset.id, "ARTICLE_SOURCE")}),
                   "snapshot_ids": asset.article_source_snapshot_ids})
         elif args.command == "verify-ranking":
             api_key = os.environ.get("SANA_JCR_API_KEY") if args.system.startswith("JCR") else None
