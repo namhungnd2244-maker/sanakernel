@@ -77,7 +77,7 @@ class JournalRankingSnapshotTests(unittest.TestCase):
 
     def test_scimago_csv_snapshot_matches_issn_year_category_and_quartile(self):
         body = (
-            "Title,Issn,SJR,SJR Best Quartile,Year,Categories\n"
+            "Title,Issn,SJR,Category Quartile,Year,Categories\n"
             "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\n"
         ).encode()
         with patch("sana_kernel.provenance._http_get",
@@ -91,6 +91,19 @@ class JournalRankingSnapshotTests(unittest.TestCase):
         self.assertEqual(record["quartile"], "Q1")
         self.assertEqual(record["metric_value"], 1.418)
         self.assertEqual(snap["payload_sha256"], hashlib.sha256(body).hexdigest())
+
+    def test_scimago_best_quartile_is_not_accepted_as_category_quartile(self):
+        body = (
+            "Title,Issn,SJR,SJR Best Quartile,Year,Categories\\n"
+            "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\\n"
+        ).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://www.scimagojr.com/journalrank.php?year=2025", "text/csv")):
+            with self.assertRaisesRegex(ProvenanceError, "category-specific quartile"):
+                capture_journal_ranking(
+                    "SCIMAGO_SJR", "https://www.scimagojr.com/journalrank.php?year=2025",
+                    "1869-4101", 2025, "Radiology",
+                )
 
     def test_jcr_json_snapshot_requires_exact_category_and_year(self):
         payload = {"data": [{
