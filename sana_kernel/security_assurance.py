@@ -375,6 +375,9 @@ def _open_regular_readonly(path: Path) -> int:
         get_info = kernel32.GetFileInformationByHandleEx
         get_info.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
         get_info.restype = wintypes.BOOL
+        close_handle = kernel32.CloseHandle
+        close_handle.argtypes = [wintypes.HANDLE]
+        close_handle.restype = wintypes.BOOL
 
         class FILE_ATTRIBUTE_TAG_INFO(ctypes.Structure):
             _fields_ = [("FileAttributes", wintypes.DWORD), ("ReparseTag", wintypes.DWORD)]
@@ -400,7 +403,7 @@ def _open_regular_readonly(path: Path) -> int:
             handle = None
         finally:
             if handle not in (None, invalid_handle):
-                kernel32.CloseHandle(handle)
+                close_handle(handle)
     else:
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
         try:
