@@ -6,6 +6,7 @@ from unittest.mock import patch
 from sana_kernel.provenance import (
     ProvenanceError,
     capture_journal_ranking,
+    capture_figure_caption,
     verify_article,
     _crossref_record,
     _pubmed_record,
@@ -69,6 +70,34 @@ class ArticleProvenanceTests(unittest.TestCase):
                    return_value=(pubmed, snapshot("PUBMED", pubmed))):
             with self.assertRaisesRegex(ProvenanceError, "does not expose a DOI"):
                 verify_article(asset)
+
+    def test_publisher_figure_caption_is_captured_without_storing_full_page(self):
+        asset = type("Asset", (), sample_asset())()
+        html = (b"<html><body><h1>Synthetic test article</h1>"
+                b"<figure><figcaption>Figure 1. Example original publisher caption.</figcaption></figure>"
+                b"<p>unrelated publisher page content</p></body></html>")
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, asset.source_url, "text/html; charset=utf-8")):
+            snap = capture_figure_caption(asset)
+        self.assertEqual(snap["provider"], "PUBLISHER_FIGURE")
+        self.assertEqual(snap["normalized_payload"]["original_caption"], asset.original_caption)
+        self.assertNotIn("unrelated publisher page content", snap["snapshot_payload"])
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(html).hexdigest())
+
+    def test_publisher_figure_caption_must_match_page_text(self):
+        asset = type("Asset", (), sample_asset())()
+        html = b"<html><body><figcaption>Figure 1. A different caption.</figcaption></body></html>"
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, asset.source_url, "text/html")):
+            with self.assertRaisesRegex(ProvenanceError, "not found verbatim"):
+                capture_figure_caption(asset)
+
+    def test_publisher_figure_evidence_must_share_article_origin(self):
+        asset = type("Asset", (), sample_asset(figure_caption_evidence_url="https://other.example/article"))()
+        with patch("sana_kernel.provenance._http_get") as fetch:
+            with self.assertRaisesRegex(ProvenanceError, "publisher origin"):
+                capture_figure_caption(asset)
+            fetch.assert_not_called()
 
     def test_pubmed_doi_lookup_requires_exactly_one_result(self):
         search_body = json.dumps({"esearchresult": {"idlist": ["25256565", "87654321"]}}).encode()
