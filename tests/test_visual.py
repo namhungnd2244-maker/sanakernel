@@ -182,7 +182,7 @@ class VisualEngineTests(unittest.TestCase):
         stats = self.store.stats()
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["verified_q1"], 1)
-        self.assertEqual(stats["rights_cleared"], 1)
+        self.assertEqual(stats["rights_cleared"], 0)
         self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
         self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
 
@@ -198,13 +198,18 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
             self.engine.ingest(raw)
 
-    def test_rights_filter(self):
-        self.engine.ingest(sample_asset(rights_status="unknown", status="DRAFT",
-                                        journal_verification="unverified", quartile_system=None,
-                                        quartile=None, ranking_year=None, subject_category=None, quartile_evidence_url=None,
-                                        scientific_review_status="unreviewed", scientific_reviewer=None,
-                                        scientific_reviewed_at=None, license_name=None, license_url=None))
+    def test_rights_filter_requires_governed_rights_clearance_not_license_metadata_alone(self):
+        self.engine.ingest(sample_asset(rights_status="open_license", status="DRAFT"))
         self.assertEqual(self.engine.search(rights_cleared=True), [])
+        self.assertEqual(self.store.stats()["rights_cleared"], 0)
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="source_verifier", reason="Source verified")
+        self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+                               actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
+        self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+                               actor_id="rights-1", actor_role="rights_officer", reason="License verified")
+        self.assertEqual(len(self.engine.search(rights_cleared=True, approved_only=False)), 1)
+        self.assertEqual(self.store.stats()["rights_cleared"], 1)
 
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):

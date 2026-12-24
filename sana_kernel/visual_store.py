@@ -219,7 +219,8 @@ class VisualSQLiteStore:
             """).fetchone()[0]
             rights_cleared = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
-                WHERE rights_status IN ('open_license','permission_granted')
+                WHERE status IN ('RIGHTS_CLEARED','APPROVED_REFERENCE')
+                  AND rights_status IN ('open_license','permission_granted')
             """).fetchone()[0]
         return {
             "total": total,

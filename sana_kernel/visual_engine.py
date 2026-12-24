@@ -108,7 +108,10 @@ class VisualKnowledgeEngine:
                 continue
             if quartile and asset.quartile != quartile:
                 continue
-            if rights_cleared and asset.rights_status not in {"open_license", "permission_granted"}:
+            if rights_cleared and not (
+                asset.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}
+                and asset.rights_status in {"open_license", "permission_granted"}
+            ):
                 continue
             if approved_only and asset.status != "APPROVED_REFERENCE":
                 continue
