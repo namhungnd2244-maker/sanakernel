@@ -125,7 +125,8 @@ def _write_temp(directory: Path, prefix: str, data: bytes) -> Path:
     fd, name = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=str(directory))
     path = Path(name)
     try:
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
             stream.flush()
@@ -220,6 +221,8 @@ def _load_verified_manifest(source: Path, *, key: Optional[bytes] = None) -> Dic
     if source.is_symlink() or manifest_path.is_symlink():
         raise SecurityAssuranceError("backup and manifest must not be symbolic links")
     try:
+        if not manifest_path.is_file() or manifest_path.stat().st_size > 65536:
+            raise SecurityAssuranceError("backup manifest is missing or exceeds the size limit")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise SecurityAssuranceError("backup manifest is missing or invalid") from exc
