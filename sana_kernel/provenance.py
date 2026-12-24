@@ -247,7 +247,7 @@ def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
     if (not source_parts.hostname or evidence_parts.hostname != source_parts.hostname
             or evidence_parts.scheme != "https" or figure_parts.scheme != "https"
             or not figure_parts.hostname or figure_parts.username or figure_parts.password):
-        raise ProvenanceError("figure and caption evidence must use secure publisher source URLs")
+        raise ProvenanceError("figure and caption evidence must use secure URLs on the publisher origin")
     retrieved = _now()
     body, final_url, content_type = _http_get(evidence_url, timeout=timeout)
     final_parts = urllib.parse.urlsplit(final_url)
@@ -269,6 +269,8 @@ def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
     target_present = (target_fragment in parser.ids if target_fragment else target_url in page_urls)
     if not target_present:
         raise ProvenanceError("declared figure URL or figure anchor was not found in the publisher article page")
+    if not caption or caption not in page_text:
+        raise ProvenanceError("original publisher caption was not found verbatim in the captured article page")
     matching_figure = any(
         caption in _norm(" ".join(figure["parts"]))
         and (target_url in {urllib.parse.urljoin(final_url, value) for value in figure["urls"]}
@@ -277,8 +279,6 @@ def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
     )
     if parser.figures and not matching_figure:
         raise ProvenanceError("figure image and original caption are not associated within the same publisher figure")
-    if not caption or caption not in page_text:
-        raise ProvenanceError("original publisher caption was not found verbatim in the captured article page")
     normalized = {
         "article_title": asset.article_title,
         "article_doi": asset.article_doi,
