@@ -196,32 +196,78 @@ class _VisibleTextParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
+        self.urls = []
+        self.figures = []
+        self._figure = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for key in ("src", "data-src", "href"):
+            value = attrs.get(key)
+            if value:
+                self.urls.append(value.strip())
+                if self._figure is not None:
+                    self._figure["urls"].append(value.strip())
+        srcset = attrs.get("srcset", "")
+        for candidate in srcset.split(","):
+            value = candidate.strip().split(" ")[0] if candidate.strip() else ""
+            if value:
+                self.urls.append(value)
+                if self._figure is not None:
+                    self._figure["urls"].append(value)
+        if tag.lower() == "figure":
+            self._figure = {"parts": [], "urls": []}
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "figure" and self._figure is not None:
+            self.figures.append(self._figure)
+            self._figure = None
 
     def handle_data(self, data):
         if data and data.strip():
             self.parts.append(data.strip())
+            if self._figure is not None:
+                self._figure["parts"].append(data.strip())
 
 
 def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
-    """Capture a publisher-page hash and retain only the exact figure/caption metadata."""
+    """Capture the publisher page hash and prove the declared image and caption co-occur."""
     if not asset.figure_source_url or not asset.original_caption or not asset.figure_number:
         raise ProvenanceError("figure source URL, figure number and original publisher caption are required")
     evidence_url = asset.figure_caption_evidence_url or asset.source_url
-    source_host = urllib.parse.urlsplit(asset.source_url).hostname
-    evidence_host = urllib.parse.urlsplit(evidence_url).hostname
-    if not source_host or evidence_host != source_host:
-        raise ProvenanceError("figure-caption evidence must be on the declared article publisher origin")
+    source_parts = urllib.parse.urlsplit(asset.source_url)
+    evidence_parts = urllib.parse.urlsplit(evidence_url)
+    figure_parts = urllib.parse.urlsplit(asset.figure_source_url)
+    if (not source_parts.hostname or evidence_parts.hostname != source_parts.hostname
+            or evidence_parts.scheme != "https" or figure_parts.scheme != "https"
+            or not figure_parts.hostname or figure_parts.username or figure_parts.password):
+        raise ProvenanceError("figure and caption evidence must use secure publisher source URLs")
     retrieved = _now()
     body, final_url, content_type = _http_get(evidence_url, timeout=timeout)
+    final_parts = urllib.parse.urlsplit(final_url)
+    if final_parts.hostname != source_parts.hostname:
+        raise ProvenanceError("publisher figure-caption evidence redirected outside the article origin")
     if "html" not in content_type.lower() and not body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
         raise ProvenanceError("figure-caption evidence must be a publisher HTML article page")
     try:
         parser = _VisibleTextParser()
         parser.feed(body.decode("utf-8", errors="strict"))
+        parser.close()
     except Exception as exc:
         raise ProvenanceError("publisher figure-caption page could not be parsed") from exc
     page_text = _norm(" ".join(parser.parts))
     caption = _norm(asset.original_caption)
+    target_url = urllib.parse.urljoin(final_url, asset.figure_source_url)
+    page_urls = {urllib.parse.urljoin(final_url, value) for value in parser.urls}
+    if target_url not in page_urls:
+        raise ProvenanceError("declared figure image URL was not found in the publisher article page")
+    matching_figure = any(
+        caption in _norm(" ".join(figure["parts"]))
+        and target_url in {urllib.parse.urljoin(final_url, value) for value in figure["urls"]}
+        for figure in parser.figures
+    )
+    if parser.figures and not matching_figure:
+        raise ProvenanceError("figure image and original caption are not associated within the same publisher figure")
     if not caption or caption not in page_text:
         raise ProvenanceError("original publisher caption was not found verbatim in the captured article page")
     normalized = {
@@ -231,8 +277,9 @@ def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
         "figure_number": asset.figure_number,
         "original_caption": asset.original_caption,
         "figure_source_url": asset.figure_source_url,
+        "resolved_figure_url": target_url,
         "evidence_url": final_url,
-        "publisher_host": source_host,
+        "publisher_host": source_parts.hostname,
     }
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
     return {
