@@ -107,11 +107,14 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
         fields = ace.split(";")
         if len(fields) < 6:
             return {"status": "NOT_VERIFIED", "reason": "malformed Windows ACL entry"}
-        ace_type, sid = fields[0], fields[5]
+        ace_type, ace_flags, sid = fields[0], fields[1], fields[5]
+        # Inherit-only ACEs do not grant access to the object being inspected.
+        if "IO" in ace_flags:
+            continue
         if ace_type in allow_types:
             allowed_principals.add(sid)
             if sid not in trusted_sids:
-                return {"status": "NOT_VERIFIED", "reason": "DACL grants access to an untrusted principal"}
+                return {"status": "NOT_VERIFIED", "reason": f"DACL grants access to an untrusted principal: {sid}"}
     if owner_sid not in allowed_principals:
         return {"status": "NOT_VERIFIED", "reason": "DACL does not explicitly grant the file owner access"}
     return {"status": "VERIFIED", "reason": "DACL grants access only to owner, SYSTEM, Administrators or TrustedInstaller"}
