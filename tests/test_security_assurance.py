@@ -192,6 +192,22 @@ class VerifiedBackupTests(unittest.TestCase):
                 restore_verified_backup(backup, target, key=self.key)
         self.assertFalse(target.exists())
 
+    def test_restore_fails_closed_when_published_staging_acl_is_broad(self):
+        backup = self.root / "restore-broad-staging.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        target = self.root / "restore-broad-staging-target.sqlite3"
+        original = __import__("sana_kernel.security_assurance", fromlist=["_file_permissions_verified"])._file_permissions_verified
+
+        def reject_staging(path):
+            if path.name.endswith(".restore.tmp"):
+                return False
+            return original(path)
+
+        with patch("sana_kernel.security_assurance._file_permissions_verified", side_effect=reject_staging):
+            with self.assertRaisesRegex(VisualValidationError, "restore staging file permissions"):
+                restore_verified_backup(backup, target, key=self.key)
+        self.assertFalse(target.exists())
+
     def test_restore_fails_closed_when_plaintext_file_acl_is_broad(self):
         backup = self.root / "restore-broad-plaintext.sqlite3"
         create_verified_backup(self.store, backup, key=self.key)
