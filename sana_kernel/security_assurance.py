@@ -211,7 +211,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
                 f"CREATE TRIGGER {name} BEFORE {event} ON {table} "
                 f"BEGIN SELECT RAISE(ABORT, '{message}'); END"
             )
-            normalize_sql = lambda value: re.sub(r"\\s+", " ", value).strip().upper()
+            normalize_sql = lambda value: re.sub(r"\s+", " ", value).strip().upper()
             if (
                 definition is None
                 or definition["table"] != table
