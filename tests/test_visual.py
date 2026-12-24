@@ -367,11 +367,11 @@ class VisualEngineTests(unittest.TestCase):
         else:
             subject = "metadata-ingestor-1"
         token = self.auth.issue(subject, roles)
-        return self.ingest(raw, access_token=token)
+        return self.engine.ingest(raw, access_token=token)
 
     def transition(self, asset_id, target_status, *, actor_id, actor_role, reason):
         token = self.auth.issue(actor_id, [actor_role])
-        return self.transition(asset_id, target_status, access_token=token, reason=reason)
+        return self.engine.transition(asset_id, target_status, access_token=token, reason=reason)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -432,7 +432,9 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
         digest = "b" * 64
-        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)))
+        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)),
+                       actor=self.auth.tokens[self.auth.issue("direct-store", ["metadata_ingestor"])],
+                       actor_role="metadata_ingestor", reason="test direct persistence")
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
             self.store.put(VisualAsset.from_dict(
                 sample_asset(id="SANA-VIS-D01-000003", sha256=digest.upper())
@@ -498,17 +500,20 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
         history = self.engine.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
-                         ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+                         ["DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+        self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
+        self.assertTrue(all(x["authorization_decision"] == "ALLOW" for x in history))
         verified = self.store.get("SANA-VIS-D01-000001")
         self.assertEqual(verified.journal_verifier, "source-1")
         self.assertNotEqual(verified.journal_verifier, verified.article_source_verifier)
 
-    def test_lifecycle_fails_closed_without_trusted_role_assignment(self):
-        engine = VisualKnowledgeEngine(self.store, role_map={"article-source-1": ["article_source_verifier"]})
-        engine.ingest(sample_asset())
-        with self.assertRaisesRegex(VisualValidationError, "not authorized"):
+    def test_lifecycle_fails_closed_without_iam_role(self):
+        engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
+        self.ingest(sample_asset())
+        token = self.auth.issue("unregistered", ["metadata_ingestor"])
+        with self.assertRaisesRegex(VisualValidationError, "requires IAM role journal_verifier"):
             engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                              actor_id="unregistered", actor_role="journal_verifier", reason="try")
+                              access_token=token, reason="try")
 
     def test_local_role_map_is_not_accepted_as_authentication(self):
         with self.assertRaises(TypeError):
@@ -516,7 +521,7 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_steward_cannot_bypass_governance_roles(self):
         self.ingest(sample_asset())
-        with self.assertRaisesRegex(VisualValidationError, "requires role journal_verifier"):
+        with self.assertRaisesRegex(VisualValidationError, "requires IAM role journal_verifier"):
             self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                    actor_id="steward", actor_role="steward", reason="not a bypass")
 
@@ -525,7 +530,7 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "invalid lifecycle transition"):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
-        with self.assertRaisesRegex(VisualValidationError, "requires role"):
+        with self.assertRaisesRegex(VisualValidationError, "requires IAM role"):
             self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                    actor_id="reviewer", actor_role="scientific_reviewer", reason="wrong role")
 
