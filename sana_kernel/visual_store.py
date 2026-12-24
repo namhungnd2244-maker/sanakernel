@@ -14,6 +14,8 @@ from .visual_models import VisualAsset, VisualValidationError
 class VisualSQLiteStore:
     """Metadata-only VKI registry. Image binaries belong in rights-aware object storage."""
 
+    SCHEMA_VERSION = 1
+
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -33,6 +35,9 @@ class VisualSQLiteStore:
 
     def _initialize(self):
         with self._connect() as db:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version > self.SCHEMA_VERSION:
+                raise VisualValidationError(f"database schema {version} is newer than supported {self.SCHEMA_VERSION}")
             db.execute("PRAGMA journal_mode = WAL")
             db.execute("PRAGMA synchronous = FULL")
             db.execute("""
@@ -81,6 +86,7 @@ class VisualSQLiteStore:
                 ON visual_assets(lower(sha256))
                 WHERE sha256 IS NOT NULL
             """)
+            db.execute(f"PRAGMA user_version = {self.SCHEMA_VERSION}")
 
     def put(self, asset: VisualAsset) -> None:
         asset.validate()
@@ -143,9 +149,9 @@ class VisualSQLiteStore:
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.resolve() == self.path.resolve():
             raise VisualValidationError("backup destination must differ from source database")
-        temporary = target.with_name(target.name + ".tmp")
-        if temporary.exists():
-            temporary.unlink()
+        fd, temporary_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+        os.close(fd)
+        temporary = Path(temporary_name)
         try:
             with self._connect() as source:
                 backup_db = sqlite3.connect(str(temporary))
@@ -175,9 +181,9 @@ class VisualSQLiteStore:
             raise VisualValidationError("restore destination must differ from backup source")
         if target.exists():
             raise VisualValidationError("restore destination must not exist; refusing to overwrite a registry")
-        temporary = target.with_name(target.name + ".restore.tmp")
-        if temporary.exists():
-            temporary.unlink()
+        fd, temporary_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".restore.tmp", dir=str(target.parent))
+        os.close(fd)
+        temporary = Path(temporary_name)
         try:
             source = sqlite3.connect(str(source_path))
             restored = sqlite3.connect(str(temporary))
@@ -262,20 +268,17 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.journal_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_verification')='verified'
                   AND json_extract(payload, '$.article_source_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_evidence_url') IS NOT NULL
                   AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
                   AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
                   AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
                   AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
                   AND json_extract(payload, '$.figure_source_url') IS NOT NULL
                   AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
-                  AND json_extract(payload, '$.journal_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_by') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_verifier') != json_extract(payload, '$.journal_verifier')
-                  AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
-                  AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
-                  AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
-                  AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
-                  AND json_extract(payload, '$.figure_source_url') IS NOT NULL
-                  AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
             """).fetchone()[0]
             article_sources_verified = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
@@ -283,6 +286,14 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.article_source_verifier') IS NOT NULL
                   AND json_extract(payload, '$.article_source_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_source_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_by') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_at') IS NOT NULL
             """).fetchone()[0]
             rights_by_action_rows = db.execute("""
                 SELECT action.value AS action, COUNT(*) AS n

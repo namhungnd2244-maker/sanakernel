@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -218,8 +219,17 @@ class VisualModelTests(unittest.TestCase):
                     VisualAsset.from_dict(raw)
 
     def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
-        from sana_kernel.visual_models import DOMAINS
-        self.assertEqual(DOMAINS, {f"D{i:02d}" for i in range(1, 19)})
+        from sana_kernel.visual_models import (AGE_GROUPS, ANATOMY_REGIONS, CROSS_CUTTING_DOMAINS,
+                                                DOMAINS, MODALITIES, VISUAL_TYPES,
+                                                _TAXONOMY, _VISUAL_TAXONOMY)
+        domain_ids = [item["id"] for item in _TAXONOMY["domains"]]
+        self.assertEqual(domain_ids, [f"D{i:02d}" for i in range(1, 19)])
+        self.assertEqual(DOMAINS, set(domain_ids))
+        self.assertEqual(len(_VISUAL_TAXONOMY["anatomy_regions"]), len(ANATOMY_REGIONS))
+        self.assertEqual(len(_VISUAL_TAXONOMY["cross_cutting_domains"]), len(CROSS_CUTTING_DOMAINS))
+        self.assertEqual(set(_VISUAL_TAXONOMY["modalities"]), MODALITIES)
+        self.assertEqual(set(_VISUAL_TAXONOMY["visual_types"]), VISUAL_TYPES)
+        self.assertEqual(len(_TAXONOMY["age_groups"]), len(AGE_GROUPS))
 
     def test_anatomy_and_cross_cutting_taxonomies_are_controlled(self):
         from sana_kernel.visual_models import ANATOMY_REGIONS, CROSS_CUTTING_DOMAINS
@@ -475,6 +485,13 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_sqlite_integrity_check(self):
         self.assertEqual(self.store.integrity_check(), "ok")
+
+    def test_store_rejects_newer_schema_version(self):
+        future_path = Path(self.tmp.name) / "future.sqlite3"
+        with sqlite3.connect(future_path) as db:
+            db.execute("PRAGMA user_version = 999")
+        with self.assertRaisesRegex(VisualValidationError, "newer than supported"):
+            VisualSQLiteStore(future_path)
 
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):
