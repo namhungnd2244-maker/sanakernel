@@ -411,11 +411,6 @@ class VisualAsset:
             has_scimago = "SCIMAGO_SJR" in ranking_providers
             if not (has_clarivate and has_scimago):
                 raise VisualValidationError("SOURCE_VERIFIED requires independent Clarivate JCR and SCImago SJR ranking snapshots")
-            matching_year_category = {
-                (record["ranking_year"], _norm_model(record["subject_category"]))
-                for record in self.ranking_records
-                if record["provider"] in {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"}
-            }
             if not any(record["provider"] in {"JCR_JIF", "JCR_JCI"}
                        and record["ranking_year"] == self.ranking_year
                        and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
