@@ -137,6 +137,25 @@ class JournalRankingSnapshotTests(unittest.TestCase):
         self.assertEqual(record["metric_value"], 1.418)
         self.assertEqual(snap["payload_sha256"], hashlib.sha256(body).hexdigest())
 
+    def test_scimago_official_profile_html_reads_category_year_matrix(self):
+        html = """<!doctype html><html><head><title>Insights into Imaging - SJR</title></head>
+        <body><h1>Insights into Imaging</h1><p>ISSN 18694101</p>
+        <table><tr><th>Year</th><th>Radiology, Nuclear Medicine and Imaging</th></tr>
+        <tr><td>2024</td><td>Q1</td></tr><tr><td>2025</td><td>Q1</td></tr></table>
+        </body></html>""".encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, "https://www.scimagojr.com/journalsearch.php?q=21100212112&tip=sid",
+                                 "text/html; charset=utf-8")):
+            record, snap = capture_journal_ranking(
+                "SCIMAGO_SJR",
+                "https://www.scimagojr.com/journalsearch.php?q=21100212112&tip=sid",
+                "1869-4101", 2025, "Radiology, Nuclear Medicine and Imaging",
+            )
+        self.assertEqual(record["journal_title"], "Insights into Imaging")
+        self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["ranking_year"], 2025)
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(html).hexdigest())
+
     def test_scimago_best_quartile_is_not_accepted_as_category_quartile(self):
         body = (
             "Title,Issn,SJR,SJR Best Quartile,Year,Categories\n"
