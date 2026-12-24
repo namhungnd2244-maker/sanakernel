@@ -175,6 +175,26 @@ class WindowsAclAssessmentTests(unittest.TestCase):
         sddl = f"O:{self.OWNER}G:{self.OWNER}D:(A;;FA;;;S-1-5-18)"
         self.assertEqual(_assess_windows_sddl(sddl)["status"], "NOT_VERIFIED")
 
+    def test_owner_and_dacl_are_verified_when_group_section_is_omitted(self):
+        sddl = f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})(A;;FA;;;S-1-5-18)"
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
+    def test_unknown_allow_ace_is_rejected_even_with_safe_owner_ace(self):
+        sddl = (
+            f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})"
+            "(A;;GR;;;S-1-1-0)"
+        )
+        result = _assess_windows_sddl(sddl)
+        self.assertEqual(result["status"], "NOT_VERIFIED")
+        self.assertIn("untrusted principal", result["reason"])
+
+    def test_malformed_ace_fails_closed(self):
+        sddl = f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})(BROKEN)"
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "NOT_VERIFIED")
+
+    def test_missing_dacl_fails_closed(self):
+        self.assertEqual(_assess_windows_sddl(f"O:{self.OWNER}")["status"], "NOT_VERIFIED")
+
     def test_null_dacl_is_rejected(self):
         self.assertEqual(_assess_windows_sddl("O:SYG:SYD:NO_ACCESS_CONTROL")["status"], "NOT_VERIFIED")
 
