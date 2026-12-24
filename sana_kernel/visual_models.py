@@ -1,0 +1,204 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+import json
+from pathlib import Path
+import re
+from typing import Any, Dict, List, Optional
+
+_TAXONOMY = json.loads(Path(__file__).with_name("taxonomy.json").read_text(encoding="utf-8"))
+DOMAINS = {item["id"] for item in _TAXONOMY["domains"]}
+AGE_GROUPS = set(_TAXONOMY["age_groups"])
+
+VISUAL_TYPES = {
+    "radiograph", "ultrasound_image", "ct_image", "mri_image", "nuclear_medicine_image",
+    "fluoroscopy_image", "pathology_image", "clinical_photograph", "anatomical_illustration",
+    "diagram", "flowchart", "algorithm", "graph", "chart", "table", "infographic",
+    "workflow_screenshot", "reconstruction", "other",
+}
+MODALITIES = {
+    "radiography", "fluoroscopy", "ultrasound", "ct", "mri", "pet", "spect", "hybrid",
+    "not_applicable", "other",
+}
+JOURNAL_VERIFICATION = {"unverified", "verified", "rejected"}
+QUARTILE_SYSTEMS = {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"}
+RIGHTS_STATES = {"unknown", "open_license", "permission_granted", "permission_pending", "restricted"}
+ASSET_STATUSES = {"DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"}
+FORBIDDEN_KEYS = {
+    "patient_name", "patient_id", "mrn", "medical_record_number", "accession_number",
+    "date_of_birth", "dob", "dicom", "dicom_path", "image_data", "pixel_data",
+    "clinical_note", "patient_address", "patient_phone", "guardian_name", "national_id",
+    "patient_image_path", "patient_file",
+}
+
+
+class VisualValidationError(ValueError):
+    """Raised when a visual knowledge asset violates the VKI metadata contract."""
+
+
+def _contains_forbidden(value: Any, path: str = "asset") -> Optional[str]:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            normalized = re.sub(r"[^a-z0-9_]", "", str(key).lower())
+            if normalized in FORBIDDEN_KEYS:
+                return f"{path}.{key} is patient-level or imaging-payload data and is not accepted"
+            found = _contains_forbidden(child, f"{path}.{key}")
+            if found:
+                return found
+    elif isinstance(value, list):
+        for i, child in enumerate(value):
+            found = _contains_forbidden(child, f"{path}[{i}]")
+            if found:
+                return found
+    return None
+
+
+def _https(value: Optional[str]) -> bool:
+    return bool(value and re.match(r"^https://", value.strip(), re.I))
+
+
+@dataclass
+class VisualAsset:
+    id: str
+    title: str
+    primary_domain: str
+    visual_type: str
+    modality: str
+    age_groups: List[str]
+    anatomy: List[str]
+    clinical_concepts: List[str]
+    diagnostic_tasks: List[str]
+    original_caption: str
+    sana_annotation: str
+    article_title: str
+    journal_title: str
+    journal_issn: Optional[str]
+    publication_year: int
+    article_doi: Optional[str]
+    article_pmid: Optional[str]
+    source_url: str
+    figure_number: str
+    panel_label: Optional[str] = None
+    journal_verification: str = "unverified"
+    quartile_system: Optional[str] = None
+    quartile: Optional[str] = None
+    subject_category: Optional[str] = None
+    journal_rank: Optional[int] = None
+    category_size: Optional[int] = None
+    quartile_evidence_url: Optional[str] = None
+    scientific_review_status: str = "unreviewed"
+    scientific_reviewer: Optional[str] = None
+    scientific_reviewed_at: Optional[str] = None
+    scientific_review_note: Optional[str] = None
+    rights_status: str = "unknown"
+    license_name: Optional[str] = None
+    license_url: Optional[str] = None
+    permitted_uses: List[str] = field(default_factory=list)
+    permission_reference: Optional[str] = None
+    asset_uri: Optional[str] = None
+    sha256: Optional[str] = None
+    knowledge_record_ids: List[str] = field(default_factory=list)
+    tags: List[str] = field(default_factory=list)
+    status: str = "DRAFT"
+    curator: Optional[str] = None
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).replace(microsecond=0).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).replace(microsecond=0).isoformat())
+
+    @classmethod
+    def from_dict(cls, raw: Dict[str, Any]) -> "VisualAsset":
+        if not isinstance(raw, dict):
+            raise VisualValidationError("visual asset must be a JSON object")
+        forbidden = _contains_forbidden(raw)
+        if forbidden:
+            raise VisualValidationError(forbidden)
+        unknown = set(raw) - set(cls.__dataclass_fields__)
+        if unknown:
+            raise VisualValidationError(f"unknown fields: {', '.join(sorted(unknown))}")
+        try:
+            item = cls(**raw)
+        except TypeError as exc:
+            raise VisualValidationError(str(exc)) from exc
+        item.validate()
+        return item
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {name: getattr(self, name) for name in self.__dataclass_fields__}
+
+    def validate(self) -> None:
+        forbidden = _contains_forbidden(self.to_dict())
+        if forbidden:
+            raise VisualValidationError(forbidden)
+        if not re.fullmatch(r"SANA-VIS-D\d{2}-\d{6}", self.id):
+            raise VisualValidationError("id must use SANA-VIS-Dxx-000001")
+        if self.primary_domain not in DOMAINS:
+            raise VisualValidationError("primary_domain must be one of D01..D18")
+        if self.visual_type not in VISUAL_TYPES:
+            raise VisualValidationError(f"unsupported visual_type: {self.visual_type}")
+        if self.modality not in MODALITIES:
+            raise VisualValidationError(f"unsupported modality: {self.modality}")
+        if not self.title.strip() or not self.article_title.strip() or not self.journal_title.strip():
+            raise VisualValidationError("title, article_title and journal_title are required")
+        if not self.original_caption.strip():
+            raise VisualValidationError("original_caption is required; preserve the publisher's caption verbatim")
+        if not self.sana_annotation.strip():
+            raise VisualValidationError("sana_annotation is required and must be distinct from original_caption")
+        if not self.figure_number.strip():
+            raise VisualValidationError("figure_number is required")
+        if not _https(self.source_url):
+            raise VisualValidationError("source_url must be HTTPS")
+        if not (self.article_doi or self.article_pmid):
+            raise VisualValidationError("article DOI or PMID is required for traceability")
+        if self.publication_year < 1900 or self.publication_year > date.today().year + 1:
+            raise VisualValidationError("publication_year is outside the accepted range")
+        unknown_ages = set(self.age_groups) - AGE_GROUPS
+        if unknown_ages:
+            raise VisualValidationError(f"unsupported age groups: {', '.join(sorted(unknown_ages))}")
+        for name in ("age_groups", "anatomy", "clinical_concepts", "diagnostic_tasks", "permitted_uses",
+                     "knowledge_record_ids", "tags"):
+            if not isinstance(getattr(self, name), list):
+                raise VisualValidationError(f"{name} must be an array")
+        if self.journal_verification not in JOURNAL_VERIFICATION:
+            raise VisualValidationError("invalid journal_verification")
+        if self.quartile_system and self.quartile_system not in QUARTILE_SYSTEMS:
+            raise VisualValidationError("invalid quartile_system")
+        if self.quartile and self.quartile not in {"Q1", "Q2", "Q3", "Q4"}:
+            raise VisualValidationError("quartile must be Q1, Q2, Q3 or Q4")
+        if self.journal_verification == "verified":
+            if not all((self.journal_issn, self.quartile_system, self.quartile,
+                        self.subject_category, self.quartile_evidence_url)):
+                raise VisualValidationError("verified journal requires ISSN, ranking system, quartile, category and evidence URL")
+            if not _https(self.quartile_evidence_url):
+                raise VisualValidationError("quartile_evidence_url must be HTTPS")
+        if self.journal_rank is not None and self.journal_rank < 1:
+            raise VisualValidationError("journal_rank must be positive")
+        if self.category_size is not None and self.category_size < 1:
+            raise VisualValidationError("category_size must be positive")
+        if self.journal_rank and self.category_size and self.journal_rank > self.category_size:
+            raise VisualValidationError("journal_rank cannot exceed category_size")
+        if self.scientific_review_status not in {"unreviewed", "reviewed", "rejected"}:
+            raise VisualValidationError("invalid scientific_review_status")
+        if self.scientific_review_status == "reviewed" and not (self.scientific_reviewer and self.scientific_reviewed_at):
+            raise VisualValidationError("scientific review requires named reviewer and timestamp")
+        if self.rights_status not in RIGHTS_STATES:
+            raise VisualValidationError("invalid rights_status")
+        if self.rights_status == "open_license" and not (self.license_name and self.license_url and _https(self.license_url)):
+            raise VisualValidationError("open_license requires license_name and HTTPS license_url")
+        if self.rights_status == "permission_granted" and not self.permission_reference:
+            raise VisualValidationError("permission_granted requires permission_reference")
+        if self.sha256 and not re.fullmatch(r"[a-fA-F0-9]{64}", self.sha256):
+            raise VisualValidationError("sha256 must contain exactly 64 hexadecimal characters")
+        if self.asset_uri and not _https(self.asset_uri):
+            raise VisualValidationError("asset_uri must be HTTPS; do not store image bytes or local patient paths in metadata")
+        if self.status not in ASSET_STATUSES:
+            raise VisualValidationError("invalid asset status")
+        if self.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"} and self.rights_status not in {"open_license", "permission_granted"}:
+            raise VisualValidationError(f"{self.status} requires cleared reuse rights")
+        if self.status == "APPROVED_REFERENCE":
+            if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
+                raise VisualValidationError("APPROVED_REFERENCE requires verified journal and completed scientific review")
+        if self.created_at:
+            try:
+                datetime.fromisoformat(self.created_at.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise VisualValidationError("created_at must be ISO-8601") from exc
