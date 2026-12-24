@@ -195,6 +195,13 @@ class WindowsAclAssessmentTests(unittest.TestCase):
         sddl = f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})(A;;FA;;;S-1-5-18)"
         self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
 
+    def test_inherit_only_untrusted_ace_does_not_grant_access_to_current_file(self):
+        sddl = (
+            f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})"
+            "(A;OICIIO;FA;;;S-1-3-0)"
+        )
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
     def test_unknown_allow_ace_is_rejected_even_with_safe_owner_ace(self):
         sddl = (
             f"O:{self.OWNER}D:(A;;FA;;;{self.OWNER})"
