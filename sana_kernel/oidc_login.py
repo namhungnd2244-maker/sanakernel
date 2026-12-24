@@ -22,7 +22,8 @@ from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 
 
 class _CallbackServer(HTTPServer):
-    allow_reuse_address = False
+    # Permit immediate sequential CLI logins after the previous loopback socket closes.
+    allow_reuse_address = True
 
 
 def _b64url(raw: bytes) -> str:
