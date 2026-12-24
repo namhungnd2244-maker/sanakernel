@@ -407,7 +407,7 @@ def _normalise_ranking_record(record: Dict[str, Any], system: str) -> Dict[str, 
     out = {key: _pick(record, names) for key, names in aliases.items()}
     out["quartile_system"] = system
     if isinstance(out["issn"], list):
-        out["issn"] = out["issn"][0] if out["issn"] else None
+        out["issn"] = [str(value).strip() for value in out["issn"] if value]
     if isinstance(out["subject_category"], list):
         out["subject_category"] = out["subject_category"][0] if len(out["subject_category"]) == 1 else None
     if out["ranking_year"] is not None:
@@ -555,7 +555,9 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
             matches = []
             for row in rows:
                 record = _normalise_ranking_record(row, system)
-                issns = re.sub(r"[^0-9Xx]", "", str(record.get("issn") or ""))
+                raw_issns = record.get("issn") or []
+                raw_issns = raw_issns if isinstance(raw_issns, list) else [raw_issns]
+                issns = {re.sub(r"[^0-9Xx]", "", str(value)) for value in raw_issns}
                 expected = re.sub(r"[^0-9Xx]", "", expected_issn)
                 if expected in issns:
                     matches.append(record)
@@ -572,7 +574,9 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
             candidates = []
             for record in _walk_dicts(payload):
                 normalized_record = _normalise_ranking_record(record, system)
-                issns = re.sub(r"[^0-9Xx]", "", str(normalized_record.get("issn") or ""))
+                raw_issns = normalized_record.get("issn") or []
+                raw_issns = raw_issns if isinstance(raw_issns, list) else [raw_issns]
+                issns = {re.sub(r"[^0-9Xx]", "", str(value)) for value in raw_issns}
                 expected = re.sub(r"[^0-9Xx]", "", expected_issn)
                 if expected and expected in issns:
                     candidates.append(normalized_record)
@@ -583,8 +587,12 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
             raise
         except Exception as exc:
             raise ProvenanceError("ranking provider response is not supported JSON/CSV metadata") from exc
-    if re.sub(r"[^0-9Xx]", "", str(normalized.get("issn") or "")) != re.sub(r"[^0-9Xx]", "", expected_issn):
+    raw_issns = normalized.get("issn") or []
+    raw_issns = raw_issns if isinstance(raw_issns, list) else [raw_issns]
+    normalized_issns = {re.sub(r"[^0-9Xx]", "", str(value)) for value in raw_issns}
+    if re.sub(r"[^0-9Xx]", "", expected_issn) not in normalized_issns:
         raise ProvenanceError("ranking ISSN mismatch")
+    normalized["issn"] = expected_issn
     if normalized.get("ranking_year") != expected_year:
         raise ProvenanceError("ranking year mismatch")
     if _norm(normalized.get("subject_category")) != _norm(expected_category):
