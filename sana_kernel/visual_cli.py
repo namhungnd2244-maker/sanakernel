@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
+from .oidc_login import login_with_pkce
 from .visual_engine import VisualKnowledgeEngine
 from .visual_models import VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
@@ -80,7 +81,9 @@ def main(argv=None):
             authenticator = OIDCAuthenticator(IAMSettings.from_env())
             access_token = os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip()
             if not access_token:
-                raise IAMAuthenticationError("SANA_IAM_ACCESS_TOKEN is required for protected operations")
+                # Browser login uses Authorization Code + PKCE on the fixed loopback
+                # callback. Tokens remain in memory and are never written to disk.
+                access_token = login_with_pkce(IAMSettings.from_env(), authenticator)
         except IAMAuthenticationError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
