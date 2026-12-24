@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sana-kernel"
+version = "1.0.0"
+description = "Evidence-traceable pediatric radiology knowledge registry and retrieval core"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+sana-kernel = "sana_kernel.cli:main"
+
+[tool.setuptools]
+packages = ["sana_kernel"]
+
+[tool.setuptools.package-data]
+sana_kernel = ["taxonomy.json"]
