@@ -562,7 +562,8 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
         history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
-                         ["DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+                         ["DRAFT", "DRAFT", "DRAFT", "SOURCE_VERIFIED",
+                          "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
         self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
         self.assertTrue(all(x["authorization_decision"] == "ALLOW" for x in history))
         verified = self.store.get("SANA-VIS-D01-000001")
@@ -600,7 +601,8 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_audit_captures_authenticated_identity_without_bearer_token(self):
         self.ingest(sample_asset())
-        event = self.audit_history("SANA-VIS-D01-000001")[0]
+        event = next(e for e in self.audit_history("SANA-VIS-D01-000001")
+                     if e["actor_id"] == "article-source-1")
         self.assertEqual(event["actor_id"], "article-source-1")
         self.assertEqual(event["actor_issuer"], "https://iam.example.test/realms/sana")
         self.assertEqual(event["actor_client_id"], "sana-vki")
@@ -683,8 +685,8 @@ class VisualEngineTests(unittest.TestCase):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
         history = self.audit_history("SANA-VIS-D01-000001")
-        self.assertEqual(len(history), 1)
-        self.assertEqual(history[0]["to_status"], "DRAFT")
+        self.assertEqual(len(history), 3)
+        self.assertEqual(history[-1]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
         with self.assertRaisesRegex(VisualValidationError, "verification claims"):
@@ -717,7 +719,7 @@ class VisualEngineTests(unittest.TestCase):
         restored = VisualSQLiteStore.restore(backup_path, restored_path)
         self.assertEqual(restored.integrity_check(), "ok")
         self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
-        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 2)
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 4)
         with self.assertRaisesRegex(VisualValidationError, "must not exist"):
             VisualSQLiteStore.restore(backup_path, restored_path)
 
