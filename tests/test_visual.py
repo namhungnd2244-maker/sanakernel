@@ -509,8 +509,11 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_store_rejects_newer_schema_version(self):
         future_path = Path(self.tmp.name) / "future.sqlite3"
-        with sqlite3.connect(future_path) as db:
+        db = sqlite3.connect(future_path)
+        try:
             db.execute("PRAGMA user_version = 999")
+        finally:
+            db.close()
         with self.assertRaisesRegex(VisualValidationError, "newer than supported"):
             VisualSQLiteStore(future_path)
 
