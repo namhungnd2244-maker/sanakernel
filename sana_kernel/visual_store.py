@@ -466,6 +466,10 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.figure_caption_verified_by') IS NOT NULL
                   AND json_extract(payload, '$.figure_caption_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_verifier') != json_extract(payload, '$.journal_verifier')
+                  AND json_array_length(json_extract(payload, '$.article_source_snapshot_ids')) > 0
+                  AND json_array_length(json_extract(payload, '$.ranking_snapshot_ids')) > 0
+                  AND EXISTS (SELECT 1 FROM provenance_snapshots p WHERE p.asset_id=visual_assets.id AND p.verification_type='ARTICLE_SOURCE')
+                  AND EXISTS (SELECT 1 FROM provenance_snapshots p WHERE p.asset_id=visual_assets.id AND p.verification_type='JOURNAL_RANKING')
             """).fetchone()[0]
             article_sources_verified = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
@@ -481,6 +485,8 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
                   AND json_extract(payload, '$.figure_caption_verified_by') IS NOT NULL
                   AND json_extract(payload, '$.figure_caption_verified_at') IS NOT NULL
+                  AND json_array_length(json_extract(payload, '$.article_source_snapshot_ids')) > 0
+                  AND EXISTS (SELECT 1 FROM provenance_snapshots p WHERE p.asset_id=visual_assets.id AND p.verification_type='ARTICLE_SOURCE')
             """).fetchone()[0]
             rights_by_action_rows = db.execute("""
                 SELECT action.value AS action, COUNT(*) AS n
