@@ -23,7 +23,7 @@ def sample_asset(**overrides):
         "anatomy_regions": ["Brain"],
         "cross_cutting_domains": ["Neonatal"],
         "clinical_concepts": ["development"],
-        "diagnostic_tasks": ["recognition"],
+        "diagnostic_tasks": ["detection"],
         "original_caption": "Figure 1. Example original publisher caption.",
         "sana_annotation": "SANA annotation: synthetic example for metadata tests; not clinical guidance.",
         "article_title": "Synthetic test article",
