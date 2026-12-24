@@ -111,7 +111,8 @@ def main(argv=None):
                 anatomy_region=args.anatomy_region, cross_cutting_domain=args.cross_cutting_domain,
                 quartile_system=args.quartile_system, quartile=args.quartile,
                 rights_cleared=args.rights_cleared, permitted_use=args.permitted_use,
-                approved_only=not args.include_unapproved, limit=args.limit)})
+                approved_only=not args.include_unapproved, limit=args.limit,
+                access_token=access_token)})
         elif args.command == "stats":
             emit(engine.stats(access_token=access_token))
         return 0
