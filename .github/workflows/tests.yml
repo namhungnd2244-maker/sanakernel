@@ -1,7 +1,7 @@
 name: SANA Kernel tests
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
 jobs:
