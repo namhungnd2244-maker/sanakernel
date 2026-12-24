@@ -504,6 +504,21 @@ class VisualEngineTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_ingestion_discards_caller_supplied_rights_and_asset_uri(self):
+        self.ingest(sample_asset(
+            permitted_uses=["store", "display"],
+            asset_uri="https://cdn.example.org/figure.png",
+            rights_status="open_license",
+            rights_reviewer="forged-reviewer",
+            rights_evidence_url="https://example.org/forged-rights",
+        ))
+        asset = self.store.get("SANA-VIS-D01-000001")
+        self.assertEqual(asset.rights_status, "unknown")
+        self.assertIsNone(asset.rights_reviewer)
+        self.assertIsNone(asset.rights_evidence_url)
+        self.assertIsNone(asset.asset_uri)
+        self.assertEqual(asset.permitted_uses, ["store", "display"])
+
     def test_ingest_search_and_stats(self):
         self.ingest(sample_asset())
         found = self.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
