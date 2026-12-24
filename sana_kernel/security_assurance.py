@@ -191,7 +191,7 @@ def _file_permissions_verified(path: Path) -> bool:
 def _sidecar_permissions(path: Path) -> Dict[str, str]:
     """Check SQLite WAL/SHM sidecars because WAL may contain uncheckpointed records."""
     result = {}
-    for suffix in ("-wal", "-shm"):
+    for suffix in ("-wal", "-shm", "-journal"):
         sidecar = Path(str(path) + suffix)
         if sidecar.is_symlink():
             result[suffix] = "NOT_VERIFIED"
