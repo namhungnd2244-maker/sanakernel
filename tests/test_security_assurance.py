@@ -376,6 +376,50 @@ class VerifiedBackupTests(unittest.TestCase):
                 restore_verified_backup(backup, target, key=self.key)
         self.assertEqual(target.read_bytes(), b"competing replacement")
 
+    def test_restore_rejects_backup_replaced_after_manifest_verification(self):
+        backup = self.root / "toctou-backup.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        original_decrypt = __import__(
+            "sana_kernel.security_assurance", fromlist=["_decrypt_file"]
+        )._decrypt_file
+
+        def replace_after_manifest_check(source, destination, cipher_key, encryption, **kwargs):
+            # This callback runs after _load_verified_manifest has authenticated
+            # the manifest and hashed the original backup pathname.
+            source.write_bytes(source.read_bytes() + b"attacker replacement")
+            return original_decrypt(
+                source, destination, cipher_key, encryption, **kwargs
+            )
+
+        target = self.root / "toctou-restored.sqlite3"
+        with patch("sana_kernel.security_assurance._decrypt_file", side_effect=replace_after_manifest_check):
+            with self.assertRaisesRegex(SecurityAssuranceError, "authentication/decryption failed|changed after manifest"):
+                restore_verified_backup(backup, target, key=self.key)
+        self.assertFalse(target.exists())
+
+    @unittest.skipIf(os.name == "nt", "POSIX O_NOFOLLOW is not available on all Windows filesystems")
+    def test_restore_rejects_backup_path_swapped_to_symlink_after_manifest_check(self):
+        backup = self.root / "toctou-symlink-backup.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        outside = self.root / "outside-secret.bin"
+        outside.write_bytes(b"not a backup")
+        original_decrypt = __import__(
+            "sana_kernel.security_assurance", fromlist=["_decrypt_file"]
+        )._decrypt_file
+
+        def swap_to_symlink(source, destination, cipher_key, encryption, **kwargs):
+            source.unlink()
+            source.symlink_to(outside)
+            return original_decrypt(
+                source, destination, cipher_key, encryption, **kwargs
+            )
+
+        target = self.root / "toctou-symlink-restored.sqlite3"
+        with patch("sana_kernel.security_assurance._decrypt_file", side_effect=swap_to_symlink):
+            with self.assertRaisesRegex(SecurityAssuranceError, "regular non-symlink"):
+                restore_verified_backup(backup, target, key=self.key)
+        self.assertFalse(target.exists())
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
