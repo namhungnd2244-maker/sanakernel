@@ -263,8 +263,8 @@ class FigureRightsGovernance:
             raise RightsGovernanceError("unsupported rights basis")
         if not isinstance(terms["territories"], list) or not terms["territories"]:
             raise RightsGovernanceError("territories must explicitly list permitted territories")
-        if any(not isinstance(x, str) or not x.strip() for x in terms["territories"]):
-            raise RightsGovernanceError("territories must contain non-empty strings")
+        if any(not isinstance(x, str) or not re.fullmatch(r"[A-Z]{2}|\\*", x) for x in terms["territories"]):
+            raise RightsGovernanceError("territories must use ISO 3166-1 alpha-2 country codes or '*'")
         if len(set(terms["territories"])) != len(terms["territories"]):
             raise RightsGovernanceError("territories must not contain duplicates")
         for key in ("derivatives_allowed", "sublicensing_allowed", "attribution_required"):
@@ -278,16 +278,23 @@ class FigureRightsGovernance:
             if not isinstance(terms.get("attribution_text"), str) or not terms["attribution_text"].strip():
                 raise RightsGovernanceError("attribution_text is required by the rights terms")
         if terms["basis"] == "CC_LICENSE":
-            if not isinstance(terms.get("license_id"), str) or not terms["license_id"].strip():
-                raise RightsGovernanceError("CC license decisions require an exact license_id and version")
-            if not _https(terms.get("license_url")):
+            license_id = terms.get("license_id")
+            match = re.fullmatch(r"CC-(BY(?:-SA|-NC(?:-SA|-ND)?|-ND)?)-([0-9.]+)", str(license_id or ""))
+            if not match:
+                raise RightsGovernanceError("CC license decisions require an exact supported license_id and version")
+            license_url = terms.get("license_url")
+            if not _https(license_url):
                 raise RightsGovernanceError("CC license decisions require the official HTTPS license URL")
+            parsed_license_url = urlsplit(license_url)
+            expected_path = f"/licenses/{match.group(1).lower()}/{match.group(2)}/"
+            if parsed_license_url.hostname not in {"creativecommons.org", "www.creativecommons.org"} or parsed_license_url.path != expected_path:
+                raise RightsGovernanceError("CC license URL must match the exact declared license and version")
         if terms["basis"] == "PUBLISHER_PERMISSION":
             if not isinstance(terms.get("permission_reference"), str) or not terms["permission_reference"].strip():
                 raise RightsGovernanceError("publisher permission requires a permission_reference")
-        if action == "distribute" and terms.get("sublicensing_allowed") is not False:
-            # Distribution may be authorized without sublicensing; never infer sublicensing.
-            raise RightsGovernanceError("distribution decision must explicitly set sublicensing_allowed=false unless separately justified")
+        if action == "distribute" and terms["sublicensing_allowed"]:
+            if not isinstance(terms.get("sublicensing_reference"), str) or not terms["sublicensing_reference"].strip():
+                raise RightsGovernanceError("distribution with sublicensing requires a separate explicit sublicensing_reference")
 
     def grant(self, asset: VisualAsset, decisions: Iterable[Dict[str, Any]], *,
               access_token: str, reason: str) -> Dict[str, int]:
@@ -422,6 +429,8 @@ class FigureRightsGovernance:
         self._principal(access_token, "vki_reader")
         if action not in RIGHTS_ACTIONS:
             raise RightsGovernanceError("unsupported rights action")
+        if asset.status not in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+            raise RightsGovernanceError("figure use is blocked until the rights lifecycle gate is cleared")
         if not isinstance(territory, str) or not territory.strip():
             raise RightsGovernanceError("request territory is required")
         identity = figure_identity_sha256(asset)
