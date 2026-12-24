@@ -1,0 +1,316 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+
+class ProvenanceError(ValueError):
+    """Raised when independent scholarly provenance cannot be established."""
+
+
+MAX_SNAPSHOT_BYTES = 2_000_000
+USER_AGENT = "SANA-VKI-Provenance/1.0 (metadata verification; contact: vki-admin)"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _norm(value: Any) -> str:
+    if value is None:
+        return ""
+    return re.sub(r"\s+", " ", str(value)).strip().casefold()
+
+
+def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
+                   normalized: Dict[str, Any], retrieved_at: str) -> Dict[str, Any]:
+    if len(body) > MAX_SNAPSHOT_BYTES:
+        raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
+    return {
+        "provider": provider,
+        "request_url": request_url,
+        "final_url": final_url,
+        "retrieved_at": retrieved_at,
+        "http_status": 200,
+        "content_type": "application/json" if body.lstrip().startswith((b"{", b"[")) else "application/xml",
+        "payload_sha256": hashlib.sha256(body).hexdigest(),
+        "raw_payload": body.decode("utf-8", errors="strict"),
+        "normalized_payload": normalized,
+    }
+
+
+def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
+              timeout: int = 15) -> Tuple[bytes, str, str]:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ProvenanceError("provenance source must use HTTPS")
+    request = urllib.request.Request(
+        url, headers={"Accept": "application/json, application/xml, text/csv;q=0.9, */*;q=0.1",
+                      "User-Agent": USER_AGENT, **(headers or {})}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            final_url = response.geturl()
+            final = urllib.parse.urlsplit(final_url)
+            if final.scheme != "https" or final.hostname != parsed.hostname:
+                raise ProvenanceError("provider redirected outside its verified HTTPS origin")
+            body = response.read(MAX_SNAPSHOT_BYTES + 1)
+            if len(body) > MAX_SNAPSHOT_BYTES:
+                raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
+            return body, final_url, response.headers.get("Content-Type", "")
+    except ProvenanceError:
+        raise
+    except Exception as exc:
+        raise ProvenanceError("independent provider request failed") from exc
+
+
+def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    encoded = urllib.parse.quote(doi, safe="")
+    url = "https://api.crossref.org/works/" + encoded
+    retrieved = _now()
+    body, final_url, content_type = _http_get(url, timeout=timeout)
+    try:
+        payload = json.loads(body.decode("utf-8"))
+        message = payload["message"]
+        titles = message.get("title") or []
+        journals = message.get("container-title") or []
+        date_parts = (message.get("published-print") or message.get("published-online")
+                      or message.get("issued") or {}).get("date-parts") or []
+        year = date_parts[0][0] if date_parts and date_parts[0] else None
+        normalized = {
+            "doi": str(message.get("DOI", "")).lower(),
+            "title": titles[0] if titles else "",
+            "journal": journals[0] if journals else "",
+            "publication_year": year,
+            "issn": message.get("ISSN", []),
+            "publisher": message.get("publisher"),
+            "type": message.get("type"),
+        }
+    except Exception as exc:
+        raise ProvenanceError("Crossref response is not a valid work metadata record") from exc
+    snap = _json_snapshot("CROSSREF", url, final_url, body, normalized, retrieved)
+    snap["content_type"] = content_type
+    return normalized, snap
+
+
+def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    query = urllib.parse.urlencode({"db": "pubmed", "id": pmid, "retmode": "xml"})
+    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + query
+    retrieved = _now()
+    body, final_url, content_type = _http_get(url, timeout=timeout)
+    try:
+        root = ET.fromstring(body)
+        article = root.find(".//PubmedArticle")
+        if article is None:
+            raise ValueError("PubMed article not found")
+        title = "".join(article.find(".//ArticleTitle").itertext())
+        journal = "".join(article.find(".//Journal/Title").itertext())
+        year_node = (article.find(".//PubDate/Year")
+                     or article.find(".//PubDate/MedlineDate"))
+        year_text = year_node.text if year_node is not None else ""
+        year_match = re.search(r"(19|20)\d{2}", year_text or "")
+        doi = ""
+        for node in article.findall(".//ELocationID"):
+            if node.attrib.get("EIdType", "").lower() == "doi":
+                doi = (node.text or "").strip()
+                break
+        for node in article.findall(".//ArticleId"):
+            if node.attrib.get("IdType", "").lower() == "doi":
+                doi = (node.text or "").strip()
+                break
+        pmid_node = article.find(".//MedlineCitation/PMID")
+        normalized = {
+            "pmid": (pmid_node.text or "").strip() if pmid_node is not None else pmid,
+            "doi": doi.lower(),
+            "title": title,
+            "journal": journal,
+            "publication_year": int(year_match.group(0)) if year_match else None,
+        }
+    except Exception as exc:
+        raise ProvenanceError("PubMed response is not a valid article record") from exc
+    snap = _json_snapshot("PUBMED", url, final_url, body, normalized, retrieved)
+    snap["content_type"] = content_type
+    return normalized, snap
+
+
+def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    if not asset.article_doi and not asset.article_pmid:
+        raise ProvenanceError("article DOI or PMID is required")
+    records: List[Tuple[str, Dict[str, Any]]] = []
+    snapshots: List[Dict[str, Any]] = []
+    if asset.article_doi:
+        record, snapshot = _crossref_record(asset.article_doi, timeout)
+        records.append(("Crossref", record))
+        snapshots.append(snapshot)
+    if asset.article_pmid:
+        record, snapshot = _pubmed_record(asset.article_pmid, timeout)
+        records.append(("PubMed", record))
+        snapshots.append(snapshot)
+
+    mismatches: List[str] = []
+    for provider, record in records:
+        if record.get("title") and _norm(record["title"]) != _norm(asset.article_title):
+            mismatches.append(provider + ": title mismatch")
+        if record.get("journal") and _norm(record["journal"]) != _norm(asset.journal_title):
+            mismatches.append(provider + ": journal mismatch")
+        if record.get("publication_year") and int(record["publication_year"]) != asset.publication_year:
+            mismatches.append(provider + ": publication year mismatch")
+        if asset.article_doi and record.get("doi") and _norm(record["doi"]) != _norm(asset.article_doi):
+            mismatches.append(provider + ": DOI mismatch")
+        if asset.article_pmid and record.get("pmid") and _norm(record["pmid"]) != _norm(asset.article_pmid):
+            mismatches.append(provider + ": PMID mismatch")
+    if mismatches:
+        raise ProvenanceError("; ".join(mismatches))
+    if len(records) == 2:
+        crossref, pubmed = records[0][1], records[1][1]
+        if crossref.get("doi") and pubmed.get("doi") and _norm(crossref["doi"]) != _norm(pubmed["doi"]):
+            raise ProvenanceError("Crossref and PubMed disagree on DOI")
+        if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
+            raise ProvenanceError("Crossref and PubMed disagree on article title")
+    return {"providers": [name for name, _ in records],
+            "verified": True, "records": [record for _, record in records]}, snapshots
+
+
+def _walk_dicts(value: Any):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_dicts(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_dicts(child)
+
+
+def _pick(record: Dict[str, Any], names: Tuple[str, ...]) -> Any:
+    lower = {str(key).casefold().replace(" ", "_"): value for key, value in record.items()}
+    for name in names:
+        if name in lower and lower[name] not in (None, ""):
+            return lower[name]
+    return None
+
+
+def _normalise_ranking_record(record: Dict[str, Any], system: str) -> Dict[str, Any]:
+    aliases = {
+        "issn": ("issn", "journal_issn", "print_issn", "eissn"),
+        "journal_title": ("journal_title", "title", "source_title", "journal"),
+        "ranking_year": ("ranking_year", "year", "jcr_year", "sjr_year"),
+        "subject_category": ("subject_category", "category", "wos_category", "categories"),
+        "quartile": ("quartile", "best_quartile", "sjr_best_quartile"),
+        "metric_name": ("metric_name", "metric", "indicator"),
+        "metric_value": ("metric_value", "metric_value_jif", "jif", "sjr"),
+        "rank": ("rank", "category_rank", "rank_in_category"),
+        "category_size": ("category_size", "total_in_category", "category_total"),
+    }
+    out = {key: _pick(record, names) for key, names in aliases.items()}
+    out["quartile_system"] = system
+    if isinstance(out["issn"], list):
+        out["issn"] = out["issn"][0] if out["issn"] else None
+    if isinstance(out["subject_category"], list):
+        out["subject_category"] = out["subject_category"][0] if len(out["subject_category"]) == 1 else None
+    if out["ranking_year"] is not None:
+        out["ranking_year"] = int(str(out["ranking_year"])[:4])
+    if out["rank"] is not None:
+        out["rank"] = int(out["rank"])
+    if out["category_size"] is not None:
+        out["category_size"] = int(out["category_size"])
+    if out["metric_value"] is not None:
+        try:
+            out["metric_value"] = float(out["metric_value"])
+        except (TypeError, ValueError):
+            out["metric_value"] = str(out["metric_value"])
+    return out
+
+
+def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
+                            expected_year: int, expected_category: str,
+                            api_key: Optional[str] = None, timeout: int = 15):
+    if system not in {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"}:
+        raise ProvenanceError("unsupported journal ranking system")
+    parsed = urllib.parse.urlsplit(source_url)
+    host = (parsed.hostname or "").lower()
+    allowed = {
+        "JCR_JIF": {"api.clarivate.com", "developer.clarivate.com", "jcr.clarivate.com"},
+        "JCR_JCI": {"api.clarivate.com", "developer.clarivate.com", "jcr.clarivate.com"},
+        "SCIMAGO_SJR": {"www.scimagojr.com", "scimagojr.com"},
+    }[system]
+    if host not in allowed:
+        raise ProvenanceError("ranking source URL is not on the official provider allowlist")
+    if system.startswith("JCR") and not api_key:
+        raise ProvenanceError("JCR verification requires a licensed Clarivate API key; no public fallback is permitted")
+    headers = {"X-ApiKey": api_key} if system.startswith("JCR") and api_key else {}
+    retrieved = _now()
+    body, final_url, content_type = _http_get(source_url, headers=headers, timeout=timeout)
+    if system == "SCIMAGO_SJR" and ("csv" in content_type.lower() or body[:100].lower().find(b"issn") >= 0):
+        try:
+            rows = list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
+            matches = []
+            for row in rows:
+                record = _normalise_ranking_record(row, system)
+                issns = re.sub(r"[^0-9Xx]", "", str(record.get("issn") or ""))
+                expected = re.sub(r"[^0-9Xx]", "", expected_issn)
+                if expected in issns:
+                    matches.append(record)
+            if len(matches) != 1:
+                raise ProvenanceError("SCImago CSV must contain exactly one matching journal ISSN")
+            normalized = matches[0]
+        except ProvenanceError:
+            raise
+        except Exception as exc:
+            raise ProvenanceError("SCImago response is not a parseable CSV snapshot") from exc
+    else:
+        try:
+            payload = json.loads(body.decode("utf-8"))
+            candidates = []
+            for record in _walk_dicts(payload):
+                normalized_record = _normalise_ranking_record(record, system)
+                issns = re.sub(r"[^0-9Xx]", "", str(normalized_record.get("issn") or ""))
+                expected = re.sub(r"[^0-9Xx]", "", expected_issn)
+                if expected and expected in issns:
+                    candidates.append(normalized_record)
+            if len(candidates) != 1:
+                raise ProvenanceError("provider response must contain exactly one matching journal ISSN")
+            normalized = candidates[0]
+        except ProvenanceError:
+            raise
+        except Exception as exc:
+            raise ProvenanceError("ranking provider response is not supported JSON/CSV metadata") from exc
+    if re.sub(r"[^0-9Xx]", "", str(normalized.get("issn") or "")) != re.sub(r"[^0-9Xx]", "", expected_issn):
+        raise ProvenanceError("ranking ISSN mismatch")
+    if normalized.get("ranking_year") != expected_year:
+        raise ProvenanceError("ranking year mismatch")
+    if _norm(normalized.get("subject_category")) != _norm(expected_category):
+        raise ProvenanceError("ranking subject category mismatch")
+    if not normalized.get("quartile") or normalized["quartile"] not in {"Q1", "Q2", "Q3", "Q4"}:
+        raise ProvenanceError("ranking snapshot does not provide a category-specific quartile")
+    if not normalized.get("journal_title"):
+        raise ProvenanceError("ranking snapshot does not provide journal title")
+    if system == "JCR_JIF" and _norm(normalized.get("metric_name") or "jif") not in {"jif", "journal impact factor", "journal_impact_factor"}:
+        raise ProvenanceError("JCR_JIF snapshot must identify the Journal Impact Factor metric")
+    if system == "JCR_JCI" and _norm(normalized.get("metric_name") or "jci") not in {"jci", "journal citation indicator", "journal_citation_indicator"}:
+        raise ProvenanceError("JCR_JCI snapshot must identify the Journal Citation Indicator metric")
+    if system == "SCIMAGO_SJR" and _norm(normalized.get("metric_name") or "sjr") not in {"sjr", "scimago journal rank", "scimago_journal_rank"}:
+        raise ProvenanceError("SCIMAGO_SJR snapshot must identify the SJR metric")
+    if normalized.get("rank") is not None and normalized.get("category_size") is not None:
+        if normalized["rank"] < 1 or normalized["category_size"] < normalized["rank"]:
+            raise ProvenanceError("ranking position is invalid")
+    snapshot = {
+        "provider": system,
+        "request_url": source_url,
+        "final_url": final_url,
+        "retrieved_at": retrieved,
+        "http_status": 200,
+        "content_type": content_type,
+        "payload_sha256": hashlib.sha256(body).hexdigest(),
+        "raw_payload": body.decode("utf-8", errors="strict"),
+        "normalized_payload": normalized,
+    }
+    return normalized, snapshot
