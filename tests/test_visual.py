@@ -170,7 +170,7 @@ class VisualModelTests(unittest.TestCase):
                            ranking_year=None, quartile_system=None, quartile=None,
                            subject_category=None, quartile_evidence_url=None,
                            journal_rank=None, category_size=None)
-        with self.assertRaisesRegex(VisualValidationError, "verified journal"):
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article and journal sources"):
             VisualAsset.from_dict(raw)
 
     def test_original_caption_and_annotation_required(self):
@@ -200,7 +200,7 @@ class VisualModelTests(unittest.TestCase):
         raw = sample_asset(status="SCIENTIFICALLY_REVIEWED",
                            scientific_review_status="unreviewed",
                            scientific_reviewer=None, scientific_reviewed_at=None)
-        with self.assertRaisesRegex(VisualValidationError, "requires verified source and named scientific review"):
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article and journal sources plus named scientific review"):
             VisualAsset.from_dict(raw)
         raw = sample_asset(scientific_reviewed_at="2026-12-24T10:00:00")
         with self.assertRaisesRegex(VisualValidationError, "include a timezone"):
@@ -289,7 +289,7 @@ class VisualModelTests(unittest.TestCase):
               "article_source_record_year": None, "article_source_record_url": None,
               "article_source_record_doi": None, "figure_source_url": None,
               "figure_caption_evidence_url": None, "figure_caption_verified_by": None,
-              "figure_caption_verified_at": None}, "verified article source"),
+              "figure_caption_verified_at": None}, "independently verified article and journal sources"),
             ({"rights_evidence_url": None}, "evidence URL"),
             ({"rights_scope": None}, "specific figure"),
             ({"permitted_uses": []}, "explicitly permitted action"),
