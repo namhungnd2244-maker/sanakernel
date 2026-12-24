@@ -48,7 +48,10 @@ class FigureRightsGovernanceTests(unittest.TestCase):
         self.store = RightsGovernanceStore(Path(self.tmp.name) / "rights.sqlite3")
         self.auth = TestAuthenticator()
         self.service = FigureRightsGovernance(self.store, self.auth)
-        self.asset = VisualAsset.from_dict(sample_asset(status="SCIENTIFICALLY_REVIEWED"))
+        self.asset = VisualAsset.from_dict(sample_asset(
+            status="SCIENTIFICALLY_REVIEWED",
+            permitted_uses=["store", "display", "annotate", "distribute"],
+        ))
         self.rights_token = self.auth.issue("rights-reviewer", ["rights_officer"])
         self.reader_token = self.auth.issue("reader", ["vki_reader"])
         self.auditor_token = self.auth.issue("auditor", ["vki_auditor"])
