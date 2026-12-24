@@ -597,6 +597,19 @@ class VisualEngineTests(unittest.TestCase):
                          {"store": 0, "display": 1, "annotate": 1, "distribute": 0})
         self.assertEqual(len(self.search(permitted_use="display", approved_only=False)), 1)
         self.assertEqual(self.search(permitted_use="distribute", approved_only=False), [])
+        self.engine.revoke_figure_rights(
+            "SANA-VIS-D01-000001", "display", access_token=rights_token,
+            reason="Publisher permission withdrawn",
+        )
+        downgraded = self.store.get("SANA-VIS-D01-000001")
+        self.assertEqual(downgraded.status, "SCIENTIFICALLY_REVIEWED")
+        self.assertEqual(downgraded.rights_status, "unknown")
+        self.assertEqual(self.store.stats()["rights_cleared"], 0)
+        with self.assertRaisesRegex(VisualValidationError, "not authorized"):
+            self.engine.authorize_figure_action(
+                "SANA-VIS-D01-000001", "display", territory="VN",
+                access_token=self.auth.issue("reader", ["vki_reader"]),
+            )
 
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
