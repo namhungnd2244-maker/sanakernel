@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sqlite3
+from typing import List, Optional
+
+from .visual_models import VisualAsset, VisualValidationError
+
+
+class VisualSQLiteStore:
+    """Metadata-only VKI registry. Image binaries belong in rights-aware object storage."""
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path).expanduser()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self):
+        db = sqlite3.connect(str(self.path), timeout=10)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA busy_timeout = 10000")
+        return db
+
+    def _initialize(self):
+        with self._connect() as db:
+            db.execute("PRAGMA journal_mode = WAL")
+            db.execute("PRAGMA synchronous = FULL")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS visual_assets (
+                    id TEXT PRIMARY KEY,
+                    primary_domain TEXT NOT NULL,
+                    visual_type TEXT NOT NULL,
+                    modality TEXT NOT NULL,
+                    journal_verification TEXT NOT NULL,
+                    quartile_system TEXT,
+                    quartile TEXT,
+                    rights_status TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    sha256 TEXT,
+                    payload TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_domain_status ON visual_assets(primary_domain, status)")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_q1 ON visual_assets(quartile_system, quartile, journal_verification)")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_sha256 ON visual_assets(sha256)")
+
+    def put(self, asset: VisualAsset) -> None:
+        asset.validate()
+        payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
+        try:
+            with self._connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("""
+                    INSERT INTO visual_assets
+                    (id, primary_domain, visual_type, modality, journal_verification,
+                     quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """, (asset.id, asset.primary_domain, asset.visual_type, asset.modality,
+                      asset.journal_verification, asset.quartile_system, asset.quartile,
+                      asset.rights_status, asset.status, asset.sha256, payload,
+                      asset.created_at, asset.updated_at))
+        except sqlite3.IntegrityError as exc:
+            raise VisualValidationError(f"visual asset already exists: {asset.id}") from exc
+
+    def get(self, asset_id: str) -> Optional[VisualAsset]:
+        with self._connect() as db:
+            row = db.execute("SELECT payload FROM visual_assets WHERE id=?", (asset_id,)).fetchone()
+        return VisualAsset.from_dict(json.loads(row["payload"])) if row else None
+
+    def list(self) -> List[VisualAsset]:
+        with self._connect() as db:
+            rows = db.execute("SELECT payload FROM visual_assets ORDER BY id").fetchall()
+        return [VisualAsset.from_dict(json.loads(row["payload"])) for row in rows]
+
+    def find_hash(self, sha256: str) -> Optional[str]:
+        with self._connect() as db:
+            row = db.execute("SELECT id FROM visual_assets WHERE lower(sha256)=lower(?) LIMIT 1", (sha256,)).fetchone()
+        return row["id"] if row else None
+
+    def stats(self):
+        with self._connect() as db:
+            total = db.execute("SELECT COUNT(*) FROM visual_assets").fetchone()[0]
+            domains = db.execute("SELECT primary_domain, COUNT(*) AS n FROM visual_assets GROUP BY primary_domain ORDER BY primary_domain").fetchall()
+            rights = db.execute("SELECT rights_status, COUNT(*) AS n FROM visual_assets GROUP BY rights_status ORDER BY rights_status").fetchall()
+            statuses = db.execute("SELECT status, COUNT(*) AS n FROM visual_assets GROUP BY status ORDER BY status").fetchall()
+            verified_q1 = db.execute("""
+                SELECT COUNT(*) FROM visual_assets
+                WHERE journal_verification='verified' AND quartile='Q1'
+            """).fetchone()[0]
+            rights_cleared = db.execute("""
+                SELECT COUNT(*) FROM visual_assets
+                WHERE rights_status IN ('open_license','permission_granted')
+            """).fetchone()[0]
+        return {
+            "total": total,
+            "target": 10000,
+            "progress": round(total / 10000, 6),
+            "verified_q1": verified_q1,
+            "rights_cleared": rights_cleared,
+            "by_domain": {r["primary_domain"]: r["n"] for r in domains},
+            "by_rights": {r["rights_status"]: r["n"] for r in rights},
+            "by_status": {r["status"]: r["n"] for r in statuses},
+        }
