@@ -134,6 +134,7 @@ def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[s
             "doi": doi.lower(),
             "title": title,
             "journal": journal,
+            "issn": [node.text.strip() for node in article.findall(".//Journal/ISSN") if node.text],
             "publication_year": int(year_match.group(0)) if year_match else None,
         }
     except Exception as exc:
@@ -171,6 +172,11 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
             mismatches.append(provider + ": journal mismatch")
         if record.get("publication_year") and int(record["publication_year"]) != asset.publication_year:
             mismatches.append(provider + ": publication year mismatch")
+        if asset.journal_issn and record.get("issn"):
+            expected_issn = re.sub(r"[^0-9Xx]", "", asset.journal_issn)
+            source_issns = [re.sub(r"[^0-9Xx]", "", str(value)) for value in record["issn"]]
+            if expected_issn not in source_issns:
+                mismatches.append(provider + ": journal ISSN mismatch")
         if asset.article_doi and provider == "PubMed" and not record.get("doi"):
             mismatches.append("PubMed: DOI missing for cross-provider DOI reconciliation")
         if asset.article_doi and record.get("doi") and _norm(record["doi"]) != _norm(asset.article_doi):
