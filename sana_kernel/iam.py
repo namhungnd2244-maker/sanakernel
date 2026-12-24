@@ -150,16 +150,14 @@ class OIDCAuthenticator:
         audience = claims.get("aud")
         audiences = (audience,) if isinstance(audience, str) else tuple(audience or ())
         authorized_party = claims.get("azp")
-        if len(audiences) > 1 and authorized_party != self.settings.client_id:
-            raise IAMAuthenticationError("multi-audience token has an invalid authorized party")
-        if authorized_party is not None and authorized_party != self.settings.client_id:
-            raise IAMAuthenticationError("token was issued to a different OIDC client")
+        if authorized_party != self.settings.client_id:
+            raise IAMAuthenticationError("token authorized party does not match the configured OIDC client")
 
         roles = self._claim(claims, self.settings.roles_claim)
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
         allowed_roles = {
-            "article_source_verifier", "journal_verifier", "scientific_reviewer",
+            "metadata_ingestor", "article_source_verifier", "journal_verifier", "scientific_reviewer",
             "rights_officer", "knowledge_approver", "steward",
         }
         if set(roles) - allowed_roles:
