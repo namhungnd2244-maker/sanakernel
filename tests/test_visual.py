@@ -3,6 +3,7 @@ import hashlib
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from pathlib import Path
@@ -547,6 +548,31 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
+        rights_token = self.auth.issue("rights-1", ["rights_officer"])
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        decisions = []
+        for action in ("display", "annotate"):
+            decisions.append({
+                "action": action,
+                "evidence_url": "https://example.org/figure-rights-evidence",
+                "evidence_sha256": "d" * 64,
+                "terms": {
+                    "rights_holder": "Example publisher",
+                    "basis": "CC_LICENSE",
+                    "license_id": "CC-BY-4.0",
+                    "territories": ["VN"],
+                    "valid_from": now,
+                    "valid_until": None,
+                    "derivatives_allowed": True,
+                    "sublicensing_allowed": False,
+                    "attribution_required": True,
+                    "attribution_text": "Original authors, journal, DOI; CC BY 4.0.",
+                },
+            })
+        self.engine.grant_figure_rights(
+            "SANA-VIS-D01-000001", decisions, access_token=rights_token,
+            reason="Independent figure-level license review",
+        )
         self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="License verified")
         self.assertEqual(len(self.search(rights_cleared=True, approved_only=False)), 1)
