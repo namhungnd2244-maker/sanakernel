@@ -188,8 +188,13 @@ class ArticleProvenanceTests(unittest.TestCase):
         asset = type("Asset", (), sample_asset(article_pmid=None))()
         bad = {"doi": asset.article_doi, "title": "Different title",
                "journal": asset.journal_title, "publication_year": asset.publication_year}
+        good_pubmed = {"doi": asset.article_doi, "pmid": "25256565",
+                       "title": asset.article_title, "journal": asset.journal_title,
+                       "publication_year": asset.publication_year}
         with patch("sana_kernel.provenance._crossref_record",
-                   return_value=(bad, snapshot("CROSSREF", bad))):
+                   return_value=(bad, snapshot("CROSSREF", bad))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(good_pubmed, snapshot("PUBMED", good_pubmed))):
             with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
                 verify_article(asset)
 
@@ -198,8 +203,13 @@ class ArticleProvenanceTests(unittest.TestCase):
         bad = {"doi": asset.article_doi, "title": asset.article_title,
                "journal": asset.journal_title, "publication_year": asset.publication_year,
                "issn": ["9999-9999"]}
+        good_pubmed = {"doi": asset.article_doi, "pmid": "25256565",
+                       "title": asset.article_title, "journal": asset.journal_title,
+                       "publication_year": asset.publication_year, "issn": ["1234-5679"]}
         with patch("sana_kernel.provenance._crossref_record",
-                   return_value=(bad, snapshot("CROSSREF", bad))):
+                   return_value=(bad, snapshot("CROSSREF", bad))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(good_pubmed, snapshot("PUBMED", good_pubmed))):
             with self.assertRaisesRegex(ProvenanceError, "journal ISSN mismatch"):
                 verify_article(asset)
 
