@@ -83,7 +83,6 @@ class PKCELoginTests(unittest.TestCase):
 
     def test_successful_authorization_code_pkce_flow(self):
         browser, captured = self._browser_callback()
-        access, identity = self._tokens_for_nonce_holder = (None, None)
         def token_endpoint(request, timeout):
             form = urllib.parse.parse_qs(request.data.decode("ascii"))
             self.assertEqual(form["grant_type"], ["authorization_code"])
