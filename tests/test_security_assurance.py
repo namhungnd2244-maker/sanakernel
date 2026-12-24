@@ -139,6 +139,56 @@ class VerifiedBackupTests(unittest.TestCase):
             self.assertEqual(os.stat(backup).st_mode & 0o777, 0o600)
             self.assertEqual(os.stat(manifest).st_mode & 0o777, 0o600)
 
+    def test_backup_failure_never_deletes_competing_replacement_after_publish(self):
+        backup = self.root / "publish-race.sqlite3"
+        original_publish = __import__("sana_kernel.security_assurance", fromlist=["_publish_exclusive"])._publish_exclusive
+        calls = {"count": 0}
+
+        def replace_after_first_publish(temp, target):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                original_publish(temp, target)
+                Path(target).unlink()
+                Path(target).write_bytes(b"competing replacement")
+                return
+            raise OSError("simulated manifest publication failure")
+
+        with patch("sana_kernel.security_assurance._publish_exclusive", side_effect=replace_after_first_publish):
+            with self.assertRaisesRegex(SecurityAssuranceError, "retained for explicit inspection"):
+                create_verified_backup(self.store, backup, key=self.key)
+        self.assertEqual(backup.read_bytes(), b"competing replacement")
+
+    def test_restore_failure_never_deletes_competing_replacement_after_publish(self):
+        source = self.root / "restore-cleanup-source.sqlite3"
+        self.store.backup(source)
+        target = self.root / "restore-cleanup-target.sqlite3"
+
+        def replace_after_publish(_store):
+            target.unlink()
+            target.write_bytes(b"competing replacement")
+            raise RuntimeError("simulated post-publication verification failure")
+
+        with patch.object(VisualSQLiteStore, "_initialize", return_value=None), \
+             patch.object(VisualSQLiteStore, "integrity_check", side_effect=replace_after_publish):
+            with self.assertRaisesRegex(VisualValidationError, "was retained"):
+                VisualSQLiteStore.restore(source, target)
+        self.assertEqual(target.read_bytes(), b"competing replacement")
+
+    def test_verified_restore_failure_never_deletes_competing_replacement(self):
+        backup = self.root / "restore-verified-cleanup.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        target = self.root / "verified-cleanup-target.sqlite3"
+
+        def replace_after_publish(_path):
+            target.unlink()
+            target.write_bytes(b"competing replacement")
+            return {"pass": False, "table_counts": {}}
+
+        with patch("sana_kernel.security_assurance.inspect_database", side_effect=replace_after_publish):
+            with self.assertRaisesRegex(SecurityAssuranceError, "was retained"):
+                restore_verified_backup(backup, target, key=self.key)
+        self.assertEqual(target.read_bytes(), b"competing replacement")
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
