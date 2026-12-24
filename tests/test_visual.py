@@ -656,7 +656,7 @@ class VisualEngineTests(unittest.TestCase):
         with migrated._connect() as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(visual_audit)")}
-        self.assertEqual(version, 3)
+        self.assertEqual(version, 4)
         self.assertTrue({"actor_issuer", "actor_client_id", "actor_token_id",
                          "actor_auth_time", "actor_audience", "actor_amr",
                          "authorization_decision"}.issubset(columns))
@@ -782,6 +782,61 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "human verifier must explicitly confirm"):
             self.engine.verify_article_source(raw["id"], access_token=verifier,
                                               confirm_figure_caption=False)
+
+    def test_schema_v3_migration_sanitizes_legacy_abstract_payload(self):
+        legacy_path = Path(self.tmp.name) / "legacy-v3.sqlite3"
+        db = sqlite3.connect(legacy_path)
+        original_payload = json.dumps({"title": "A journal record", "abstract": "copyrighted abstract"})
+        original_hash = hashlib.sha256(original_payload.encode()).hexdigest()
+        try:
+            db.execute("""CREATE TABLE visual_assets (
+                id TEXT PRIMARY KEY, primary_domain TEXT NOT NULL, visual_type TEXT NOT NULL,
+                modality TEXT NOT NULL, journal_verification TEXT NOT NULL, quartile_system TEXT,
+                quartile TEXT, rights_status TEXT NOT NULL, status TEXT NOT NULL, sha256 TEXT,
+                payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            )""")
+            db.execute("""CREATE TABLE visual_audit (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                from_status TEXT NOT NULL, to_status TEXT NOT NULL, actor_id TEXT NOT NULL,
+                actor_role TEXT NOT NULL, reason TEXT NOT NULL, occurred_at TEXT NOT NULL,
+                actor_issuer TEXT NOT NULL DEFAULT '', actor_client_id TEXT NOT NULL DEFAULT '',
+                actor_token_id TEXT, actor_auth_time INTEGER, actor_issued_at INTEGER,
+                actor_expires_at INTEGER, actor_audience TEXT NOT NULL DEFAULT '[]',
+                actor_amr TEXT NOT NULL DEFAULT '[]', authorization_decision TEXT NOT NULL DEFAULT 'ALLOW'
+            )""")
+            db.execute("""CREATE TABLE provenance_snapshots (
+                snapshot_id TEXT PRIMARY KEY, asset_id TEXT NOT NULL, verification_type TEXT NOT NULL,
+                provider TEXT NOT NULL, request_url TEXT NOT NULL, final_url TEXT NOT NULL,
+                retrieved_at TEXT NOT NULL, http_status INTEGER NOT NULL, content_type TEXT NOT NULL,
+                payload_sha256 TEXT NOT NULL, raw_payload TEXT NOT NULL, normalized_payload TEXT NOT NULL,
+                actor_issuer TEXT NOT NULL, actor_subject TEXT NOT NULL, actor_client_id TEXT NOT NULL,
+                actor_role TEXT NOT NULL, UNIQUE(asset_id, verification_type, provider, payload_sha256)
+            )""")
+            db.execute("""INSERT INTO visual_assets VALUES
+                ('legacy-asset','D01','diagram','not_applicable','unverified',NULL,NULL,'unknown',
+                 'DRAFT',NULL,'{}','2026-01-01T00:00:00+00:00','2026-01-01T00:00:00+00:00')""")
+            db.execute("""INSERT INTO provenance_snapshots VALUES
+                ('legacy-snapshot','legacy-asset','ARTICLE_SOURCE','CROSSREF',
+                 'https://api.crossref.org/works/test','https://api.crossref.org/works/test',
+                 '2026-01-01T00:00:00+00:00',200,'application/json',? ,? ,?,
+                 'https://issuer','actor','client','article_source_verifier')""",
+                (original_hash, original_payload, json.dumps({"title": "A journal record"})))
+            db.execute("PRAGMA user_version = 3")
+            db.commit()
+        finally:
+            db.close()
+        migrated = VisualSQLiteStore(legacy_path)
+        with migrated._connect() as connection:
+            row = connection.execute("""SELECT snapshot_payload, source_response_sha256,
+                payload_sha256, raw_payload FROM provenance_snapshots WHERE snapshot_id='legacy-snapshot'""").fetchone()
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+        self.assertEqual(version, 4)
+        self.assertEqual(row["source_response_sha256"], original_hash)
+        self.assertEqual(row["raw_payload"], "{}")
+        self.assertNotIn("copyrighted abstract", row["snapshot_payload"])
+        self.assertEqual(hashlib.sha256(row["snapshot_payload"].encode()).hexdigest(),
+                         row["payload_sha256"])
 
     def test_store_rejects_newer_schema_version(self):
         future_path = Path(self.tmp.name) / "future.sqlite3"
