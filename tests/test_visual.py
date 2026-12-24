@@ -57,11 +57,13 @@ def sample_asset(**overrides):
         "scientific_review_status": "reviewed",
         "scientific_reviewer": "Test reviewer",
         "scientific_reviewed_at": "2026-12-24T10:00:00+00:00",
+        "scientific_review_note": "Reviewed source methods, figure interpretation, pediatric applicability and limitations.",
         "rights_status": "open_license",
         "rights_reviewer": "rights-1",
         "rights_reviewed_at": "2026-12-24T10:00:00+00:00",
         "rights_evidence_url": "https://example.org/rights-evidence",
         "rights_scope": "figure",
+        "rights_restrictions": "Attribution to the original authors and source is required.",
         "approver": "approver-1",
         "approved_at": "2026-12-24T10:00:00+00:00",
         "license_name": "CC BY 4.0",
@@ -120,6 +122,9 @@ class VisualModelTests(unittest.TestCase):
         raw = sample_asset(status="RIGHTS_CLEARED", rights_evidence_url=None)
         with self.assertRaisesRegex(VisualValidationError, "evidence URL"):
             VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_restrictions=None)
+        with self.assertRaisesRegex(VisualValidationError, "rights restrictions"):
+            VisualAsset.from_dict(raw)
         raw = sample_asset(status="RIGHTS_CLEARED", rights_scope=None)
         with self.assertRaisesRegex(VisualValidationError, "specific figure"):
             VisualAsset.from_dict(raw)
@@ -129,6 +134,10 @@ class VisualModelTests(unittest.TestCase):
         raw = sample_asset(permitted_uses=["redistribute_everything"])
         with self.assertRaisesRegex(VisualValidationError, "unsupported rights action"):
             VisualAsset.from_dict(raw)
+
+    def test_scientific_review_requires_rationale(self):
+        with self.assertRaisesRegex(VisualValidationError, "review rationale"):
+            VisualAsset.from_dict(sample_asset(scientific_review_note=None))
 
     def test_scientific_reviewer_must_be_independent(self):
         raw = sample_asset(scientific_reviewer="article-source-1")

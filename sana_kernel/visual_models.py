@@ -254,6 +254,12 @@ class VisualAsset:
                 raise VisualValidationError("article_source_record_year must be an integer")
             if not isinstance(self.article_source_record_title, str) or not isinstance(self.article_source_record_journal, str):
                 raise VisualValidationError("article source record title and journal must be strings")
+            if self.article_source_record_doi is not None and (not isinstance(self.article_source_record_doi, str)
+                    or not re.fullmatch(r"10\.\d{4,9}/\S+", self.article_source_record_doi)):
+                raise VisualValidationError("article_source_record_doi must use DOI syntax")
+            if self.article_source_record_pmid is not None and (not isinstance(self.article_source_record_pmid, str)
+                    or not re.fullmatch(r"\d+", self.article_source_record_pmid)):
+                raise VisualValidationError("article_source_record_pmid must contain digits only")
             if self.article_source_record_title.strip().casefold() != self.article_title.strip().casefold():
                 raise VisualValidationError("article source record title does not match the declared article title")
             if self.article_source_record_journal.strip().casefold() != self.journal_title.strip().casefold():
@@ -308,8 +314,8 @@ class VisualAsset:
         if self.scientific_review_status == "reviewed":
             if self.scientific_reviewer in {self.article_source_verifier, self.journal_verifier}:
                 raise VisualValidationError("scientific review must be independent from article-source and journal-ranking verification")
-            if not (self.scientific_reviewer and self.scientific_reviewed_at):
-                raise VisualValidationError("scientific review requires named reviewer and timestamp")
+            if not (self.scientific_reviewer and self.scientific_reviewed_at and self.scientific_review_note and self.scientific_review_note.strip()):
+                raise VisualValidationError("scientific review requires named reviewer, timestamp and review rationale")
             try:
                 reviewed_at = datetime.fromisoformat(self.scientific_reviewed_at.replace("Z", "+00:00"))
             except (TypeError, ValueError) as exc:
@@ -340,6 +346,8 @@ class VisualAsset:
                 raise VisualValidationError("rights review must be independent from source and scientific verification")
             if not self.permitted_uses:
                 raise VisualValidationError("RIGHTS_CLEARED requires at least one explicitly permitted action")
+            if not self.rights_restrictions or not self.rights_restrictions.strip():
+                raise VisualValidationError("RIGHTS_CLEARED requires explicit rights restrictions or an explicit no-additional-restrictions statement")
             if self.rights_scope != "figure":
                 raise VisualValidationError("RIGHTS_CLEARED requires rights evidence scoped to the specific figure")
         if self.rights_status not in RIGHTS_STATES:

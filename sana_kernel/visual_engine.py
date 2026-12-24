@@ -67,6 +67,7 @@ class VisualKnowledgeEngine:
             asset.scientific_review_status = "reviewed"
             asset.scientific_reviewer = actor_id
             asset.scientific_reviewed_at = now
+            asset.scientific_review_note = reason
         elif target_status == "RIGHTS_CLEARED":
             asset.rights_reviewer = actor_id
             asset.rights_reviewed_at = now
