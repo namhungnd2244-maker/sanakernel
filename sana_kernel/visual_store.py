@@ -137,12 +137,16 @@ class VisualSQLiteStore:
                 db.execute("DROP TRIGGER IF EXISTS provenance_snapshots_no_update")
                 legacy_rows = db.execute("SELECT snapshot_id, payload_sha256, normalized_payload FROM provenance_snapshots").fetchall()
                 for legacy in legacy_rows:
-                    normalized_text = json.dumps(json.loads(legacy["normalized_payload"]), ensure_ascii=False, sort_keys=True)
+                    source_hash = legacy["payload_sha256"]
+                    normalized_text = json.dumps({
+                        "normalized_payload": json.loads(legacy["normalized_payload"]),
+                        "source_response_sha256": source_hash,
+                    }, ensure_ascii=False, sort_keys=True)
                     sanitized_hash = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
                     db.execute("""UPDATE provenance_snapshots
                         SET snapshot_payload=?, source_response_sha256=?, payload_sha256=?, raw_payload='{}'
                         WHERE snapshot_id=?""",
-                        (normalized_text, legacy["payload_sha256"], sanitized_hash, legacy["snapshot_id"]))
+                        (normalized_text, source_hash, sanitized_hash, legacy["snapshot_id"]))
                 db.execute("""CREATE TRIGGER IF NOT EXISTS provenance_snapshots_no_update
                     BEFORE UPDATE ON provenance_snapshots BEGIN
                     SELECT RAISE(ABORT, 'provenance snapshots are immutable');
@@ -376,7 +380,7 @@ class VisualSQLiteStore:
                 snapshot_payload = snapshot["snapshot_payload"]
                 digest = hashlib.sha256(snapshot_payload.encode("utf-8")).hexdigest()
                 if digest != snapshot["payload_sha256"]:
-                    raise VisualValidationError("provider snapshot SHA-256 does not match its raw payload")
+                    raise VisualValidationError("provider snapshot SHA-256 does not match its sanitized snapshot payload")
                 snapshot_id = "VKS-" + hashlib.sha256(
                     (asset.id + verification_type + snapshot["provider"] + digest).encode("utf-8")
                 ).hexdigest()[:32]
