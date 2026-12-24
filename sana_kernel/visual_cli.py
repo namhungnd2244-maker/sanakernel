@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from .visual_engine import VisualKnowledgeEngine
+from .visual_models import VisualAsset, VisualValidationError
+from .visual_store import VisualSQLiteStore
+
+
+def emit(value):
+    print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="sana-visual", description="SANA Visual Knowledge Intelligence registry")
+    parser.add_argument("--store", default=".sana-kernel/knowledge.sqlite3", help="metadata SQLite database")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("init", help="initialize the visual metadata registry")
+    validate = sub.add_parser("validate", help="validate a visual asset JSON file without storing it")
+    validate.add_argument("json_file")
+    add = sub.add_parser("add", help="register visual asset metadata; does not upload image binaries")
+    add.add_argument("json_file")
+    get = sub.add_parser("get", help="retrieve a visual asset")
+    get.add_argument("asset_id")
+    search = sub.add_parser("search", help="search visual metadata")
+    search.add_argument("query", nargs="?", default="")
+    search.add_argument("--domain")
+    search.add_argument("--modality")
+    search.add_argument("--age-group")
+    search.add_argument("--visual-type")
+    search.add_argument("--quartile-system", choices=["JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"])
+    search.add_argument("--quartile", choices=["Q1", "Q2", "Q3", "Q4"])
+    search.add_argument("--rights-cleared", action="store_true")
+    search.add_argument("--approved-only", action="store_true")
+    search.add_argument("--limit", type=int, default=50)
+    sub.add_parser("stats", help="show inventory and quality-gate counts")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    store = VisualSQLiteStore(args.store)
+    engine = VisualKnowledgeEngine(store)
+    try:
+        if args.command == "init":
+            emit({"status": "OK", "database": str(store.path), "registry": "VKI metadata-only"})
+        elif args.command == "validate":
+            raw = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
+            asset = engine.validate(raw)
+            emit({"status": "VALID", "id": asset.id, "journal_verification": asset.journal_verification,
+                  "quartile_system": asset.quartile_system, "quartile": asset.quartile,
+                  "rights_status": asset.rights_status})
+        elif args.command == "add":
+            raw = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
+            asset = engine.ingest(raw)
+            emit({"status": "REGISTERED", "id": asset.id, "asset_status": asset.status})
+        elif args.command == "get":
+            emit(engine.get(args.asset_id).to_dict())
+        elif args.command == "search":
+            emit({"results": engine.search(args.query, domain=args.domain, modality=args.modality,
+                age_group=args.age_group, visual_type=args.visual_type,
+                quartile_system=args.quartile_system, quartile=args.quartile,
+                rights_cleared=args.rights_cleared, approved_only=args.approved_only, limit=args.limit)})
+        elif args.command == "stats":
+            emit(store.stats())
+        return 0
+    except (OSError, json.JSONDecodeError, VisualValidationError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
