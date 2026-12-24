@@ -50,6 +50,7 @@ def build_parser():
     search.add_argument("--quartile-system", choices=["JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"])
     search.add_argument("--quartile", choices=["Q1", "Q2", "Q3", "Q4"])
     search.add_argument("--rights-cleared", action="store_true")
+    search.add_argument("--permitted-use", choices=["store", "display", "annotate", "distribute"])
     search.add_argument("--include-unapproved", action="store_true", help="administrative view; includes non-approved metadata")
     search.add_argument("--limit", type=int, default=50)
     sub.add_parser("stats", help="show inventory and quality-gate counts")
@@ -103,7 +104,8 @@ def main(argv=None):
                 age_group=args.age_group, visual_type=args.visual_type,
                 anatomy_region=args.anatomy_region, cross_cutting_domain=args.cross_cutting_domain,
                 quartile_system=args.quartile_system, quartile=args.quartile,
-                rights_cleared=args.rights_cleared, approved_only=not args.include_unapproved, limit=args.limit)})
+                rights_cleared=args.rights_cleared, permitted_use=args.permitted_use,
+                approved_only=not args.include_unapproved, limit=args.limit)})
         elif args.command == "stats":
             emit(store.stats())
         return 0

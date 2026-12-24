@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from .visual_models import VisualAsset, VisualValidationError
+from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
 
 
@@ -86,9 +86,12 @@ class VisualKnowledgeEngine:
                visual_type: Optional[str] = None, anatomy_region: Optional[str] = None,
                cross_cutting_domain: Optional[str] = None, quartile_system: Optional[str] = None,
                quartile: Optional[str] = None, rights_cleared: bool = False,
-               approved_only: bool = True, limit: int = 50) -> List[Dict[str, Any]]:
+               permitted_use: Optional[str] = None, approved_only: bool = True,
+               limit: int = 50) -> List[Dict[str, Any]]:
         if limit < 1 or limit > 200:
             raise VisualValidationError("limit must be between 1 and 200")
+        if permitted_use is not None and permitted_use not in RIGHTS_ACTIONS:
+            raise VisualValidationError("unsupported permitted_use filter")
         terms = [t for t in query.lower().split() if len(t) > 1]
         results = []
         for asset in self.store.list():
@@ -113,6 +116,9 @@ class VisualKnowledgeEngine:
                 and asset.rights_status in {"open_license", "permission_granted"}
             ):
                 continue
+            if permitted_use and (asset.status not in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}
+                                  or permitted_use not in asset.permitted_uses):
+                continue
             if approved_only and asset.status != "APPROVED_REFERENCE":
                 continue
             haystack = " ".join([
@@ -130,6 +136,7 @@ class VisualKnowledgeEngine:
                 "visual_type": asset.visual_type, "modality": asset.modality,
                 "age_groups": asset.age_groups, "anatomy_regions": asset.anatomy_regions,
                 "cross_cutting_domains": asset.cross_cutting_domains, "journal_title": asset.journal_title,
+                "article_title": asset.article_title, "journal_issn": asset.journal_issn,
                 "publication_year": asset.publication_year,
                 "article_doi": asset.article_doi, "article_pmid": asset.article_pmid,
                 "article_source_verification": asset.article_source_verification,
@@ -138,8 +145,14 @@ class VisualKnowledgeEngine:
                 "original_caption": asset.original_caption, "sana_annotation": asset.sana_annotation,
                 "journal_verification": asset.journal_verification,
                 "quartile_system": asset.quartile_system, "quartile": asset.quartile,
+                "ranking_year": asset.ranking_year, "subject_category": asset.subject_category,
+                "journal_rank": asset.journal_rank, "category_size": asset.category_size,
+                "journal_verifier": asset.journal_verifier, "journal_verified_at": asset.journal_verified_at,
+                "quartile_evidence_url": asset.quartile_evidence_url,
+                "scientific_reviewer": asset.scientific_reviewer,
+                "scientific_reviewed_at": asset.scientific_reviewed_at,
                 "rights_status": asset.rights_status, "permitted_uses": asset.permitted_uses,
-                "rights_evidence_url": asset.rights_evidence_url, "status": asset.status,
+                "rights_evidence_url": asset.rights_evidence_url, "rights_restrictions": asset.rights_restrictions, "status": asset.status,
                 "source_url": asset.source_url, "figure_number": asset.figure_number, "panel_label": asset.panel_label,
             })
         return results[:limit]

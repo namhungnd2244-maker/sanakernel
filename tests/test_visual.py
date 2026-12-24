@@ -270,6 +270,8 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="rights-1", actor_role="rights_officer", reason="License verified")
         self.assertEqual(len(self.engine.search(rights_cleared=True, approved_only=False)), 1)
         self.assertEqual(self.store.stats()["rights_cleared"], 1)
+        self.assertEqual(len(self.engine.search(permitted_use="display", approved_only=False)), 1)
+        self.assertEqual(self.engine.search(permitted_use="distribute", approved_only=False), [])
 
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
