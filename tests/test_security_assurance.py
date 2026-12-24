@@ -205,6 +205,38 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(report["assessment"], "FAIL")
         self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
 
+    def test_backup_fails_closed_when_publication_workspace_acl_is_broad(self):
+        backup = self.root / "broad-publication-workspace.sqlite3"
+        original = __import__("sana_kernel.security_assurance", fromlist=["_file_permissions_verified"])._file_permissions_verified
+
+        def reject_publish_workspace(path):
+            if path.name.startswith(".sana-vki-publish-"):
+                return False
+            return original(path)
+
+        with patch("sana_kernel.security_assurance._file_permissions_verified", side_effect=reject_publish_workspace):
+            with self.assertRaisesRegex(SecurityAssuranceError, "backup publication workspace permissions"):
+                create_verified_backup(self.store, backup, key=self.key)
+        self.assertFalse(backup.exists())
+
+    def test_manifest_publish_failure_retains_encrypted_orphan_for_inspection(self):
+        backup = self.root / "orphaned-encrypted-backup.sqlite3"
+        original_publish = __import__("sana_kernel.security_assurance", fromlist=["_publish_exclusive"])._publish_exclusive
+        calls = {"count": 0}
+
+        def fail_manifest_publish(temp, target):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                return original_publish(temp, target)
+            raise OSError("simulated manifest publication failure")
+
+        with patch("sana_kernel.security_assurance._publish_exclusive", side_effect=fail_manifest_publish):
+            with self.assertRaisesRegex(SecurityAssuranceError, "artifact was retained"):
+                create_verified_backup(self.store, backup, key=self.key)
+        self.assertTrue(backup.is_file())
+        self.assertFalse(Path(str(backup) + ".manifest.json").exists())
+        self.assertNotIn(b"SQLite format 3", backup.read_bytes()[:32])
+
     def test_backup_fails_closed_when_private_workspace_acl_is_broad(self):
         backup = self.root / "broad-workspace.sqlite3"
         original = __import__("sana_kernel.security_assurance", fromlist=["_file_permissions_verified"])._file_permissions_verified
