@@ -21,6 +21,10 @@ class VisualKnowledgeEngine:
         asset = self.validate(raw)
         if asset.status != "DRAFT":
             raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
+        if asset.article_source_verification == "verified":
+            assigned = self.role_map.get(asset.article_source_verifier, [])
+            if "article_source_verifier" not in assigned:
+                raise VisualValidationError("article source verifier is not authorized by the trusted role map")
         # SQLite enforces uniqueness atomically; no racy preflight hash lookup.
         self.store.put(asset)
         return asset

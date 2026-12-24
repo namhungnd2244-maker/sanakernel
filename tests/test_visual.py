@@ -228,6 +228,7 @@ class VisualEngineTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = VisualSQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3")
         self.engine = VisualKnowledgeEngine(self.store, role_map={
+            "article-source-1": ["article_source_verifier"],
             "source-1": ["source_verifier"],
             "Test reviewer": ["scientific_reviewer", "knowledge_approver"],
             "rights-1": ["rights_officer"],
@@ -251,6 +252,11 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(len(stats["by_domain"]), 18)
         self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
         self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
+
+    def test_ingestion_rejects_unassigned_article_source_verifier(self):
+        engine = VisualKnowledgeEngine(self.store, role_map={"source-1": ["source_verifier"]})
+        with self.assertRaisesRegex(VisualValidationError, "article source verifier is not authorized"):
+            engine.ingest(sample_asset())
 
     def test_search_hides_unapproved_assets_by_default(self):
         self.engine.ingest(sample_asset())
@@ -354,7 +360,7 @@ class VisualEngineTests(unittest.TestCase):
                          ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
 
     def test_lifecycle_fails_closed_without_trusted_role_assignment(self):
-        engine = VisualKnowledgeEngine(self.store)
+        engine = VisualKnowledgeEngine(self.store, role_map={"article-source-1": ["article_source_verifier"]})
         engine.ingest(sample_asset())
         with self.assertRaisesRegex(VisualValidationError, "not authorized"):
             engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
