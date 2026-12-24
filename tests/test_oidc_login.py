@@ -105,6 +105,33 @@ class PKCELoginTests(unittest.TestCase):
         self.assertTrue(token)
         self.assertEqual(self.auth.verify_access_token(token).subject, "synthetic-user")
 
+    def test_rejects_duplicate_callback_code_parameters(self):
+        captured = {}
+
+        def open_browser(url):
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            state = query["state"][0]
+
+            def callback():
+                connection = http.client.HTTPConnection("127.0.0.1", 8765, timeout=5)
+                connection.request(
+                    "GET",
+                    "/callback?" + urllib.parse.urlencode([
+                        ("code", "first-code"), ("code", "second-code"), ("state", state),
+                    ]),
+                )
+                response = connection.getresponse()
+                response.read()
+                connection.close()
+
+            threading.Thread(target=callback, daemon=True).start()
+            return True
+
+        with patch("sana_kernel.oidc_login.urllib.request.urlopen") as exchange:
+            with self.assertRaisesRegex(IAMAuthenticationError, "ambiguous duplicate parameters"):
+                login_with_pkce(self.settings, self.auth, open_browser=open_browser)
+            exchange.assert_not_called()
+
     def test_rejects_callback_state_mismatch_before_token_exchange(self):
         browser, _ = self._browser_callback(state_override="attacker-state")
         with patch("sana_kernel.oidc_login.urllib.request.urlopen") as exchange:
