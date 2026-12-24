@@ -22,6 +22,8 @@ class VerifiedBackupTests(unittest.TestCase):
         self.db_path = self.root / "live.sqlite3"
         self.store = VisualSQLiteStore(self.db_path)
         RightsGovernanceStore(self.db_path)
+        if os.name != "nt":
+            os.chmod(self.db_path, 0o600)
         self.key = b"test-only-hmac-key-material-32bytes-minimum"
         self.env = patch.dict(os.environ, {
             "SANA_BACKUP_HMAC_KEY_ID": "test-hmac-v1",
@@ -63,6 +65,20 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(restored["status"], "RESTORE_VERIFIED")
         self.assertEqual(restored["assessment"], "PASS")
         self.assertEqual(restored["table_counts"], created["table_counts"])
+
+    def test_hmac_and_encryption_keys_must_be_distinct(self):
+        with self.assertRaisesRegex(SecurityAssuranceError, "must be different"):
+            create_verified_backup(
+                self.store, self.root / "same-key.sqlite3",
+                key=self.key, encryption_key=self.key,
+            )
+
+    @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
+    def test_insecure_database_file_permissions_fail_inspection(self):
+        os.chmod(self.db_path, 0o644)
+        report = inspect_database(self.db_path)
+        self.assertEqual(report["assessment"], "FAIL")
+        self.assertFalse(report["permissions_restricted"])
 
     def test_backup_cannot_overwrite_existing_artifacts(self):
         backup = self.root / "existing.sqlite3"
