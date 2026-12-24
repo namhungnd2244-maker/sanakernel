@@ -52,6 +52,18 @@ def build_parser():
     search.add_argument("--permitted-use", choices=["store", "display", "annotate", "distribute"])
     search.add_argument("--include-unapproved", action="store_true", help="administrative view; includes non-approved metadata")
     search.add_argument("--limit", type=int, default=50)
+    verify_article = sub.add_parser("verify-article", help="verify DOI/PMID against live Crossref/PubMed and preserve response snapshots")
+    verify_article.add_argument("asset_id")
+    verify_article.add_argument("--confirm-figure-caption", action="store_true", required=True,
+                                help="human confirmation that the publisher figure source and original caption were checked")
+    verify_ranking = sub.add_parser("verify-ranking", help="verify ranking from live official JCR or SCImago provider response")
+    verify_ranking.add_argument("asset_id")
+    verify_ranking.add_argument("--system", choices=["JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"], required=True)
+    verify_ranking.add_argument("--source-url", required=True)
+    verify_ranking.add_argument("--ranking-year", type=int, required=True)
+    verify_ranking.add_argument("--category", required=True)
+    provenance = sub.add_parser("provenance-snapshots", help="inspect immutable provenance snapshot metadata and hashes")
+    provenance.add_argument("asset_id")
     sub.add_parser("stats", help="show inventory and quality-gate counts")
     return parser
 
@@ -61,7 +73,7 @@ def main(argv=None):
     store = VisualSQLiteStore(args.store)
     authenticator = None
     access_token = None
-    protected_commands = {"add", "transition", "get", "audit", "backup", "export", "integrity-check", "search", "stats"}
+    protected_commands = {"add", "transition", "get", "audit", "backup", "export", "integrity-check", "search", "stats", "verify-article", "verify-ranking", "provenance-snapshots"}
     if args.command in protected_commands:
         try:
             authenticator = OIDCAuthenticator(IAMSettings.from_env())
@@ -113,6 +125,24 @@ def main(argv=None):
                 rights_cleared=args.rights_cleared, permitted_use=args.permitted_use,
                 approved_only=not args.include_unapproved, limit=args.limit,
                 access_token=access_token)})
+        elif args.command == "verify-article":
+            asset = engine.verify_article_source(args.asset_id, access_token=access_token,
+                                                 confirm_figure_caption=args.confirm_figure_caption)
+            emit({"status": "ARTICLE_SOURCE_VERIFIED", "id": asset.id,
+                  "providers": ["Crossref" if asset.article_doi else "PubMed"],
+                  "snapshot_ids": asset.article_source_snapshot_ids})
+        elif args.command == "verify-ranking":
+            api_key = os.environ.get("SANA_JCR_API_KEY") if args.system.startswith("JCR") else None
+            asset = engine.verify_journal_ranking(
+                args.asset_id, access_token=access_token, system=args.system,
+                source_url=args.source_url, ranking_year=args.ranking_year,
+                subject_category=args.category, api_key=api_key)
+            emit({"status": "JOURNAL_RANKING_VERIFIED", "id": asset.id,
+                  "system": asset.quartile_system, "quartile": asset.quartile,
+                  "year": asset.ranking_year, "category": asset.subject_category,
+                  "snapshot_ids": asset.ranking_snapshot_ids})
+        elif args.command == "provenance-snapshots":
+            emit({"snapshots": engine.provenance_snapshots(args.asset_id, access_token=access_token)})
         elif args.command == "stats":
             emit(engine.stats(access_token=access_token))
         return 0
