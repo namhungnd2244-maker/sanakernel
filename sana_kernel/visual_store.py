@@ -193,6 +193,9 @@ class VisualSQLiteStore:
         asset.validate()
         if asset.status != "DRAFT":
             raise VisualValidationError("new visual assets must enter the registry as DRAFT; use governed transitions")
+        if (asset.article_source_verification != "unverified" or asset.journal_verification != "unverified"
+                or asset.article_source_snapshot_ids or asset.ranking_snapshot_ids):
+            raise VisualValidationError("new records cannot self-assert provider verification; use authenticated verification services")
         if not actor or not actor.subject or not actor.issuer or not actor.client_id:
             raise VisualValidationError("authenticated IAM actor is required for registry writes")
         if not actor_role or not reason:
