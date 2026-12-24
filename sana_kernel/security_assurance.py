@@ -8,6 +8,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import shutil
+import stat
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import quote
@@ -70,6 +71,8 @@ def _database_report(path: Path) -> Dict[str, Any]:
     db = _readonly(path)
     try:
         integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+        file_mode = stat.S_IMODE(path.stat().st_mode)
+        permissions_restricted = None if os.name == "nt" else (file_mode & 0o077) == 0
         foreign_key_violations = db.execute("PRAGMA foreign_key_check").fetchall()
         tables = {row[0] for row in db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
@@ -99,6 +102,9 @@ def _database_report(path: Path) -> Dict[str, Any]:
             rights_schema = int(row[0]) if row else None
         return {
             "integrity": integrity,
+            "file_mode_octal": oct(file_mode),
+            "permissions_restricted": permissions_restricted,
+            "windows_acl": "NOT_VERIFIED" if os.name == "nt" else "NOT_APPLICABLE",
             "foreign_key_violations": len(foreign_key_violations),
             "missing_tables": missing_tables,
             "missing_immutable_triggers": missing_triggers,
@@ -109,6 +115,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
                 integrity == "ok" and not foreign_key_violations
                 and not missing_tables and not missing_triggers
                 and rights_schema == 1
+                and (permissions_restricted is not False)
             ),
         }
     finally:
