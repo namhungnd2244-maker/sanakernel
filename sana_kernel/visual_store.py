@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ from .visual_models import VisualAsset, VisualValidationError
 class VisualSQLiteStore:
     """Metadata-only VKI registry. Image binaries belong in rights-aware object storage."""
 
-    SCHEMA_VERSION = 2
+    SCHEMA_VERSION = 3
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
@@ -82,6 +83,36 @@ class VisualSQLiteStore:
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS idx_visual_audit_asset ON visual_audit(asset_id, event_id)")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS provenance_snapshots (
+                    snapshot_id TEXT PRIMARY KEY,
+                    asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                    verification_type TEXT NOT NULL CHECK(verification_type IN ('ARTICLE_SOURCE','JOURNAL_RANKING')),
+                    provider TEXT NOT NULL,
+                    request_url TEXT NOT NULL,
+                    final_url TEXT NOT NULL,
+                    retrieved_at TEXT NOT NULL,
+                    http_status INTEGER NOT NULL,
+                    content_type TEXT NOT NULL,
+                    payload_sha256 TEXT NOT NULL,
+                    raw_payload TEXT NOT NULL,
+                    normalized_payload TEXT NOT NULL,
+                    actor_issuer TEXT NOT NULL,
+                    actor_subject TEXT NOT NULL,
+                    actor_client_id TEXT NOT NULL,
+                    actor_role TEXT NOT NULL,
+                    UNIQUE(asset_id, verification_type, provider, payload_sha256)
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_provenance_asset_type ON provenance_snapshots(asset_id, verification_type)")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS provenance_snapshots_no_update
+                BEFORE UPDATE ON provenance_snapshots BEGIN
+                SELECT RAISE(ABORT, 'provenance snapshots are immutable');
+            END""")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS provenance_snapshots_no_delete
+                BEFORE DELETE ON provenance_snapshots BEGIN
+                SELECT RAISE(ABORT, 'provenance snapshots are immutable');
+            END""")
             db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_update
                 BEFORE UPDATE ON visual_audit BEGIN
                 SELECT RAISE(ABORT, 'visual audit events are immutable');
@@ -304,6 +335,78 @@ class VisualSQLiteStore:
                 actor_audience, actor_amr, authorization_decision
                 FROM visual_audit ORDER BY event_id""").fetchall()
         return [dict(row) for row in rows]
+
+    def persist_provenance(self, asset: VisualAsset, snapshots: List[dict], *,
+                           verification_type: str, actor, actor_role: str, reason: str) -> List[str]:
+        if verification_type not in {"ARTICLE_SOURCE", "JOURNAL_RANKING"} or not snapshots:
+            raise VisualValidationError("a supported provenance type and at least one provider snapshot are required")
+        if not actor or not actor.subject or not actor.issuer or not actor.client_id:
+            raise VisualValidationError("authenticated IAM actor is required to persist provenance")
+        snapshot_ids = []
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT status FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
+            if row is None:
+                raise VisualValidationError(f"visual asset not found: {asset.id}")
+            if row["status"] != "DRAFT":
+                raise VisualValidationError("provenance can only be updated while the asset is DRAFT")
+            for snapshot in snapshots:
+                raw_payload = snapshot["raw_payload"]
+                digest = hashlib.sha256(raw_payload.encode("utf-8")).hexdigest()
+                if digest != snapshot["payload_sha256"]:
+                    raise VisualValidationError("provider snapshot SHA-256 does not match its raw payload")
+                snapshot_id = "VKS-" + hashlib.sha256(
+                    (asset.id + verification_type + snapshot["provider"] + digest).encode("utf-8")
+                ).hexdigest()[:32]
+                snapshot_ids.append(snapshot_id)
+                db.execute("""INSERT OR IGNORE INTO provenance_snapshots
+                    (snapshot_id, asset_id, verification_type, provider, request_url, final_url,
+                     retrieved_at, http_status, content_type, payload_sha256, raw_payload,
+                     normalized_payload, actor_issuer, actor_subject, actor_client_id, actor_role)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (snapshot_id, asset.id, verification_type, snapshot["provider"],
+                     snapshot["request_url"], snapshot["final_url"], snapshot["retrieved_at"],
+                     snapshot["http_status"], snapshot["content_type"], digest, raw_payload,
+                     json.dumps(snapshot["normalized_payload"], ensure_ascii=False, sort_keys=True),
+                     actor.issuer, actor.subject, actor.client_id, actor_role))
+            if verification_type == "ARTICLE_SOURCE":
+                asset.article_source_snapshot_ids = sorted(set(asset.article_source_snapshot_ids + snapshot_ids))
+            else:
+                asset.ranking_snapshot_ids = sorted(set(asset.ranking_snapshot_ids + snapshot_ids))
+            asset.updated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            asset.validate()
+            payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
+            db.execute("""UPDATE visual_assets SET journal_verification=?, quartile_system=?, quartile=?,
+                status=?, payload=?, updated_at=? WHERE id=?""",
+                (asset.journal_verification, asset.quartile_system, asset.quartile,
+                 asset.status, payload, asset.updated_at, asset.id))
+            identity = self._audit_identity(actor)
+            db.execute("""INSERT INTO visual_audit
+                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at,
+                 actor_issuer, actor_client_id, actor_token_id, actor_auth_time,
+                 actor_issued_at, actor_expires_at, actor_audience, actor_amr, authorization_decision)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (asset.id, asset.status, asset.status, identity[0], actor_role,
+                 reason, asset.updated_at, identity[1], identity[2], identity[3],
+                 identity[4], identity[5], identity[6], identity[7], identity[8], "ALLOW"))
+        return snapshot_ids
+
+    def provenance_snapshots(self, asset_id: str, verification_type: Optional[str] = None):
+        with self._connect() as db:
+            if verification_type:
+                rows = db.execute("""SELECT * FROM provenance_snapshots
+                    WHERE asset_id=? AND verification_type=? ORDER BY retrieved_at, snapshot_id""",
+                    (asset_id, verification_type)).fetchall()
+            else:
+                rows = db.execute("""SELECT * FROM provenance_snapshots
+                    WHERE asset_id=? ORDER BY retrieved_at, snapshot_id""", (asset_id,)).fetchall()
+        result = []
+        for row in rows:
+            item = dict(row)
+            item["normalized_payload"] = json.loads(item["normalized_payload"])
+            item.pop("raw_payload", None)
+            result.append(item)
+        return result
 
     def get(self, asset_id: str) -> Optional[VisualAsset]:
         with self._connect() as db:
