@@ -45,6 +45,39 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertTrue(result["verified"])
         self.assertEqual(len(snapshots), 2)
 
+    def test_doi_only_input_is_resolved_by_pubmed_then_reconciled_with_crossref(self):
+        asset = type("Asset", (), sample_asset(article_pmid=None))()
+        crossref = {"doi": asset.article_doi, "title": asset.article_title,
+                    "journal": asset.journal_title, "publication_year": asset.publication_year}
+        pubmed = {"doi": asset.article_doi, "pmid": "25256565",
+                  "title": asset.article_title, "journal": asset.journal_title,
+                  "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(crossref, snapshot("CROSSREF", crossref))), \\
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(pubmed, snapshot("PUBMED", pubmed))) as pubmed_lookup:
+            result, snapshots = verify_article(asset)
+        pubmed_lookup.assert_called_once_with(pmid=None, doi=asset.article_doi, timeout=15)
+        self.assertEqual(result["providers"], ["Crossref", "PubMed"])
+        self.assertEqual({item["provider"] for item in snapshots}, {"CROSSREF", "PUBMED"})
+
+    def test_pubmed_only_input_must_supply_doi_for_crossref_reconciliation(self):
+        asset = type("Asset", (), sample_asset(article_doi=None, article_pmid="25256565"))()
+        pubmed = {"doi": "", "pmid": asset.article_pmid, "title": asset.article_title,
+                  "journal": asset.journal_title, "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(pubmed, snapshot("PUBMED", pubmed))):
+            with self.assertRaisesRegex(ProvenanceError, "does not expose a DOI"):
+                verify_article(asset)
+
+    def test_pubmed_doi_lookup_requires_exactly_one_result(self):
+        search_body = json.dumps({"esearchresult": {"idlist": ["25256565", "87654321"]}}).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(search_body, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+                                 "application/json")):
+            with self.assertRaisesRegex(ProvenanceError, "exactly one article"):
+                _pubmed_record(doi="10.0000/example")
+
     def test_crossref_snapshot_excludes_abstract_but_preserves_original_response_hash(self):
         payload = {"message": {
             "DOI": "10.0000/example", "title": ["Synthetic test article"],
