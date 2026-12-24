@@ -31,6 +31,8 @@ def sample_asset(**overrides):
         "source_url": "https://example.org/article",
         "figure_number": "Figure 1",
         "journal_verification": "verified",
+        "journal_verifier": "source-1",
+        "journal_verified_at": "2026-12-24T10:00:00+00:00",
         "ranking_year": 2026,
         "quartile_system": "JCR_JIF",
         "quartile": "Q1",
@@ -40,6 +42,10 @@ def sample_asset(**overrides):
         "scientific_reviewer": "Test reviewer",
         "scientific_reviewed_at": "2026-12-24T10:00:00+00:00",
         "rights_status": "open_license",
+        "rights_reviewer": "rights-1",
+        "rights_reviewed_at": "2026-12-24T10:00:00+00:00",
+        "approver": "approver-1",
+        "approved_at": "2026-12-24T10:00:00+00:00",
         "license_name": "CC BY 4.0",
         "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "permitted_uses": ["display", "annotate"],
@@ -151,7 +157,7 @@ class VisualEngineTests(unittest.TestCase):
         self.store = VisualSQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3")
         self.engine = VisualKnowledgeEngine(self.store, role_map={
             "source-1": ["source_verifier"],
-            "Test reviewer": ["scientific_reviewer"],
+            "Test reviewer": ["scientific_reviewer", "knowledge_approver"],
             "rights-1": ["rights_officer"],
             "approver-1": ["knowledge_approver"],
             "reviewer": ["scientific_reviewer"],

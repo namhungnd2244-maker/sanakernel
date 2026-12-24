@@ -49,13 +49,25 @@ class VisualKnowledgeEngine:
             required_role = expected[1]
         if actor_role != required_role and actor_role != "steward":
             raise VisualValidationError(f"{target_status} requires role {required_role}")
-        if target_status == "SCIENTIFICALLY_REVIEWED" and actor_role != "steward":
-            if asset.scientific_reviewer != actor_id or asset.scientific_review_status != "reviewed":
-                raise VisualValidationError("scientific transition actor must match the recorded reviewer")
-        if target_status == "APPROVED_REFERENCE" and actor_id == asset.scientific_reviewer:
-            raise VisualValidationError("final approver must be independent from the scientific reviewer")
+        prior_events = self.store.audit_history(asset_id)
+        if target_status != "RETIRED" and any(event["actor_id"] == actor_id for event in prior_events):
+            raise VisualValidationError("each governance gate requires an independent actor")
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        if target_status == "SOURCE_VERIFIED":
+            asset.journal_verifier = actor_id
+            asset.journal_verified_at = now
+        elif target_status == "SCIENTIFICALLY_REVIEWED":
+            asset.scientific_review_status = "reviewed"
+            asset.scientific_reviewer = actor_id
+            asset.scientific_reviewed_at = now
+        elif target_status == "RIGHTS_CLEARED":
+            asset.rights_reviewer = actor_id
+            asset.rights_reviewed_at = now
+        elif target_status == "APPROVED_REFERENCE":
+            asset.approver = actor_id
+            asset.approved_at = now
         asset.status = target_status
-        asset.updated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        asset.updated_at = now
         self.store.transition(asset, old_status, actor_id, actor_role, reason, asset.updated_at)
         return asset
 

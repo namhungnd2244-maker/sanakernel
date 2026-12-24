@@ -92,6 +92,8 @@ class VisualAsset:
     article_pmid: Optional[str] = None
     panel_label: Optional[str] = None
     journal_verification: str = "unverified"
+    journal_verifier: Optional[str] = None
+    journal_verified_at: Optional[str] = None
     quartile_system: Optional[str] = None
     quartile: Optional[str] = None
     subject_category: Optional[str] = None
@@ -104,6 +106,10 @@ class VisualAsset:
     scientific_reviewed_at: Optional[str] = None
     scientific_review_note: Optional[str] = None
     rights_status: str = "unknown"
+    rights_reviewer: Optional[str] = None
+    rights_reviewed_at: Optional[str] = None
+    approver: Optional[str] = None
+    approved_at: Optional[str] = None
     license_name: Optional[str] = None
     license_url: Optional[str] = None
     permitted_uses: List[str] = field(default_factory=list)
@@ -201,8 +207,9 @@ class VisualAsset:
             raise VisualValidationError("ranking_year is outside the accepted range")
         if self.journal_verification == "verified":
             if not all((self.journal_issn, self.ranking_year, self.quartile_system, self.quartile,
-                        self.subject_category, self.quartile_evidence_url)):
-                raise VisualValidationError("verified journal requires ISSN, ranking year, ranking system, quartile, category and evidence URL")
+                        self.subject_category, self.quartile_evidence_url, self.journal_verifier,
+                        self.journal_verified_at)):
+                raise VisualValidationError("verified journal requires ISSN, ranking year, ranking system, quartile, category, evidence URL, verifier and timestamp")
             if not isinstance(self.journal_issn, str) or not re.fullmatch(r"\d{4}-\d{3}[\dXx]", self.journal_issn):
                 raise VisualValidationError("ISSN must use the NNNN-NNNN format")
             if not _https(self.quartile_evidence_url):
@@ -224,8 +231,8 @@ class VisualAsset:
                 raise VisualValidationError("scientific_reviewed_at must be ISO-8601") from exc
             if reviewed_at.tzinfo is None:
                 raise VisualValidationError("scientific_reviewed_at must include a timezone")
-        if self.status == "SOURCE_VERIFIED" and self.journal_verification != "verified":
-            raise VisualValidationError("SOURCE_VERIFIED requires a verified journal/source record")
+        if self.status == "SOURCE_VERIFIED" and not (self.journal_verification == "verified" and self.journal_verifier and self.journal_verified_at):
+            raise VisualValidationError("SOURCE_VERIFIED requires a verified journal/source record with verifier and timestamp")
         if self.status == "SCIENTIFICALLY_REVIEWED":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("SCIENTIFICALLY_REVIEWED requires verified source and named scientific review")
@@ -234,6 +241,8 @@ class VisualAsset:
                 raise VisualValidationError("RIGHTS_CLEARED requires verified source and named scientific review")
             if self.rights_status not in {"open_license", "permission_granted"}:
                 raise VisualValidationError("RIGHTS_CLEARED requires cleared reuse rights")
+            if not (self.rights_reviewer and self.rights_reviewed_at):
+                raise VisualValidationError("RIGHTS_CLEARED requires named rights reviewer and timestamp")
         if self.rights_status not in RIGHTS_STATES:
             raise VisualValidationError("invalid rights_status")
         if self.rights_status == "open_license" and not (self.license_name and self.license_url and _https(self.license_url)):
@@ -251,8 +260,13 @@ class VisualAsset:
         if self.status == "APPROVED_REFERENCE":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("APPROVED_REFERENCE requires verified journal and completed scientific review")
-        for timestamp_name in ("created_at", "updated_at"):
+            if not (self.approver and self.approved_at):
+                raise VisualValidationError("APPROVED_REFERENCE requires named approver and approval timestamp")
+        for timestamp_name in ("created_at", "updated_at", "journal_verified_at",
+                               "scientific_reviewed_at", "rights_reviewed_at", "approved_at"):
             timestamp = getattr(self, timestamp_name)
+            if timestamp is None:
+                continue
             try:
                 parsed_timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
             except (TypeError, ValueError, AttributeError) as exc:
