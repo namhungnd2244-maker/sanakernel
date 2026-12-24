@@ -447,9 +447,14 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
             "encryption_key_id": encryption_key_id,
             "table_counts": database_report["table_counts"],
         }
-    except Exception:
+    except Exception as exc:
         if published_backup:
-            target.unlink(missing_ok=True)
+            # The data artifact may have been replaced after publication. Never delete
+            # a pathname we no longer own; leave it for explicit operator inspection.
+            raise SecurityAssuranceError(
+                f"backup data artifact was published at {target}, but manifest publication failed; "
+                "the artifact was retained for explicit inspection/quarantine"
+            ) from exc
         raise
     finally:
         for path in (encrypted_temp, manifest_temp):
@@ -514,8 +519,10 @@ def restore_verified_backup(backup_source: str | Path, destination: str | Path,
         VisualSQLiteStore.restore(plaintext, target)
         restored_report = inspect_database(target)
         if not restored_report["pass"] or restored_report["table_counts"] != report["table_counts"]:
-            target.unlink(missing_ok=True)
-            raise SecurityAssuranceError("restored database failed post-restore structural or row-count verification")
+            raise SecurityAssuranceError(
+                f"restored database at {target} failed post-restore structural or row-count verification; "
+                "the published path was retained for explicit inspection/quarantine"
+            )
         return {
             "status": "RESTORE_VERIFIED",
             "database": str(target),
