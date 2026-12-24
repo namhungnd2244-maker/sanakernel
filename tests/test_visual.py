@@ -657,6 +657,30 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="source-1", actor_role="journal_verifier", reason="Verified journal record")
         self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Reviewed article and figure")
+        rights_token = self.auth.issue("rights-1", ["rights_officer"])
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        decisions = [{
+            "action": action,
+            "evidence_url": "https://example.org/figure-rights-evidence",
+            "evidence_sha256": "e" * 64,
+            "terms": {
+                "rights_holder": "Example publisher",
+                "basis": "CC_LICENSE",
+                "license_id": "CC-BY-4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "territories": ["VN"],
+                "valid_from": now,
+                "valid_until": None,
+                "derivatives_allowed": True,
+                "sublicensing_allowed": False,
+                "attribution_required": True,
+                "attribution_text": "Original authors, journal, DOI; CC BY 4.0.",
+            },
+        } for action in ("display", "annotate")]
+        self.engine.grant_figure_rights(
+            "SANA-VIS-D01-000001", decisions, access_token=rights_token,
+            reason="Independent figure-level rights review",
+        )
         self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="Verified CC BY license")
         with self.assertRaisesRegex(VisualValidationError, "independent"):
