@@ -85,6 +85,7 @@ def sample_asset(**overrides):
              "evidence_url": "https://www.scimagojr.com/journalrank.php?issn=1234-5679",
              "verifier": "source-1", "verified_at": "2026-12-24T10:01:00+00:00",
              "snapshot_sha256": "b" * 64},
+        ],
         "figure_source_url": "https://example.org/article#figure-1",
         "figure_caption_evidence_url": "https://example.org/article#figure-1-caption",
         "figure_caption_verified_by": "article-source-1",
