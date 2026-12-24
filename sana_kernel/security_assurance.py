@@ -138,6 +138,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
                 integrity == "ok" and not foreign_key_violations
                 and not missing_tables and not missing_triggers
                 and rights_schema == 1
+                and (permissions_restricted is not False)
             ),
         }
     finally:
