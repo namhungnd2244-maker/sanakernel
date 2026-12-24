@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import json
 import os
 from typing import Any, Dict, FrozenSet, Optional, Sequence, Tuple
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 import jwt
@@ -37,8 +38,9 @@ class IAMSettings:
             )
         roles_claim = os.environ.get("SANA_IAM_ROLES_CLAIM", "resource_access.sana-vki.roles").strip()
         algorithms = tuple(x.strip() for x in os.environ.get("SANA_IAM_ALGORITHMS", "RS256").split(",") if x.strip())
-        if not algorithms or any(x.lower() == "none" for x in algorithms):
-            raise IAMAuthenticationError("IAM algorithms must be an explicit non-none allowlist")
+        asymmetric = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+        if not algorithms or any(x not in asymmetric for x in algorithms):
+            raise IAMAuthenticationError("IAM algorithms must be an explicit asymmetric-signature allowlist")
         return cls(
             issuer=issuer,
             audience=audience,
@@ -76,6 +78,13 @@ class OIDCAuthenticator:
         self._jwks_client = jwks_client
         self._discovery = discovery
 
+    @staticmethod
+    def _https_or_loopback(url: str) -> bool:
+        parsed = urlparse(url)
+        if parsed.scheme == "https":
+            return True
+        return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+
     def _load_discovery(self) -> Dict[str, Any]:
         if self._discovery is not None:
             return self._discovery
@@ -88,7 +97,7 @@ class OIDCAuthenticator:
             raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
         if not isinstance(payload, dict) or payload.get("issuer") != self.settings.issuer:
             raise IAMAuthenticationError("OIDC discovery issuer mismatch")
-        if not isinstance(payload.get("jwks_uri"), str) or not payload["jwks_uri"].startswith("https://"):
+        if not isinstance(payload.get("jwks_uri"), str) or not self._https_or_loopback(payload["jwks_uri"]):
             raise IAMAuthenticationError("OIDC discovery did not provide an HTTPS JWKS URI")
         self._discovery = payload
         return payload
@@ -97,7 +106,7 @@ class OIDCAuthenticator:
         if self._jwks_client is not None:
             return self._jwks_client
         jwks_url = self.settings.jwks_url or self._load_discovery()["jwks_uri"]
-        if not jwks_url.startswith("https://"):
+        if not self._https_or_loopback(jwks_url):
             raise IAMAuthenticationError("JWKS URL must use HTTPS")
         self._jwks_client = PyJWKClient(jwks_url, timeout=self.settings.timeout_seconds)
         return self._jwks_client
