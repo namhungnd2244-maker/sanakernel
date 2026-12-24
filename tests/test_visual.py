@@ -388,7 +388,7 @@ class VisualEngineTests(unittest.TestCase):
             "final_url": "https://api.crossref.org/works/test", "retrieved_at": "2026-12-24T00:00:00+00:00",
             "http_status": 200, "content_type": "application/json",
             "payload_sha256": hashlib.sha256(article_raw.encode()).hexdigest(),
-            "raw_payload": article_raw, "normalized_payload": article_record,
+            "snapshot_payload": article_raw, "normalized_payload": article_record,
         }
         article_token = self.auth.issue("article-source-1", ["article_source_verifier"])
         with patch("sana_kernel.visual_engine.verify_article",
@@ -407,7 +407,7 @@ class VisualEngineTests(unittest.TestCase):
             "final_url": "https://api.clarivate.com/test", "retrieved_at": "2026-12-24T00:01:00+00:00",
             "http_status": 200, "content_type": "application/json",
             "payload_sha256": hashlib.sha256(ranking_raw.encode()).hexdigest(),
-            "raw_payload": ranking_raw, "normalized_payload": ranking_record,
+            "snapshot_payload": ranking_raw, "normalized_payload": ranking_record,
         }
         journal_token = self.auth.issue("journal-source-1", ["journal_verifier"])
         with patch("sana_kernel.visual_engine.capture_journal_ranking",
@@ -744,9 +744,9 @@ class VisualEngineTests(unittest.TestCase):
                          {"ARTICLE_SOURCE", "JOURNAL_RANKING"})
         self.assertEqual({s["provider"] for s in snapshots}, {"CROSSREF", "JCR_JIF"})
         with self.store._connect() as db:
-            rows = db.execute("SELECT payload_sha256, raw_payload FROM provenance_snapshots").fetchall()
+            rows = db.execute("SELECT payload_sha256, snapshot_payload FROM provenance_snapshots").fetchall()
         for row in rows:
-            self.assertEqual(hashlib.sha256(row["raw_payload"].encode()).hexdigest(),
+            self.assertEqual(hashlib.sha256(row["snapshot_payload"].encode()).hexdigest(),
                              row["payload_sha256"])
         with self.assertRaisesRegex(Exception, "immutable"):
             with self.store._connect() as db:
@@ -758,7 +758,7 @@ class VisualEngineTests(unittest.TestCase):
         self.store.export_json(target)
         bundle = json.loads(target.read_text(encoding="utf-8"))
         self.assertEqual(len(bundle["provenance_snapshots"]), 2)
-        self.assertTrue(all(item["raw_payload"] for item in bundle["provenance_snapshots"]))
+        self.assertTrue(all(item["snapshot_payload"] for item in bundle["provenance_snapshots"]))
         self.assertEqual(bundle["content_type"], "metadata-only")
 
     def test_ingestion_cannot_self_assert_verified_article_or_journal(self):
