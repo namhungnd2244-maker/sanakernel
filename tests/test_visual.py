@@ -392,7 +392,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_ingestion_rejects_unassigned_article_source_verifier(self):
         engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
         token = self.auth.issue("source-1", ["metadata_ingestor"])
-        with self.assertRaisesRegex(VisualValidationError, "article source verifier"):
+        with self.assertRaisesRegex(VisualValidationError, "article_source_verifier"):
             engine.ingest(sample_asset(), access_token=token)
 
     def test_search_hides_unapproved_assets_by_default(self):
@@ -539,7 +539,9 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaises(VisualValidationError):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
-        self.assertEqual(self.engine.audit_history("SANA-VIS-D01-000001"), [])
+        history = self.engine.audit_history("SANA-VIS-D01-000001")
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
         with self.assertRaisesRegex(VisualValidationError, "DRAFT assets only"):
