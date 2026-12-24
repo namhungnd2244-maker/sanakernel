@@ -14,7 +14,7 @@ from .visual_models import VisualAsset, VisualValidationError
 class VisualSQLiteStore:
     """Metadata-only VKI registry. Image binaries belong in rights-aware object storage."""
 
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
@@ -69,7 +69,16 @@ class VisualSQLiteStore:
                     actor_id TEXT NOT NULL,
                     actor_role TEXT NOT NULL,
                     reason TEXT NOT NULL,
-                    occurred_at TEXT NOT NULL
+                    occurred_at TEXT NOT NULL,
+                    actor_issuer TEXT NOT NULL DEFAULT '',
+                    actor_client_id TEXT NOT NULL DEFAULT '',
+                    actor_token_id TEXT,
+                    actor_auth_time INTEGER,
+                    actor_issued_at INTEGER,
+                    actor_expires_at INTEGER,
+                    actor_audience TEXT NOT NULL DEFAULT '[]',
+                    actor_amr TEXT NOT NULL DEFAULT '[]',
+                    authorization_decision TEXT NOT NULL DEFAULT 'ALLOW'
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS idx_visual_audit_asset ON visual_audit(asset_id, event_id)")
@@ -86,12 +95,42 @@ class VisualSQLiteStore:
                 ON visual_assets(lower(sha256))
                 WHERE sha256 IS NOT NULL
             """)
+            if version == 1:
+                additions = {
+                    "actor_issuer": "TEXT NOT NULL DEFAULT ''",
+                    "actor_client_id": "TEXT NOT NULL DEFAULT ''",
+                    "actor_token_id": "TEXT",
+                    "actor_auth_time": "INTEGER",
+                    "actor_issued_at": "INTEGER",
+                    "actor_expires_at": "INTEGER",
+                    "actor_audience": "TEXT NOT NULL DEFAULT '[]'",
+                    "actor_amr": "TEXT NOT NULL DEFAULT '[]'",
+                    "authorization_decision": "TEXT NOT NULL DEFAULT 'ALLOW'",
+                }
+                existing = {row["name"] for row in db.execute("PRAGMA table_info(visual_audit)").fetchall()}
+                for column, declaration in additions.items():
+                    if column not in existing:
+                        db.execute(f"ALTER TABLE visual_audit ADD COLUMN {column} {declaration}")
             db.execute(f"PRAGMA user_version = {self.SCHEMA_VERSION}")
 
-    def put(self, asset: VisualAsset) -> None:
+    @staticmethod
+    def _audit_identity(actor):
+        import json
+        return (
+            actor.subject, actor.issuer, actor.client_id, actor.token_id,
+            actor.auth_time, actor.issued_at, actor.expires_at,
+            json.dumps(list(actor.audience), ensure_ascii=False),
+            json.dumps(list(actor.amr), ensure_ascii=False),
+        )
+
+    def put(self, asset: VisualAsset, *, actor, actor_role: str, reason: str) -> None:
         asset.validate()
         if asset.status != "DRAFT":
             raise VisualValidationError("new visual assets must enter the registry as DRAFT; use governed transitions")
+        if not actor or not actor.subject or not actor.issuer or not actor.client_id:
+            raise VisualValidationError("authenticated IAM actor is required for registry writes")
+        if not actor_role or not reason:
+            raise VisualValidationError("actor role and audit reason are required")
         payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
         try:
             with self._connect() as db:
@@ -105,6 +144,15 @@ class VisualSQLiteStore:
                       asset.journal_verification, asset.quartile_system, asset.quartile,
                       asset.rights_status, asset.status, asset.sha256, payload,
                       asset.created_at, asset.updated_at))
+                identity = self._audit_identity(actor)
+                db.execute("""INSERT INTO visual_audit
+                    (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at,
+                     actor_issuer, actor_client_id, actor_token_id, actor_auth_time,
+                     actor_issued_at, actor_expires_at, actor_audience, actor_amr, authorization_decision)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (asset.id, "NONE", "DRAFT", identity[0], actor_role, reason, asset.created_at,
+                     identity[1], identity[2], identity[3], identity[4], identity[5], identity[6],
+                     identity[7], identity[8], "ALLOW"))
         except sqlite3.IntegrityError as exc:
             if asset.sha256:
                 existing = self.find_hash(asset.sha256)
@@ -114,9 +162,11 @@ class VisualSQLiteStore:
                     ) from exc
             raise VisualValidationError(f"visual asset already exists: {asset.id}") from exc
 
-    def transition(self, asset: VisualAsset, expected_status: str, actor_id: str,
-                   actor_role: str, reason: str, occurred_at: str) -> None:
+    def transition(self, asset: VisualAsset, expected_status: str, actor, actor_role: str,
+                   reason: str, occurred_at: str) -> None:
         asset.validate()
+        if not actor or not actor.subject or not actor.issuer or not actor.client_id:
+            raise VisualValidationError("authenticated IAM actor is required for lifecycle transitions")
         payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -127,16 +177,23 @@ class VisualSQLiteStore:
                 raise VisualValidationError("asset status changed concurrently; reload before retrying")
             db.execute("UPDATE visual_assets SET status=?, payload=?, updated_at=? WHERE id=?",
                        (asset.status, payload, occurred_at, asset.id))
+            identity = self._audit_identity(actor)
             db.execute("""INSERT INTO visual_audit
-                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at)
-                VALUES(?,?,?,?,?,?,?)""",
-                (asset.id, expected_status, asset.status, actor_id, actor_role, reason, occurred_at))
+                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at,
+                 actor_issuer, actor_client_id, actor_token_id, actor_auth_time,
+                 actor_issued_at, actor_expires_at, actor_audience, actor_amr, authorization_decision)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (asset.id, expected_status, asset.status, identity[0], actor_role, reason, occurred_at,
+                 identity[1], identity[2], identity[3], identity[4], identity[5], identity[6],
+                 identity[7], identity[8], "ALLOW"))
 
     def audit_history(self, asset_id: str):
         with self._connect() as db:
             rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
-                actor_id, actor_role, reason, occurred_at FROM visual_audit
-                WHERE asset_id=? ORDER BY event_id""", (asset_id,)).fetchall()
+                actor_id, actor_role, reason, occurred_at, actor_issuer, actor_client_id,
+                actor_token_id, actor_auth_time, actor_issued_at, actor_expires_at,
+                actor_audience, actor_amr, authorization_decision
+                FROM visual_audit WHERE asset_id=? ORDER BY event_id""", (asset_id,)).fetchall()
         return [dict(row) for row in rows]
 
     def integrity_check(self) -> str:
@@ -233,7 +290,10 @@ class VisualSQLiteStore:
     def audit_all(self):
         with self._connect() as db:
             rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
-                actor_id, actor_role, reason, occurred_at FROM visual_audit ORDER BY event_id""").fetchall()
+                actor_id, actor_role, reason, occurred_at, actor_issuer, actor_client_id,
+                actor_token_id, actor_auth_time, actor_issued_at, actor_expires_at,
+                actor_audience, actor_amr, authorization_decision
+                FROM visual_audit ORDER BY event_id""").fetchall()
         return [dict(row) for row in rows]
 
     def get(self, asset_id: str) -> Optional[VisualAsset]:
