@@ -205,6 +205,10 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "ISSN"):
             VisualAsset.from_dict(sample_asset(journal_issn="bad-issn"))
 
+    def test_approved_reference_requires_q1_journal(self):
+        with self.assertRaisesRegex(VisualValidationError, "requires independently evidenced Q1"):
+            VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", quartile="Q2"))
+
     def test_approved_reference_requires_cleared_rights(self):
         with self.assertRaisesRegex(VisualValidationError, "requires cleared reuse rights"):
             VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE",
