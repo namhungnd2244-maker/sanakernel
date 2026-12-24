@@ -333,6 +333,8 @@ class VisualAsset:
                 raise VisualValidationError("ranking record provider is unsupported")
             if not isinstance(record["issn"], str) or not _valid_issn(record["issn"]):
                 raise VisualValidationError("ranking record ISSN is invalid")
+            if self.journal_issn and not _valid_issn(self.journal_issn):
+                raise VisualValidationError("journal_issn must be a valid ISSN including checksum")
             if re.sub(r"[^0-9Xx]", "", record["issn"]) != re.sub(r"[^0-9Xx]", "", self.journal_issn or ""):
                 raise VisualValidationError("ranking record ISSN does not match the asset journal")
             if _norm_model(record["journal_title"]) != _norm_model(self.journal_title):
@@ -363,12 +365,6 @@ class VisualAsset:
         if self.journal_verification == "verified":
             if not self.ranking_records:
                 raise VisualValidationError("verified journal ranking requires normalized provider records")
-            if not any(record["provider"] == self.quartile_system
-                       and record["ranking_year"] == self.ranking_year
-                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
-                       and record["quartile"] == self.quartile
-                       for record in self.ranking_records):
-                raise VisualValidationError("selected journal ranking must match a preserved provider record")
             if not self.ranking_snapshot_ids:
                 raise VisualValidationError("verified journal ranking requires immutable provider snapshot IDs")
             if not all((self.journal_issn, self.ranking_year, self.quartile_system, self.quartile,
@@ -379,6 +375,12 @@ class VisualAsset:
                 raise VisualValidationError("journal_issn must be a valid ISSN including checksum")
             if not _https(self.quartile_evidence_url):
                 raise VisualValidationError("quartile_evidence_url must be HTTPS")
+            if not any(record["provider"] == self.quartile_system
+                       and record["ranking_year"] == self.ranking_year
+                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
+                       and record["quartile"] == self.quartile
+                       for record in self.ranking_records):
+                raise VisualValidationError("selected journal ranking must match a preserved provider record")
         if self.journal_rank is not None and (not isinstance(self.journal_rank, int) or isinstance(self.journal_rank, bool) or self.journal_rank < 1):
             raise VisualValidationError("journal_rank must be positive")
         if self.category_size is not None and (not isinstance(self.category_size, int) or isinstance(self.category_size, bool) or self.category_size < 1):
