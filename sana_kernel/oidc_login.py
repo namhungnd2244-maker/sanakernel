@@ -67,14 +67,17 @@ def login_with_pkce(
             if parsed.path != "/callback":
                 self.send_error(404)
                 return
+            if len(self.path) > 8192:
+                self.send_error(414)
+                return
             params = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             returned_state = params.get("state", [""])[0]
             if not hmac.compare_digest(returned_state, state):
                 received["error"] = "OIDC callback state mismatch"
             elif params.get("error"):
                 received["error"] = "OIDC authorization was denied"
-            elif not params.get("code", [""])[0]:
-                received["error"] = "OIDC callback did not contain an authorization code"
+            elif not params.get("code", [""])[0] or len(params["code"][0]) > 4096:
+                received["error"] = "OIDC callback did not contain a valid authorization code"
             else:
                 received["code"] = params["code"][0]
             body = (b"Authentication completed. You may close this browser window."
@@ -141,7 +144,8 @@ def login_with_pkce(
             token_response = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise IAMAuthenticationError("OIDC token response is not valid JSON") from exc
-        if not isinstance(token_response, dict) or token_response.get("token_type", "").lower() != "bearer":
+        token_type = token_response.get("token_type") if isinstance(token_response, dict) else None
+        if not isinstance(token_type, str) or token_type.lower() != "bearer":
             raise IAMAuthenticationError("OIDC token response is missing Bearer token type")
         access_token = token_response.get("access_token")
         id_token = token_response.get("id_token")
