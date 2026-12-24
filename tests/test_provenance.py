@@ -290,7 +290,7 @@ class JournalRankingSnapshotTests(unittest.TestCase):
 
     def test_jcr_json_snapshot_requires_exact_category_and_year(self):
         payload = {"data": [{
-            "issn": "1869-4101", "title": "Insights into Imaging", "year": 2025,
+            "issn": ["1234-5678", "1869-4101"], "title": "Insights into Imaging", "year": 2025,
             "category": "Radiology", "quartile": "Q1", "jif": 4.2,
             "rank": 12, "category_size": 150,
         }]}
@@ -302,6 +302,7 @@ class JournalRankingSnapshotTests(unittest.TestCase):
                 "Radiology", api_key="test-only",
             )
         self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["issn"], "1869-4101")
         self.assertEqual(record["metric_value"], 4.2)
         self.assertEqual(record["rank"], 12)
 
