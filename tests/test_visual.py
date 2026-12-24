@@ -201,6 +201,7 @@ class VisualModelTests(unittest.TestCase):
         raw["quartile_system"] = "SCIMAGO_SJR"
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "SCIMAGO_SJR")
         raw["quartile_system"] = "JCR_JCI"
+        raw["ranking_records"][0]["provider"] = "JCR_JCI"
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JCI")
         raw["quartile_system"] = "OTHER"
         with self.assertRaisesRegex(VisualValidationError, "invalid quartile_system"):
