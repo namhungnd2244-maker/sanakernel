@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 from .iam import AuthenticatedPrincipal, OIDCAuthenticator
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
+from .provenance import capture_journal_ranking, verify_article
 
 
 class VisualKnowledgeEngine:
@@ -43,6 +44,8 @@ class VisualKnowledgeEngine:
     def ingest(self, raw: Dict[str, Any], *, access_token: str) -> VisualAsset:
         principal = self._authenticate(access_token)
         asset = self.validate(raw)
+        if asset.article_source_verification != "unverified" or asset.journal_verification != "unverified":
+            raise VisualValidationError("verification claims cannot be supplied at ingestion; use live provider verification commands")
         if asset.status != "DRAFT":
             raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
         if "metadata_ingestor" not in principal.roles:
@@ -61,6 +64,78 @@ class VisualKnowledgeEngine:
         # Ingest actor is recorded separately from the source verifier assertion.
         self.store.put(asset, actor=principal, actor_role="metadata_ingestor", reason="Authenticated metadata ingestion")
         return asset
+
+    def verify_article_source(self, asset_id: str, *, access_token: str,
+                              confirm_figure_caption: bool = False) -> VisualAsset:
+        principal = self.authorize(access_token, {"article_source_verifier"})
+        asset = self._get(asset_id)
+        if asset.status != "DRAFT":
+            raise VisualValidationError("article source verification is allowed only for DRAFT assets")
+        if asset.article_source_verification == "verified":
+            raise VisualValidationError("article source already verified; use an explicit re-verification workflow")
+        if not confirm_figure_caption or not asset.figure_source_url or not asset.original_caption.strip():
+            raise VisualValidationError("human verifier must explicitly confirm the figure source and original publisher caption")
+        result, snapshots = verify_article(asset)
+        preferred = next((r for r in result["records"] if r.get("doi")), result["records"][0])
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        asset.article_source_verification = "verified"
+        asset.article_source_verifier = principal.subject
+        asset.article_source_verified_at = now
+        asset.article_source_evidence_url = snapshots[0]["final_url"]
+        asset.article_source_record_title = preferred["title"]
+        asset.article_source_record_journal = preferred["journal"]
+        asset.article_source_record_year = preferred["publication_year"]
+        asset.article_source_record_doi = preferred.get("doi") or None
+        asset.article_source_record_pmid = preferred.get("pmid") or None
+        asset.article_source_record_url = snapshots[0]["final_url"]
+        asset.figure_caption_evidence_url = asset.figure_source_url
+        asset.figure_caption_verified_by = principal.subject
+        asset.figure_caption_verified_at = now
+        self.store.persist_provenance(
+            asset, snapshots, verification_type="ARTICLE_SOURCE", actor=principal,
+            actor_role="article_source_verifier",
+            reason="Live Crossref/PubMed metadata matched; human confirmed figure source and original caption",
+        )
+        return self._get(asset_id)
+
+    def verify_journal_ranking(self, asset_id: str, *, access_token: str, system: str,
+                               source_url: str, ranking_year: int, subject_category: str,
+                               api_key: Optional[str] = None) -> VisualAsset:
+        principal = self.authorize(access_token, {"journal_verifier"})
+        asset = self._get(asset_id)
+        if asset.status != "DRAFT":
+            raise VisualValidationError("journal ranking verification is allowed only for DRAFT assets")
+        if asset.article_source_verification != "verified":
+            raise VisualValidationError("verify article DOI/PMID first using Crossref/PubMed")
+        if asset.article_source_verifier == principal.subject:
+            raise VisualValidationError("journal ranking verifier must be independent from article source verifier")
+        normalized, snapshot = capture_journal_ranking(
+            system, source_url, asset.journal_issn, ranking_year, subject_category, api_key=api_key
+        )
+        if " ".join(normalized["journal_title"].casefold().split()) != " ".join(asset.journal_title.casefold().split()):
+            raise VisualValidationError("ranking provider journal title does not match the declared journal")
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        asset.journal_verification = "verified"
+        asset.journal_verifier = principal.subject
+        asset.journal_verified_at = now
+        asset.quartile_system = system
+        asset.quartile = normalized["quartile"]
+        asset.subject_category = subject_category
+        asset.ranking_year = ranking_year
+        asset.journal_rank = normalized.get("rank")
+        asset.category_size = normalized.get("category_size")
+        asset.quartile_evidence_url = snapshot["final_url"]
+        self.store.persist_provenance(
+            asset, [snapshot], verification_type="JOURNAL_RANKING", actor=principal,
+            actor_role="journal_verifier",
+            reason=f"Live {system} ranking snapshot matched ISSN, year and category",
+        )
+        return self._get(asset_id)
+
+    def provenance_snapshots(self, asset_id: str, *, access_token: str):
+        self.authorize(access_token, {"vki_auditor", "steward"})
+        self._get(asset_id)
+        return self.store.provenance_snapshots(asset_id)
 
     def transition(self, asset_id: str, target_status: str, *, access_token: str,
                    reason: str) -> VisualAsset:
