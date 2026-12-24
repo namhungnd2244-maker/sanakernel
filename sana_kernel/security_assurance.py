@@ -73,11 +73,18 @@ def _database_report(path: Path) -> Dict[str, Any]:
         tables = {row[0] for row in db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
         ).fetchall()}
-        triggers = {row[0] for row in db.execute(
-            "SELECT name FROM sqlite_master WHERE type='trigger'"
-        ).fetchall()}
+        trigger_rows = db.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type='trigger'"
+        ).fetchall()
+        trigger_sql = {row[0]: (row[1] or "").upper() for row in trigger_rows}
         missing_tables = sorted(REQUIRED_TABLES - tables)
-        missing_triggers = sorted(REQUIRED_TRIGGERS - triggers)
+        missing_triggers = sorted(
+            name for name in REQUIRED_TRIGGERS
+            if name not in trigger_sql
+            or "BEFORE UPDATE" not in trigger_sql[name] and name.endswith("_no_update")
+            or "BEFORE DELETE" not in trigger_sql[name] and name.endswith("_no_delete")
+            or "RAISE(ABORT" not in trigger_sql[name]
+        )
         counts = {}
         for table in COUNTED_TABLES:
             if table in tables:
@@ -100,7 +107,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
             "pass": (
                 integrity == "ok" and not foreign_key_violations
                 and not missing_tables and not missing_triggers
-                and rights_schema is not None
+                and rights_schema == 1
             ),
         }
     finally:
