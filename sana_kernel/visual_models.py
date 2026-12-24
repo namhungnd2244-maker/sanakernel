@@ -416,9 +416,16 @@ class VisualAsset:
                 for record in self.ranking_records
                 if record["provider"] in {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"}
             }
-            if not any(year == self.ranking_year and category == _norm_model(self.subject_category)
-                       for year, category in matching_year_category):
-                raise VisualValidationError("selected ranking year and category must be represented in provider snapshots")
+            if not any(record["provider"] in {"JCR_JIF", "JCR_JCI"}
+                       and record["ranking_year"] == self.ranking_year
+                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
+                       for record in self.ranking_records):
+                raise VisualValidationError("Clarivate JCR snapshot must match the selected ranking year and category")
+            if not any(record["provider"] == "SCIMAGO_SJR"
+                       and record["ranking_year"] == self.ranking_year
+                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
+                       for record in self.ranking_records):
+                raise VisualValidationError("SCImago SJR snapshot must match the selected ranking year and category")
         if self.status in {"SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
             if (self.article_source_verification != "verified" or self.journal_verification != "verified"
                     or self.article_source_verifier == self.journal_verifier
