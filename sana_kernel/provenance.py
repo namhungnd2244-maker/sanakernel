@@ -51,8 +51,8 @@ def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
 def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
               timeout: int = 15) -> Tuple[bytes, str, str]:
     parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or not parsed.hostname:
-        raise ProvenanceError("provenance source must use HTTPS")
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ProvenanceError("provenance source must use HTTPS without embedded credentials")
     request = urllib.request.Request(
         url, headers={"Accept": "application/json, application/xml, text/csv;q=0.9, */*;q=0.1",
                       "User-Agent": USER_AGENT, **(headers or {})}
