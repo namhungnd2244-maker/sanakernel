@@ -72,7 +72,10 @@ class VisualModelTests(unittest.TestCase):
             VisualAsset.from_dict(dict(raw, status="RIGHTS_CLEARED"))
 
     def test_approval_requires_all_three_gates(self):
-        raw = sample_asset(status="APPROVED_REFERENCE", journal_verification="unverified")
+        raw = sample_asset(status="APPROVED_REFERENCE", journal_verification="unverified",
+                           ranking_year=None, quartile_system=None, quartile=None,
+                           subject_category=None, quartile_evidence_url=None,
+                           journal_rank=None, category_size=None)
         with self.assertRaisesRegex(VisualValidationError, "verified journal"):
             VisualAsset.from_dict(raw)
 
@@ -107,7 +110,7 @@ class VisualModelTests(unittest.TestCase):
 
     def test_status_lifecycle_enforces_all_prior_quality_gates(self):
         raw = sample_asset(status="SOURCE_VERIFIED", journal_verification="unverified",
-                           quartile_system=None, quartile=None, subject_category=None,
+                           ranking_year=None, quartile_system=None, quartile=None, subject_category=None,
                            quartile_evidence_url=None)
         with self.assertRaisesRegex(VisualValidationError, "SOURCE_VERIFIED requires"):
             VisualAsset.from_dict(raw)
@@ -182,7 +185,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_rights_filter(self):
         self.engine.ingest(sample_asset(rights_status="unknown", status="DRAFT",
                                         journal_verification="unverified", quartile_system=None,
-                                        quartile=None, subject_category=None, quartile_evidence_url=None,
+                                        quartile=None, ranking_year=None, subject_category=None, quartile_evidence_url=None,
                                         scientific_review_status="unreviewed", scientific_reviewer=None,
                                         scientific_reviewed_at=None, license_name=None, license_url=None))
         self.assertEqual(self.engine.search(rights_cleared=True), [])
