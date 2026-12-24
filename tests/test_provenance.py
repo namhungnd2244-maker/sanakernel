@@ -1,0 +1,114 @@
+import hashlib
+import json
+import unittest
+from unittest.mock import patch
+
+from sana_kernel.provenance import (
+    ProvenanceError,
+    capture_journal_ranking,
+    verify_article,
+)
+from test_visual import sample_asset
+
+
+def snapshot(provider, payload):
+    raw = json.dumps(payload, sort_keys=True)
+    return {
+        "provider": provider,
+        "request_url": "https://provider.example/record",
+        "final_url": "https://provider.example/record",
+        "retrieved_at": "2026-12-24T00:00:00+00:00",
+        "http_status": 200,
+        "content_type": "application/json",
+        "payload_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "raw_payload": raw,
+        "normalized_payload": payload,
+    }
+
+
+class ArticleProvenanceTests(unittest.TestCase):
+    def test_crossref_and_pubmed_are_checked_independently(self):
+        asset = type("Asset", (), sample_asset(article_pmid="25256565"))()
+        crossref = {"doi": asset.article_doi, "title": asset.article_title,
+                    "journal": asset.journal_title, "publication_year": asset.publication_year}
+        pubmed = {"doi": asset.article_doi, "pmid": asset.article_pmid,
+                  "title": asset.article_title, "journal": asset.journal_title,
+                  "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(crossref, snapshot("CROSSREF", crossref))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(pubmed, snapshot("PUBMED", pubmed))):
+            result, snapshots = verify_article(asset)
+        self.assertEqual(result["providers"], ["Crossref", "PubMed"])
+        self.assertTrue(result["verified"])
+        self.assertEqual(len(snapshots), 2)
+
+    def test_article_title_mismatch_fails_closed(self):
+        asset = type("Asset", (), sample_asset())()
+        bad = {"doi": asset.article_doi, "title": "Different title",
+               "journal": asset.journal_title, "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(bad, snapshot("CROSSREF", bad))):
+            with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
+                verify_article(asset)
+
+    def test_pubmed_identifier_must_be_confirmed(self):
+        asset = type("Asset", (), sample_asset(article_doi=None, article_pmid="25256565"))()
+        bad = {"doi": "", "pmid": "", "title": asset.article_title,
+               "journal": asset.journal_title, "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(bad, snapshot("PUBMED", bad))):
+            with self.assertRaisesRegex(ProvenanceError, "PMID not independently confirmed"):
+                verify_article(asset)
+
+
+class JournalRankingSnapshotTests(unittest.TestCase):
+    def test_jcr_requires_licensed_api_key(self):
+        with self.assertRaisesRegex(ProvenanceError, "licensed Clarivate API key"):
+            capture_journal_ranking(
+                "JCR_JIF", "https://api.clarivate.com/test", "1869-4101", 2025, "Radiology"
+            )
+
+    def test_ranking_url_must_be_official_provider_domain(self):
+        with self.assertRaisesRegex(ProvenanceError, "official provider allowlist"):
+            capture_journal_ranking(
+                "SCIMAGO_SJR", "https://example.org/journal.csv", "1869-4101", 2025, "Radiology"
+            )
+
+    def test_scimago_csv_snapshot_matches_issn_year_category_and_quartile(self):
+        body = (
+            "Title,Issn,SJR,SJR Best Quartile,Year,Categories\n"
+            "Insights into Imaging,1869-4101,1.418,Q1,2025,Radiology\n"
+        ).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://www.scimagojr.com/journalrank.php?out=xls&year=2025",
+                                 "text/csv")):
+            record, snap = capture_journal_ranking(
+                "SCIMAGO_SJR",
+                "https://www.scimagojr.com/journalrank.php?out=xls&year=2025",
+                "1869-4101", 2025, "Radiology",
+            )
+        self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["metric_value"], 1.418)
+        self.assertEqual(snap["payload_sha256"], hashlib.sha256(body).hexdigest())
+
+    def test_jcr_json_snapshot_requires_exact_category_and_year(self):
+        payload = {"data": [{
+            "issn": "1869-4101", "title": "Insights into Imaging", "year": 2025,
+            "category": "Radiology", "quartile": "Q1", "jif": 4.2,
+            "rank": 12, "category_size": 150,
+        }]}
+        body = json.dumps(payload).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(body, "https://api.clarivate.com/test", "application/json")):
+            record, _ = capture_journal_ranking(
+                "JCR_JIF", "https://api.clarivate.com/test", "1869-4101", 2025,
+                "Radiology", api_key="test-only",
+            )
+        self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["metric_value"], 4.2)
+        self.assertEqual(record["rank"], 12)
+
+
+if __name__ == "__main__":
+    unittest.main()
