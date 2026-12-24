@@ -10,7 +10,6 @@ import hashlib
 import hmac
 import json
 import secrets
-import threading
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -107,7 +106,6 @@ def login_with_pkce(
     try:
         if not open_browser(authorization_url):
             raise IAMAuthenticationError("could not open the system browser for OIDC login")
-        deadline = threading.Event()
         # Handle one callback only. The fixed loopback listener is never exposed externally.
         import time
         end_at = time.monotonic() + timeout_seconds
@@ -170,6 +168,8 @@ def login_with_pkce(
             raise IAMAuthenticationError("OIDC ID token validation failed") from exc
         if not isinstance(id_claims.get("nonce"), str) or not hmac.compare_digest(id_claims["nonce"], nonce):
             raise IAMAuthenticationError("OIDC ID token nonce mismatch")
+        if id_claims.get("azp") != settings.client_id:
+            raise IAMAuthenticationError("OIDC ID token authorized party does not match the configured client")
         if id_claims.get("sub") != principal.subject:
             raise IAMAuthenticationError("OIDC ID token and access token subjects do not match")
         return access_token
