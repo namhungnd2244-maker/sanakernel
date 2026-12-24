@@ -250,6 +250,8 @@ class VisualAsset:
         if self.scientific_review_status not in {"unreviewed", "reviewed", "rejected"}:
             raise VisualValidationError("invalid scientific_review_status")
         if self.scientific_review_status == "reviewed":
+            if self.scientific_reviewer in {self.article_source_verifier, self.journal_verifier}:
+                raise VisualValidationError("scientific review must be independent from article-source and journal-ranking verification")
             if not (self.scientific_reviewer and self.scientific_reviewed_at):
                 raise VisualValidationError("scientific review requires named reviewer and timestamp")
             try:

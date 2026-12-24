@@ -117,7 +117,8 @@ class VisualKnowledgeEngine:
                 continue
             haystack = " ".join([
                 asset.title, asset.original_caption, asset.sana_annotation, asset.article_title,
-                asset.journal_title, asset.primary_domain, asset.visual_type, asset.modality,
+                asset.article_doi or "", asset.article_pmid or "", asset.journal_title,
+                asset.figure_number, asset.panel_label or "", asset.primary_domain, asset.visual_type, asset.modality,
                 " ".join(asset.anatomy), " ".join(asset.anatomy_regions),
                 " ".join(asset.cross_cutting_domains), " ".join(asset.clinical_concepts),
                 " ".join(asset.diagnostic_tasks), " ".join(asset.tags),
@@ -130,9 +131,15 @@ class VisualKnowledgeEngine:
                 "age_groups": asset.age_groups, "anatomy_regions": asset.anatomy_regions,
                 "cross_cutting_domains": asset.cross_cutting_domains, "journal_title": asset.journal_title,
                 "publication_year": asset.publication_year,
+                "article_doi": asset.article_doi, "article_pmid": asset.article_pmid,
+                "article_source_verification": asset.article_source_verification,
+                "article_source_verifier": asset.article_source_verifier,
+                "article_source_evidence_url": asset.article_source_evidence_url,
+                "original_caption": asset.original_caption, "sana_annotation": asset.sana_annotation,
                 "journal_verification": asset.journal_verification,
                 "quartile_system": asset.quartile_system, "quartile": asset.quartile,
-                "rights_status": asset.rights_status, "status": asset.status,
-                "source_url": asset.source_url, "figure_number": asset.figure_number,
+                "rights_status": asset.rights_status, "permitted_uses": asset.permitted_uses,
+                "rights_evidence_url": asset.rights_evidence_url, "status": asset.status,
+                "source_url": asset.source_url, "figure_number": asset.figure_number, "panel_label": asset.panel_label,
             })
         return results[:limit]
