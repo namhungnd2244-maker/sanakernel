@@ -11,8 +11,8 @@ from .visual_store import VisualSQLiteStore
 class VisualKnowledgeEngine:
     """VKI engine. All governed writes require a verified OIDC access token."""
 
-    def __init__(self, store: VisualSQLiteStore, authenticator: OIDCAuthenticator):
-        if authenticator is None or not callable(getattr(authenticator, "verify_access_token", None)):
+    def __init__(self, store: VisualSQLiteStore, authenticator: Optional[OIDCAuthenticator] = None):
+        if authenticator is not None and not callable(getattr(authenticator, "verify_access_token", None)):
             raise VisualValidationError("a trusted OIDC authenticator is required; local role maps are disabled")
         self.store = store
         self.authenticator = authenticator
@@ -21,6 +21,8 @@ class VisualKnowledgeEngine:
         return VisualAsset.from_dict(raw)
 
     def _authenticate(self, access_token: str) -> AuthenticatedPrincipal:
+        if self.authenticator is None:
+            raise VisualValidationError("IAM is not configured; authenticated writes are disabled")
         try:
             principal = self.authenticator.verify_access_token(access_token)
         except Exception as exc:
@@ -37,6 +39,8 @@ class VisualKnowledgeEngine:
         asset = self.validate(raw)
         if asset.status != "DRAFT":
             raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
+        if "metadata_ingestor" not in principal.roles:
+            raise VisualValidationError("metadata ingestion requires IAM role metadata_ingestor")
         if asset.article_source_verification == "verified":
             if "article_source_verifier" not in principal.roles:
                 raise VisualValidationError("verified article source ingestion requires IAM role article_source_verifier")
