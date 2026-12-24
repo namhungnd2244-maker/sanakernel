@@ -86,7 +86,8 @@ class VisualKnowledgeEngine:
         asset.article_source_record_journal = preferred["journal"]
         asset.article_source_record_year = preferred["publication_year"]
         asset.article_source_record_doi = preferred.get("doi") or None
-        asset.article_source_record_pmid = preferred.get("pmid") or None
+        pubmed_record = next((r for r in result["records"] if r.get("pmid")), {})
+        asset.article_source_record_pmid = pubmed_record.get("pmid") or preferred.get("pmid") or None
         asset.article_source_record_url = snapshots[0]["final_url"]
         asset.figure_caption_evidence_url = asset.figure_source_url
         asset.figure_caption_verified_by = principal.subject
