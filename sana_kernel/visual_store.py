@@ -163,6 +163,43 @@ class VisualSQLiteStore:
                 temporary.unlink()
             raise
 
+    @classmethod
+    def restore(cls, backup_source: str | Path, destination: str | Path) -> "VisualSQLiteStore":
+        """Restore a verified backup into a new database path; never overwrite a live registry."""
+        source_path = Path(backup_source).expanduser()
+        target = Path(destination).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not source_path.is_file():
+            raise VisualValidationError("backup source does not exist")
+        if source_path.resolve() == target.resolve():
+            raise VisualValidationError("restore destination must differ from backup source")
+        if target.exists():
+            raise VisualValidationError("restore destination must not exist; refusing to overwrite a registry")
+        temporary = target.with_name(target.name + ".restore.tmp")
+        if temporary.exists():
+            temporary.unlink()
+        try:
+            with sqlite3.connect(str(source_path)) as source:
+                restored = sqlite3.connect(str(temporary))
+                try:
+                    source.backup(restored)
+                    integrity = restored.execute("PRAGMA integrity_check").fetchone()[0]
+                    if integrity != "ok":
+                        raise VisualValidationError(f"restore integrity check failed: {integrity}")
+                finally:
+                    restored.close()
+            os.replace(temporary, target)
+            result = cls(target)
+            if result.integrity_check() != "ok":
+                raise VisualValidationError("restored database failed post-restore integrity check")
+            return result
+        except Exception:
+            if temporary.exists():
+                temporary.unlink()
+            if target.exists():
+                target.unlink()
+            raise
+
     def export_json(self, destination: str | Path) -> Path:
         target = Path(destination).expanduser()
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -223,6 +260,12 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.journal_verifier') IS NOT NULL
                   AND json_extract(payload, '$.journal_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_verification')='verified'
+                  AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_source_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
             """).fetchone()[0]
             article_sources_verified = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
@@ -231,23 +274,38 @@ class VisualSQLiteStore:
                   AND json_extract(payload, '$.article_source_verified_at') IS NOT NULL
                   AND json_extract(payload, '$.article_source_evidence_url') IS NOT NULL
             """).fetchone()[0]
+            rights_by_action_rows = db.execute("""
+                SELECT action.value AS action, COUNT(*) AS n
+                FROM visual_assets AS assets, json_each(assets.payload, '$.permitted_uses') AS action
+                WHERE assets.status IN ('RIGHTS_CLEARED','APPROVED_REFERENCE')
+                  AND assets.rights_status IN ('open_license','permission_granted')
+                  AND json_extract(assets.payload, '$.rights_scope')='figure'
+                  AND json_extract(assets.payload, '$.rights_evidence_url') IS NOT NULL
+                  AND json_extract(assets.payload, '$.rights_reviewer') IS NOT NULL
+                  AND json_extract(assets.payload, '$.rights_reviewed_at') IS NOT NULL
+                GROUP BY action.value
+            """).fetchall()
             rights_cleared = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
                 WHERE status IN ('RIGHTS_CLEARED','APPROVED_REFERENCE')
                   AND rights_status IN ('open_license','permission_granted')
                   AND json_extract(payload, '$.rights_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.rights_scope')='figure'
                   AND json_array_length(json_extract(payload, '$.permitted_uses')) > 0
                   AND json_extract(payload, '$.rights_reviewer') IS NOT NULL
                   AND json_extract(payload, '$.rights_reviewed_at') IS NOT NULL
             """).fetchone()[0]
-        return {
+        result = {
             "total": total,
             "target": 10000,
             "progress": round(total / 10000, 6),
             "verified_q1": verified_q1,
             "article_sources_verified": article_sources_verified,
             "rights_cleared": rights_cleared,
+            "rights_by_action": {action: 0 for action in ("store", "display", "annotate", "distribute")},
             "by_domain": {**{f"D{i:02d}": 0 for i in range(1, 19)}, **{r["primary_domain"]: r["n"] for r in domains}},
             "by_rights": {r["rights_status"]: r["n"] for r in rights},
             "by_status": {r["status"]: r["n"] for r in statuses},
         }
+        result["rights_by_action"].update({r["action"]: r["n"] for r in rights_by_action_rows})
+        return result

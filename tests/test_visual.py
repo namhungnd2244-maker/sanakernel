@@ -312,6 +312,8 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="rights-1", actor_role="rights_officer", reason="License verified")
         self.assertEqual(len(self.engine.search(rights_cleared=True, approved_only=False)), 1)
         self.assertEqual(self.store.stats()["rights_cleared"], 1)
+        self.assertEqual(self.store.stats()["rights_by_action"],
+                         {"store": 0, "display": 1, "annotate": 1, "distribute": 0})
         self.assertEqual(len(self.engine.search(permitted_use="display", approved_only=False)), 1)
         self.assertEqual(self.engine.search(permitted_use="distribute", approved_only=False), [])
 
@@ -434,10 +436,13 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="source-1", actor_role="source_verifier", reason="Source verified")
         backup_path = Path(self.tmp.name) / "backup.sqlite3"
         self.store.backup(backup_path)
-        restored = VisualSQLiteStore(backup_path)
+        restored_path = Path(self.tmp.name) / "restored.sqlite3"
+        restored = VisualSQLiteStore.restore(backup_path, restored_path)
         self.assertEqual(restored.integrity_check(), "ok")
         self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
         self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 1)
+        with self.assertRaisesRegex(VisualValidationError, "must not exist"):
+            VisualSQLiteStore.restore(backup_path, restored_path)
 
     def test_portable_export_contains_metadata_not_binary_payload(self):
         self.engine.ingest(sample_asset())
