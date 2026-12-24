@@ -11,8 +11,8 @@ from .visual_store import VisualSQLiteStore
 class VisualKnowledgeEngine:
     """VKI engine. All governed writes require a verified OIDC access token."""
 
-    def __init__(self, store: VisualSQLiteStore, authenticator: OIDCAuthenticator):
-        if authenticator is None or not callable(getattr(authenticator, "verify_access_token", None)):
+    def __init__(self, store: VisualSQLiteStore, authenticator: Optional[OIDCAuthenticator] = None):
+        if authenticator is not None and not callable(getattr(authenticator, "verify_access_token", None)):
             raise VisualValidationError("a trusted OIDC authenticator is required; local role maps are disabled")
         self.store = store
         self.authenticator = authenticator
@@ -21,6 +21,8 @@ class VisualKnowledgeEngine:
         return VisualAsset.from_dict(raw)
 
     def _authenticate(self, access_token: str) -> AuthenticatedPrincipal:
+        if self.authenticator is None:
+            raise VisualValidationError("IAM is not configured; authenticated writes are disabled")
         try:
             principal = self.authenticator.verify_access_token(access_token)
         except Exception as exc:
@@ -32,16 +34,30 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("IAM principal identity is incomplete")
         return principal
 
+    def authorize(self, access_token: str, required_roles) -> AuthenticatedPrincipal:
+        principal = self._authenticate(access_token)
+        if not (set(required_roles) & set(principal.roles)):
+            raise VisualValidationError("IAM authorization denied; required role is not present")
+        return principal
+
     def ingest(self, raw: Dict[str, Any], *, access_token: str) -> VisualAsset:
         principal = self._authenticate(access_token)
         asset = self.validate(raw)
         if asset.status != "DRAFT":
             raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
+        if "metadata_ingestor" not in principal.roles:
+            raise VisualValidationError("metadata ingestion requires IAM role metadata_ingestor")
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        asset.created_at = now
+        asset.updated_at = now
         if asset.article_source_verification == "verified":
             if "article_source_verifier" not in principal.roles:
                 raise VisualValidationError("verified article source ingestion requires IAM role article_source_verifier")
             if asset.article_source_verifier != principal.subject:
                 raise VisualValidationError("article source verifier must match the authenticated IAM subject")
+            # Server timestamps and actor identity replace caller-supplied attribution.
+            asset.article_source_verifier = principal.subject
+            asset.article_source_verified_at = now
         # Ingest actor is recorded separately from the source verifier assertion.
         self.store.put(asset, actor=principal, actor_role="metadata_ingestor", reason="Authenticated metadata ingestion")
         return asset
@@ -57,7 +73,7 @@ class VisualKnowledgeEngine:
             "SCIENTIFICALLY_REVIEWED": ("RIGHTS_CLEARED", "rights_officer"),
             "RIGHTS_CLEARED": ("APPROVED_REFERENCE", "knowledge_approver"),
         }
-        asset = self.get(asset_id)
+        asset = self._get(asset_id)
         old_status = asset.status
         if target_status == "RETIRED":
             required_role = "steward"
@@ -96,15 +112,24 @@ class VisualKnowledgeEngine:
         )
         return asset
 
-    def audit_history(self, asset_id: str):
-        self.get(asset_id)
+    def audit_history(self, asset_id: str, *, access_token: str):
+        self.authorize(access_token, {"vki_auditor", "steward"})
+        self._get(asset_id)
         return self.store.audit_history(asset_id)
 
-    def get(self, asset_id: str) -> VisualAsset:
+    def get(self, asset_id: str, *, access_token: str) -> VisualAsset:
+        self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
+        return self._get(asset_id)
+
+    def _get(self, asset_id: str) -> VisualAsset:
         asset = self.store.get(asset_id)
         if asset is None:
             raise VisualValidationError(f"visual asset not found: {asset_id}")
         return asset
+
+    def stats(self, *, access_token: str):
+        self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
+        return self.store.stats()
 
     def search(self, query: str = "", *, domain: Optional[str] = None,
                modality: Optional[str] = None, age_group: Optional[str] = None,
@@ -112,7 +137,8 @@ class VisualKnowledgeEngine:
                cross_cutting_domain: Optional[str] = None, quartile_system: Optional[str] = None,
                quartile: Optional[str] = None, rights_cleared: bool = False,
                permitted_use: Optional[str] = None, approved_only: bool = True,
-               limit: int = 50) -> List[Dict[str, Any]]:
+               limit: int = 50, access_token: str) -> List[Dict[str, Any]]:
+        self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
         if limit < 1 or limit > 200:
             raise VisualValidationError("limit must be between 1 and 200")
         if permitted_use is not None and permitted_use not in RIGHTS_ACTIONS:

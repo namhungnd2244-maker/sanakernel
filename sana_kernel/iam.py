@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import json
 import os
 from typing import Any, Dict, FrozenSet, Optional, Sequence, Tuple
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 import jwt
@@ -35,10 +36,11 @@ class IAMSettings:
             raise IAMAuthenticationError(
                 "SANA_IAM_ISSUER, SANA_IAM_AUDIENCE and SANA_IAM_CLIENT_ID are required"
             )
-        roles_claim = os.environ.get("SANA_IAM_ROLES_CLAIM", "resource_access.sana-vki.roles").strip()
+        roles_claim = os.environ.get("SANA_IAM_ROLES_CLAIM", f"resource_access.{client_id}.roles").strip()
         algorithms = tuple(x.strip() for x in os.environ.get("SANA_IAM_ALGORITHMS", "RS256").split(",") if x.strip())
-        if not algorithms or any(x.lower() == "none" for x in algorithms):
-            raise IAMAuthenticationError("IAM algorithms must be an explicit non-none allowlist")
+        asymmetric = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+        if not algorithms or any(x not in asymmetric for x in algorithms):
+            raise IAMAuthenticationError("IAM algorithms must be an explicit asymmetric-signature allowlist")
         return cls(
             issuer=issuer,
             audience=audience,
@@ -72,32 +74,47 @@ class OIDCAuthenticator:
 
     def __init__(self, settings: IAMSettings, *, jwks_client: Any = None,
                  discovery: Optional[Dict[str, Any]] = None):
+        if not settings.issuer or not settings.audience or not settings.client_id:
+            raise IAMAuthenticationError("issuer, audience and client_id are required")
+        if not self._https_or_loopback(settings.issuer):
+            raise IAMAuthenticationError("OIDC issuer must use HTTPS except for loopback development")
+        asymmetric = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+        if not settings.algorithms or any(alg not in asymmetric for alg in settings.algorithms):
+            raise IAMAuthenticationError("OIDC algorithms must be an explicit asymmetric-signature allowlist")
         self.settings = settings
         self._jwks_client = jwks_client
         self._discovery = discovery
 
+    @staticmethod
+    def _https_or_loopback(url: str) -> bool:
+        parsed = urlparse(url)
+        if parsed.scheme == "https":
+            return True
+        return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+
     def _load_discovery(self) -> Dict[str, Any]:
-        if self._discovery is not None:
-            return self._discovery
-        url = self.settings.discovery_url or self.settings.issuer + "/.well-known/openid-configuration"
-        request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
-        try:
-            with urlopen(request, timeout=self.settings.timeout_seconds) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except Exception as exc:
-            raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
+        if self._discovery is None:
+            url = self.settings.discovery_url or self.settings.issuer + "/.well-known/openid-configuration"
+            if not self._https_or_loopback(url):
+                raise IAMAuthenticationError("OIDC discovery URL must use HTTPS")
+            request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
+            try:
+                with urlopen(request, timeout=self.settings.timeout_seconds) as response:
+                    self._discovery = json.loads(response.read().decode("utf-8"))
+            except Exception as exc:
+                raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
+        payload = self._discovery
         if not isinstance(payload, dict) or payload.get("issuer") != self.settings.issuer:
             raise IAMAuthenticationError("OIDC discovery issuer mismatch")
-        if not isinstance(payload.get("jwks_uri"), str) or not payload["jwks_uri"].startswith("https://"):
-            raise IAMAuthenticationError("OIDC discovery did not provide an HTTPS JWKS URI")
-        self._discovery = payload
+        if not isinstance(payload.get("jwks_uri"), str) or not self._https_or_loopback(payload["jwks_uri"]):
+            raise IAMAuthenticationError("OIDC discovery did not provide a secure JWKS URI")
         return payload
 
     def _get_jwks_client(self) -> Any:
         if self._jwks_client is not None:
             return self._jwks_client
         jwks_url = self.settings.jwks_url or self._load_discovery()["jwks_uri"]
-        if not jwks_url.startswith("https://"):
+        if not self._https_or_loopback(jwks_url):
             raise IAMAuthenticationError("JWKS URL must use HTTPS")
         self._jwks_client = PyJWKClient(jwks_url, timeout=self.settings.timeout_seconds)
         return self._jwks_client
@@ -150,16 +167,15 @@ class OIDCAuthenticator:
         audience = claims.get("aud")
         audiences = (audience,) if isinstance(audience, str) else tuple(audience or ())
         authorized_party = claims.get("azp")
-        if len(audiences) > 1 and authorized_party != self.settings.client_id:
-            raise IAMAuthenticationError("multi-audience token has an invalid authorized party")
-        if authorized_party is not None and authorized_party != self.settings.client_id:
-            raise IAMAuthenticationError("token was issued to a different OIDC client")
+        if authorized_party != self.settings.client_id:
+            raise IAMAuthenticationError("token authorized party does not match the configured OIDC client")
 
         roles = self._claim(claims, self.settings.roles_claim)
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
         allowed_roles = {
-            "article_source_verifier", "journal_verifier", "scientific_reviewer",
+            "vki_reader", "vki_auditor", "vki_backup_operator",
+            "metadata_ingestor", "article_source_verifier", "journal_verifier", "scientific_reviewer",
             "rights_officer", "knowledge_approver", "steward",
         }
         if set(roles) - allowed_roles:

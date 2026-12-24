@@ -6,9 +6,39 @@ from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from pathlib import Path
 
+from sana_kernel.iam import AuthenticatedPrincipal
 from sana_kernel.visual_engine import VisualKnowledgeEngine
 from sana_kernel.visual_models import VisualAsset, VisualValidationError
 from sana_kernel.visual_store import VisualSQLiteStore
+
+
+
+class FakeAuthenticator:
+    """Test-only issuer boundary. Production uses OIDCAuthenticator and signed JWTs."""
+    def __init__(self):
+        self.tokens = {}
+
+    def issue(self, subject, roles):
+        token = "test-token-" + str(len(self.tokens) + 1)
+        self.tokens[token] = AuthenticatedPrincipal(
+            issuer="https://iam.example.test/realms/sana",
+            subject=subject,
+            audience=("sana-vki",),
+            client_id="sana-vki",
+            roles=frozenset(roles),
+            token_id="jti-" + str(len(self.tokens) + 1),
+            issued_at=1800000000,
+            expires_at=1800003600,
+            auth_time=1800000000,
+            acr="1",
+            amr=("pwd", "otp"),
+        )
+        return token
+
+    def verify_access_token(self, token):
+        if token not in self.tokens:
+            raise ValueError("invalid test token")
+        return self.tokens[token]
 
 
 def sample_asset(**overrides):
@@ -326,23 +356,41 @@ class VisualEngineTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = VisualSQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3")
-        self.engine = VisualKnowledgeEngine(self.store, role_map={
-            "article-source-1": ["article_source_verifier"],
-            "source-1": ["journal_verifier"],
-            "Test reviewer": ["scientific_reviewer", "knowledge_approver"],
-            "rights-1": ["rights_officer"],
-            "approver-1": ["knowledge_approver"],
-            "reviewer": ["scientific_reviewer"],
-            "approver": ["knowledge_approver"],
-            "steward": ["steward"],
-        })
+        self.auth = FakeAuthenticator()
+        self.engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
+
+    def ingest(self, raw):
+        roles = ["metadata_ingestor"]
+        if raw.get("article_source_verification") == "verified":
+            roles.append("article_source_verifier")
+            subject = raw.get("article_source_verifier") or "article-source-1"
+        else:
+            subject = "metadata-ingestor-1"
+        token = self.auth.issue(subject, roles)
+        return self.engine.ingest(raw, access_token=token)
+
+    def transition(self, asset_id, target_status, *, actor_id, actor_role, reason):
+        token = self.auth.issue(actor_id, [actor_role])
+        return self.engine.transition(asset_id, target_status, access_token=token, reason=reason)
+
+    def search(self, query="", **kwargs):
+        kwargs["access_token"] = self.auth.issue("reader", ["vki_reader"])
+        return self.engine.search(query, **kwargs)
+
+    def get(self, asset_id):
+        token = self.auth.issue("reader", ["vki_reader"])
+        return self.engine.get(asset_id, access_token=token)
+
+    def audit_history(self, asset_id):
+        token = self.auth.issue("auditor", ["vki_auditor"])
+        return self.engine.audit_history(asset_id, access_token=token)
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def test_ingest_search_and_stats(self):
-        self.engine.ingest(sample_asset())
-        found = self.engine.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
+        self.ingest(sample_asset())
+        found = self.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
         self.assertEqual(len(found), 1)
         stats = self.store.stats()
         self.assertEqual(stats["total"], 1)
@@ -350,56 +398,60 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(stats["rights_cleared"], 0)
         self.assertEqual(stats["article_sources_verified"], 1)
         self.assertEqual(len(stats["by_domain"]), 18)
-        self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
-        self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
+        self.assertEqual(len(self.search(anatomy_region="Brain", approved_only=False)), 1)
+        self.assertEqual(len(self.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
 
     def test_ingestion_rejects_unassigned_article_source_verifier(self):
-        engine = VisualKnowledgeEngine(self.store, role_map={"source-1": ["source_verifier"]})
-        with self.assertRaisesRegex(VisualValidationError, "article source verifier is not authorized"):
-            engine.ingest(sample_asset())
+        engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
+        token = self.auth.issue("source-1", ["metadata_ingestor"])
+        with self.assertRaisesRegex(VisualValidationError, "article_source_verifier"):
+            engine.ingest(sample_asset(), access_token=token)
 
     def test_search_hides_unapproved_assets_by_default(self):
-        self.engine.ingest(sample_asset())
-        self.assertEqual(self.engine.search("pediatric anatomy"), [])
-        self.assertEqual(len(self.engine.search("pediatric anatomy", approved_only=False)), 1)
+        self.ingest(sample_asset())
+        self.assertEqual(self.search("pediatric anatomy"), [])
+        self.assertEqual(len(self.search("pediatric anatomy", approved_only=False)), 1)
 
     def test_search_treats_injected_sql_as_plain_text(self):
-        self.engine.ingest(sample_asset())
-        self.assertEqual(self.engine.search("\\'; DROP TABLE visual_assets; --", approved_only=False), [])
+        self.ingest(sample_asset())
+        self.assertEqual(self.search("\\'; DROP TABLE visual_assets; --", approved_only=False), [])
         self.assertEqual(self.store.stats()["total"], 1)
 
     def test_duplicate_sha256_rejected(self):
         digest = "a" * 64
-        self.engine.ingest(sample_asset(sha256=digest))
+        self.ingest(sample_asset(sha256=digest))
         raw = sample_asset(id="SANA-VIS-D01-000002", sha256=digest)
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
-            self.engine.ingest(raw)
+            self.ingest(raw)
 
     def test_rights_filter_requires_governed_rights_clearance_not_license_metadata_alone(self):
-        self.engine.ingest(sample_asset(rights_status="open_license", status="DRAFT"))
-        self.assertEqual(self.engine.search(rights_cleared=True), [])
+        self.ingest(sample_asset(rights_status="open_license", status="DRAFT"))
+        self.assertEqual(self.search(rights_cleared=True), [])
         self.assertEqual(self.store.stats()["rights_cleared"], 0)
-        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+        self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
-        self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+        self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
-        self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+        self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="License verified")
-        self.assertEqual(len(self.engine.search(rights_cleared=True, approved_only=False)), 1)
+        self.assertEqual(len(self.search(rights_cleared=True, approved_only=False)), 1)
         self.assertEqual(self.store.stats()["rights_cleared"], 1)
         self.assertEqual(self.store.stats()["rights_by_action"],
                          {"store": 0, "display": 1, "annotate": 1, "distribute": 0})
-        self.assertEqual(len(self.engine.search(permitted_use="display", approved_only=False)), 1)
-        self.assertEqual(self.engine.search(permitted_use="distribute", approved_only=False), [])
+        self.assertEqual(len(self.search(permitted_use="display", approved_only=False)), 1)
+        self.assertEqual(self.search(permitted_use="distribute", approved_only=False), [])
 
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
         digest = "b" * 64
-        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)))
+        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)),
+                       actor=self.auth.tokens[self.auth.issue("direct-store", ["metadata_ingestor"])],
+                       actor_role="metadata_ingestor", reason="test direct persistence")
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
             self.store.put(VisualAsset.from_dict(
                 sample_asset(id="SANA-VIS-D01-000003", sha256=digest.upper())
-            ))
+            ), actor=self.auth.tokens[self.auth.issue("direct-store-2", ["metadata_ingestor"])],
+               actor_role="metadata_ingestor", reason="test direct persistence")
 
     def test_concurrent_duplicate_hash_ingest_allows_exactly_one(self):
         digest = "c" * 64
@@ -409,7 +461,7 @@ class VisualEngineTests(unittest.TestCase):
         ]
         def ingest(raw):
             try:
-                self.engine.ingest(raw)
+                self.ingest(raw)
                 return "registered"
             except VisualValidationError:
                 return "rejected"
@@ -438,7 +490,7 @@ class VisualEngineTests(unittest.TestCase):
             """, rows)
         import time
         started = time.perf_counter()
-        results = self.engine.search("pediatric anatomy", limit=50, approved_only=False)
+        results = self.search("pediatric anatomy", limit=50, approved_only=False)
         elapsed = time.perf_counter() - started
         print(f"10k metadata search elapsed={elapsed:.3f}s")
         self.assertLess(elapsed, 30.0, "10k-record metadata search exceeded 30 seconds")
@@ -446,69 +498,151 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(self.store.stats()["total"], 10000)
 
     def test_lifecycle_requires_ordered_independent_approvals_and_audit(self):
-        self.engine.ingest(sample_asset())
-        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+        self.ingest(sample_asset())
+        self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                actor_id="source-1", actor_role="journal_verifier", reason="Verified journal record")
-        self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+        self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Reviewed article and figure")
-        self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+        self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="Verified CC BY license")
         with self.assertRaisesRegex(VisualValidationError, "independent"):
-            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+            self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="Test reviewer", actor_role="knowledge_approver", reason="Approve")
-        self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+        self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
-        history = self.engine.audit_history("SANA-VIS-D01-000001")
+        history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
-                         ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+                         ["DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+        self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
+        self.assertTrue(all(x["authorization_decision"] == "ALLOW" for x in history))
         verified = self.store.get("SANA-VIS-D01-000001")
         self.assertEqual(verified.journal_verifier, "source-1")
         self.assertNotEqual(verified.journal_verifier, verified.article_source_verifier)
 
-    def test_lifecycle_fails_closed_without_trusted_role_assignment(self):
-        engine = VisualKnowledgeEngine(self.store, role_map={"article-source-1": ["article_source_verifier"]})
-        engine.ingest(sample_asset())
-        with self.assertRaisesRegex(VisualValidationError, "not authorized"):
+    def test_lifecycle_fails_closed_without_iam_role(self):
+        engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
+        self.ingest(sample_asset())
+        token = self.auth.issue("unregistered", ["metadata_ingestor"])
+        with self.assertRaisesRegex(VisualValidationError, "requires IAM role journal_verifier"):
             engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
-                              actor_id="unregistered", actor_role="journal_verifier", reason="try")
+                              access_token=token, reason="try")
 
-    def test_role_map_is_immutable_and_detached_from_caller(self):
-        roles = {"actor": ["journal_verifier"]}
-        engine = VisualKnowledgeEngine(self.store, role_map=roles)
-        roles["actor"].append("knowledge_approver")
+    def test_local_role_map_is_not_accepted_as_authentication(self):
         with self.assertRaises(TypeError):
-            engine.role_map["actor"] = frozenset({"knowledge_approver"})
-        self.assertNotIn("knowledge_approver", engine.role_map["actor"])
+            VisualKnowledgeEngine(self.store, role_map={"owner": ["steward"]})
+
+    def test_writes_fail_closed_without_oidc_authenticator(self):
+        engine = VisualKnowledgeEngine(self.store)
+        with self.assertRaisesRegex(VisualValidationError, "IAM is not configured"):
+            engine.ingest(sample_asset(), access_token="untrusted")
+
+    def test_reads_require_iam_reader_role(self):
+        self.ingest(sample_asset())
+        token = self.auth.issue("unprivileged", ["metadata_ingestor"])
+        with self.assertRaisesRegex(VisualValidationError, "authorization denied"):
+            self.engine.search("pediatric", access_token=token)
+
+    def test_audit_requires_auditor_role(self):
+        self.ingest(sample_asset())
+        token = self.auth.issue("reader", ["vki_reader"])
+        with self.assertRaisesRegex(VisualValidationError, "authorization denied"):
+            self.engine.audit_history("SANA-VIS-D01-000001", access_token=token)
+
+    def test_audit_captures_authenticated_identity_without_bearer_token(self):
+        self.ingest(sample_asset())
+        event = self.audit_history("SANA-VIS-D01-000001")[0]
+        self.assertEqual(event["actor_id"], "article-source-1")
+        self.assertEqual(event["actor_issuer"], "https://iam.example.test/realms/sana")
+        self.assertEqual(event["actor_client_id"], "sana-vki")
+        self.assertEqual(event["actor_token_id"], "jti-1")
+        self.assertNotIn("test-token", repr(event))
+
+    def test_ingestion_server_stamps_actor_and_timestamps(self):
+        raw = sample_asset(
+            article_source_verifier="article-source-1",
+            article_source_verified_at="2000-01-01T00:00:00+00:00",
+            created_at="2000-01-01T00:00:00+00:00",
+            updated_at="2000-01-01T00:00:00+00:00",
+        )
+        self.ingest(raw)
+        stored = self.store.get("SANA-VIS-D01-000001")
+        self.assertNotEqual(stored.article_source_verified_at, "2000-01-01T00:00:00+00:00")
+        self.assertNotEqual(stored.created_at, "2000-01-01T00:00:00+00:00")
+        self.assertEqual(stored.article_source_verifier, "article-source-1")
+
+    def test_schema_v1_migrates_audit_identity_columns(self):
+        legacy_path = Path(self.tmp.name) / "legacy-v1.sqlite3"
+        db = sqlite3.connect(legacy_path)
+        try:
+            db.execute("""CREATE TABLE visual_assets (
+                id TEXT PRIMARY KEY, primary_domain TEXT NOT NULL, visual_type TEXT NOT NULL,
+                modality TEXT NOT NULL, journal_verification TEXT NOT NULL, quartile_system TEXT,
+                quartile TEXT, rights_status TEXT NOT NULL, status TEXT NOT NULL, sha256 TEXT,
+                payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            )""")
+            db.execute("""CREATE TABLE visual_audit (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                from_status TEXT NOT NULL, to_status TEXT NOT NULL, actor_id TEXT NOT NULL,
+                actor_role TEXT NOT NULL, reason TEXT NOT NULL, occurred_at TEXT NOT NULL
+            )""")
+            db.execute("""INSERT INTO visual_assets
+                (id, primary_domain, visual_type, modality, journal_verification,
+                 quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
+                VALUES('legacy-asset','D01','diagram','not_applicable','unverified',
+                       NULL,NULL,'unknown','DRAFT',NULL,'{}','2026-01-01T00:00:00+00:00',
+                       '2026-01-01T00:00:00+00:00')""")
+            db.execute("""INSERT INTO visual_audit
+                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at)
+                VALUES('legacy-asset','NONE','DRAFT','legacy-user','metadata_ingestor',
+                       'pre-IAM event','2026-01-01T00:00:00+00:00')""")
+            db.execute("PRAGMA user_version = 1")
+            db.commit()
+        finally:
+            db.close()
+        migrated = VisualSQLiteStore(legacy_path)
+        with migrated._connect() as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(visual_audit)")}
+        self.assertEqual(version, 2)
+        self.assertTrue({"actor_issuer", "actor_client_id", "actor_token_id",
+                         "actor_auth_time", "actor_audience", "actor_amr",
+                         "authorization_decision"}.issubset(columns))
+        legacy_event = migrated.audit_history("legacy-asset")[0]
+        self.assertEqual(legacy_event["authorization_decision"], "LEGACY_UNVERIFIED")
+        self.assertEqual(legacy_event["actor_issuer"], "")
 
     def test_steward_cannot_bypass_governance_roles(self):
-        self.engine.ingest(sample_asset())
-        with self.assertRaisesRegex(VisualValidationError, "requires role journal_verifier"):
-            self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+        self.ingest(sample_asset())
+        with self.assertRaisesRegex(VisualValidationError, "requires IAM role journal_verifier"):
+            self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                    actor_id="steward", actor_role="steward", reason="not a bypass")
 
     def test_lifecycle_rejects_skipped_states_and_wrong_roles(self):
-        self.engine.ingest(sample_asset())
+        self.ingest(sample_asset())
         with self.assertRaisesRegex(VisualValidationError, "invalid lifecycle transition"):
-            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+            self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
-        with self.assertRaisesRegex(VisualValidationError, "requires role"):
-            self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+        with self.assertRaisesRegex(VisualValidationError, "requires IAM role"):
+            self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                    actor_id="reviewer", actor_role="scientific_reviewer", reason="wrong role")
 
     def test_failed_transition_does_not_write_audit(self):
-        self.engine.ingest(sample_asset())
+        self.ingest(sample_asset())
         with self.assertRaises(VisualValidationError):
-            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+            self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
-        self.assertEqual(self.engine.audit_history("SANA-VIS-D01-000001"), [])
+        history = self.audit_history("SANA-VIS-D01-000001")
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
         with self.assertRaisesRegex(VisualValidationError, "DRAFT assets only"):
-            self.engine.ingest(sample_asset(status="APPROVED_REFERENCE"))
+            self.ingest(sample_asset(status="APPROVED_REFERENCE"))
 
     def test_audit_history_is_immutable(self):
-        self.engine.ingest(sample_asset())
-        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+        self.ingest(sample_asset())
+        self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         with self.assertRaisesRegex(Exception, "immutable"):
             with self.store._connect() as db:
@@ -524,8 +658,8 @@ class VisualEngineTests(unittest.TestCase):
             connection.execute("SELECT 1")
 
     def test_backup_restores_registry_and_audit_history(self):
-        self.engine.ingest(sample_asset())
-        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+        self.ingest(sample_asset())
+        self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         backup_path = Path(self.tmp.name) / "backup.sqlite3"
         self.store.backup(backup_path)
@@ -533,12 +667,12 @@ class VisualEngineTests(unittest.TestCase):
         restored = VisualSQLiteStore.restore(backup_path, restored_path)
         self.assertEqual(restored.integrity_check(), "ok")
         self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
-        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 1)
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 2)
         with self.assertRaisesRegex(VisualValidationError, "must not exist"):
             VisualSQLiteStore.restore(backup_path, restored_path)
 
     def test_portable_export_contains_metadata_not_binary_payload(self):
-        self.engine.ingest(sample_asset())
+        self.ingest(sample_asset())
         destination = Path(self.tmp.name) / "export.json"
         self.store.export_json(destination)
         bundle = json.loads(destination.read_text(encoding="utf-8"))
@@ -562,7 +696,7 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):
-            self.engine.get("SANA-VIS-D01-999999")
+            self.get("SANA-VIS-D01-999999")
 
 
 if __name__ == "__main__":
