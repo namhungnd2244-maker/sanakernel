@@ -494,14 +494,26 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
         digest = "b" * 64
-        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)),
+        def unverified_asset(asset_id, content_hash):
+            return VisualAsset.from_dict(sample_asset(
+                id=asset_id, sha256=content_hash,
+                article_source_verification="unverified", article_source_verifier=None,
+                article_source_verified_at=None, article_source_evidence_url=None,
+                article_source_record_title=None, article_source_record_journal=None,
+                article_source_record_year=None, article_source_record_doi=None,
+                article_source_record_pmid=None, article_source_record_url=None,
+                article_source_snapshot_ids=[], journal_verification="unverified",
+                journal_verifier=None, journal_verified_at=None, quartile_system=None,
+                quartile=None, subject_category=None, ranking_year=None, journal_rank=None,
+                category_size=None, quartile_evidence_url=None, ranking_snapshot_ids=[],
+            ))
+        self.store.put(unverified_asset("SANA-VIS-D01-000002", digest),
                        actor=self.auth.tokens[self.auth.issue("direct-store", ["metadata_ingestor"])],
                        actor_role="metadata_ingestor", reason="test direct persistence")
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
-            self.store.put(VisualAsset.from_dict(
-                sample_asset(id="SANA-VIS-D01-000003", sha256=digest.upper())
-            ), actor=self.auth.tokens[self.auth.issue("direct-store-2", ["metadata_ingestor"])],
-               actor_role="metadata_ingestor", reason="test direct persistence")
+            self.store.put(unverified_asset("SANA-VIS-D01-000003", digest.upper()),
+                           actor=self.auth.tokens[self.auth.issue("direct-store-2", ["metadata_ingestor"])],
+                           actor_role="metadata_ingestor", reason="test direct persistence")
 
     def test_concurrent_duplicate_hash_ingest_allows_exactly_one(self):
         digest = "c" * 64
