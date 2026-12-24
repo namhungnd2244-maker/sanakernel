@@ -296,8 +296,15 @@ class VisualSQLiteStore:
             raise
 
     @classmethod
-    def restore(cls, backup_source: str | Path, destination: str | Path) -> "VisualSQLiteStore":
-        """Restore into a new path using exclusive publication; never overwrite an existing path."""
+    def restore(
+        cls, backup_source: str | Path, destination: str | Path,
+        *, permission_check: Optional[Callable[[Path], bool]] = None,
+    ) -> "VisualSQLiteStore":
+        """Restore into a new path using exclusive publication; never overwrite an existing path.
+
+        Security-sensitive callers may supply a fail-closed validator for the
+        staging file's effective permissions before SQLite writes plaintext to it.
+        """
         source_path = Path(backup_source).expanduser()
         target = Path(destination).expanduser()
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -312,6 +319,8 @@ class VisualSQLiteStore:
         temporary = Path(temporary_name)
         published = False
         try:
+            if permission_check is not None and not permission_check(temporary):
+                raise VisualValidationError("restore staging file permissions are not restricted to trusted principals")
             source = sqlite3.connect(str(source_path))
             restored = sqlite3.connect(str(temporary))
             try:
