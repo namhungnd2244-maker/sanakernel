@@ -6,6 +6,7 @@ import threading
 import time
 import unittest
 import urllib.parse
+import urllib.request
 from unittest.mock import patch
 
 import jwt
