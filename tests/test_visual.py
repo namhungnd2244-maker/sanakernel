@@ -186,11 +186,10 @@ class VisualModelTests(unittest.TestCase):
         from sana_kernel.visual_models import DOMAINS
         self.assertEqual(DOMAINS, {f"D{i:02d}" for i in range(1, 19)})
 
-    def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
-        from sana_kernel.visual_models import DOMAINS
-        self.assertEqual(DOMAINS, {f"D{i:02d}" for i in range(1, 19)})
-
     def test_anatomy_and_cross_cutting_taxonomies_are_controlled(self):
+        from sana_kernel.visual_models import ANATOMY_REGIONS, CROSS_CUTTING_DOMAINS
+        self.assertEqual(len(ANATOMY_REGIONS), 9)
+        self.assertEqual(len(CROSS_CUTTING_DOMAINS), 12)
         with self.assertRaisesRegex(VisualValidationError, "unsupported anatomy_regions"):
             VisualAsset.from_dict(sample_asset(anatomy_regions=["Unknown Organ"]))
         with self.assertRaisesRegex(VisualValidationError, "unsupported cross_cutting_domains"):
