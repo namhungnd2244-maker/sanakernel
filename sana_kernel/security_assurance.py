@@ -358,13 +358,55 @@ def _open_regular_readonly(path: Path) -> int:
     cannot change the bytes consumed by the caller. Windows reparse-point hardening
     remains dependent on the host filesystem/API and is tracked as a residual risk.
     """
-    if os.name == "nt" and path.is_symlink():
-        raise SecurityAssuranceError("backup source must not be a symbolic link or reparse alias")
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
-    try:
-        fd = os.open(str(path), flags)
-    except OSError as exc:
-        raise SecurityAssuranceError("backup source could not be opened as a regular non-symlink file") from exc
+    if os.name == "nt":
+        # Open the reparse point itself, then reject it before converting the
+        # pinned handle to a Python descriptor. This closes the is_symlink/open race.
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        create_file = kernel32.CreateFileW
+        create_file.argtypes = [
+            wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+            ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+        ]
+        create_file.restype = wintypes.HANDLE
+        get_info = kernel32.GetFileInformationByHandleEx
+        get_info.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        get_info.restype = wintypes.BOOL
+
+        class FILE_ATTRIBUTE_TAG_INFO(ctypes.Structure):
+            _fields_ = [("FileAttributes", wintypes.DWORD), ("ReparseTag", wintypes.DWORD)]
+
+        handle = create_file(
+            str(path), 0x80000000, 0x1 | 0x2 | 0x4, None, 3,
+            0x00200000, None,  # GENERIC_READ, share R/W/DELETE, OPEN_EXISTING, OPEN_REPARSE_POINT
+        )
+        invalid_handle = ctypes.c_void_p(-1).value
+        if handle == invalid_handle:
+            raise SecurityAssuranceError(
+                f"backup source could not be opened safely (Windows error {ctypes.get_last_error()})"
+            )
+        try:
+            info = FILE_ATTRIBUTE_TAG_INFO()
+            if not get_info(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
+                raise SecurityAssuranceError(
+                    f"backup source reparse status could not be verified (Windows error {ctypes.get_last_error()})"
+                )
+            if info.FileAttributes & 0x400:  # FILE_ATTRIBUTE_REPARSE_POINT
+                raise SecurityAssuranceError("backup source must not be a symbolic link or reparse point")
+            fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+            handle = None
+        finally:
+            if handle not in (None, invalid_handle):
+                kernel32.CloseHandle(handle)
+    else:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            fd = os.open(str(path), flags)
+        except OSError as exc:
+            raise SecurityAssuranceError("backup source could not be opened as a regular non-symlink file") from exc
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise SecurityAssuranceError("backup source must be a regular file")
