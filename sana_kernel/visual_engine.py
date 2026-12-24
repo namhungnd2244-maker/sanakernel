@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from types import MappingProxyType
 from typing import Any, Dict, List, Optional
 
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
@@ -12,7 +13,9 @@ class VisualKnowledgeEngine:
 
     def __init__(self, store: VisualSQLiteStore, role_map: Optional[Dict[str, List[str]]] = None):
         self.store = store
-        self.role_map = role_map or {}
+        self.role_map = MappingProxyType({
+            actor: frozenset(roles) for actor, roles in (role_map or {}).items()
+        })
 
     def validate(self, raw: Dict[str, Any]) -> VisualAsset:
         return VisualAsset.from_dict(raw)

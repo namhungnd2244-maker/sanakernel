@@ -319,6 +319,7 @@ class VisualEngineTests(unittest.TestCase):
             "approver-1": ["knowledge_approver"],
             "reviewer": ["scientific_reviewer"],
             "approver": ["knowledge_approver"],
+            "steward": ["steward"],
         })
 
     def tearDown(self):
@@ -455,9 +456,16 @@ class VisualEngineTests(unittest.TestCase):
             engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                               actor_id="unregistered", actor_role="journal_verifier", reason="try")
 
+    def test_role_map_is_immutable_and_detached_from_caller(self):
+        roles = {"actor": ["journal_verifier"]}
+        engine = VisualKnowledgeEngine(self.store, role_map=roles)
+        roles["actor"].append("knowledge_approver")
+        with self.assertRaises(TypeError):
+            engine.role_map["actor"] = frozenset({"knowledge_approver"})
+        self.assertNotIn("knowledge_approver", engine.role_map["actor"])
+
     def test_steward_cannot_bypass_governance_roles(self):
         self.engine.ingest(sample_asset())
-        self.engine.role_map["steward"] = ["steward"]
         with self.assertRaisesRegex(VisualValidationError, "requires role journal_verifier"):
             self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                                    actor_id="steward", actor_role="steward", reason="not a bypass")
