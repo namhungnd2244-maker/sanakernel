@@ -26,7 +26,7 @@ MODALITIES = {
     "not_applicable", "other",
 }
 JOURNAL_VERIFICATION = {"unverified", "verified", "rejected"}
-QUARTILE_SYSTEMS = {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"}
+QUARTILE_SYSTEMS = {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"}
 RIGHTS_STATES = {"unknown", "open_license", "permission_granted", "permission_pending", "restricted"}
 RIGHTS_ACTIONS = {"store", "display", "annotate", "distribute"}
 ASSET_STATUSES = {"DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"}
@@ -61,6 +61,15 @@ def _contains_forbidden(value: Any, path: str = "asset") -> Optional[str]:
             if found:
                 return found
     return None
+
+
+def _valid_issn(value: str) -> bool:
+    if not re.fullmatch(r"\d{4}-\d{3}[\dXx]", value):
+        return False
+    digits = value.replace("-", "").upper()
+    checksum = (11 - (sum(int(digits[i]) * (8 - i) for i in range(7)) % 11)) % 11
+    expected = "X" if checksum == 10 else str(checksum)
+    return digits[-1] == expected
 
 
 def _https(value: Optional[str]) -> bool:
@@ -217,6 +226,8 @@ class VisualAsset:
                 raise VisualValidationError(f"{name} must be an array")
             if any(not isinstance(entry, str) or not entry.strip() for entry in value):
                 raise VisualValidationError(f"{name} entries must be non-empty strings")
+            if len(value) != len(set(value)):
+                raise VisualValidationError(f"{name} must not contain duplicates")
         invalid_regions = set(self.anatomy_regions) - ANATOMY_REGIONS
         if invalid_regions:
             raise VisualValidationError(f"unsupported anatomy_regions: {', '.join(sorted(invalid_regions))}")
@@ -235,6 +246,10 @@ class VisualAsset:
                 raise VisualValidationError("verified article source requires an independent bibliographic metadata snapshot")
             if not _https(self.article_source_record_url):
                 raise VisualValidationError("article_source_record_url must be HTTPS")
+            if not isinstance(self.article_source_record_year, int) or isinstance(self.article_source_record_year, bool):
+                raise VisualValidationError("article_source_record_year must be an integer")
+            if not isinstance(self.article_source_record_title, str) or not isinstance(self.article_source_record_journal, str):
+                raise VisualValidationError("article source record title and journal must be strings")
             if self.article_source_record_title.strip().casefold() != self.article_title.strip().casefold():
                 raise VisualValidationError("article source record title does not match the declared article title")
             if self.article_source_record_journal.strip().casefold() != self.journal_title.strip().casefold():
@@ -256,6 +271,8 @@ class VisualAsset:
                 raise VisualValidationError("figure source and caption evidence URLs must be HTTPS")
             if self.article_source_verifier == self.journal_verifier:
                 raise VisualValidationError("article source and journal ranking must be independently verified by different actors")
+            if self.article_source_evidence_url == self.quartile_evidence_url:
+                raise VisualValidationError("article source and journal ranking require distinct evidence sources")
         if self.journal_verification not in JOURNAL_VERIFICATION:
             raise VisualValidationError("invalid journal_verification")
         if self.quartile_system and self.quartile_system not in QUARTILE_SYSTEMS:
@@ -272,8 +289,8 @@ class VisualAsset:
                         self.subject_category, self.quartile_evidence_url, self.journal_verifier,
                         self.journal_verified_at)):
                 raise VisualValidationError("verified journal requires ISSN, ranking year, ranking system, quartile, category, evidence URL, verifier and timestamp")
-            if not isinstance(self.journal_issn, str) or not re.fullmatch(r"\d{4}-\d{3}[\dXx]", self.journal_issn):
-                raise VisualValidationError("ISSN must use the NNNN-NNNN format")
+            if not isinstance(self.journal_issn, str) or not _valid_issn(self.journal_issn):
+                raise VisualValidationError("journal_issn must be a valid ISSN including checksum")
             if not _https(self.quartile_evidence_url):
                 raise VisualValidationError("quartile_evidence_url must be HTTPS")
         if self.journal_rank is not None and (not isinstance(self.journal_rank, int) or isinstance(self.journal_rank, bool) or self.journal_rank < 1):

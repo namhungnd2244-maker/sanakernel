@@ -254,7 +254,7 @@ class VisualSQLiteStore:
             verified_q1 = db.execute("""
                 SELECT COUNT(*) FROM visual_assets
                 WHERE journal_verification='verified' AND quartile='Q1'
-                  AND quartile_system IN ('JCR_JIF','JCR_JCI','SCIMAGO_SJR','OTHER')
+                  AND quartile_system IN ('JCR_JIF','JCR_JCI','SCIMAGO_SJR')
                   AND json_extract(payload, '$.ranking_year') IS NOT NULL
                   AND json_extract(payload, '$.subject_category') IS NOT NULL
                   AND json_extract(payload, '$.quartile_evidence_url') IS NOT NULL

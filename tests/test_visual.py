@@ -27,7 +27,7 @@ def sample_asset(**overrides):
         "sana_annotation": "SANA annotation: synthetic example for metadata tests; not clinical guidance.",
         "article_title": "Synthetic test article",
         "journal_title": "Example Journal",
-        "journal_issn": "1234-5678",
+        "journal_issn": "1234-5679",
         "publication_year": 2026,
         "article_doi": "10.0000/example",
         "source_url": "https://example.org/article",
@@ -89,6 +89,16 @@ class VisualModelTests(unittest.TestCase):
                            status="SOURCE_VERIFIED")
         with self.assertRaisesRegex(VisualValidationError, "independently verified article"):
             VisualAsset.from_dict(raw)
+
+    def test_article_source_supports_pmid_only_and_checks_record_identifier(self):
+        raw = sample_asset(article_doi=None, article_pmid="12345678", article_source_record_doi=None,
+                           article_source_record_pmid="12345678")
+        asset = VisualAsset.from_dict(raw)
+        self.assertEqual(asset.article_pmid, "12345678")
+        with self.assertRaisesRegex(VisualValidationError, "PMID does not match"):
+            VisualAsset.from_dict(sample_asset(article_doi=None, article_pmid="12345678",
+                                               article_source_record_doi=None,
+                                               article_source_record_pmid="87654321"))
 
     def test_article_source_snapshot_must_match_declared_metadata(self):
         for overrides, message in [
@@ -220,6 +230,12 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "unsupported cross_cutting_domains"):
             VisualAsset.from_dict(sample_asset(cross_cutting_domains=["Unknown Topic"]))
 
+    def test_duplicate_taxonomy_values_are_rejected(self):
+        with self.assertRaisesRegex(VisualValidationError, "age_groups must not contain duplicates"):
+            VisualAsset.from_dict(sample_asset(age_groups=["neonate", "neonate"]))
+        with self.assertRaisesRegex(VisualValidationError, "permitted_uses must not contain duplicates"):
+            VisualAsset.from_dict(sample_asset(permitted_uses=["display", "display"]))
+
     def test_pediatric_age_group_is_required(self):
         with self.assertRaisesRegex(VisualValidationError, "at least one pediatric age group"):
             VisualAsset.from_dict(sample_asset(age_groups=[]))
@@ -227,8 +243,8 @@ class VisualModelTests(unittest.TestCase):
     def test_verified_journal_requires_ranking_year_and_valid_issn(self):
         with self.assertRaisesRegex(VisualValidationError, "ranking year"):
             VisualAsset.from_dict(sample_asset(ranking_year=None))
-        with self.assertRaisesRegex(VisualValidationError, "ISSN"):
-            VisualAsset.from_dict(sample_asset(journal_issn="bad-issn"))
+        with self.assertRaisesRegex(VisualValidationError, "valid ISSN including checksum"):
+            VisualAsset.from_dict(sample_asset(journal_issn="1234-5678"))
 
     def test_asset_uri_requires_storage_rights(self):
         with self.assertRaisesRegex(VisualValidationError, "explicit storage permission"):
