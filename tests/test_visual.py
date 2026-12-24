@@ -456,6 +456,26 @@ class VisualEngineTests(unittest.TestCase):
                 source_url="https://api.clarivate.com/test", ranking_year=2026,
                 subject_category="Radiology",
             )
+        scimago_record = dict(ranking_record, quartile_system="SCIMAGO_SJR",
+                              metric_name="SJR", metric_value=1.25, rank=12)
+        scimago_raw = json.dumps(scimago_record, sort_keys=True)
+        scimago_snapshot = {
+            "provider": "SCIMAGO_SJR",
+            "request_url": "https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+            "final_url": "https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+            "retrieved_at": "2026-12-24T00:02:00+00:00", "http_status": 200,
+            "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(scimago_raw.encode()).hexdigest(),
+            "source_response_sha256": hashlib.sha256(b"synthetic SCImago response").hexdigest(),
+            "snapshot_payload": scimago_raw, "normalized_payload": scimago_record,
+        }
+        with patch("sana_kernel.visual_engine.capture_journal_ranking",
+                   return_value=(scimago_record, scimago_snapshot)):
+            self.engine.verify_journal_ranking(
+                clean["id"], access_token=journal_token, system="SCIMAGO_SJR",
+                source_url="https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+                ranking_year=2026, subject_category="Radiology",
+            )
         return self.store.get(clean["id"])
 
     def transition(self, asset_id, target_status, *, actor_id, actor_role, reason):
