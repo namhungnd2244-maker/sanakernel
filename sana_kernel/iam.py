@@ -174,6 +174,7 @@ class OIDCAuthenticator:
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
         allowed_roles = {
+            "vki_reader", "vki_auditor", "vki_backup_operator",
             "metadata_ingestor", "article_source_verifier", "journal_verifier", "scientific_reviewer",
             "rights_officer", "knowledge_approver", "steward",
         }
