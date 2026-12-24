@@ -656,7 +656,7 @@ class VisualEngineTests(unittest.TestCase):
         with migrated._connect() as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(visual_audit)")}
-        self.assertEqual(version, 2)
+        self.assertEqual(version, 3)
         self.assertTrue({"actor_issuer", "actor_client_id", "actor_token_id",
                          "actor_auth_time", "actor_audience", "actor_amr",
                          "authorization_decision"}.issubset(columns))
@@ -689,8 +689,9 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(history[-1]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
         with self.assertRaisesRegex(VisualValidationError, "verification claims"):
-            self.ingest(sample_asset(status="APPROVED_REFERENCE"))
+            self.engine.ingest(sample_asset(status="APPROVED_REFERENCE"), access_token=token)
 
     def test_audit_history_is_immutable(self):
         self.ingest(sample_asset())
