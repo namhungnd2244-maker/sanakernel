@@ -67,7 +67,7 @@ def main(argv=None):
             authenticator = OIDCAuthenticator(IAMSettings.from_env())
             access_token = os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip()
             if not access_token:
-                raise IAMAuthenticationError("SANA_IAM_ACCESS_TOKEN is required for write operations")
+                raise IAMAuthenticationError("SANA_IAM_ACCESS_TOKEN is required for protected operations")
         except IAMAuthenticationError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
