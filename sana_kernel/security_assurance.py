@@ -600,7 +600,7 @@ def _load_verified_manifest(source: Path, *, key: Optional[bytes] = None) -> Dic
         if not manifest_path.is_file() or manifest_path.stat().st_size > 65536:
             raise SecurityAssuranceError("backup manifest is missing or exceeds the size limit")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise SecurityAssuranceError("backup manifest is missing or invalid") from exc
     if not isinstance(manifest, dict) or manifest.get("format") != FORMAT or manifest.get("format_version") != FORMAT_VERSION:
         raise SecurityAssuranceError("unsupported or malformed backup manifest")
