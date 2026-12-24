@@ -74,6 +74,19 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(report["assessment"], "FAIL")
         self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
 
+    def test_backup_requires_existing_source_without_initializing_it(self):
+        missing = self.root / "missing-registry.sqlite3"
+        with self.assertRaisesRegex(SecurityAssuranceError, "existing regular non-symlink"):
+            create_verified_backup(missing, self.root / "missing-backup.sqlite3", key=self.key)
+        self.assertFalse(missing.exists())
+
+    def test_verified_backup_does_not_mutate_source_database(self):
+        before_bytes = self.db_path.read_bytes()
+        before_mtime = self.db_path.stat().st_mtime_ns
+        create_verified_backup(self.db_path, self.root / "readonly-backup.sqlite3", key=self.key)
+        self.assertEqual(self.db_path.read_bytes(), before_bytes)
+        self.assertEqual(self.db_path.stat().st_mtime_ns, before_mtime)
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
