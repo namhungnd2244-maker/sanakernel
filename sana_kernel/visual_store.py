@@ -26,7 +26,8 @@ class VisualSQLiteStore:
         db.execute("PRAGMA foreign_keys = ON")
         db.execute("PRAGMA busy_timeout = 10000")
         try:
-            yield db
+            with db:
+                yield db
         finally:
             db.close()
 

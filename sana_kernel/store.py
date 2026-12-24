@@ -26,7 +26,8 @@ class SQLiteStore:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 10000")
         try:
-            yield connection
+            with connection:
+                yield connection
         finally:
             connection.close()
 
