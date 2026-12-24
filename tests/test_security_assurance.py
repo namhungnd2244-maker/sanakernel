@@ -49,8 +49,12 @@ class VerifiedBackupTests(unittest.TestCase):
         tampered = self.root / "trigger-dropped.sqlite3"
         self.store.backup(tampered)
         import sqlite3
-        with sqlite3.connect(str(tampered)) as db:
+        db = sqlite3.connect(str(tampered))
+        try:
             db.execute("DROP TRIGGER visual_audit_no_update")
+            db.commit()
+        finally:
+            db.close()
         report = inspect_database(tampered)
         self.assertEqual(report["assessment"], "FAIL")
         self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
