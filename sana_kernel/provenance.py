@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+from html.parser import HTMLParser
 import io
 import json
 import re
@@ -250,6 +251,110 @@ def _normalise_ranking_record(record: Dict[str, Any], system: str) -> Dict[str, 
     return out
 
 
+class _SJRProfileParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables = []
+        self._table = None
+        self._row = None
+        self._cell = None
+        self._h1 = False
+        self.heading = []
+        self.title = []
+        self._title = False
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag == "table":
+            self._table = []
+        elif tag == "tr" and self._table is not None:
+            self._row = []
+        elif tag in {"td", "th"} and self._row is not None:
+            self._cell = []
+        elif tag == "h1":
+            self._h1 = True
+        elif tag == "title":
+            self._title = True
+
+    def handle_data(self, data):
+        value = data.strip()
+        if not value:
+            return
+        self.text.append(value)
+        if self._cell is not None:
+            self._cell.append(value)
+        if self._h1:
+            self.heading.append(value)
+        if self._title:
+            self.title.append(value)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in {"td", "th"} and self._cell is not None:
+            self._row.append(" ".join(self._cell))
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            if self._table is not None:
+                self._table.append(self._row)
+            self._row = None
+        elif tag == "table" and self._table is not None:
+            self.tables.append(self._table)
+            self._table = None
+        elif tag == "h1":
+            self._h1 = False
+        elif tag == "title":
+            self._title = False
+
+
+def _parse_scimago_profile(body: bytes, expected_issn: str,
+                           expected_year: int, expected_category: str) -> Dict[str, Any]:
+    try:
+        parser = _SJRProfileParser()
+        parser.feed(body.decode("utf-8", errors="strict"))
+    except Exception as exc:
+        raise ProvenanceError("SCImago journal profile HTML could not be parsed") from exc
+    page_text = " ".join(parser.text)
+    issns = re.findall(r"(?<!\\d)(?:ISSN\\s*)?(\\d{4}-?\\d{4})(?!\\d)", page_text, flags=re.IGNORECASE)
+    normalized_issn = re.sub(r"[^0-9Xx]", "", expected_issn)
+    if normalized_issn not in {re.sub(r"[^0-9Xx]", "", value) for value in issns}:
+        raise ProvenanceError("SCImago profile does not independently confirm the expected journal ISSN")
+    journal_title = " ".join(parser.heading).strip() or " ".join(parser.title).split(" - ")[0].strip()
+    if not journal_title:
+        raise ProvenanceError("SCImago profile does not provide a journal title")
+    category_quartile = None
+    for table in parser.tables:
+        for header_index, row in enumerate(table):
+            if not row or _norm(row[0]) != "year":
+                continue
+            category_index = next((i for i, cell in enumerate(row[1:], start=1)
+                                   if _norm(cell) == _norm(expected_category)), None)
+            if category_index is None:
+                continue
+            for data_row in table[header_index + 1:]:
+                if not data_row or not re.fullmatch(r"\\d{4}", data_row[0].strip()):
+                    continue
+                if int(data_row[0]) != expected_year or category_index >= len(data_row):
+                    continue
+                value = data_row[category_index].strip().upper()
+                if value in {"Q1", "Q2", "Q3", "Q4"}:
+                    category_quartile = value
+                    break
+        if category_quartile:
+            break
+    if not category_quartile:
+        raise ProvenanceError("SCImago profile has no quartile for the exact year and subject category")
+    return {
+        "issn": expected_issn,
+        "journal_title": journal_title,
+        "ranking_year": expected_year,
+        "subject_category": expected_category,
+        "quartile": category_quartile,
+        "quartile_system": "SCIMAGO_SJR",
+        "metric_name": "SJR",
+    }
+
+
 def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
                             expected_year: int, expected_category: str,
                             api_key: Optional[str] = None, timeout: int = 15):
@@ -269,7 +374,9 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
     headers = {"X-ApiKey": api_key} if system.startswith("JCR") and api_key else {}
     retrieved = _now()
     body, final_url, content_type = _http_get(source_url, headers=headers, timeout=timeout)
-    if system == "SCIMAGO_SJR" and ("csv" in content_type.lower() or body[:100].lower().find(b"issn") >= 0):
+    if system == "SCIMAGO_SJR" and ("html" in content_type.lower() or body.lstrip().lower().startswith((b"<!doctype html", b"<html"))):
+        normalized = _parse_scimago_profile(body, expected_issn, expected_year, expected_category)
+    elif system == "SCIMAGO_SJR" and ("csv" in content_type.lower() or body[:100].lower().find(b"issn") >= 0):
         try:
             rows = list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
             matches = []
