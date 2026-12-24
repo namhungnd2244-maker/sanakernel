@@ -171,6 +171,8 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
             mismatches.append(provider + ": journal mismatch")
         if record.get("publication_year") and int(record["publication_year"]) != asset.publication_year:
             mismatches.append(provider + ": publication year mismatch")
+        if asset.article_doi and provider == "PubMed" and not record.get("doi"):
+            mismatches.append("PubMed: DOI missing for cross-provider DOI reconciliation")
         if asset.article_doi and record.get("doi") and _norm(record["doi"]) != _norm(asset.article_doi):
             mismatches.append(provider + ": DOI mismatch")
         if asset.article_pmid and record.get("pmid") and _norm(record["pmid"]) != _norm(asset.article_pmid):
@@ -211,7 +213,7 @@ def _normalise_ranking_record(record: Dict[str, Any], system: str) -> Dict[str, 
         "journal_title": ("journal_title", "title", "source_title", "journal"),
         "ranking_year": ("ranking_year", "year", "jcr_year", "sjr_year"),
         "subject_category": ("subject_category", "category", "wos_category", "categories"),
-        "quartile": ("quartile", "best_quartile", "sjr_best_quartile"),
+        "quartile": ("quartile", "category_quartile", "quartile_in_category"),
         "metric_name": ("metric_name", "metric", "indicator"),
         "metric_value": ("metric_value", "metric_value_jif", "jif", "sjr"),
         "rank": ("rank", "category_rank", "rank_in_category"),
