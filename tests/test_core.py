@@ -97,6 +97,14 @@ class EngineTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_store_connections_are_closed_after_context_exit(self):
+        connection = None
+        with self.engine.store._connect() as db:
+            connection = db
+            self.assertEqual(db.execute("SELECT 1").fetchone()[0], 1)
+        with self.assertRaisesRegex(Exception, "closed"):
+            connection.execute("SELECT 1")
+
     def test_ingest_and_retrieve_only_approved_by_default(self):
         self.engine.ingest(sample_record())
         self.assertEqual(self.engine.search("pediatric anatomy"), [])

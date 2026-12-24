@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from types import MappingProxyType
+from typing import Any, Dict, List, Optional
+
+from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
+from .visual_store import VisualSQLiteStore
+
+
+class VisualKnowledgeEngine:
+    """Traceable visual-asset catalog; not a diagnostic or journal-ranking authority."""
+
+    def __init__(self, store: VisualSQLiteStore, role_map: Optional[Dict[str, List[str]]] = None):
+        self.store = store
+        self.role_map = MappingProxyType({
+            actor: frozenset(roles) for actor, roles in (role_map or {}).items()
+        })
+
+    def validate(self, raw: Dict[str, Any]) -> VisualAsset:
+        return VisualAsset.from_dict(raw)
+
+    def ingest(self, raw: Dict[str, Any]) -> VisualAsset:
+        asset = self.validate(raw)
+        if asset.status != "DRAFT":
+            raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
+        if asset.article_source_verification == "verified":
+            assigned = self.role_map.get(asset.article_source_verifier, [])
+            if "article_source_verifier" not in assigned:
+                raise VisualValidationError("article source verifier is not authorized by the trusted role map")
+        # SQLite enforces uniqueness atomically; no racy preflight hash lookup.
+        self.store.put(asset)
+        return asset
+
+    def transition(self, asset_id: str, target_status: str, *, actor_id: str,
+                   actor_role: str, reason: str) -> VisualAsset:
+        if (not isinstance(actor_id, str) or not actor_id.strip()
+                or not isinstance(actor_role, str) or not actor_role.strip()
+                or not isinstance(reason, str) or not reason.strip()):
+            raise VisualValidationError("actor_id, actor_role and reason must be non-empty strings for every lifecycle transition")
+        assigned_roles = self.role_map.get(actor_id, [])
+        if actor_role not in assigned_roles:
+            raise VisualValidationError("actor is not authorized for the asserted role; configure a trusted role map")
+        allowed = {
+            "DRAFT": ("SOURCE_VERIFIED", "journal_verifier"),
+            "SOURCE_VERIFIED": ("SCIENTIFICALLY_REVIEWED", "scientific_reviewer"),
+            "SCIENTIFICALLY_REVIEWED": ("RIGHTS_CLEARED", "rights_officer"),
+            "RIGHTS_CLEARED": ("APPROVED_REFERENCE", "knowledge_approver"),
+        }
+        asset = self.get(asset_id)
+        old_status = asset.status
+        if target_status == "RETIRED":
+            required_role = "steward"
+        else:
+            expected = allowed.get(old_status)
+            if expected is None or target_status != expected[0]:
+                raise VisualValidationError(f"invalid lifecycle transition: {old_status} -> {target_status}")
+            required_role = expected[1]
+        if actor_role != required_role:
+            raise VisualValidationError(f"{target_status} requires role {required_role}")
+        prior_events = self.store.audit_history(asset_id)
+        if target_status != "RETIRED" and any(event["actor_id"] == actor_id for event in prior_events):
+            raise VisualValidationError("each governance gate requires an independent actor")
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        if target_status == "SOURCE_VERIFIED":
+            asset.journal_verifier = actor_id
+            asset.journal_verified_at = now
+        elif target_status == "SCIENTIFICALLY_REVIEWED":
+            asset.scientific_review_status = "reviewed"
+            asset.scientific_reviewer = actor_id
+            asset.scientific_reviewed_at = now
+            asset.scientific_review_note = reason
+        elif target_status == "RIGHTS_CLEARED":
+            asset.rights_reviewer = actor_id
+            asset.rights_reviewed_at = now
+        elif target_status == "APPROVED_REFERENCE":
+            asset.approver = actor_id
+            asset.approved_at = now
+        asset.status = target_status
+        asset.updated_at = now
+        self.store.transition(asset, old_status, actor_id, actor_role, reason, asset.updated_at)
+        return asset
+
+    def audit_history(self, asset_id: str):
+        self.get(asset_id)
+        return self.store.audit_history(asset_id)
+
+    def get(self, asset_id: str) -> VisualAsset:
+        asset = self.store.get(asset_id)
+        if asset is None:
+            raise VisualValidationError(f"visual asset not found: {asset_id}")
+        return asset
+
+    def search(self, query: str = "", *, domain: Optional[str] = None,
+               modality: Optional[str] = None, age_group: Optional[str] = None,
+               visual_type: Optional[str] = None, anatomy_region: Optional[str] = None,
+               cross_cutting_domain: Optional[str] = None, quartile_system: Optional[str] = None,
+               quartile: Optional[str] = None, rights_cleared: bool = False,
+               permitted_use: Optional[str] = None, approved_only: bool = True,
+               limit: int = 50) -> List[Dict[str, Any]]:
+        if limit < 1 or limit > 200:
+            raise VisualValidationError("limit must be between 1 and 200")
+        if permitted_use is not None and permitted_use not in RIGHTS_ACTIONS:
+            raise VisualValidationError("unsupported permitted_use filter")
+        terms = [t for t in query.lower().split() if len(t) > 1]
+        results = []
+        for asset in self.store.list():
+            if domain and asset.primary_domain != domain:
+                continue
+            if modality and asset.modality != modality:
+                continue
+            if age_group and age_group not in asset.age_groups:
+                continue
+            if visual_type and asset.visual_type != visual_type:
+                continue
+            if anatomy_region and anatomy_region not in asset.anatomy_regions:
+                continue
+            if cross_cutting_domain and cross_cutting_domain not in asset.cross_cutting_domains:
+                continue
+            if quartile_system and asset.quartile_system != quartile_system:
+                continue
+            if quartile and asset.quartile != quartile:
+                continue
+            if rights_cleared and not (
+                asset.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}
+                and asset.rights_status in {"open_license", "permission_granted"}
+            ):
+                continue
+            if permitted_use and (asset.status not in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}
+                                  or permitted_use not in asset.permitted_uses):
+                continue
+            if approved_only and asset.status != "APPROVED_REFERENCE":
+                continue
+            haystack = " ".join([
+                asset.title, asset.original_caption, asset.sana_annotation, asset.article_title,
+                asset.article_doi or "", asset.article_pmid or "", asset.journal_title,
+                asset.figure_number, asset.panel_label or "", asset.primary_domain, asset.visual_type, asset.modality,
+                " ".join(asset.anatomy), " ".join(asset.anatomy_regions),
+                " ".join(asset.cross_cutting_domains), " ".join(asset.clinical_concepts),
+                " ".join(asset.diagnostic_tasks), " ".join(asset.tags),
+            ]).lower()
+            if terms and not all(term in haystack for term in terms):
+                continue
+            results.append({
+                "id": asset.id, "title": asset.title, "primary_domain": asset.primary_domain,
+                "visual_type": asset.visual_type, "modality": asset.modality,
+                "age_groups": asset.age_groups, "anatomy_regions": asset.anatomy_regions,
+                "cross_cutting_domains": asset.cross_cutting_domains, "journal_title": asset.journal_title,
+                "article_title": asset.article_title, "journal_issn": asset.journal_issn,
+                "publication_year": asset.publication_year,
+                "article_doi": asset.article_doi, "article_pmid": asset.article_pmid,
+                "article_source_verification": asset.article_source_verification,
+                "article_source_verifier": asset.article_source_verifier,
+                "article_source_evidence_url": asset.article_source_evidence_url,
+                "article_source_record_title": asset.article_source_record_title,
+                "article_source_record_journal": asset.article_source_record_journal,
+                "article_source_record_year": asset.article_source_record_year,
+                "article_source_record_doi": asset.article_source_record_doi,
+                "article_source_record_pmid": asset.article_source_record_pmid,
+                "article_source_record_url": asset.article_source_record_url,
+                "figure_source_url": asset.figure_source_url,
+                "figure_caption_evidence_url": asset.figure_caption_evidence_url,
+                "figure_caption_verified_by": asset.figure_caption_verified_by,
+                "figure_caption_verified_at": asset.figure_caption_verified_at,
+                "original_caption": asset.original_caption, "sana_annotation": asset.sana_annotation,
+                "journal_verification": asset.journal_verification,
+                "quartile_system": asset.quartile_system, "quartile": asset.quartile,
+                "ranking_year": asset.ranking_year, "subject_category": asset.subject_category,
+                "journal_rank": asset.journal_rank, "category_size": asset.category_size,
+                "journal_verifier": asset.journal_verifier, "journal_verified_at": asset.journal_verified_at,
+                "quartile_evidence_url": asset.quartile_evidence_url,
+                "scientific_reviewer": asset.scientific_reviewer,
+                "scientific_reviewed_at": asset.scientific_reviewed_at,
+                "rights_status": asset.rights_status, "permitted_uses": asset.permitted_uses,
+                "rights_evidence_url": asset.rights_evidence_url, "rights_scope": asset.rights_scope,
+                "rights_restrictions": asset.rights_restrictions, "license_name": asset.license_name,
+                "license_url": asset.license_url, "permission_reference": asset.permission_reference,
+                "status": asset.status,
+                "source_url": asset.source_url, "figure_number": asset.figure_number, "panel_label": asset.panel_label,
+            })
+        return results[:limit]

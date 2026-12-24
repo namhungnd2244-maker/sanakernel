@@ -1,0 +1,336 @@
+from __future__ import annotations
+
+import json
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import sqlite3
+import tempfile
+from typing import List, Optional
+
+from .visual_models import VisualAsset, VisualValidationError
+
+
+class VisualSQLiteStore:
+    """Metadata-only VKI registry. Image binaries belong in rights-aware object storage."""
+
+    SCHEMA_VERSION = 1
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path).expanduser()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    @contextmanager
+    def _connect(self):
+        db = sqlite3.connect(str(self.path), timeout=10)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA busy_timeout = 10000")
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def _initialize(self):
+        with self._connect() as db:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version > self.SCHEMA_VERSION:
+                raise VisualValidationError(f"database schema {version} is newer than supported {self.SCHEMA_VERSION}")
+            db.execute("PRAGMA journal_mode = WAL")
+            db.execute("PRAGMA synchronous = FULL")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS visual_assets (
+                    id TEXT PRIMARY KEY,
+                    primary_domain TEXT NOT NULL,
+                    visual_type TEXT NOT NULL,
+                    modality TEXT NOT NULL,
+                    journal_verification TEXT NOT NULL,
+                    quartile_system TEXT,
+                    quartile TEXT,
+                    rights_status TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    sha256 TEXT,
+                    payload TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_domain_status ON visual_assets(primary_domain, status)")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_q1 ON visual_assets(quartile_system, quartile, journal_verification)")
+            # Atomic uniqueness closes the check-then-insert race; NULL hashes remain allowed.
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS visual_audit (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    asset_id TEXT NOT NULL REFERENCES visual_assets(id),
+                    from_status TEXT NOT NULL,
+                    to_status TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    actor_role TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_audit_asset ON visual_audit(asset_id, event_id)")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_update
+                BEFORE UPDATE ON visual_audit BEGIN
+                SELECT RAISE(ABORT, 'visual audit events are immutable');
+            END""")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_delete
+                BEFORE DELETE ON visual_audit BEGIN
+                SELECT RAISE(ABORT, 'visual audit events are immutable');
+            END""")
+            db.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS ux_visual_sha256
+                ON visual_assets(lower(sha256))
+                WHERE sha256 IS NOT NULL
+            """)
+            db.execute(f"PRAGMA user_version = {self.SCHEMA_VERSION}")
+
+    def put(self, asset: VisualAsset) -> None:
+        asset.validate()
+        if asset.status != "DRAFT":
+            raise VisualValidationError("new visual assets must enter the registry as DRAFT; use governed transitions")
+        payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
+        try:
+            with self._connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("""
+                    INSERT INTO visual_assets
+                    (id, primary_domain, visual_type, modality, journal_verification,
+                     quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """, (asset.id, asset.primary_domain, asset.visual_type, asset.modality,
+                      asset.journal_verification, asset.quartile_system, asset.quartile,
+                      asset.rights_status, asset.status, asset.sha256, payload,
+                      asset.created_at, asset.updated_at))
+        except sqlite3.IntegrityError as exc:
+            if asset.sha256:
+                existing = self.find_hash(asset.sha256)
+                if existing:
+                    raise VisualValidationError(
+                        f"duplicate content hash: already registered as {existing}"
+                    ) from exc
+            raise VisualValidationError(f"visual asset already exists: {asset.id}") from exc
+
+    def transition(self, asset: VisualAsset, expected_status: str, actor_id: str,
+                   actor_role: str, reason: str, occurred_at: str) -> None:
+        asset.validate()
+        payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT status FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
+            if row is None:
+                raise VisualValidationError(f"visual asset not found: {asset.id}")
+            if row["status"] != expected_status:
+                raise VisualValidationError("asset status changed concurrently; reload before retrying")
+            db.execute("UPDATE visual_assets SET status=?, payload=?, updated_at=? WHERE id=?",
+                       (asset.status, payload, occurred_at, asset.id))
+            db.execute("""INSERT INTO visual_audit
+                (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at)
+                VALUES(?,?,?,?,?,?,?)""",
+                (asset.id, expected_status, asset.status, actor_id, actor_role, reason, occurred_at))
+
+    def audit_history(self, asset_id: str):
+        with self._connect() as db:
+            rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
+                actor_id, actor_role, reason, occurred_at FROM visual_audit
+                WHERE asset_id=? ORDER BY event_id""", (asset_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def integrity_check(self) -> str:
+        with self._connect() as db:
+            result = db.execute("PRAGMA integrity_check").fetchone()[0]
+        return result
+
+    def backup(self, destination: str | Path) -> Path:
+        target = Path(destination).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.resolve() == self.path.resolve():
+            raise VisualValidationError("backup destination must differ from source database")
+        fd, temporary_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+        os.close(fd)
+        temporary = Path(temporary_name)
+        try:
+            with self._connect() as source:
+                backup_db = sqlite3.connect(str(temporary))
+                try:
+                    source.backup(backup_db)
+                    integrity = backup_db.execute("PRAGMA integrity_check").fetchone()[0]
+                    if integrity != "ok":
+                        raise VisualValidationError(f"backup integrity check failed: {integrity}")
+                finally:
+                    backup_db.close()
+            os.replace(temporary, target)
+            return target
+        except Exception:
+            if temporary.exists():
+                temporary.unlink()
+            raise
+
+    @classmethod
+    def restore(cls, backup_source: str | Path, destination: str | Path) -> "VisualSQLiteStore":
+        """Restore a verified backup into a new database path; never overwrite a live registry."""
+        source_path = Path(backup_source).expanduser()
+        target = Path(destination).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not source_path.is_file():
+            raise VisualValidationError("backup source does not exist")
+        if source_path.resolve() == target.resolve():
+            raise VisualValidationError("restore destination must differ from backup source")
+        if target.exists():
+            raise VisualValidationError("restore destination must not exist; refusing to overwrite a registry")
+        fd, temporary_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".restore.tmp", dir=str(target.parent))
+        os.close(fd)
+        temporary = Path(temporary_name)
+        try:
+            source = sqlite3.connect(str(source_path))
+            restored = sqlite3.connect(str(temporary))
+            try:
+                source.backup(restored)
+                integrity = restored.execute("PRAGMA integrity_check").fetchone()[0]
+                if integrity != "ok":
+                    raise VisualValidationError(f"restore integrity check failed: {integrity}")
+            finally:
+                restored.close()
+                source.close()
+            os.replace(temporary, target)
+            result = cls(target)
+            if result.integrity_check() != "ok":
+                raise VisualValidationError("restored database failed post-restore integrity check")
+            return result
+        except Exception:
+            if temporary.exists():
+                temporary.unlink()
+            if target.exists():
+                target.unlink()
+            raise
+
+    def export_json(self, destination: str | Path) -> Path:
+        target = Path(destination).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        bundle = {
+            "schema_version": "1.0",
+            "exported_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "content_type": "metadata-only",
+            "assets": [asset.to_dict() for asset in self.list()],
+            "audit_events": self.audit_all(),
+        }
+        fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(bundle, stream, ensure_ascii=False, sort_keys=True, indent=2)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp_name, target)
+        except Exception:
+            if os.path.exists(temp_name):
+                os.unlink(temp_name)
+            raise
+        return target
+
+    def audit_all(self):
+        with self._connect() as db:
+            rows = db.execute("""SELECT event_id, asset_id, from_status, to_status,
+                actor_id, actor_role, reason, occurred_at FROM visual_audit ORDER BY event_id""").fetchall()
+        return [dict(row) for row in rows]
+
+    def get(self, asset_id: str) -> Optional[VisualAsset]:
+        with self._connect() as db:
+            row = db.execute("SELECT payload FROM visual_assets WHERE id=?", (asset_id,)).fetchone()
+        return VisualAsset.from_dict(json.loads(row["payload"])) if row else None
+
+    def list(self) -> List[VisualAsset]:
+        with self._connect() as db:
+            rows = db.execute("SELECT payload FROM visual_assets ORDER BY id").fetchall()
+        return [VisualAsset.from_dict(json.loads(row["payload"])) for row in rows]
+
+    def find_hash(self, sha256: str) -> Optional[str]:
+        with self._connect() as db:
+            row = db.execute("SELECT id FROM visual_assets WHERE lower(sha256)=lower(?) LIMIT 1", (sha256,)).fetchone()
+        return row["id"] if row else None
+
+    def stats(self):
+        with self._connect() as db:
+            total = db.execute("SELECT COUNT(*) FROM visual_assets").fetchone()[0]
+            domains = db.execute("SELECT primary_domain, COUNT(*) AS n FROM visual_assets GROUP BY primary_domain ORDER BY primary_domain").fetchall()
+            rights = db.execute("SELECT rights_status, COUNT(*) AS n FROM visual_assets GROUP BY rights_status ORDER BY rights_status").fetchall()
+            statuses = db.execute("SELECT status, COUNT(*) AS n FROM visual_assets GROUP BY status ORDER BY status").fetchall()
+            verified_q1 = db.execute("""
+                SELECT COUNT(*) FROM visual_assets
+                WHERE journal_verification='verified' AND quartile='Q1'
+                  AND quartile_system IN ('JCR_JIF','JCR_JCI','SCIMAGO_SJR')
+                  AND json_extract(payload, '$.ranking_year') IS NOT NULL
+                  AND json_extract(payload, '$.subject_category') IS NOT NULL
+                  AND json_extract(payload, '$.quartile_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.journal_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.journal_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verification')='verified'
+                  AND json_extract(payload, '$.article_source_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_source_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_by') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verifier') != json_extract(payload, '$.journal_verifier')
+            """).fetchone()[0]
+            article_sources_verified = db.execute("""
+                SELECT COUNT(*) FROM visual_assets
+                WHERE json_extract(payload, '$.article_source_verification')='verified'
+                  AND json_extract(payload, '$.article_source_verifier') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_verified_at') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_title') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_journal') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_year') IS NOT NULL
+                  AND json_extract(payload, '$.article_source_record_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_source_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_by') IS NOT NULL
+                  AND json_extract(payload, '$.figure_caption_verified_at') IS NOT NULL
+            """).fetchone()[0]
+            rights_by_action_rows = db.execute("""
+                SELECT action.value AS action, COUNT(*) AS n
+                FROM visual_assets AS assets, json_each(assets.payload, '$.permitted_uses') AS action
+                WHERE assets.status IN ('RIGHTS_CLEARED','APPROVED_REFERENCE')
+                  AND assets.rights_status IN ('open_license','permission_granted')
+                  AND json_extract(assets.payload, '$.rights_scope')='figure'
+                  AND json_extract(assets.payload, '$.rights_evidence_url') IS NOT NULL
+                  AND json_extract(assets.payload, '$.rights_reviewer') IS NOT NULL
+                  AND json_extract(assets.payload, '$.rights_reviewed_at') IS NOT NULL
+                  AND ((assets.rights_status='open_license' AND json_extract(assets.payload, '$.license_url') IS NOT NULL)
+                    OR (assets.rights_status='permission_granted' AND json_extract(assets.payload, '$.permission_reference') IS NOT NULL))
+                GROUP BY action.value
+            """).fetchall()
+            rights_cleared = db.execute("""
+                SELECT COUNT(*) FROM visual_assets
+                WHERE status IN ('RIGHTS_CLEARED','APPROVED_REFERENCE')
+                  AND rights_status IN ('open_license','permission_granted')
+                  AND json_extract(payload, '$.rights_evidence_url') IS NOT NULL
+                  AND json_extract(payload, '$.rights_scope')='figure'
+                  AND json_array_length(json_extract(payload, '$.permitted_uses')) > 0
+                  AND json_extract(payload, '$.rights_reviewer') IS NOT NULL
+                  AND json_extract(payload, '$.rights_reviewed_at') IS NOT NULL
+                  AND ((rights_status='open_license' AND json_extract(payload, '$.license_url') IS NOT NULL)
+                    OR (rights_status='permission_granted' AND json_extract(payload, '$.permission_reference') IS NOT NULL))
+            """).fetchone()[0]
+        result = {
+            "total": total,
+            "target": 10000,
+            "progress": round(total / 10000, 6),
+            "verified_q1": verified_q1,
+            "article_sources_verified": article_sources_verified,
+            "rights_cleared": rights_cleared,
+            "rights_by_action": {action: 0 for action in ("store", "display", "annotate", "distribute")},
+            "by_domain": {**{f"D{i:02d}": 0 for i in range(1, 19)}, **{r["primary_domain"]: r["n"] for r in domains}},
+            "by_rights": {r["rights_status"]: r["n"] for r in rights},
+            "by_status": {r["status"]: r["n"] for r in statuses},
+        }
+        result["rights_by_action"].update({r["action"]: r["n"] for r in rights_by_action_rows})
+        return result

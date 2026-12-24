@@ -1,0 +1,569 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+from pathlib import Path
+
+from sana_kernel.visual_engine import VisualKnowledgeEngine
+from sana_kernel.visual_models import VisualAsset, VisualValidationError
+from sana_kernel.visual_store import VisualSQLiteStore
+
+
+def sample_asset(**overrides):
+    data = {
+        "id": "SANA-VIS-D01-000001",
+        "title": "Age-dependent pediatric anatomy diagram",
+        "primary_domain": "D01",
+        "visual_type": "diagram",
+        "modality": "not_applicable",
+        "age_groups": ["neonate", "infant"],
+        "anatomy": ["normal anatomy"],
+        "anatomy_regions": ["Brain"],
+        "cross_cutting_domains": ["Neonatal"],
+        "clinical_concepts": ["development"],
+        "diagnostic_tasks": ["detection"],
+        "original_caption": "Figure 1. Example original publisher caption.",
+        "sana_annotation": "SANA annotation: synthetic example for metadata tests; not clinical guidance.",
+        "article_title": "Synthetic test article",
+        "journal_title": "Example Journal",
+        "journal_issn": "1234-5679",
+        "publication_year": 2026,
+        "article_doi": "10.0000/example",
+        "source_url": "https://example.org/article",
+        "figure_number": "Figure 1",
+        "article_source_verification": "verified",
+        "article_source_verifier": "article-source-1",
+        "article_source_verified_at": "2026-12-24T09:00:00+00:00",
+        "article_source_evidence_url": "https://example.org/article-source-evidence",
+        "article_source_record_title": "Synthetic test article",
+        "article_source_record_journal": "Example Journal",
+        "article_source_record_year": 2026,
+        "article_source_record_doi": "10.0000/example",
+        "article_source_record_url": "https://api.crossref.org/works/10.0000%2Fexample",
+        "figure_source_url": "https://example.org/article#figure-1",
+        "figure_caption_evidence_url": "https://example.org/article#figure-1-caption",
+        "figure_caption_verified_by": "article-source-1",
+        "figure_caption_verified_at": "2026-12-24T09:05:00+00:00",
+        "journal_verification": "verified",
+        "journal_verifier": "source-1",
+        "journal_verified_at": "2026-12-24T10:00:00+00:00",
+        "ranking_year": 2026,
+        "quartile_system": "JCR_JIF",
+        "quartile": "Q1",
+        "subject_category": "Radiology",
+        "quartile_evidence_url": "https://example.org/jcr-evidence",
+        "scientific_review_status": "reviewed",
+        "scientific_reviewer": "Test reviewer",
+        "scientific_reviewed_at": "2026-12-24T10:00:00+00:00",
+        "scientific_review_note": "Reviewed source methods, figure interpretation, pediatric applicability and limitations.",
+        "rights_status": "open_license",
+        "rights_reviewer": "rights-1",
+        "rights_reviewed_at": "2026-12-24T10:00:00+00:00",
+        "rights_evidence_url": "https://example.org/rights-evidence",
+        "rights_scope": "figure",
+        "rights_restrictions": "Attribution to the original authors and source is required.",
+        "approver": "approver-1",
+        "approved_at": "2026-12-24T10:00:00+00:00",
+        "license_name": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "permitted_uses": ["display", "annotate"],
+        "status": "DRAFT",
+    }
+    data.update(overrides)
+    return data
+
+
+class VisualModelTests(unittest.TestCase):
+    def test_valid_q1_asset(self):
+        asset = VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE"))
+        self.assertEqual(asset.quartile_system, "JCR_JIF")
+
+    def test_article_source_and_journal_ranking_are_independently_verified(self):
+        raw = sample_asset(article_source_verifier="source-1")
+        with self.assertRaisesRegex(VisualValidationError, "different actors"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(article_source_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "independent verifier"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(article_source_evidence_url="https://example.org/jcr-evidence")
+        with self.assertRaisesRegex(VisualValidationError, "distinct evidence sources"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(article_source_verification="unverified", article_source_verifier=None,
+                           article_source_verified_at=None, article_source_evidence_url=None,
+                           status="SOURCE_VERIFIED")
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article"):
+            VisualAsset.from_dict(raw)
+
+    def test_article_source_supports_pmid_only_and_checks_record_identifier(self):
+        raw = sample_asset(article_doi=None, article_pmid="12345678", article_source_record_doi=None,
+                           article_source_record_pmid="12345678")
+        asset = VisualAsset.from_dict(raw)
+        self.assertEqual(asset.article_pmid, "12345678")
+        with self.assertRaisesRegex(VisualValidationError, "PMID does not match"):
+            VisualAsset.from_dict(sample_asset(article_doi=None, article_pmid="12345678",
+                                               article_source_record_doi=None,
+                                               article_source_record_pmid="87654321"))
+
+    def test_article_source_snapshot_must_match_declared_metadata(self):
+        for overrides, message in [
+            ({"article_source_record_title": "Different title"}, "does not match the declared article title"),
+            ({"article_source_record_journal": "Different journal"}, "does not match the declared journal"),
+            ({"article_source_record_year": 2025}, "does not match publication_year"),
+            ({"article_source_record_doi": "10.0000/other"}, "does not match article_doi"),
+            ({"figure_source_url": None}, "figure-level source and original-caption verification"),
+        ]:
+            with self.subTest(overrides=overrides):
+                with self.assertRaisesRegex(VisualValidationError, message):
+                    VisualAsset.from_dict(sample_asset(**overrides))
+
+    def test_rights_governance_requires_action_scope_and_evidence(self):
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "evidence URL"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_restrictions=None)
+        with self.assertRaisesRegex(VisualValidationError, "rights restrictions"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_scope=None)
+        with self.assertRaisesRegex(VisualValidationError, "specific figure"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", permitted_uses=[])
+        with self.assertRaisesRegex(VisualValidationError, "explicitly permitted action"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(permitted_uses=["redistribute_everything"])
+        with self.assertRaisesRegex(VisualValidationError, "unsupported rights action"):
+            VisualAsset.from_dict(raw)
+
+    def test_scientific_review_requires_rationale(self):
+        with self.assertRaisesRegex(VisualValidationError, "review rationale"):
+            VisualAsset.from_dict(sample_asset(scientific_review_note=None))
+
+    def test_scientific_reviewer_must_be_independent(self):
+        raw = sample_asset(scientific_reviewer="article-source-1")
+        with self.assertRaisesRegex(VisualValidationError, "scientific review must be independent"):
+            VisualAsset.from_dict(raw)
+
+    def test_rights_reviewer_and_final_approver_are_independent(self):
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_reviewer="article-source-1")
+        with self.assertRaisesRegex(VisualValidationError, "rights review must be independent"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="APPROVED_REFERENCE", approver="rights-1")
+        with self.assertRaisesRegex(VisualValidationError, "final approver must be independent"):
+            VisualAsset.from_dict(raw)
+
+    def test_q1_system_is_explicit(self):
+        raw = sample_asset(quartile_system="JCR_JIF")
+        self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JIF")
+        raw["quartile_system"] = "SCIMAGO_SJR"
+        self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "SCIMAGO_SJR")
+        raw["quartile_system"] = "JCR_JCI"
+        self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JCI")
+        raw["quartile_system"] = "OTHER"
+        with self.assertRaisesRegex(VisualValidationError, "invalid quartile_system"):
+            VisualAsset.from_dict(raw)
+
+    def test_verified_journal_requires_evidence(self):
+        raw = sample_asset(quartile_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "evidence URL"):
+            VisualAsset.from_dict(raw)
+
+    def test_q1_does_not_imply_rights(self):
+        raw = sample_asset(rights_status="unknown", status="DRAFT")
+        self.assertEqual(VisualAsset.from_dict(raw).journal_verification, "verified")
+        with self.assertRaisesRegex(VisualValidationError, "requires cleared reuse rights"):
+            VisualAsset.from_dict(dict(raw, status="RIGHTS_CLEARED"))
+
+    def test_approval_requires_all_three_gates(self):
+        raw = sample_asset(status="APPROVED_REFERENCE", journal_verification="unverified",
+                           ranking_year=None, quartile_system=None, quartile=None,
+                           subject_category=None, quartile_evidence_url=None,
+                           journal_rank=None, category_size=None)
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article and journal sources"):
+            VisualAsset.from_dict(raw)
+
+    def test_original_caption_and_annotation_required(self):
+        with self.assertRaisesRegex(VisualValidationError, "original_caption"):
+            VisualAsset.from_dict(sample_asset(original_caption=""))
+
+    def test_optional_metadata_fields_reject_non_string_types(self):
+        for field_name in ("article_source_verifier", "license_name", "rights_restrictions", "figure_source_url"):
+            with self.subTest(field=field_name):
+                with self.assertRaisesRegex(VisualValidationError, f"{field_name} must be a string"):
+                    VisualAsset.from_dict(sample_asset(**{field_name: 123}))
+
+    def test_reject_patient_level_fields(self):
+        raw = sample_asset()
+        raw["patient_id"] = "123"
+        with self.assertRaisesRegex(VisualValidationError, "patient-level"):
+            VisualAsset.from_dict(raw)
+
+    def test_reject_non_https_source(self):
+        with self.assertRaisesRegex(VisualValidationError, "HTTPS"):
+            VisualAsset.from_dict(sample_asset(source_url="http://example.org/article"))
+
+    def test_reject_url_credentials_in_source(self):
+        with self.assertRaisesRegex(VisualValidationError, "HTTPS"):
+            VisualAsset.from_dict(sample_asset(source_url="https://user:pass@example.org/article"))
+
+    def test_reject_bad_hash(self):
+        with self.assertRaisesRegex(VisualValidationError, "64 hexadecimal"):
+            VisualAsset.from_dict(sample_asset(sha256="bad"))
+
+
+    def test_review_status_requires_reviewer_and_timezone(self):
+        raw = sample_asset(status="SCIENTIFICALLY_REVIEWED",
+                           scientific_review_status="unreviewed",
+                           scientific_reviewer=None, scientific_reviewed_at=None)
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article and journal sources plus named scientific review"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(scientific_reviewed_at="2026-12-24T10:00:00")
+        with self.assertRaisesRegex(VisualValidationError, "include a timezone"):
+            VisualAsset.from_dict(raw)
+
+    def test_status_lifecycle_enforces_all_prior_quality_gates(self):
+        raw = sample_asset(status="SOURCE_VERIFIED", journal_verification="unverified",
+                           ranking_year=None, quartile_system=None, quartile=None, subject_category=None,
+                           quartile_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "SOURCE_VERIFIED requires"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", scientific_review_status="unreviewed",
+                           scientific_reviewer=None, scientific_reviewed_at=None)
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article and journal sources plus named scientific review"):
+            VisualAsset.from_dict(raw)
+
+    def test_phi_guard_normalizes_field_name_variants(self):
+        for key in ("patientName", "Patient-ID", "patient id", "dicomStudyUID",
+                    "pixelData", "medicalRecordNumber", "patient_email"):
+            raw = sample_asset()
+            raw[key] = "must-not-enter-registry"
+            with self.subTest(key=key):
+                with self.assertRaises(VisualValidationError):
+                    VisualAsset.from_dict(raw)
+
+    def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
+        from sana_kernel.visual_models import (AGE_GROUPS, ANATOMY_REGIONS, CROSS_CUTTING_DOMAINS,
+                                                DIAGNOSTIC_TASKS, DOMAINS, MODALITIES, VISUAL_TYPES,
+                                                _TAXONOMY, _VISUAL_TAXONOMY)
+        domain_ids = [item["id"] for item in _TAXONOMY["domains"]]
+        self.assertEqual(domain_ids, [f"D{i:02d}" for i in range(1, 19)])
+        self.assertEqual(DOMAINS, set(domain_ids))
+        self.assertEqual(len(_VISUAL_TAXONOMY["anatomy_regions"]), len(ANATOMY_REGIONS))
+        self.assertEqual(len(_VISUAL_TAXONOMY["cross_cutting_domains"]), len(CROSS_CUTTING_DOMAINS))
+        self.assertEqual(set(_VISUAL_TAXONOMY["modalities"]), MODALITIES)
+        self.assertEqual(set(_VISUAL_TAXONOMY["visual_types"]), VISUAL_TYPES)
+        self.assertEqual(set(_VISUAL_TAXONOMY["diagnostic_tasks"]), DIAGNOSTIC_TASKS)
+        for axis in ("anatomy_regions", "cross_cutting_domains", "modalities", "visual_types", "diagnostic_tasks"):
+            values = _VISUAL_TAXONOMY[axis]
+            self.assertEqual(len(values), len(set(values)), f"{axis} contains duplicate taxonomy values")
+        self.assertEqual(len(_TAXONOMY["age_groups"]), len(AGE_GROUPS))
+
+    def test_anatomy_and_cross_cutting_taxonomies_are_controlled(self):
+        from sana_kernel.visual_models import ANATOMY_REGIONS, CROSS_CUTTING_DOMAINS
+        self.assertEqual(len(ANATOMY_REGIONS), 9)
+        self.assertEqual(len(CROSS_CUTTING_DOMAINS), 12)
+        with self.assertRaisesRegex(VisualValidationError, "unsupported anatomy_regions"):
+            VisualAsset.from_dict(sample_asset(anatomy_regions=["Unknown Organ"]))
+        with self.assertRaisesRegex(VisualValidationError, "unsupported cross_cutting_domains"):
+            VisualAsset.from_dict(sample_asset(cross_cutting_domains=["Unknown Topic"]))
+        with self.assertRaisesRegex(VisualValidationError, "unsupported diagnostic_tasks"):
+            VisualAsset.from_dict(sample_asset(diagnostic_tasks=["invented-task"]))
+
+    def test_duplicate_taxonomy_values_are_rejected(self):
+        with self.assertRaisesRegex(VisualValidationError, "age_groups must not contain duplicates"):
+            VisualAsset.from_dict(sample_asset(age_groups=["neonate", "neonate"]))
+        with self.assertRaisesRegex(VisualValidationError, "permitted_uses must not contain duplicates"):
+            VisualAsset.from_dict(sample_asset(permitted_uses=["display", "display"]))
+
+    def test_pediatric_age_group_is_required(self):
+        with self.assertRaisesRegex(VisualValidationError, "at least one pediatric age group"):
+            VisualAsset.from_dict(sample_asset(age_groups=[]))
+
+    def test_verified_journal_requires_ranking_year_and_valid_issn(self):
+        with self.assertRaisesRegex(VisualValidationError, "ranking year"):
+            VisualAsset.from_dict(sample_asset(ranking_year=None))
+        with self.assertRaisesRegex(VisualValidationError, "valid ISSN including checksum"):
+            VisualAsset.from_dict(sample_asset(journal_issn="1234-5678"))
+
+    def test_asset_uri_requires_storage_rights(self):
+        with self.assertRaisesRegex(VisualValidationError, "explicit storage permission"):
+            VisualAsset.from_dict(sample_asset(asset_uri="https://cdn.example.org/figure.png"))
+        asset = VisualAsset.from_dict(sample_asset(asset_uri="https://cdn.example.org/figure.png",
+                                                   permitted_uses=["store", "display"]))
+        self.assertEqual(asset.asset_uri, "https://cdn.example.org/figure.png")
+
+    def test_approved_reference_requires_q1_journal(self):
+        with self.assertRaisesRegex(VisualValidationError, "requires independently evidenced Q1"):
+            VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", quartile="Q2"))
+
+    def test_approved_reference_cannot_bypass_source_and_figure_rights_gates(self):
+        cases = [
+            ({"article_source_verification": "unverified", "article_source_verifier": None,
+              "article_source_verified_at": None, "article_source_evidence_url": None,
+              "article_source_record_title": None, "article_source_record_journal": None,
+              "article_source_record_year": None, "article_source_record_url": None,
+              "article_source_record_doi": None, "figure_source_url": None,
+              "figure_caption_evidence_url": None, "figure_caption_verified_by": None,
+              "figure_caption_verified_at": None}, "independently verified article and journal sources"),
+            ({"rights_evidence_url": None}, "evidence URL"),
+            ({"rights_scope": None}, "specific figure"),
+            ({"permitted_uses": []}, "explicitly permitted action"),
+            ({"rights_reviewer": None, "rights_reviewed_at": None}, "rights reviewer"),
+        ]
+        for overrides, message in cases:
+            with self.subTest(overrides=overrides):
+                with self.assertRaisesRegex(VisualValidationError, message):
+                    VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", **overrides))
+
+    def test_approved_reference_requires_cleared_rights(self):
+        with self.assertRaisesRegex(VisualValidationError, "requires cleared reuse rights"):
+            VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE",
+                                               rights_status="unknown",
+                                               license_name=None, license_url=None))
+
+
+class VisualEngineTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = VisualSQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3")
+        self.engine = VisualKnowledgeEngine(self.store, role_map={
+            "article-source-1": ["article_source_verifier"],
+            "source-1": ["journal_verifier"],
+            "Test reviewer": ["scientific_reviewer", "knowledge_approver"],
+            "rights-1": ["rights_officer"],
+            "approver-1": ["knowledge_approver"],
+            "reviewer": ["scientific_reviewer"],
+            "approver": ["knowledge_approver"],
+            "steward": ["steward"],
+        })
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_ingest_search_and_stats(self):
+        self.engine.ingest(sample_asset())
+        found = self.engine.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
+        self.assertEqual(len(found), 1)
+        stats = self.store.stats()
+        self.assertEqual(stats["total"], 1)
+        self.assertEqual(stats["verified_q1"], 1)
+        self.assertEqual(stats["rights_cleared"], 0)
+        self.assertEqual(stats["article_sources_verified"], 1)
+        self.assertEqual(len(stats["by_domain"]), 18)
+        self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
+        self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
+
+    def test_ingestion_rejects_unassigned_article_source_verifier(self):
+        engine = VisualKnowledgeEngine(self.store, role_map={"source-1": ["source_verifier"]})
+        with self.assertRaisesRegex(VisualValidationError, "article source verifier is not authorized"):
+            engine.ingest(sample_asset())
+
+    def test_search_hides_unapproved_assets_by_default(self):
+        self.engine.ingest(sample_asset())
+        self.assertEqual(self.engine.search("pediatric anatomy"), [])
+        self.assertEqual(len(self.engine.search("pediatric anatomy", approved_only=False)), 1)
+
+    def test_search_treats_injected_sql_as_plain_text(self):
+        self.engine.ingest(sample_asset())
+        self.assertEqual(self.engine.search("\\'; DROP TABLE visual_assets; --", approved_only=False), [])
+        self.assertEqual(self.store.stats()["total"], 1)
+
+    def test_duplicate_sha256_rejected(self):
+        digest = "a" * 64
+        self.engine.ingest(sample_asset(sha256=digest))
+        raw = sample_asset(id="SANA-VIS-D01-000002", sha256=digest)
+        with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
+            self.engine.ingest(raw)
+
+    def test_rights_filter_requires_governed_rights_clearance_not_license_metadata_alone(self):
+        self.engine.ingest(sample_asset(rights_status="open_license", status="DRAFT"))
+        self.assertEqual(self.engine.search(rights_cleared=True), [])
+        self.assertEqual(self.store.stats()["rights_cleared"], 0)
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
+        self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+                               actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
+        self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+                               actor_id="rights-1", actor_role="rights_officer", reason="License verified")
+        self.assertEqual(len(self.engine.search(rights_cleared=True, approved_only=False)), 1)
+        self.assertEqual(self.store.stats()["rights_cleared"], 1)
+        self.assertEqual(self.store.stats()["rights_by_action"],
+                         {"store": 0, "display": 1, "annotate": 1, "distribute": 0})
+        self.assertEqual(len(self.engine.search(permitted_use="display", approved_only=False)), 1)
+        self.assertEqual(self.engine.search(permitted_use="distribute", approved_only=False), [])
+
+
+    def test_duplicate_hash_is_rejected_atomically_by_store(self):
+        digest = "b" * 64
+        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)))
+        with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
+            self.store.put(VisualAsset.from_dict(
+                sample_asset(id="SANA-VIS-D01-000003", sha256=digest.upper())
+            ))
+
+    def test_concurrent_duplicate_hash_ingest_allows_exactly_one(self):
+        digest = "c" * 64
+        payloads = [
+            sample_asset(id="SANA-VIS-D01-000010", sha256=digest),
+            sample_asset(id="SANA-VIS-D01-000011", sha256=digest),
+        ]
+        def ingest(raw):
+            try:
+                self.engine.ingest(raw)
+                return "registered"
+            except VisualValidationError:
+                return "rejected"
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(ingest, payloads))
+        self.assertCountEqual(outcomes, ["registered", "rejected"])
+        self.assertEqual(len(self.store.list()), 1)
+
+    def test_registry_search_with_10000_metadata_records(self):
+        template = VisualAsset.from_dict(sample_asset()).to_dict()
+        rows = []
+        for index in range(1, 10001):
+            asset_id = f"SANA-VIS-D01-{index:06d}"
+            raw = dict(template, id=asset_id)
+            payload = json.dumps(raw, ensure_ascii=False, sort_keys=True)
+            rows.append((asset_id, raw["primary_domain"], raw["visual_type"], raw["modality"],
+                         raw["journal_verification"], raw["quartile_system"], raw["quartile"],
+                         raw["rights_status"], raw["status"], raw["sha256"], payload,
+                         raw["created_at"], raw["updated_at"]))
+        with self.store._connect() as db:
+            db.executemany("""
+                INSERT INTO visual_assets
+                (id, primary_domain, visual_type, modality, journal_verification,
+                 quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """, rows)
+        import time
+        started = time.perf_counter()
+        results = self.engine.search("pediatric anatomy", limit=50, approved_only=False)
+        elapsed = time.perf_counter() - started
+        print(f"10k metadata search elapsed={elapsed:.3f}s")
+        self.assertLess(elapsed, 30.0, "10k-record metadata search exceeded 30 seconds")
+        self.assertEqual(len(results), 50)
+        self.assertEqual(self.store.stats()["total"], 10000)
+
+    def test_lifecycle_requires_ordered_independent_approvals_and_audit(self):
+        self.engine.ingest(sample_asset())
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="journal_verifier", reason="Verified journal record")
+        self.engine.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+                               actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Reviewed article and figure")
+        self.engine.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+                               actor_id="rights-1", actor_role="rights_officer", reason="Verified CC BY license")
+        with self.assertRaisesRegex(VisualValidationError, "independent"):
+            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                                   actor_id="Test reviewer", actor_role="knowledge_approver", reason="Approve")
+        self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                               actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
+        history = self.engine.audit_history("SANA-VIS-D01-000001")
+        self.assertEqual([x["to_status"] for x in history],
+                         ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+        verified = self.store.get("SANA-VIS-D01-000001")
+        self.assertEqual(verified.journal_verifier, "source-1")
+        self.assertNotEqual(verified.journal_verifier, verified.article_source_verifier)
+
+    def test_lifecycle_fails_closed_without_trusted_role_assignment(self):
+        engine = VisualKnowledgeEngine(self.store, role_map={"article-source-1": ["article_source_verifier"]})
+        engine.ingest(sample_asset())
+        with self.assertRaisesRegex(VisualValidationError, "not authorized"):
+            engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                              actor_id="unregistered", actor_role="journal_verifier", reason="try")
+
+    def test_role_map_is_immutable_and_detached_from_caller(self):
+        roles = {"actor": ["journal_verifier"]}
+        engine = VisualKnowledgeEngine(self.store, role_map=roles)
+        roles["actor"].append("knowledge_approver")
+        with self.assertRaises(TypeError):
+            engine.role_map["actor"] = frozenset({"knowledge_approver"})
+        self.assertNotIn("knowledge_approver", engine.role_map["actor"])
+
+    def test_steward_cannot_bypass_governance_roles(self):
+        self.engine.ingest(sample_asset())
+        with self.assertRaisesRegex(VisualValidationError, "requires role journal_verifier"):
+            self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                                   actor_id="steward", actor_role="steward", reason="not a bypass")
+
+    def test_lifecycle_rejects_skipped_states_and_wrong_roles(self):
+        self.engine.ingest(sample_asset())
+        with self.assertRaisesRegex(VisualValidationError, "invalid lifecycle transition"):
+            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                                   actor_id="approver", actor_role="knowledge_approver", reason="skip")
+        with self.assertRaisesRegex(VisualValidationError, "requires role"):
+            self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                                   actor_id="reviewer", actor_role="scientific_reviewer", reason="wrong role")
+
+    def test_failed_transition_does_not_write_audit(self):
+        self.engine.ingest(sample_asset())
+        with self.assertRaises(VisualValidationError):
+            self.engine.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
+                                   actor_id="approver", actor_role="knowledge_approver", reason="skip")
+        self.assertEqual(self.engine.audit_history("SANA-VIS-D01-000001"), [])
+
+    def test_ingestion_cannot_bypass_approval_lifecycle(self):
+        with self.assertRaisesRegex(VisualValidationError, "DRAFT assets only"):
+            self.engine.ingest(sample_asset(status="APPROVED_REFERENCE"))
+
+    def test_audit_history_is_immutable(self):
+        self.engine.ingest(sample_asset())
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
+        with self.assertRaisesRegex(Exception, "immutable"):
+            with self.store._connect() as db:
+                db.execute("UPDATE visual_audit SET reason='tampered' WHERE asset_id=?",
+                           ("SANA-VIS-D01-000001",))
+
+    def test_visual_store_connections_are_closed_after_context_exit(self):
+        connection = None
+        with self.store._connect() as db:
+            connection = db
+            self.assertEqual(db.execute("SELECT 1").fetchone()[0], 1)
+        with self.assertRaisesRegex(Exception, "closed"):
+            connection.execute("SELECT 1")
+
+    def test_backup_restores_registry_and_audit_history(self):
+        self.engine.ingest(sample_asset())
+        self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                               actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
+        backup_path = Path(self.tmp.name) / "backup.sqlite3"
+        self.store.backup(backup_path)
+        restored_path = Path(self.tmp.name) / "restored.sqlite3"
+        restored = VisualSQLiteStore.restore(backup_path, restored_path)
+        self.assertEqual(restored.integrity_check(), "ok")
+        self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 1)
+        with self.assertRaisesRegex(VisualValidationError, "must not exist"):
+            VisualSQLiteStore.restore(backup_path, restored_path)
+
+    def test_portable_export_contains_metadata_not_binary_payload(self):
+        self.engine.ingest(sample_asset())
+        destination = Path(self.tmp.name) / "export.json"
+        self.store.export_json(destination)
+        bundle = json.loads(destination.read_text(encoding="utf-8"))
+        self.assertEqual(bundle["content_type"], "metadata-only")
+        self.assertEqual(len(bundle["assets"]), 1)
+        self.assertEqual(bundle["assets"][0]["id"], "SANA-VIS-D01-000001")
+        self.assertNotIn("image_bytes", bundle["assets"][0])
+
+    def test_sqlite_integrity_check(self):
+        self.assertEqual(self.store.integrity_check(), "ok")
+
+    def test_store_rejects_newer_schema_version(self):
+        future_path = Path(self.tmp.name) / "future.sqlite3"
+        db = sqlite3.connect(future_path)
+        try:
+            db.execute("PRAGMA user_version = 999")
+        finally:
+            db.close()
+        with self.assertRaisesRegex(VisualValidationError, "newer than supported"):
+            VisualSQLiteStore(future_path)
+
+    def test_get_missing_asset(self):
+        with self.assertRaisesRegex(VisualValidationError, "not found"):
+            self.engine.get("SANA-VIS-D01-999999")
+
+
+if __name__ == "__main__":
+    unittest.main()
