@@ -83,8 +83,6 @@ class VisualAsset:
     anatomy: List[str]
     clinical_concepts: List[str]
     diagnostic_tasks: List[str]
-    anatomy_regions: List[str] = field(default_factory=list)
-    cross_cutting_domains: List[str] = field(default_factory=list)
     original_caption: str
     sana_annotation: str
     article_title: str
@@ -92,6 +90,8 @@ class VisualAsset:
     publication_year: int
     source_url: str
     figure_number: str
+    anatomy_regions: List[str] = field(default_factory=list)
+    cross_cutting_domains: List[str] = field(default_factory=list)
     journal_issn: Optional[str] = None
     article_doi: Optional[str] = None
     article_pmid: Optional[str] = None
