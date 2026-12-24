@@ -112,22 +112,47 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("verify article DOI/PMID first using Crossref/PubMed")
         if asset.article_source_verifier == principal.subject:
             raise VisualValidationError("journal ranking verifier must be independent from article source verifier")
+        record_key = (system, ranking_year, " ".join(subject_category.casefold().split()))
+        if any((record.get("provider"), record.get("ranking_year"),
+                " ".join(str(record.get("subject_category", "")).casefold().split())) == record_key
+               for record in asset.ranking_records):
+            raise VisualValidationError("this ranking provider/year/category has already been verified")
         normalized, snapshot = capture_journal_ranking(
             system, source_url, asset.journal_issn, ranking_year, subject_category, api_key=api_key
         )
         if " ".join(normalized["journal_title"].casefold().split()) != " ".join(asset.journal_title.casefold().split()):
             raise VisualValidationError("ranking provider journal title does not match the declared journal")
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-        asset.journal_verification = "verified"
-        asset.journal_verifier = principal.subject
-        asset.journal_verified_at = now
-        asset.quartile_system = system
-        asset.quartile = normalized["quartile"]
-        asset.subject_category = subject_category
-        asset.ranking_year = ranking_year
-        asset.journal_rank = normalized.get("rank")
-        asset.category_size = normalized.get("category_size")
-        asset.quartile_evidence_url = snapshot["final_url"]
+        ranking_record = {
+            "provider": system,
+            "issn": asset.journal_issn,
+            "journal_title": normalized["journal_title"],
+            "ranking_year": ranking_year,
+            "subject_category": subject_category,
+            "quartile": normalized["quartile"],
+            "metric_name": normalized.get("metric_name"),
+            "metric_value": normalized.get("metric_value"),
+            "rank": normalized.get("rank"),
+            "category_size": normalized.get("category_size"),
+            "evidence_url": snapshot["final_url"],
+            "verifier": principal.subject,
+            "verified_at": now,
+            "snapshot_sha256": snapshot["payload_sha256"],
+        }
+        asset.ranking_records.append(ranking_record)
+        if asset.journal_verification != "verified":
+            # The first verified system remains the selected summary; later providers
+            # are retained independently instead of overwriting the first ranking.
+            asset.journal_verification = "verified"
+            asset.journal_verifier = principal.subject
+            asset.journal_verified_at = now
+            asset.quartile_system = system
+            asset.quartile = normalized["quartile"]
+            asset.subject_category = subject_category
+            asset.ranking_year = ranking_year
+            asset.journal_rank = normalized.get("rank")
+            asset.category_size = normalized.get("category_size")
+            asset.quartile_evidence_url = snapshot["final_url"]
         self.store.persist_provenance(
             asset, [snapshot], verification_type="JOURNAL_RANKING", actor=principal,
             actor_role="journal_verifier",
