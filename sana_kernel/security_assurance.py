@@ -118,23 +118,62 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
 
 
 def _windows_acl_report(path: Path) -> Dict[str, Any]:
-    """Read and assess the Windows file DACL without changing permissions."""
-    command = "Import-Module Microsoft.PowerShell.Security -ErrorAction Stop; (Microsoft.PowerShell.Security\\Get-Acl -LiteralPath $env:SANA_ACL_TARGET).Sddl"
-    environment = os.environ.copy()
-    environment["SANA_ACL_TARGET"] = str(path)
+    """Read and assess the Windows file DACL through Win32 security APIs (read-only)."""
+    if os.name != "nt":
+        return {"status": "NOT_APPLICABLE", "reason": "Windows ACL inspection is not running on Windows"}
+    import ctypes
+    from ctypes import wintypes
+
+    advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    owner = ctypes.c_void_p()
+    group = ctypes.c_void_p()
+    dacl = ctypes.c_void_p()
+    sacl = ctypes.c_void_p()
+    descriptor = ctypes.c_void_p()
+    sddl_pointer = wintypes.LPWSTR()
+    length = wintypes.DWORD()
+
+    get_security = advapi32.GetNamedSecurityInfoW
+    get_security.argtypes = [
+        wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD,
+        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p),
+    ]
+    get_security.restype = wintypes.DWORD
+    convert = advapi32.ConvertSecurityDescriptorToStringSecurityDescriptorW
+    convert.argtypes = [
+        ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD,
+        ctypes.POINTER(wintypes.LPWSTR), ctypes.POINTER(wintypes.DWORD),
+    ]
+    convert.restype = wintypes.BOOL
+    local_free = kernel32.LocalFree
+    local_free.argtypes = [ctypes.c_void_p]
+    local_free.restype = ctypes.c_void_p
+
     try:
-        result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-            capture_output=True, text=True, timeout=8, check=False, env=environment,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        # SE_FILE_OBJECT=1; OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION.
+        status = get_security(
+            str(path), 1, 0x1 | 0x4,
+            ctypes.byref(owner), ctypes.byref(group), ctypes.byref(dacl),
+            ctypes.byref(sacl), ctypes.byref(descriptor),
         )
-    except (OSError, subprocess.TimeoutExpired):
-        return {"status": "NOT_VERIFIED", "reason": "PowerShell ACL inspection was unavailable"}
-    if result.returncode != 0 or not result.stdout.strip():
-        detail = (result.stderr or result.stdout or "no PowerShell diagnostic").strip().splitlines()
-        diagnostic = " | ".join(part.strip() for part in detail[:2])
-        return {"status": "NOT_VERIFIED", "reason": "PowerShell could not read the file DACL: " + diagnostic[:320]}
-    return _assess_windows_sddl(result.stdout.strip())
+        if status != 0:
+            return {"status": "NOT_VERIFIED", "reason": f"GetNamedSecurityInfoW failed with Windows error {status}"}
+        # SDDL_REVISION_1=1; OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION.
+        converted = convert(descriptor, 1, 0x1 | 0x4, ctypes.byref(sddl_pointer), ctypes.byref(length))
+        if not converted or not sddl_pointer:
+            error = ctypes.get_last_error()
+            return {"status": "NOT_VERIFIED", "reason": f"Windows ACL SDDL conversion failed with error {error}"}
+        return _assess_windows_sddl(sddl_pointer.value)
+    except (AttributeError, OSError, TypeError, ValueError) as exc:
+        return {"status": "NOT_VERIFIED", "reason": f"Windows security API inspection failed: {type(exc).__name__}: {exc}"}
+    finally:
+        if sddl_pointer:
+            local_free(ctypes.cast(sddl_pointer, ctypes.c_void_p))
+        if descriptor:
+            local_free(descriptor)
 
 
 def _database_report(path: Path) -> Dict[str, Any]:
