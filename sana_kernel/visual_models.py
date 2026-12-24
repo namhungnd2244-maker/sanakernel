@@ -9,8 +9,11 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
 _TAXONOMY = json.loads(Path(__file__).with_name("taxonomy.json").read_text(encoding="utf-8"))
+_VISUAL_TAXONOMY = json.loads(Path(__file__).with_name("visual_taxonomy.json").read_text(encoding="utf-8"))
 DOMAINS = {item["id"] for item in _TAXONOMY["domains"]}
 AGE_GROUPS = set(_TAXONOMY["age_groups"])
+ANATOMY_REGIONS = set(_VISUAL_TAXONOMY["anatomy_regions"])
+CROSS_CUTTING_DOMAINS = set(_VISUAL_TAXONOMY["cross_cutting_domains"])
 
 VISUAL_TYPES = {
     "radiograph", "ultrasound_image", "ct_image", "mri_image", "nuclear_medicine_image",
@@ -80,6 +83,8 @@ class VisualAsset:
     anatomy: List[str]
     clinical_concepts: List[str]
     diagnostic_tasks: List[str]
+    anatomy_regions: List[str] = field(default_factory=list)
+    cross_cutting_domains: List[str] = field(default_factory=list)
     original_caption: str
     sana_annotation: str
     article_title: str
@@ -187,13 +192,19 @@ class VisualAsset:
         unknown_ages = set(self.age_groups) - AGE_GROUPS
         if unknown_ages:
             raise VisualValidationError(f"unsupported age groups: {', '.join(sorted(unknown_ages))}")
-        for name in ("age_groups", "anatomy", "clinical_concepts", "diagnostic_tasks", "permitted_uses",
+        for name in ("age_groups", "anatomy", "clinical_concepts", "diagnostic_tasks", "anatomy_regions", "cross_cutting_domains", "permitted_uses",
                      "knowledge_record_ids", "tags"):
             value = getattr(self, name)
             if not isinstance(value, list):
                 raise VisualValidationError(f"{name} must be an array")
             if any(not isinstance(entry, str) or not entry.strip() for entry in value):
                 raise VisualValidationError(f"{name} entries must be non-empty strings")
+        invalid_regions = set(self.anatomy_regions) - ANATOMY_REGIONS
+        if invalid_regions:
+            raise VisualValidationError(f"unsupported anatomy_regions: {', '.join(sorted(invalid_regions))}")
+        invalid_cross_cutting = set(self.cross_cutting_domains) - CROSS_CUTTING_DOMAINS
+        if invalid_cross_cutting:
+            raise VisualValidationError(f"unsupported cross_cutting_domains: {', '.join(sorted(invalid_cross_cutting))}")
         if self.journal_verification not in JOURNAL_VERIFICATION:
             raise VisualValidationError("invalid journal_verification")
         if self.quartile_system and self.quartile_system not in QUARTILE_SYSTEMS:

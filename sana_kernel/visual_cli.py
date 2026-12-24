@@ -45,6 +45,8 @@ def build_parser():
     search.add_argument("--modality")
     search.add_argument("--age-group")
     search.add_argument("--visual-type")
+    search.add_argument("--anatomy-region")
+    search.add_argument("--cross-cutting-domain")
     search.add_argument("--quartile-system", choices=["JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"])
     search.add_argument("--quartile", choices=["Q1", "Q2", "Q3", "Q4"])
     search.add_argument("--rights-cleared", action="store_true")
@@ -99,6 +101,7 @@ def main(argv=None):
         elif args.command == "search":
             emit({"results": engine.search(args.query, domain=args.domain, modality=args.modality,
                 age_group=args.age_group, visual_type=args.visual_type,
+                anatomy_region=args.anatomy_region, cross_cutting_domain=args.cross_cutting_domain,
                 quartile_system=args.quartile_system, quartile=args.quartile,
                 rights_cleared=args.rights_cleared, approved_only=not args.include_unapproved, limit=args.limit)})
         elif args.command == "stats":

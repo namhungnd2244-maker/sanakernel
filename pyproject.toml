@@ -17,4 +17,4 @@ sana-visual = "sana_kernel.visual_cli:main"
 packages = ["sana_kernel"]
 
 [tool.setuptools.package-data]
-sana_kernel = ["taxonomy.json"]
+sana_kernel = ["taxonomy.json", "visual_taxonomy.json"]

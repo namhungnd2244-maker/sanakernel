@@ -19,6 +19,8 @@ def sample_asset(**overrides):
         "modality": "not_applicable",
         "age_groups": ["neonate", "infant"],
         "anatomy": ["normal anatomy"],
+        "anatomy_regions": ["Brain"],
+        "cross_cutting_domains": ["Neonatal"],
         "clinical_concepts": ["development"],
         "diagnostic_tasks": ["recognition"],
         "original_caption": "Figure 1. Example original publisher caption.",
@@ -134,6 +136,12 @@ class VisualModelTests(unittest.TestCase):
                 with self.assertRaises(VisualValidationError):
                     VisualAsset.from_dict(raw)
 
+    def test_anatomy_and_cross_cutting_taxonomies_are_controlled(self):
+        with self.assertRaisesRegex(VisualValidationError, "unsupported anatomy_regions"):
+            VisualAsset.from_dict(sample_asset(anatomy_regions=["Unknown Organ"]))
+        with self.assertRaisesRegex(VisualValidationError, "unsupported cross_cutting_domains"):
+            VisualAsset.from_dict(sample_asset(cross_cutting_domains=["Unknown Topic"]))
+
     def test_pediatric_age_group_is_required(self):
         with self.assertRaisesRegex(VisualValidationError, "at least one pediatric age group"):
             VisualAsset.from_dict(sample_asset(age_groups=[]))
@@ -175,6 +183,8 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["verified_q1"], 1)
         self.assertEqual(stats["rights_cleared"], 1)
+        self.assertEqual(len(self.engine.search(anatomy_region="Brain", approved_only=False)), 1)
+        self.assertEqual(len(self.engine.search(cross_cutting_domain="Neonatal", approved_only=False)), 1)
 
     def test_search_hides_unapproved_assets_by_default(self):
         self.engine.ingest(sample_asset())

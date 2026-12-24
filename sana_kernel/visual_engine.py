@@ -83,7 +83,8 @@ class VisualKnowledgeEngine:
 
     def search(self, query: str = "", *, domain: Optional[str] = None,
                modality: Optional[str] = None, age_group: Optional[str] = None,
-               visual_type: Optional[str] = None, quartile_system: Optional[str] = None,
+               visual_type: Optional[str] = None, anatomy_region: Optional[str] = None,
+               cross_cutting_domain: Optional[str] = None, quartile_system: Optional[str] = None,
                quartile: Optional[str] = None, rights_cleared: bool = False,
                approved_only: bool = True, limit: int = 50) -> List[Dict[str, Any]]:
         if limit < 1 or limit > 200:
@@ -99,6 +100,10 @@ class VisualKnowledgeEngine:
                 continue
             if visual_type and asset.visual_type != visual_type:
                 continue
+            if anatomy_region and anatomy_region not in asset.anatomy_regions:
+                continue
+            if cross_cutting_domain and cross_cutting_domain not in asset.cross_cutting_domains:
+                continue
             if quartile_system and asset.quartile_system != quartile_system:
                 continue
             if quartile and asset.quartile != quartile:
@@ -110,7 +115,8 @@ class VisualKnowledgeEngine:
             haystack = " ".join([
                 asset.title, asset.original_caption, asset.sana_annotation, asset.article_title,
                 asset.journal_title, asset.primary_domain, asset.visual_type, asset.modality,
-                " ".join(asset.anatomy), " ".join(asset.clinical_concepts),
+                " ".join(asset.anatomy), " ".join(asset.anatomy_regions),
+                " ".join(asset.cross_cutting_domains), " ".join(asset.clinical_concepts),
                 " ".join(asset.diagnostic_tasks), " ".join(asset.tags),
             ]).lower()
             if terms and not all(term in haystack for term in terms):
@@ -118,7 +124,8 @@ class VisualKnowledgeEngine:
             results.append({
                 "id": asset.id, "title": asset.title, "primary_domain": asset.primary_domain,
                 "visual_type": asset.visual_type, "modality": asset.modality,
-                "age_groups": asset.age_groups, "journal_title": asset.journal_title,
+                "age_groups": asset.age_groups, "anatomy_regions": asset.anatomy_regions,
+                "cross_cutting_domains": asset.cross_cutting_domains, "journal_title": asset.journal_title,
                 "publication_year": asset.publication_year,
                 "journal_verification": asset.journal_verification,
                 "quartile_system": asset.quartile_system, "quartile": asset.quartile,
