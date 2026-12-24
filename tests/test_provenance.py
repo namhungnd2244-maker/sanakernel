@@ -97,6 +97,11 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertEqual(lookup["response_sha256"], hashlib.sha256(search).hexdigest())
         self.assertIn("esearch.fcgi", lookup["request_url"])
         self.assertIn("efetch.fcgi", snap["request_url"])
+        self.assertEqual(
+            snap["payload_sha256"],
+            hashlib.sha256(snap["snapshot_payload"].encode("utf-8")).hexdigest(),
+        )
+        self.assertIn("pubmed_doi_lookup", snap["snapshot_payload"])
 
     def test_crossref_snapshot_excludes_abstract_but_preserves_original_response_hash(self):
         payload = {"message": {
