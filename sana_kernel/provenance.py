@@ -111,6 +111,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
                     timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Resolve a PubMed record by PMID or DOI and snapshot the canonical EFetch record."""
     lookup_url = None
+    lookup_final_url = None
     lookup_sha256 = None
     if pmid:
         if not re.fullmatch(r"\d+", str(pmid)):
@@ -122,6 +123,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             "retmode": "json", "retmax": "2",
         })
         lookup_body, lookup_final, _ = _http_get(lookup_url, timeout=timeout)
+        lookup_final_url = lookup_final
         try:
             search_payload = json.loads(lookup_body.decode("utf-8"))
             identifiers = search_payload["esearchresult"]["idlist"]
@@ -133,7 +135,6 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         if not re.fullmatch(r"\d+", pmid):
             raise ProvenanceError("PubMed DOI lookup returned an invalid PMID")
         lookup_sha256 = hashlib.sha256(lookup_body).hexdigest()
-        lookup_url = lookup_final
     else:
         raise ProvenanceError("PubMed verification requires a PMID or DOI")
 
@@ -182,6 +183,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     if lookup_url:
         snap["normalized_payload"]["pubmed_doi_lookup"] = {
             "request_url": lookup_url,
+            "final_url": lookup_final_url,
             "response_sha256": lookup_sha256,
         }
     return normalized, snap
