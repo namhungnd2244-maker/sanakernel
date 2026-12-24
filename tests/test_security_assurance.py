@@ -70,7 +70,7 @@ class VerifiedBackupTests(unittest.TestCase):
         with self.assertRaisesRegex(SecurityAssuranceError, "must be different"):
             create_verified_backup(
                 self.store, self.root / "same-key.sqlite3",
-                key=self.key, encryption_key=self.key,
+                key=b"s" * 32, encryption_key=b"s" * 32,
             )
 
     @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
