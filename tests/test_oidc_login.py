@@ -53,7 +53,7 @@ class PKCELoginTests(unittest.TestCase):
             "resource_access": {"sana-kernel": {"roles": ["vki_reader"]}},
         }, self.private_key, algorithm="RS256", headers={"kid": "test"})
         identity = jwt.encode({
-            "iss": self.settings.issuer, "sub": "synthetic-user",
+            "iss": self.settings.issuer, "typ": "ID", "sub": "synthetic-user",
             "aud": self.settings.client_id, "azp": self.settings.client_id,
             "iat": now - 1, "exp": now + 300, "nonce": nonce,
         }, self.private_key, algorithm="RS256", headers={"kid": "test"})
@@ -111,6 +111,28 @@ class PKCELoginTests(unittest.TestCase):
             with self.assertRaisesRegex(IAMAuthenticationError, "state mismatch"):
                 login_with_pkce(self.settings, self.auth, open_browser=browser)
             exchange.assert_not_called()
+
+    def test_rejects_access_token_substituted_for_id_token(self):
+        browser, captured = self._browser_callback()
+
+        def token_endpoint(_request, timeout):
+            access, _identity = self._tokens(captured["nonce"])
+            # A valid signed Bearer access token is not an ID token, even if
+            # it is substituted into the id_token response field.
+            identity_claims = {
+                "iss": self.settings.issuer, "typ": "Bearer", "sub": "synthetic-user",
+                "aud": self.settings.client_id, "azp": self.settings.client_id,
+                "iat": int(time.time()) - 1, "exp": int(time.time()) + 300,
+                "nonce": captured["nonce"],
+            }
+            identity = jwt.encode(identity_claims, self.private_key, algorithm="RS256", headers={"kid": "test"})
+            return io.BytesIO(json.dumps({
+                "token_type": "Bearer", "access_token": access, "id_token": identity,
+            }).encode("utf-8"))
+
+        with patch("sana_kernel.oidc_login.urllib.request.urlopen", side_effect=token_endpoint):
+            with self.assertRaisesRegex(IAMAuthenticationError, "Keycloak ID token"):
+                login_with_pkce(self.settings, self.auth, open_browser=browser)
 
     def test_rejects_id_token_nonce_mismatch(self):
         browser, captured = self._browser_callback()
