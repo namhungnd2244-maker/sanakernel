@@ -314,6 +314,7 @@ class VisualSQLiteStore:
             "content_type": "metadata-only",
             "assets": [asset.to_dict() for asset in self.list()],
             "audit_events": self.audit_all(),
+            "provenance_snapshots": self.provenance_snapshots_all(include_raw=True),
         }
         fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
         try:
@@ -409,6 +410,18 @@ class VisualSQLiteStore:
             result.append(item)
         return result
 
+    def provenance_snapshots_all(self, include_raw: bool = False):
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM provenance_snapshots ORDER BY asset_id, retrieved_at, snapshot_id").fetchall()
+        result = []
+        for row in rows:
+            item = dict(row)
+            item["normalized_payload"] = json.loads(item["normalized_payload"])
+            if not include_raw:
+                item.pop("raw_payload", None)
+            result.append(item)
+        return result
+
     def get(self, asset_id: str) -> Optional[VisualAsset]:
         with self._connect() as db:
             row = db.execute("SELECT payload FROM visual_assets WHERE id=?", (asset_id,)).fetchone()
@@ -427,6 +440,7 @@ class VisualSQLiteStore:
     def stats(self):
         with self._connect() as db:
             total = db.execute("SELECT COUNT(*) FROM visual_assets").fetchone()[0]
+            provenance_snapshot_count = db.execute("SELECT COUNT(*) FROM provenance_snapshots").fetchone()[0]
             domains = db.execute("SELECT primary_domain, COUNT(*) AS n FROM visual_assets GROUP BY primary_domain ORDER BY primary_domain").fetchall()
             rights = db.execute("SELECT rights_status, COUNT(*) AS n FROM visual_assets GROUP BY rights_status ORDER BY rights_status").fetchall()
             statuses = db.execute("SELECT status, COUNT(*) AS n FROM visual_assets GROUP BY status ORDER BY status").fetchall()
@@ -495,6 +509,7 @@ class VisualSQLiteStore:
             """).fetchone()[0]
         result = {
             "total": total,
+            "provenance_snapshot_count": provenance_snapshot_count,
             "target": 10000,
             "progress": round(total / 10000, 6),
             "verified_q1": verified_q1,
