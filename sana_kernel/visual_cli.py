@@ -10,6 +10,7 @@ from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .visual_engine import VisualKnowledgeEngine
 from .visual_models import VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
+from .provenance import ProvenanceError
 
 
 def emit(value):
@@ -146,7 +147,7 @@ def main(argv=None):
         elif args.command == "stats":
             emit(engine.stats(access_token=access_token))
         return 0
-    except (OSError, json.JSONDecodeError, VisualValidationError, IAMAuthenticationError) as exc:
+    except (OSError, json.JSONDecodeError, VisualValidationError, IAMAuthenticationError, ProvenanceError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
