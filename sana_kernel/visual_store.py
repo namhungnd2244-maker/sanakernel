@@ -372,6 +372,11 @@ class VisualSQLiteStore:
             raise VisualValidationError("a supported provenance type and at least one provider snapshot are required")
         if not actor or not actor.subject or not actor.issuer or not actor.client_id:
             raise VisualValidationError("authenticated IAM actor is required to persist provenance")
+        providers = {snapshot.get("provider") for snapshot in snapshots if isinstance(snapshot, dict)}
+        if verification_type == "ARTICLE_SOURCE" and providers != {"CROSSREF", "PUBMED"}:
+            raise VisualValidationError("article provenance must persist both independent Crossref and PubMed snapshots")
+        if verification_type == "JOURNAL_RANKING" and len(providers) != 1:
+            raise VisualValidationError("a journal ranking verification must identify exactly one ranking provider")
         snapshot_ids = []
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
