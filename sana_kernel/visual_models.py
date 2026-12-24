@@ -77,7 +77,7 @@ def _contains_forbidden(value: Any, path: str = "asset") -> Optional[str]:
 
 
 def _norm_model(value: Any) -> str:
-    return re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+    return re.sub(r"\s+, " ", str(value or "")).strip().casefold()
 
 
 def _valid_issn(value: str) -> bool:
