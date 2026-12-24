@@ -390,10 +390,39 @@ class VisualEngineTests(unittest.TestCase):
             "payload_sha256": hashlib.sha256(article_raw.encode()).hexdigest(),
             "snapshot_payload": article_raw, "normalized_payload": article_record,
         }
+        pubmed_record = dict(article_record, pmid="25256565")
+        pubmed_raw = json.dumps(pubmed_record, sort_keys=True)
+        pubmed_snapshot = {
+            "provider": "PUBMED", "request_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+            "final_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi", "retrieved_at": "2026-12-24T00:00:01+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(pubmed_raw.encode()).hexdigest(),
+            "source_response_sha256": hashlib.sha256(b"<PubmedArticle/>").hexdigest(),
+            "snapshot_payload": pubmed_raw, "normalized_payload": pubmed_record,
+        }
+        figure_record = {
+            "article_title": clean["article_title"], "article_doi": clean["article_doi"],
+            "article_pmid": None, "figure_number": clean["figure_number"],
+            "original_caption": clean["original_caption"],
+            "figure_source_url": clean["figure_source_url"],
+            "evidence_url": clean["source_url"], "publisher_host": "example.org",
+        }
+        figure_raw = json.dumps(figure_record, ensure_ascii=False, sort_keys=True)
+        figure_snapshot = {
+            "provider": "PUBLISHER_FIGURE", "request_url": clean["source_url"],
+            "final_url": clean["source_url"], "retrieved_at": "2026-12-24T00:00:02+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(figure_raw.encode()).hexdigest(),
+            "source_response_sha256": hashlib.sha256(b"<html>publisher figure caption</html>").hexdigest(),
+            "snapshot_payload": figure_raw, "normalized_payload": figure_record,
+        }
         article_token = self.auth.issue("article-source-1", ["article_source_verifier"])
         with patch("sana_kernel.visual_engine.verify_article",
-                   return_value=({"providers": ["Crossref"], "verified": True, "records": [article_record]},
-                                 [article_snapshot])):
+                   return_value=({"providers": ["Crossref", "PubMed"], "verified": True,
+                                  "records": [article_record, pubmed_record]},
+                                 [article_snapshot, pubmed_snapshot])), \\
+             patch("sana_kernel.visual_engine.capture_figure_caption",
+                   return_value=figure_snapshot):
             self.engine.verify_article_source(clean["id"], access_token=article_token,
                                                confirm_figure_caption=True)
         ranking_record = {"issn": clean["journal_issn"], "journal_title": clean["journal_title"],
