@@ -114,8 +114,9 @@ def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[s
             raise ValueError("PubMed article not found")
         title = "".join(article.find(".//ArticleTitle").itertext())
         journal = "".join(article.find(".//Journal/Title").itertext())
-        year_node = (article.find(".//PubDate/Year")
-                     or article.find(".//PubDate/MedlineDate"))
+        year_node = article.find(".//PubDate/Year")
+        if year_node is None:
+            year_node = article.find(".//PubDate/MedlineDate")
         year_text = year_node.text if year_node is not None else ""
         year_match = re.search(r"(19|20)\d{2}", year_text or "")
         doi = ""
@@ -158,6 +159,12 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
 
     mismatches: List[str] = []
     for provider, record in records:
+        if not record.get("title") or not record.get("journal") or not record.get("publication_year"):
+            mismatches.append(provider + ": incomplete bibliographic metadata")
+        if provider == "Crossref" and (not record.get("doi") or _norm(record["doi"]) != _norm(asset.article_doi)):
+            mismatches.append("Crossref: DOI not independently confirmed")
+        if provider == "PubMed" and (not record.get("pmid") or _norm(record["pmid"]) != _norm(asset.article_pmid)):
+            mismatches.append("PubMed: PMID not independently confirmed")
         if record.get("title") and _norm(record["title"]) != _norm(asset.article_title):
             mismatches.append(provider + ": title mismatch")
         if record.get("journal") and _norm(record["journal"]) != _norm(asset.journal_title):
