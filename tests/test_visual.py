@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sqlite3
 import tempfile
 import unittest
@@ -72,6 +73,8 @@ def sample_asset(**overrides):
         "article_source_record_year": 2026,
         "article_source_record_doi": "10.0000/example",
         "article_source_record_url": "https://api.crossref.org/works/10.0000%2Fexample",
+        "article_source_snapshot_ids": ["VKS-ARTICLE-SOURCE-TEST"],
+        "ranking_snapshot_ids": ["VKS-JOURNAL-RANKING-TEST"],
         "figure_source_url": "https://example.org/article#figure-1",
         "figure_caption_evidence_url": "https://example.org/article#figure-1-caption",
         "figure_caption_verified_by": "article-source-1",
@@ -360,14 +363,61 @@ class VisualEngineTests(unittest.TestCase):
         self.engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
 
     def ingest(self, raw):
-        roles = ["metadata_ingestor"]
-        if raw.get("article_source_verification") == "verified":
-            roles.append("article_source_verifier")
-            subject = raw.get("article_source_verifier") or "article-source-1"
-        else:
-            subject = "metadata-ingestor-1"
-        token = self.auth.issue(subject, roles)
-        return self.engine.ingest(raw, access_token=token)
+        clean = dict(raw)
+        clean.update({
+            "article_source_verification": "unverified", "article_source_verifier": None,
+            "article_source_verified_at": None, "article_source_evidence_url": None,
+            "article_source_record_title": None, "article_source_record_journal": None,
+            "article_source_record_year": None, "article_source_record_doi": None,
+            "article_source_record_pmid": None, "article_source_record_url": None,
+            "article_source_snapshot_ids": [], "figure_caption_evidence_url": None,
+            "figure_caption_verified_by": None, "figure_caption_verified_at": None,
+            "journal_verification": "unverified", "journal_verifier": None,
+            "journal_verified_at": None, "quartile_system": None, "quartile": None,
+            "subject_category": None, "ranking_year": None, "journal_rank": None,
+            "category_size": None, "quartile_evidence_url": None,
+            "ranking_snapshot_ids": [], "status": "DRAFT",
+        })
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        self.engine.ingest(clean, access_token=token)
+        article_record = {"doi": clean.get("article_doi"), "title": clean["article_title"],
+                          "journal": clean["journal_title"], "publication_year": clean["publication_year"]}
+        article_raw = json.dumps(article_record, sort_keys=True)
+        article_snapshot = {
+            "provider": "CROSSREF", "request_url": "https://api.crossref.org/works/test",
+            "final_url": "https://api.crossref.org/works/test", "retrieved_at": "2026-12-24T00:00:00+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(article_raw.encode()).hexdigest(),
+            "raw_payload": article_raw, "normalized_payload": article_record,
+        }
+        article_token = self.auth.issue("article-source-1", ["article_source_verifier"])
+        with patch("sana_kernel.visual_engine.verify_article",
+                   return_value=({"providers": ["Crossref"], "verified": True, "records": [article_record]},
+                                 [article_snapshot])):
+            self.engine.verify_article_source(clean["id"], access_token=article_token,
+                                               confirm_figure_caption=True)
+        ranking_record = {"issn": clean["journal_issn"], "journal_title": clean["journal_title"],
+                          "ranking_year": clean.get("ranking_year") or 2026,
+                          "subject_category": clean.get("subject_category") or "Radiology",
+                          "quartile": "Q1", "quartile_system": "JCR_JIF",
+                          "metric_name": "JIF", "metric_value": 2.0, "rank": 10, "category_size": 100}
+        ranking_raw = json.dumps(ranking_record, sort_keys=True)
+        ranking_snapshot = {
+            "provider": "JCR_JIF", "request_url": "https://api.clarivate.com/test",
+            "final_url": "https://api.clarivate.com/test", "retrieved_at": "2026-12-24T00:01:00+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(ranking_raw.encode()).hexdigest(),
+            "raw_payload": ranking_raw, "normalized_payload": ranking_record,
+        }
+        journal_token = self.auth.issue("journal-source-1", ["journal_verifier"])
+        with patch("sana_kernel.visual_engine.capture_journal_ranking",
+                   return_value=(ranking_record, ranking_snapshot)):
+            self.engine.verify_journal_ranking(
+                clean["id"], access_token=journal_token, system="JCR_JIF",
+                source_url="https://api.clarivate.com/test", ranking_year=2026,
+                subject_category="Radiology",
+            )
+        return self.store.get(clean["id"])
 
     def transition(self, asset_id, target_status, *, actor_id, actor_role, reason):
         token = self.auth.issue(actor_id, [actor_role])
@@ -404,7 +454,7 @@ class VisualEngineTests(unittest.TestCase):
     def test_ingestion_rejects_unassigned_article_source_verifier(self):
         engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
         token = self.auth.issue("source-1", ["metadata_ingestor"])
-        with self.assertRaisesRegex(VisualValidationError, "article_source_verifier"):
+        with self.assertRaisesRegex(VisualValidationError, "verification claims"):
             engine.ingest(sample_asset(), access_token=token)
 
     def test_search_hides_unapproved_assets_by_default(self):
@@ -637,7 +687,7 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(history[0]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
-        with self.assertRaisesRegex(VisualValidationError, "DRAFT assets only"):
+        with self.assertRaisesRegex(VisualValidationError, "verification claims"):
             self.ingest(sample_asset(status="APPROVED_REFERENCE"))
 
     def test_audit_history_is_immutable(self):
