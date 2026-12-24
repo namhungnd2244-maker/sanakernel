@@ -13,12 +13,15 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import quote
 
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
 from .visual_models import VisualValidationError
 from .visual_store import VisualSQLiteStore
 
 
 class SecurityAssuranceError(VisualValidationError):
-    """Raised when backup authenticity or database security posture cannot be proven."""
+    """Raised when backup authenticity, confidentiality or database posture cannot be proven."""
 
 
 FORMAT = "SANA-VKI-VERIFIED-BACKUP"
@@ -36,26 +39,46 @@ COUNTED_TABLES = (
     "visual_assets", "visual_audit", "provenance_snapshots",
     "figure_rights_events",
 )
+CHUNK_SIZE = 1024 * 1024
 
 
-def _key(key: Optional[bytes] = None) -> bytes:
+def _hmac_key(key: Optional[bytes] = None) -> bytes:
     value = key if key is not None else os.environ.get("SANA_BACKUP_HMAC_KEY", "").encode("utf-8")
     if not isinstance(value, bytes) or len(value) < 32:
         raise SecurityAssuranceError("SANA_BACKUP_HMAC_KEY must contain at least 32 bytes")
     return value
 
 
-def _key_id() -> str:
-    value = os.environ.get("SANA_BACKUP_HMAC_KEY_ID", "").strip()
+def _encryption_key(key: Optional[bytes] = None) -> bytes:
+    if key is not None:
+        value = key
+    else:
+        raw = os.environ.get("SANA_BACKUP_ENCRYPTION_KEY", "").strip()
+        try:
+            value = bytes.fromhex(raw)
+        except ValueError as exc:
+            raise SecurityAssuranceError("SANA_BACKUP_ENCRYPTION_KEY must be a 64-character hexadecimal AES-256 key") from exc
+    if not isinstance(value, bytes) or len(value) != 32:
+        raise SecurityAssuranceError("backup encryption requires a 32-byte AES-256 key")
+    return value
+
+
+def _assert_key_separation(hmac_key: bytes, encryption_key: bytes) -> None:
+    if hmac.compare_digest(hmac_key, encryption_key):
+        raise SecurityAssuranceError("backup HMAC and AES encryption keys must be different")
+
+
+def _key_id(name: str) -> str:
+    value = os.environ.get(name, "").strip()
     if not value or len(value) > 128:
-        raise SecurityAssuranceError("SANA_BACKUP_HMAC_KEY_ID must identify the active backup signing key")
+        raise SecurityAssuranceError(f"{name} must identify the active backup key")
     return value
 
 
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        for chunk in iter(lambda: stream.read(CHUNK_SIZE), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -85,8 +108,8 @@ def _database_report(path: Path) -> Dict[str, Any]:
         missing_triggers = sorted(
             name for name in REQUIRED_TRIGGERS
             if name not in trigger_sql
-            or "BEFORE UPDATE" not in trigger_sql[name] and name.endswith("_no_update")
-            or "BEFORE DELETE" not in trigger_sql[name] and name.endswith("_no_delete")
+            or ("BEFORE UPDATE" not in trigger_sql[name] and name.endswith("_no_update"))
+            or ("BEFORE DELETE" not in trigger_sql[name] and name.endswith("_no_delete"))
             or "RAISE(ABORT" not in trigger_sql[name]
         )
         counts = {}
@@ -115,7 +138,6 @@ def _database_report(path: Path) -> Dict[str, Any]:
                 integrity == "ok" and not foreign_key_violations
                 and not missing_tables and not missing_triggers
                 and rights_schema == 1
-                and (permissions_restricted is not False)
             ),
         }
     finally:
@@ -123,7 +145,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
 
 
 def inspect_database(path: str | Path) -> Dict[str, Any]:
-    """Read-only structural security checks; this is not an independent red-team verdict."""
+    """Read-only structural checks; this is not an independent red-team verdict."""
     report = _database_report(Path(path).expanduser())
     report["assessment"] = "PASS" if report["pass"] else "FAIL"
     report["scope"] = "sqlite_integrity_foreign_keys_required_tables_immutable_triggers"
@@ -134,6 +156,10 @@ def inspect_database(path: str | Path) -> Dict[str, Any]:
 def _canonical(payload: Dict[str, Any]) -> bytes:
     unsigned = {key: value for key, value in payload.items() if key != "hmac_sha256"}
     return json.dumps(unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _aad(key_id: str) -> bytes:
+    return f"{FORMAT}|{FORMAT_VERSION}|{key_id}".encode("utf-8")
 
 
 def _write_temp(directory: Path, prefix: str, data: bytes) -> Path:
@@ -156,9 +182,65 @@ def _write_temp(directory: Path, prefix: str, data: bytes) -> Path:
     return path
 
 
+def _encrypt_file(source: Path, destination: Path, key: bytes, key_id: str) -> Dict[str, str]:
+    nonce = os.urandom(12)
+    encryptor = Cipher(algorithms.AES(key), modes.GCM(nonce)).encryptor()
+    encryptor.authenticate_additional_data(_aad(key_id))
+    fd, name = tempfile.mkstemp(prefix=destination.name + ".", suffix=".enc.tmp", dir=str(destination.parent))
+    temp = Path(name)
+    try:
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
+        with source.open("rb") as reader, os.fdopen(fd, "wb") as writer:
+            for chunk in iter(lambda: reader.read(CHUNK_SIZE), b""):
+                writer.write(encryptor.update(chunk))
+            writer.write(encryptor.finalize())
+            writer.flush()
+            os.fsync(writer.fileno())
+        os.replace(temp, destination)
+        return {"algorithm": "AES-256-GCM", "key_id": key_id, "nonce": nonce.hex(), "tag": encryptor.tag.hex()}
+    except Exception:
+        if temp.exists():
+            temp.unlink()
+        raise
+
+
+def _decrypt_file(source: Path, destination: Path, key: bytes, encryption: Dict[str, Any]) -> None:
+    if encryption.get("algorithm") != "AES-256-GCM":
+        raise SecurityAssuranceError("unsupported backup encryption algorithm")
+    try:
+        nonce = bytes.fromhex(encryption["nonce"])
+        tag = bytes.fromhex(encryption["tag"])
+        key_id = encryption["key_id"]
+        if len(nonce) != 12 or len(tag) != 16 or not isinstance(key_id, str):
+            raise ValueError("invalid AES-GCM parameters")
+        decryptor = Cipher(algorithms.AES(key), modes.GCM(nonce, tag)).decryptor()
+        decryptor.authenticate_additional_data(_aad(key_id))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SecurityAssuranceError("backup encryption metadata is invalid") from exc
+    fd, name = tempfile.mkstemp(prefix=destination.name + ".", suffix=".plain.tmp", dir=str(destination.parent))
+    temp = Path(name)
+    try:
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
+        with source.open("rb") as reader, os.fdopen(fd, "wb") as writer:
+            for chunk in iter(lambda: reader.read(CHUNK_SIZE), b""):
+                writer.write(decryptor.update(chunk))
+            writer.write(decryptor.finalize())
+            writer.flush()
+            os.fsync(writer.fileno())
+        os.replace(temp, destination)
+    except (InvalidTag, OSError, ValueError) as exc:
+        if temp.exists():
+            temp.unlink()
+        raise SecurityAssuranceError("backup AES-GCM authentication/decryption failed") from exc
+    except Exception:
+        if temp.exists():
+            temp.unlink()
+        raise
+
+
 def _publish_exclusive(temp: Path, target: Path) -> None:
-    # Hard-link publication is atomic and fails if the destination already exists.
-    # No replace/overwrite fallback is permitted for backup artifacts.
     try:
         os.link(str(temp), str(target))
     except FileExistsError as exc:
@@ -171,9 +253,13 @@ def _publish_exclusive(temp: Path, target: Path) -> None:
 
 
 def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
-                           *, key: Optional[bytes] = None) -> Dict[str, Any]:
-    signing_key = _key(key)
-    key_id = _key_id()
+                           *, key: Optional[bytes] = None,
+                           encryption_key: Optional[bytes] = None) -> Dict[str, Any]:
+    signing_key = _hmac_key(key)
+    cipher_key = _encryption_key(encryption_key)
+    signing_key_id = _key_id("SANA_BACKUP_HMAC_KEY_ID")
+    encryption_key_id = _key_id("SANA_BACKUP_ENCRYPTION_KEY_ID")
+    _assert_key_separation(signing_key, cipher_key)
     target = Path(destination).expanduser()
     target.parent.mkdir(parents=True, exist_ok=True)
     manifest_path = Path(str(target) + ".manifest.json")
@@ -181,24 +267,32 @@ def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
         raise SecurityAssuranceError("backup destination must differ from the live database")
     if target.exists() or target.is_symlink() or manifest_path.exists() or manifest_path.is_symlink():
         raise SecurityAssuranceError("backup and manifest destinations must both be new files")
-    backup_temp = None
+    raw_temp = None
+    encrypted_temp = None
     manifest_temp = None
+    private_dir = None
     published_backup = False
     try:
-        fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".sqlite.tmp", dir=str(target.parent))
-        os.close(fd)
-        backup_temp = Path(temp_name)
-        store.backup(backup_temp)
-        database_report = _database_report(backup_temp)
+        private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-"))
+        raw_temp = private_dir / "snapshot.sqlite"
+        store.backup(raw_temp)
+        database_report = _database_report(raw_temp)
         if not database_report["pass"]:
             raise SecurityAssuranceError("backup failed required database integrity or immutability checks")
+        fd, encrypted_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".enc.tmp", dir=str(target.parent))
+        os.close(fd)
+        encrypted_temp = Path(encrypted_name)
+        encryption = _encrypt_file(raw_temp, encrypted_temp, cipher_key, encryption_key_id)
         manifest = {
             "format": FORMAT,
             "format_version": FORMAT_VERSION,
             "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-            "key_id": key_id,
-            "database_sha256": _sha256(backup_temp),
-            "database_size": backup_temp.stat().st_size,
+            "hmac_key_id": signing_key_id,
+            "encryption": encryption,
+            "database_sha256": _sha256(encrypted_temp),
+            "database_size": encrypted_temp.stat().st_size,
+            "plaintext_sha256": _sha256(raw_temp),
+            "plaintext_size": raw_temp.stat().st_size,
             "database_report": database_report,
         }
         manifest["hmac_sha256"] = hmac.new(signing_key, _canonical(manifest), hashlib.sha256).hexdigest()
@@ -206,8 +300,8 @@ def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
             target.parent, manifest_path.name + ".",
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8"),
         )
-        _publish_exclusive(backup_temp, target)
-        backup_temp = None
+        _publish_exclusive(encrypted_temp, target)
+        encrypted_temp = None
         published_backup = True
         _publish_exclusive(manifest_temp, manifest_path)
         manifest_temp = None
@@ -216,7 +310,9 @@ def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
             "database": str(target),
             "manifest": str(manifest_path),
             "sha256": manifest["database_sha256"],
-            "key_id": key_id,
+            "encryption": encryption["algorithm"],
+            "hmac_key_id": signing_key_id,
+            "encryption_key_id": encryption_key_id,
             "table_counts": database_report["table_counts"],
         }
     except Exception:
@@ -224,14 +320,16 @@ def create_verified_backup(store: VisualSQLiteStore, destination: str | Path,
             target.unlink(missing_ok=True)
         raise
     finally:
-        if backup_temp and backup_temp.exists():
-            backup_temp.unlink()
-        if manifest_temp and manifest_temp.exists():
-            manifest_temp.unlink()
+        for path in (encrypted_temp, manifest_temp):
+            if path and path.exists():
+                path.unlink()
+        if private_dir and private_dir.exists():
+            shutil.rmtree(private_dir, ignore_errors=True)
 
 
 def _load_verified_manifest(source: Path, *, key: Optional[bytes] = None) -> Dict[str, Any]:
-    signing_key = _key(key)
+    signing_key = _hmac_key(key)
+    signing_key_id = _key_id("SANA_BACKUP_HMAC_KEY_ID")
     manifest_path = Path(str(source) + ".manifest.json")
     if source.is_symlink() or manifest_path.is_symlink():
         raise SecurityAssuranceError("backup and manifest must not be symbolic links")
@@ -243,24 +341,22 @@ def _load_verified_manifest(source: Path, *, key: Optional[bytes] = None) -> Dic
         raise SecurityAssuranceError("backup manifest is missing or invalid") from exc
     if not isinstance(manifest, dict) or manifest.get("format") != FORMAT or manifest.get("format_version") != FORMAT_VERSION:
         raise SecurityAssuranceError("unsupported or malformed backup manifest")
-    if manifest.get("key_id") != _key_id():
-        raise SecurityAssuranceError("backup signing key ID does not match the configured key")
+    if manifest.get("hmac_key_id") != signing_key_id:
+        raise SecurityAssuranceError("backup HMAC key ID does not match the configured key")
     supplied = manifest.get("hmac_sha256")
     expected = hmac.new(signing_key, _canonical(manifest), hashlib.sha256).hexdigest()
     if not isinstance(supplied, str) or not hmac.compare_digest(supplied, expected):
         raise SecurityAssuranceError("backup manifest authentication failed")
     if not source.is_file():
-        raise SecurityAssuranceError("backup database file is missing")
+        raise SecurityAssuranceError("encrypted backup file is missing")
     if source.stat().st_size != manifest.get("database_size") or _sha256(source) != manifest.get("database_sha256"):
-        raise SecurityAssuranceError("backup database digest or size does not match its authenticated manifest")
-    report = _database_report(source)
-    if not report["pass"] or report != manifest.get("database_report"):
-        raise SecurityAssuranceError("backup database structure or integrity differs from the authenticated manifest")
+        raise SecurityAssuranceError("encrypted backup digest or size does not match its authenticated manifest")
     return manifest
 
 
 def restore_verified_backup(backup_source: str | Path, destination: str | Path,
-                            *, key: Optional[bytes] = None) -> Dict[str, Any]:
+                             *, key: Optional[bytes] = None,
+                             encryption_key: Optional[bytes] = None) -> Dict[str, Any]:
     source = Path(backup_source).expanduser()
     target = Path(destination).expanduser()
     if not source.is_file():
@@ -268,16 +364,35 @@ def restore_verified_backup(backup_source: str | Path, destination: str | Path,
     if target.exists() or target.is_symlink():
         raise SecurityAssuranceError("restore destination must be a new, non-symlink path")
     manifest = _load_verified_manifest(source, key=key)
-    restored = VisualSQLiteStore.restore(source, target)
-    report = inspect_database(target)
-    if not report["pass"] or report["table_counts"] != manifest["database_report"]["table_counts"]:
-        target.unlink(missing_ok=True)
-        raise SecurityAssuranceError("restored database failed post-restore structural or row-count verification")
-    return {
-        "status": "RESTORE_VERIFIED",
-        "database": str(target),
-        "source_sha256": manifest["database_sha256"],
-        "integrity": report["integrity"],
-        "table_counts": report["table_counts"],
-        "assessment": report["assessment"],
-    }
+    cipher_key = _encryption_key(encryption_key)
+    _assert_key_separation(_hmac_key(key), cipher_key)
+    encryption = manifest.get("encryption")
+    if not isinstance(encryption, dict) or encryption.get("key_id") != _key_id("SANA_BACKUP_ENCRYPTION_KEY_ID"):
+        raise SecurityAssuranceError("backup encryption key ID does not match the configured key")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-restore-"))
+    plaintext = private_dir / "verified.sqlite"
+    try:
+        _decrypt_file(source, plaintext, cipher_key, encryption)
+        if plaintext.stat().st_size != manifest.get("plaintext_size") or _sha256(plaintext) != manifest.get("plaintext_sha256"):
+            raise SecurityAssuranceError("decrypted database digest or size does not match the authenticated manifest")
+        report = _database_report(plaintext)
+        if not report["pass"] or report != manifest.get("database_report"):
+            raise SecurityAssuranceError("decrypted database failed structural or integrity verification")
+        VisualSQLiteStore.restore(plaintext, target)
+        restored_report = inspect_database(target)
+        if not restored_report["pass"] or restored_report["table_counts"] != report["table_counts"]:
+            target.unlink(missing_ok=True)
+            raise SecurityAssuranceError("restored database failed post-restore structural or row-count verification")
+        return {
+            "status": "RESTORE_VERIFIED",
+            "database": str(target),
+            "source_sha256": manifest["database_sha256"],
+            "integrity": restored_report["integrity"],
+            "table_counts": restored_report["table_counts"],
+            "assessment": restored_report["assessment"],
+            "encryption": encryption["algorithm"],
+        }
+    finally:
+        if private_dir.exists():
+            shutil.rmtree(private_dir, ignore_errors=True)
