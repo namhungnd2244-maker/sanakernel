@@ -62,6 +62,7 @@ def sample_asset(**overrides):
         "journal_issn": "1234-5679",
         "publication_year": 2026,
         "article_doi": "10.0000/example",
+        "article_pmid": None,
         "source_url": "https://example.org/article",
         "figure_number": "Figure 1",
         "article_source_verification": "verified",
@@ -761,7 +762,7 @@ class VisualEngineTests(unittest.TestCase):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
         history = self.audit_history("SANA-VIS-D01-000001")
-        self.assertEqual(len(history), 3)
+        self.assertEqual(len(history), 4)
         self.assertEqual(history[-1]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
@@ -796,7 +797,7 @@ class VisualEngineTests(unittest.TestCase):
         restored = VisualSQLiteStore.restore(backup_path, restored_path)
         self.assertEqual(restored.integrity_check(), "ok")
         self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
-        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 4)
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 5)
         with self.assertRaisesRegex(VisualValidationError, "must not exist"):
             VisualSQLiteStore.restore(backup_path, restored_path)
 
@@ -818,7 +819,8 @@ class VisualEngineTests(unittest.TestCase):
         snapshots = self.store.provenance_snapshots("SANA-VIS-D01-000001")
         self.assertEqual({s["verification_type"] for s in snapshots},
                          {"ARTICLE_SOURCE", "JOURNAL_RANKING"})
-        self.assertEqual({s["provider"] for s in snapshots}, {"CROSSREF", "JCR_JIF"})
+        self.assertEqual({s["provider"] for s in snapshots},
+                         {"CROSSREF", "PUBMED", "PUBLISHER_FIGURE", "JCR_JIF", "SCIMAGO_SJR"})
         with self.store._connect() as db:
             rows = db.execute("SELECT payload_sha256, snapshot_payload FROM provenance_snapshots").fetchall()
         for row in rows:
@@ -833,7 +835,7 @@ class VisualEngineTests(unittest.TestCase):
         target = Path(self.tmp.name) / "provenance-export.json"
         self.store.export_json(target)
         bundle = json.loads(target.read_text(encoding="utf-8"))
-        self.assertEqual(len(bundle["provenance_snapshots"]), 2)
+        self.assertEqual(len(bundle["provenance_snapshots"]), 5)
         self.assertTrue(all(item["snapshot_payload"] for item in bundle["provenance_snapshots"]))
         self.assertEqual(bundle["content_type"], "metadata-only")
 
