@@ -103,7 +103,7 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
     trusted_sids = {owner_sid, "S-1-5-18", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", "SY", "BA", "TI"}
     allow_types = {"A", "OA", "XA", "ZA"}
     allowed_principals = set()
-    for ace in re.findall(r"\\(([^()]*)\\)", sddl):
+    for ace in re.findall(r"\(([^()]*)\)", sddl):
         fields = ace.split(";")
         if len(fields) < 6:
             return {"status": "NOT_VERIFIED", "reason": "malformed Windows ACL entry"}
@@ -172,7 +172,8 @@ def _database_report(path: Path) -> Dict[str, Any]:
             "integrity": integrity,
             "file_mode_octal": oct(file_mode),
             "permissions_restricted": permissions_restricted,
-            "windows_acl": windows_acl["status"],\n            "windows_acl_reason": windows_acl["reason"],
+            "windows_acl": windows_acl["status"],
+            "windows_acl_reason": windows_acl["reason"],
             "foreign_key_violations": len(foreign_key_violations),
             "missing_tables": missing_tables,
             "missing_immutable_triggers": missing_triggers,
