@@ -21,6 +21,18 @@ import jwt
 from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Never forward an authorization code or PKCE verifier to a redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise IAMAuthenticationError("OIDC token endpoint redirects are not permitted")
+
+
+def _post_token_endpoint(request, timeout):
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    return opener.open(request, timeout=timeout)
+
+
 class _CallbackServer(HTTPServer):
     # Permit immediate sequential CLI logins after the previous loopback socket closes.
     allow_reuse_address = True
@@ -138,8 +150,10 @@ def login_with_pkce(
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=settings.timeout_seconds) as response:
+            with _post_token_endpoint(request, timeout=settings.timeout_seconds) as response:
                 raw = response.read(1_000_001)
+        except IAMAuthenticationError:
+            raise
         except Exception as exc:
             raise IAMAuthenticationError("OIDC authorization-code exchange failed") from exc
         if len(raw) > 1_000_000:
