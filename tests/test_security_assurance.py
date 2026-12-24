@@ -14,6 +14,7 @@ from sana_kernel.security_assurance import (
     restore_verified_backup,
     _assess_windows_sddl,
 )
+from sana_kernel.visual_models import VisualValidationError
 from sana_kernel.visual_store import VisualSQLiteStore
 
 
@@ -140,6 +141,21 @@ class VerifiedBackupTests(unittest.TestCase):
                 backup, self.root / "bad-aes-restore.sqlite3", key=self.key,
                 encryption_key=b"x" * 32,
             )
+
+    def test_restore_race_does_not_overwrite_or_delete_competing_file(self):
+        source = self.root / "restore-source.sqlite3"
+        self.store.backup(source)
+        target = self.root / "raced-target.sqlite3"
+        original_link = os.link
+
+        def race_create_target(source_path, target_path):
+            Path(target_path).write_bytes(b"competitor data")
+            return original_link(source_path, target_path)
+
+        with patch("sana_kernel.visual_store.os.link", side_effect=race_create_target):
+            with self.assertRaisesRegex(VisualValidationError, "appeared during publication"):
+                VisualSQLiteStore.restore(source, target)
+        self.assertEqual(target.read_bytes(), b"competitor data")
 
     def test_restore_refuses_existing_destination(self):
         backup = self.root / "safe.sqlite3"
