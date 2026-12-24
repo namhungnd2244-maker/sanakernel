@@ -180,10 +180,28 @@ def _windows_acl_report(path: Path) -> Dict[str, Any]:
 
 
 def _file_permissions_verified(path: Path) -> bool:
-    """Require private file permissions for every backup artifact before publication."""
+    """Require private permissions for a regular file or directory; reject symlinks."""
+    if path.is_symlink() or not path.exists():
+        return False
     if os.name == "nt":
         return _windows_acl_report(path)["status"] == "VERIFIED"
     return (stat.S_IMODE(path.stat().st_mode) & 0o077) == 0
+
+
+def _sidecar_permissions(path: Path) -> Dict[str, str]:
+    """Check SQLite WAL/SHM sidecars because WAL may contain uncheckpointed records."""
+    result = {}
+    for suffix in ("-wal", "-shm"):
+        sidecar = Path(str(path) + suffix)
+        if sidecar.is_symlink():
+            result[suffix] = "NOT_VERIFIED"
+        elif not sidecar.exists():
+            result[suffix] = "ABSENT"
+        elif not sidecar.is_file():
+            result[suffix] = "NOT_VERIFIED"
+        else:
+            result[suffix] = "VERIFIED" if _file_permissions_verified(sidecar) else "NOT_VERIFIED"
+    return result
 
 
 def _database_report(path: Path) -> Dict[str, Any]:
@@ -191,9 +209,19 @@ def _database_report(path: Path) -> Dict[str, Any]:
     try:
         integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
         file_mode = stat.S_IMODE(path.stat().st_mode)
-        permissions_restricted = None if os.name == "nt" else (file_mode & 0o077) == 0
-        windows_acl = _windows_acl_report(path) if os.name == "nt" else {"status": "NOT_APPLICABLE", "reason": "POSIX mode bits are authoritative"}
-        permissions_verified = windows_acl["status"] == "VERIFIED" if os.name == "nt" else permissions_restricted is True
+        main_permissions_verified = _file_permissions_verified(path)
+        sidecar_permissions = _sidecar_permissions(path)
+        sidecars_verified = all(value in {"VERIFIED", "ABSENT"} for value in sidecar_permissions.values())
+        permissions_verified = main_permissions_verified and sidecars_verified
+        permissions_restricted = None if os.name == "nt" else permissions_verified
+        if os.name == "nt":
+            windows_acl = {
+                "status": "VERIFIED" if permissions_verified else "NOT_VERIFIED",
+                "reason": "main database and present SQLite sidecars have restricted ACLs"
+                if permissions_verified else "main database or SQLite sidecar ACL is not restricted",
+            }
+        else:
+            windows_acl = {"status": "NOT_APPLICABLE", "reason": "POSIX mode bits are authoritative"}
         foreign_key_violations = db.execute("PRAGMA foreign_key_check").fetchall()
         tables = {row[0] for row in db.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
@@ -241,6 +269,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
             "integrity": integrity,
             "file_mode_octal": oct(file_mode),
             "permissions_restricted": permissions_restricted,
+            "sidecar_permissions": sidecar_permissions,
             "windows_acl": windows_acl["status"],
             "windows_acl_reason": windows_acl["reason"],
             "foreign_key_violations": len(foreign_key_violations),
@@ -394,6 +423,9 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
     private_dir = None
     published_backup = False
     try:
+        source_report = _database_report(source_path)
+        if not source_report["pass"]:
+            raise SecurityAssuranceError("backup source database or SQLite sidecars failed security assurance")
         private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-"))
         if not _file_permissions_verified(private_dir):
             raise SecurityAssuranceError("private backup workspace permissions are not restricted to trusted principals")
