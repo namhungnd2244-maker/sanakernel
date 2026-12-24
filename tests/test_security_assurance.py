@@ -75,6 +75,40 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(report["assessment"], "FAIL")
         self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
 
+    @unittest.skipIf(os.name == "nt", "symlink creation may require elevated Windows privileges")
+    def test_backup_rejects_symlink_source(self):
+        alias = self.root / "live-alias.sqlite3"
+        alias.symlink_to(self.db_path)
+        with self.assertRaisesRegex(SecurityAssuranceError, "existing regular non-symlink"):
+            create_verified_backup(alias, self.root / "symlink-backup.sqlite3", key=self.key)
+
+    @unittest.skipIf(os.name == "nt", "symlink creation may require elevated Windows privileges")
+    def test_restore_rejects_symlink_backup_source(self):
+        backup = self.root / "real-backup.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        alias = self.root / "backup-alias.sqlite3"
+        alias.symlink_to(backup)
+        with self.assertRaisesRegex(SecurityAssuranceError, "symbolic links"):
+            restore_verified_backup(alias, self.root / "symlink-restore.sqlite3", key=self.key)
+
+    @unittest.skipIf(os.name == "nt", "symlink creation may require elevated Windows privileges")
+    def test_restore_rejects_symlink_manifest(self):
+        backup = self.root / "manifest-symlink.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        manifest = Path(str(backup) + ".manifest.json")
+        real_manifest = self.root / "real-manifest.json"
+        manifest.rename(real_manifest)
+        manifest.symlink_to(real_manifest)
+        with self.assertRaisesRegex(SecurityAssuranceError, "symbolic links"):
+            restore_verified_backup(backup, self.root / "manifest-symlink-restore.sqlite3", key=self.key)
+
+    def test_restore_rejects_oversized_manifest_before_parsing(self):
+        backup = self.root / "oversized-manifest.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        Path(str(backup) + ".manifest.json").write_bytes(b" " * 65537)
+        with self.assertRaisesRegex(SecurityAssuranceError, "exceeds the size limit"):
+            restore_verified_backup(backup, self.root / "oversized-restore.sqlite3", key=self.key)
+
     def test_backup_requires_existing_source_without_initializing_it(self):
         missing = self.root / "missing-registry.sqlite3"
         with self.assertRaisesRegex(SecurityAssuranceError, "existing regular non-symlink"):
