@@ -179,6 +179,13 @@ def _windows_acl_report(path: Path) -> Dict[str, Any]:
             local_free(descriptor)
 
 
+def _file_permissions_verified(path: Path) -> bool:
+    """Require private file permissions for every backup artifact before publication."""
+    if os.name == "nt":
+        return _windows_acl_report(path)["status"] == "VERIFIED"
+    return (stat.S_IMODE(path.stat().st_mode) & 0o077) == 0
+
+
 def _database_report(path: Path) -> Dict[str, Any]:
     db = _readonly(path)
     try:
@@ -423,6 +430,8 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
             target.parent, manifest_path.name + ".",
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8"),
         )
+        if not _file_permissions_verified(encrypted_temp) or not _file_permissions_verified(manifest_temp):
+            raise SecurityAssuranceError("backup artifact permissions are not restricted to trusted principals")
         _publish_exclusive(encrypted_temp, target)
         encrypted_temp = None
         published_backup = True
