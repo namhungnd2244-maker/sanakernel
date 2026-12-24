@@ -52,6 +52,16 @@ class OIDCAuthenticatorTests(unittest.TestCase):
         self.assertEqual(principal.token_id, "jti-123")
         self.assertEqual(principal.amr, ("pwd", "otp"))
 
+    def test_default_roles_claim_is_derived_from_configured_client(self):
+        settings = IAMSettings(
+            issuer=self.settings.issuer,
+            audience=self.settings.audience,
+            client_id=self.settings.client_id,
+        )
+        auth = OIDCAuthenticator(settings, jwks_client=FakeJWKS(self.private_key.public_key()))
+        principal = auth.verify_access_token(self.token())
+        self.assertEqual(principal.roles, frozenset({"journal_verifier"}))
+
     def test_rejects_wrong_issuer(self):
         with self.assertRaises(IAMAuthenticationError):
             self.auth.verify_access_token(self.token(iss="https://attacker.invalid"))
