@@ -281,6 +281,25 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "requires independently evidenced Q1"):
             VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", quartile="Q2"))
 
+    def test_approved_reference_cannot_bypass_source_and_figure_rights_gates(self):
+        cases = [
+            ({"article_source_verification": "unverified", "article_source_verifier": None,
+              "article_source_verified_at": None, "article_source_evidence_url": None,
+              "article_source_record_title": None, "article_source_record_journal": None,
+              "article_source_record_year": None, "article_source_record_url": None,
+              "article_source_record_doi": None, "figure_source_url": None,
+              "figure_caption_evidence_url": None, "figure_caption_verified_by": None,
+              "figure_caption_verified_at": None}, "verified article source"),
+            ({"rights_evidence_url": None}, "evidence URL"),
+            ({"rights_scope": None}, "specific figure"),
+            ({"permitted_uses": []}, "explicitly permitted action"),
+            ({"rights_reviewer": None, "rights_reviewed_at": None}, "rights reviewer"),
+        ]
+        for overrides, message in cases:
+            with self.subTest(overrides=overrides):
+                with self.assertRaisesRegex(VisualValidationError, message):
+                    VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", **overrides))
+
     def test_approved_reference_requires_cleared_rights(self):
         with self.assertRaisesRegex(VisualValidationError, "requires cleared reuse rights"):
             VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE",

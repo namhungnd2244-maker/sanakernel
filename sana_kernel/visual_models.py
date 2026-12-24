@@ -323,12 +323,15 @@ class VisualAsset:
             and self.article_source_verifier != self.journal_verifier
         ):
             raise VisualValidationError("SOURCE_VERIFIED requires independently verified article identity/source and journal ranking records")
-        if self.status == "SCIENTIFICALLY_REVIEWED":
-            if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
-                raise VisualValidationError("SCIENTIFICALLY_REVIEWED requires verified source and named scientific review")
-        if self.status == "RIGHTS_CLEARED":
-            if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
-                raise VisualValidationError("RIGHTS_CLEARED requires verified source and named scientific review")
+        if self.status in {"SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+            if (self.article_source_verification != "verified" or self.journal_verification != "verified"
+                    or self.article_source_verifier == self.journal_verifier
+                    or self.scientific_review_status != "reviewed"):
+                raise VisualValidationError(f"{self.status} requires independently verified article and journal sources plus named scientific review")
+        if self.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+            if (self.article_source_verification != "verified" or self.journal_verification != "verified"
+                    or self.scientific_review_status != "reviewed"):
+                raise VisualValidationError(f"{self.status} requires verified article/journal provenance and scientific review")
             if self.rights_status not in {"open_license", "permission_granted"}:
                 raise VisualValidationError("RIGHTS_CLEARED requires cleared reuse rights")
             if not (self.rights_reviewer and self.rights_reviewed_at and self.rights_evidence_url):
