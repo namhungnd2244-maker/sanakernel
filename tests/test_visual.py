@@ -557,6 +557,19 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(event["actor_token_id"], "jti-1")
         self.assertNotIn("test-token", repr(event))
 
+    def test_ingestion_server_stamps_actor_and_timestamps(self):
+        raw = sample_asset(
+            article_source_verifier="article-source-1",
+            article_source_verified_at="2000-01-01T00:00:00+00:00",
+            created_at="2000-01-01T00:00:00+00:00",
+            updated_at="2000-01-01T00:00:00+00:00",
+        )
+        self.ingest(raw)
+        stored = self.store.get("SANA-VIS-D01-000001")
+        self.assertNotEqual(stored.article_source_verified_at, "2000-01-01T00:00:00+00:00")
+        self.assertNotEqual(stored.created_at, "2000-01-01T00:00:00+00:00")
+        self.assertEqual(stored.article_source_verifier, "article-source-1")
+
     def test_schema_v1_migrates_audit_identity_columns(self):
         legacy_path = Path(self.tmp.name) / "legacy-v1.sqlite3"
         db = sqlite3.connect(legacy_path)
