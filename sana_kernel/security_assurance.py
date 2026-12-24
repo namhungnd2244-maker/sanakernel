@@ -451,6 +451,10 @@ def _decrypt_file(source: Path, destination: Path, key: bytes, encryption: Dict[
         if expected_sha256 is not None and not hmac.compare_digest(digest.hexdigest(), expected_sha256):
             raise SecurityAssuranceError("encrypted backup changed after manifest verification")
         os.replace(temp, destination)
+    except SecurityAssuranceError:
+        if temp.exists():
+            temp.unlink()
+        raise
     except (InvalidTag, OSError, ValueError) as exc:
         if temp.exists():
             temp.unlink()
