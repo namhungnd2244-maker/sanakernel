@@ -73,12 +73,12 @@ class VisualAsset:
     sana_annotation: str
     article_title: str
     journal_title: str
-    journal_issn: Optional[str]
     publication_year: int
-    article_doi: Optional[str]
-    article_pmid: Optional[str]
     source_url: str
     figure_number: str
+    journal_issn: Optional[str] = None
+    article_doi: Optional[str] = None
+    article_pmid: Optional[str] = None
     panel_label: Optional[str] = None
     journal_verification: str = "unverified"
     quartile_system: Optional[str] = None
