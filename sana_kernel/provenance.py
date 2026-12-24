@@ -106,7 +106,36 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
     return normalized, snap
 
 
-def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
+                    timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Resolve a PubMed record by PMID or DOI and snapshot the canonical EFetch record."""
+    lookup_url = None
+    lookup_sha256 = None
+    if pmid:
+        if not re.fullmatch(r"\\d+", str(pmid)):
+            raise ProvenanceError("PubMed lookup requires a numeric PMID")
+    elif doi:
+        # PubMed DOI lookup is a separate provider reconciliation, not a Crossref-only pass.
+        lookup_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode({
+            "db": "pubmed", "term": '"' + doi.replace('"', '') + '"[AID]',
+            "retmode": "json", "retmax": "2",
+        })
+        lookup_body, lookup_final, _ = _http_get(lookup_url, timeout=timeout)
+        try:
+            search_payload = json.loads(lookup_body.decode("utf-8"))
+            identifiers = search_payload["esearchresult"]["idlist"]
+        except Exception as exc:
+            raise ProvenanceError("PubMed DOI lookup returned an invalid ESearch response") from exc
+        if len(identifiers) != 1:
+            raise ProvenanceError("PubMed DOI lookup must resolve to exactly one article")
+        pmid = str(identifiers[0])
+        if not re.fullmatch(r"\\d+", pmid):
+            raise ProvenanceError("PubMed DOI lookup returned an invalid PMID")
+        lookup_sha256 = hashlib.sha256(lookup_body).hexdigest()
+        lookup_url = lookup_final
+    else:
+        raise ProvenanceError("PubMed verification requires a PMID or DOI")
+
     query = urllib.parse.urlencode({"db": "pubmed", "id": pmid, "retmode": "xml"})
     url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + query
     retrieved = _now()
@@ -116,26 +145,28 @@ def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[s
         article = root.find(".//PubmedArticle")
         if article is None:
             raise ValueError("PubMed article not found")
-        title = "".join(article.find(".//ArticleTitle").itertext())
-        journal = "".join(article.find(".//Journal/Title").itertext())
+        title_node = article.find(".//ArticleTitle")
+        journal_node = article.find(".//Journal/Title")
+        title = "".join(title_node.itertext()) if title_node is not None else ""
+        journal = "".join(journal_node.itertext()) if journal_node is not None else ""
         year_node = article.find(".//PubDate/Year")
         if year_node is None:
             year_node = article.find(".//PubDate/MedlineDate")
         year_text = year_node.text if year_node is not None else ""
-        year_match = re.search(r"(19|20)\d{2}", year_text or "")
-        doi = ""
+        year_match = re.search(r"(19|20)\\d{2}", year_text or "")
+        doi_value = ""
         for node in article.findall(".//ELocationID"):
             if node.attrib.get("EIdType", "").lower() == "doi":
-                doi = (node.text or "").strip()
+                doi_value = (node.text or "").strip()
                 break
         for node in article.findall(".//ArticleId"):
             if node.attrib.get("IdType", "").lower() == "doi":
-                doi = (node.text or "").strip()
+                doi_value = (node.text or "").strip()
                 break
         pmid_node = article.find(".//MedlineCitation/PMID")
         normalized = {
-            "pmid": (pmid_node.text or "").strip() if pmid_node is not None else pmid,
-            "doi": doi.lower(),
+            "pmid": (pmid_node.text or "").strip() if pmid_node is not None else str(pmid),
+            "doi": doi_value.lower(),
             "title": title,
             "journal": journal,
             "issn": [node.text.strip() for node in article.findall(".//Journal/ISSN") if node.text],
@@ -147,31 +178,34 @@ def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[s
     snap = _json_snapshot("PUBMED", url, final_url, snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
     snap["content_type"] = "application/json"
+    if lookup_url:
+        snap["doi_lookup_url"] = lookup_url
+        snap["doi_lookup_sha256"] = lookup_sha256
     return normalized, snap
 
-
 def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    """Require independent Crossref AND PubMed reconciliation for every verified article."""
     if not asset.article_doi and not asset.article_pmid:
         raise ProvenanceError("article DOI or PMID is required")
-    records: List[Tuple[str, Dict[str, Any]]] = []
-    snapshots: List[Dict[str, Any]] = []
-    if asset.article_doi:
-        record, snapshot = _crossref_record(asset.article_doi, timeout)
-        records.append(("Crossref", record))
-        snapshots.append(snapshot)
-    if asset.article_pmid:
-        record, snapshot = _pubmed_record(asset.article_pmid, timeout)
-        records.append(("PubMed", record))
-        snapshots.append(snapshot)
+
+    # Resolve PubMed first so PMID-only records can supply the DOI for Crossref,
+    # while DOI-only records are independently resolved through PubMed ESearch.
+    pubmed, pubmed_snapshot = _pubmed_record(
+        pmid=asset.article_pmid, doi=None if asset.article_pmid else asset.article_doi,
+        timeout=timeout,
+    )
+    if asset.article_pmid and _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
+        raise ProvenanceError("PubMed: PMID not independently confirmed")
+    doi = asset.article_doi or pubmed.get("doi")
+    if not doi:
+        raise ProvenanceError("PubMed record does not expose a DOI; Crossref cross-provider reconciliation is impossible")
+    crossref, crossref_snapshot = _crossref_record(doi, timeout)
+    records = [("Crossref", crossref), ("PubMed", pubmed)]
 
     mismatches: List[str] = []
     for provider, record in records:
         if not record.get("title") or not record.get("journal") or not record.get("publication_year"):
             mismatches.append(provider + ": incomplete bibliographic metadata")
-        if provider == "Crossref" and (not record.get("doi") or _norm(record["doi"]) != _norm(asset.article_doi)):
-            mismatches.append("Crossref: DOI not independently confirmed")
-        if provider == "PubMed" and (not record.get("pmid") or _norm(record["pmid"]) != _norm(asset.article_pmid)):
-            mismatches.append("PubMed: PMID not independently confirmed")
         if record.get("title") and _norm(record["title"]) != _norm(asset.article_title):
             mismatches.append(provider + ": title mismatch")
         if record.get("journal") and _norm(record["journal"]) != _norm(asset.journal_title):
@@ -183,23 +217,29 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
             source_issns = [re.sub(r"[^0-9Xx]", "", str(value)) for value in record["issn"]]
             if expected_issn not in source_issns:
                 mismatches.append(provider + ": journal ISSN mismatch")
-        if asset.article_doi and provider == "PubMed" and not record.get("doi"):
-            mismatches.append("PubMed: DOI missing for cross-provider DOI reconciliation")
-        if asset.article_doi and record.get("doi") and _norm(record["doi"]) != _norm(asset.article_doi):
-            mismatches.append(provider + ": DOI mismatch")
-        if asset.article_pmid and record.get("pmid") and _norm(record["pmid"]) != _norm(asset.article_pmid):
-            mismatches.append(provider + ": PMID mismatch")
+    if not crossref.get("doi") or _norm(crossref["doi"]) != _norm(doi):
+        mismatches.append("Crossref: DOI not independently confirmed")
+    if not pubmed.get("pmid") or not re.fullmatch(r"\\d+", str(pubmed["pmid"])):
+        mismatches.append("PubMed: PMID not independently confirmed")
+    if not pubmed.get("doi") or _norm(pubmed["doi"]) != _norm(doi):
+        mismatches.append("PubMed: DOI does not reconcile with Crossref")
+    if asset.article_doi and _norm(doi) != _norm(asset.article_doi):
+        mismatches.append("resolved DOI does not match the declared article_doi")
+    if asset.article_pmid and _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
+        mismatches.append("resolved PMID does not match the declared article_pmid")
+    if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
+        mismatches.append("Crossref and PubMed disagree on article title")
+    if _norm(crossref.get("journal")) != _norm(pubmed.get("journal")):
+        mismatches.append("Crossref and PubMed disagree on journal title")
+    if crossref.get("publication_year") != pubmed.get("publication_year"):
+        mismatches.append("Crossref and PubMed disagree on publication year")
     if mismatches:
-        raise ProvenanceError("; ".join(mismatches))
-    if len(records) == 2:
-        crossref, pubmed = records[0][1], records[1][1]
-        if crossref.get("doi") and pubmed.get("doi") and _norm(crossref["doi"]) != _norm(pubmed["doi"]):
-            raise ProvenanceError("Crossref and PubMed disagree on DOI")
-        if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
-            raise ProvenanceError("Crossref and PubMed disagree on article title")
-    return {"providers": [name for name, _ in records],
-            "verified": True, "records": [record for _, record in records]}, snapshots
-
+        raise ProvenanceError("; ".join(dict.fromkeys(mismatches)))
+    return {
+        "providers": ["Crossref", "PubMed"],
+        "verified": True,
+        "records": [crossref, pubmed],
+    }, [crossref_snapshot, pubmed_snapshot]
 
 def _walk_dicts(value: Any):
     if isinstance(value, dict):
