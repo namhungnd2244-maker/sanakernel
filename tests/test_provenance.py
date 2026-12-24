@@ -53,7 +53,7 @@ class ArticleProvenanceTests(unittest.TestCase):
                   "title": asset.article_title, "journal": asset.journal_title,
                   "publication_year": asset.publication_year}
         with patch("sana_kernel.provenance._crossref_record",
-                   return_value=(crossref, snapshot("CROSSREF", crossref))), \\
+                   return_value=(crossref, snapshot("CROSSREF", crossref))), \
              patch("sana_kernel.provenance._pubmed_record",
                    return_value=(pubmed, snapshot("PUBMED", pubmed))) as pubmed_lookup:
             result, snapshots = verify_article(asset)
