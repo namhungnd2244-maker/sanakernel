@@ -214,7 +214,7 @@ class VisualModelTests(unittest.TestCase):
             VisualAsset.from_dict(raw)
         raw = sample_asset(status="RIGHTS_CLEARED", scientific_review_status="unreviewed",
                            scientific_reviewer=None, scientific_reviewed_at=None)
-        with self.assertRaisesRegex(VisualValidationError, "requires verified source and named scientific review"):
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article and journal sources plus named scientific review"):
             VisualAsset.from_dict(raw)
 
     def test_phi_guard_normalizes_field_name_variants(self):
