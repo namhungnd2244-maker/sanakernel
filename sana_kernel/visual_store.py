@@ -244,8 +244,8 @@ class VisualSQLiteStore:
                 raise VisualValidationError(f"visual asset not found: {asset.id}")
             if row["status"] != expected_status:
                 raise VisualValidationError("asset status changed concurrently; reload before retrying")
-            db.execute("UPDATE visual_assets SET status=?, payload=?, updated_at=? WHERE id=?",
-                       (asset.status, payload, occurred_at, asset.id))
+            db.execute("UPDATE visual_assets SET status=?, rights_status=?, payload=?, updated_at=? WHERE id=?",
+                       (asset.status, asset.rights_status, payload, occurred_at, asset.id))
             identity = self._audit_identity(actor)
             db.execute("""INSERT INTO visual_audit
                 (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at,
