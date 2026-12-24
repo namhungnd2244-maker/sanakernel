@@ -41,7 +41,7 @@ class VerifiedBackupTests(unittest.TestCase):
         before = self.db_path.stat().st_mtime_ns
         report = inspect_database(self.db_path)
         after = self.db_path.stat().st_mtime_ns
-        self.assertEqual(report["assessment"], "PASS")
+        self.assertEqual(report["assessment"], "PASS", report)
         self.assertEqual(report["missing_immutable_triggers"], [])
         self.assertEqual(before, after)
         self.assertEqual(report["independent_review"], "NOT_PERFORMED")
