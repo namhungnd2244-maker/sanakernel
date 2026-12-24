@@ -22,7 +22,9 @@ class VisualKnowledgeEngine:
         if rights_governance is not None:
             self.rights_governance = rights_governance
         elif authenticator is not None:
-            rights_store = RightsGovernanceStore(store.path.with_name("figure_rights.sqlite3"))
+            # Keep the immutable rights ledger in the registry database so one backup
+            # captures assets, provenance, lifecycle audit and figure-rights events.
+            rights_store = RightsGovernanceStore(store.path)
             self.rights_governance = FigureRightsGovernance(rights_store, authenticator)
         else:
             self.rights_governance = None
