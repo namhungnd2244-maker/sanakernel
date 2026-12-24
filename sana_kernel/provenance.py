@@ -63,7 +63,8 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
         with urllib.request.urlopen(request, timeout=timeout) as response:
             final_url = response.geturl()
             final = urllib.parse.urlsplit(final_url)
-            if final.scheme != "https" or final.hostname != parsed.hostname:
+            if (final.scheme != "https" or final.hostname != parsed.hostname
+                    or final.port != parsed.port):
                 raise ProvenanceError("provider redirected outside its verified HTTPS origin")
             body = response.read(MAX_SNAPSHOT_BYTES + 1)
             if len(body) > MAX_SNAPSHOT_BYTES:
@@ -179,8 +180,10 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
     snap["content_type"] = "application/json"
     if lookup_url:
-        snap["doi_lookup_url"] = lookup_url
-        snap["doi_lookup_sha256"] = lookup_sha256
+        snap["normalized_payload"]["pubmed_doi_lookup"] = {
+            "request_url": lookup_url,
+            "response_sha256": lookup_sha256,
+        }
     return normalized, snap
 
 def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
