@@ -237,7 +237,7 @@ class VisualAsset:
             raise VisualValidationError(f"unsupported cross_cutting_domains: {', '.join(sorted(invalid_cross_cutting))}")
         invalid_tasks = set(self.diagnostic_tasks) - DIAGNOSTIC_TASKS
         if invalid_tasks:
-            raise VisualValidationError(f"unsupported diagnostic_tasks: {', '.join(sorted(invalid_tasks))})
+            raise VisualValidationError(f"unsupported diagnostic_tasks: {', '.join(sorted(invalid_tasks))}")
         if self.article_source_verification not in JOURNAL_VERIFICATION:
             raise VisualValidationError("invalid article_source_verification")
         if self.article_source_verification == "verified":
