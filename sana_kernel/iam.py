@@ -74,6 +74,13 @@ class OIDCAuthenticator:
 
     def __init__(self, settings: IAMSettings, *, jwks_client: Any = None,
                  discovery: Optional[Dict[str, Any]] = None):
+        if not settings.issuer or not settings.audience or not settings.client_id:
+            raise IAMAuthenticationError("issuer, audience and client_id are required")
+        if not self._https_or_loopback(settings.issuer):
+            raise IAMAuthenticationError("OIDC issuer must use HTTPS except for loopback development")
+        asymmetric = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+        if not settings.algorithms or any(alg not in asymmetric for alg in settings.algorithms):
+            raise IAMAuthenticationError("OIDC algorithms must be an explicit asymmetric-signature allowlist")
         self.settings = settings
         self._jwks_client = jwks_client
         self._discovery = discovery
