@@ -428,10 +428,15 @@ class VisualSQLiteStore:
                     if len(matches) != 1:
                         raise VisualValidationError("ranking snapshot must map to exactly one normalized ranking record")
                     record = matches[0]
-                    if any(normalized.get(key) != record.get(target) for key, target in (
-                        ("issn", "issn"), ("journal_title", "journal_title"),
-                        ("ranking_year", "ranking_year"), ("subject_category", "subject_category"),
-                        ("quartile", "quartile"))):
+                    snapshot_issn = "".join(ch for ch in str(normalized.get("issn", "")).upper() if ch.isalnum())
+                    record_issn = "".join(ch for ch in str(record.get("issn", "")).upper() if ch.isalnum())
+                    if (snapshot_issn != record_issn
+                            or str(normalized.get("journal_title", "")).casefold().strip()
+                               != str(record.get("journal_title", "")).casefold().strip()
+                            or normalized.get("ranking_year") != record.get("ranking_year")
+                            or " ".join(str(normalized.get("subject_category", "")).casefold().split())
+                               != " ".join(str(record.get("subject_category", "")).casefold().split())
+                            or normalized.get("quartile") != record.get("quartile")):
                         raise VisualValidationError("ranking snapshot and normalized journal ranking record disagree")
                 source_digest = snapshot.get("source_response_sha256", digest)
                 if (not isinstance(source_digest, str) or len(source_digest) != 64
