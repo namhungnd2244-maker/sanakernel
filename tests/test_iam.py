@@ -30,6 +30,7 @@ class OIDCAuthenticatorTests(unittest.TestCase):
     def token(self, **overrides):
         claims = {
             "iss": self.settings.issuer,
+            "typ": "Bearer",
             "sub": "user-123",
             "aud": self.settings.audience,
             "azp": self.settings.client_id,
@@ -61,6 +62,33 @@ class OIDCAuthenticatorTests(unittest.TestCase):
         auth = OIDCAuthenticator(settings, jwks_client=FakeJWKS(self.private_key.public_key()))
         principal = auth.verify_access_token(self.token())
         self.assertEqual(principal.roles, frozenset({"journal_verifier"}))
+
+    def test_rejects_keycloak_id_token_even_when_audience_and_azp_match(self):
+        with self.assertRaisesRegex(IAMAuthenticationError, "not a Keycloak Bearer access token"):
+            self.auth.verify_access_token(self.token(typ="ID", nonce="valid-id-token-nonce"))
+
+    def test_rejects_missing_keycloak_access_token_type_claim(self):
+        claims = {
+            "iss": self.settings.issuer,
+            "sub": "user-123",
+            "aud": self.settings.audience,
+            "azp": self.settings.client_id,
+            "iat": int(time.time()) - 5,
+            "exp": int(time.time()) + 3600,
+            "resource_access": {"sana-kernel": {"roles": ["journal_verifier"]}},
+        }
+        token = jwt.encode(claims, self.private_key, algorithm="RS256", headers={"kid": "test-key"})
+        with self.assertRaisesRegex(IAMAuthenticationError, "not a Keycloak Bearer access token"):
+            self.auth.verify_access_token(token)
+
+    def test_rejects_expiration_not_after_issuance(self):
+        now = int(time.time())
+        with self.assertRaisesRegex(IAMAuthenticationError, "timestamps are invalid"):
+            self.auth.verify_access_token(self.token(iat=now + 5, exp=now + 4))
+
+    def test_rejects_boolean_numeric_timestamps(self):
+        with self.assertRaisesRegex(IAMAuthenticationError, "timestamps are invalid"):
+            self.auth.verify_access_token(self.token(iat=True))
 
     def test_rejects_wrong_issuer(self):
         with self.assertRaises(IAMAuthenticationError):
