@@ -96,7 +96,7 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
     """Fail closed unless a file DACL grants access only to its owner and OS administrators."""
     if not isinstance(sddl, str) or not sddl or "D:NO_ACCESS_CONTROL" in sddl:
         return {"status": "NOT_VERIFIED", "reason": "missing or null Windows DACL"}
-    owner_match = re.match(r"^O:([^G]+)G:", sddl)
+    owner_match = re.match(r"^O:([^:]+)(?=(?:G:|D:|S:)|$)", sddl)
     if not owner_match:
         return {"status": "NOT_VERIFIED", "reason": "Windows ACL owner SID is unavailable"}
     owner_sid = owner_match.group(1)
