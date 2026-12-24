@@ -7,16 +7,25 @@ from .iam import AuthenticatedPrincipal, OIDCAuthenticator
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
 from .provenance import capture_figure_caption, capture_journal_ranking, verify_article
+from .rights_governance import FigureRightsGovernance, RightsGovernanceStore
 
 
 class VisualKnowledgeEngine:
     """VKI engine. All governed writes require a verified OIDC access token."""
 
-    def __init__(self, store: VisualSQLiteStore, authenticator: Optional[OIDCAuthenticator] = None):
+    def __init__(self, store: VisualSQLiteStore, authenticator: Optional[OIDCAuthenticator] = None,
+                 rights_governance: Optional[FigureRightsGovernance] = None):
         if authenticator is not None and not callable(getattr(authenticator, "verify_access_token", None)):
             raise VisualValidationError("a trusted OIDC authenticator is required; local role maps are disabled")
         self.store = store
         self.authenticator = authenticator
+        if rights_governance is not None:
+            self.rights_governance = rights_governance
+        elif authenticator is not None:
+            rights_store = RightsGovernanceStore(store.path.with_name("figure_rights.sqlite3"))
+            self.rights_governance = FigureRightsGovernance(rights_store, authenticator)
+        else:
+            self.rights_governance = None
 
     def validate(self, raw: Dict[str, Any]) -> VisualAsset:
         return VisualAsset.from_dict(raw)
@@ -165,6 +174,31 @@ class VisualKnowledgeEngine:
         self._get(asset_id)
         return self.store.provenance_snapshots(asset_id)
 
+    def grant_figure_rights(self, asset_id: str, decisions, *, access_token: str,
+                            reason: str):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        asset = self._get(asset_id)
+        return self.rights_governance.grant(asset, decisions, access_token=access_token, reason=reason)
+
+    def authorize_figure_action(self, asset_id: str, action: str, *, territory: str,
+                                access_token: str, derivative: bool = False):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        asset = self._get(asset_id)
+        return self.rights_governance.authorize_action(
+            asset, action, territory=territory, access_token=access_token,
+            derivative=derivative,
+        )
+
+    def revoke_figure_rights(self, asset_id: str, action: str, *, access_token: str,
+                             reason: str):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        return self.rights_governance.revoke(
+            self._get(asset_id), action, access_token=access_token, reason=reason,
+        )
+
     def transition(self, asset_id: str, target_status: str, *, access_token: str,
                    reason: str) -> VisualAsset:
         if not isinstance(reason, str) or not reason.strip():
@@ -187,6 +221,10 @@ class VisualKnowledgeEngine:
             required_role = expected[1]
         if required_role not in principal.roles:
             raise VisualValidationError(f"{target_status} requires IAM role {required_role}")
+        if target_status == "RIGHTS_CLEARED":
+            if self.rights_governance is None:
+                raise VisualValidationError("RIGHTS_CLEARED requires the independent figure rights governance service")
+            self.rights_governance.assert_cleared(asset, asset.permitted_uses)
         prior_events = self.store.audit_history(asset_id)
         if target_status != "RETIRED" and any(
             event.get("actor_issuer") == principal.issuer and event["actor_id"] == principal.subject
