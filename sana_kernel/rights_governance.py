@@ -263,7 +263,7 @@ class FigureRightsGovernance:
             raise RightsGovernanceError("unsupported rights basis")
         if not isinstance(terms["territories"], list) or not terms["territories"]:
             raise RightsGovernanceError("territories must explicitly list permitted territories")
-        if any(not isinstance(x, str) or not re.fullmatch(r"[A-Z]{2}|\\*", x) for x in terms["territories"]):
+        if any(not isinstance(x, str) or not re.fullmatch(r"[A-Z]{2}|\*", x) for x in terms["territories"]):
             raise RightsGovernanceError("territories must use ISO 3166-1 alpha-2 country codes or '*'")
         if len(set(terms["territories"])) != len(terms["territories"]):
             raise RightsGovernanceError("territories must not contain duplicates")
