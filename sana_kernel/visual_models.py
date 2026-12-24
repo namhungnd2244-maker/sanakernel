@@ -337,8 +337,9 @@ class VisualAsset:
                 raise VisualValidationError("ranking record ISSN does not match the asset journal")
             if _norm_model(record["journal_title"]) != _norm_model(self.journal_title):
                 raise VisualValidationError("ranking record journal title does not match the asset journal")
-            if not isinstance(record["ranking_year"], int) or isinstance(record["ranking_year"], bool):
-                raise VisualValidationError("ranking record year must be an integer")
+            if (not isinstance(record["ranking_year"], int) or isinstance(record["ranking_year"], bool)
+                    or record["ranking_year"] < 1900 or record["ranking_year"] > date.today().year + 1):
+                raise VisualValidationError("ranking record year is outside the accepted range")
             if record["quartile"] not in {"Q1", "Q2", "Q3", "Q4"}:
                 raise VisualValidationError("ranking record quartile is invalid")
             if not isinstance(record["subject_category"], str) or not record["subject_category"].strip():
@@ -411,16 +412,9 @@ class VisualAsset:
             has_scimago = "SCIMAGO_SJR" in ranking_providers
             if not (has_clarivate and has_scimago):
                 raise VisualValidationError("SOURCE_VERIFIED requires independent Clarivate JCR and SCImago SJR ranking snapshots")
-            if not any(record["provider"] in {"JCR_JIF", "JCR_JCI"}
-                       and record["ranking_year"] == self.ranking_year
-                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
-                       for record in self.ranking_records):
-                raise VisualValidationError("Clarivate JCR snapshot must match the selected ranking year and category")
-            if not any(record["provider"] == "SCIMAGO_SJR"
-                       and record["ranking_year"] == self.ranking_year
-                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
-                       for record in self.ranking_records):
-                raise VisualValidationError("SCImago SJR snapshot must match the selected ranking year and category")
+            # JCR and SJR publish independent annual datasets and category taxonomies.
+            # Preserve each provider's own year/category; do not falsely force them into
+            # a single shared ranking-year field.
         if self.status in {"SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
             if (self.article_source_verification != "verified" or self.journal_verification != "verified"
                     or self.article_source_verifier == self.journal_verifier
