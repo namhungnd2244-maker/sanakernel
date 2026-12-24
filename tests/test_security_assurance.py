@@ -127,6 +127,13 @@ class VerifiedBackupTests(unittest.TestCase):
         self.assertEqual(_sidecar_permissions(self.db_path)["-wal"], "NOT_VERIFIED")
 
     @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
+    def test_sidecar_permission_assessment_rejects_world_readable_journal(self):
+        journal = Path(str(self.db_path) + "-journal")
+        journal.write_bytes(b"rollback journal contents")
+        os.chmod(journal, 0o644)
+        self.assertEqual(_sidecar_permissions(self.db_path)["-journal"], "NOT_VERIFIED")
+
+    @unittest.skipIf(os.name == "nt", "POSIX mode bits are not Windows ACL verification")
     def test_database_inspection_detects_insecure_wal_sidecar(self):
         import sqlite3
         connection = sqlite3.connect(str(self.db_path))
