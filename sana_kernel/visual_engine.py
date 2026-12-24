@@ -51,7 +51,7 @@ class VisualKnowledgeEngine:
             if expected is None or target_status != expected[0]:
                 raise VisualValidationError(f"invalid lifecycle transition: {old_status} -> {target_status}")
             required_role = expected[1]
-        if actor_role != required_role and actor_role != "steward":
+        if actor_role != required_role:
             raise VisualValidationError(f"{target_status} requires role {required_role}")
         prior_events = self.store.audit_history(asset_id)
         if target_status != "RETIRED" and any(event["actor_id"] == actor_id for event in prior_events):

@@ -85,6 +85,9 @@ class VisualModelTests(unittest.TestCase):
         raw = sample_asset(article_source_evidence_url=None)
         with self.assertRaisesRegex(VisualValidationError, "independent verifier"):
             VisualAsset.from_dict(raw)
+        raw = sample_asset(article_source_evidence_url="https://example.org/jcr-evidence")
+        with self.assertRaisesRegex(VisualValidationError, "distinct evidence sources"):
+            VisualAsset.from_dict(raw)
         raw = sample_asset(article_source_verification="unverified", article_source_verifier=None,
                            article_source_verified_at=None, article_source_evidence_url=None,
                            status="SOURCE_VERIFIED")
@@ -145,6 +148,11 @@ class VisualModelTests(unittest.TestCase):
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JIF")
         raw["quartile_system"] = "SCIMAGO_SJR"
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "SCIMAGO_SJR")
+        raw["quartile_system"] = "JCR_JCI"
+        self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JCI")
+        raw["quartile_system"] = "OTHER"
+        with self.assertRaisesRegex(VisualValidationError, "invalid quartile_system"):
+            VisualAsset.from_dict(raw)
 
     def test_verified_journal_requires_evidence(self):
         raw = sample_asset(quartile_evidence_url=None)
@@ -421,6 +429,13 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "not authorized"):
             engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
                               actor_id="unregistered", actor_role="journal_verifier", reason="try")
+
+    def test_steward_cannot_bypass_governance_roles(self):
+        self.engine.ingest(sample_asset())
+        self.engine.role_map["steward"] = ["steward"]
+        with self.assertRaisesRegex(VisualValidationError, "requires role journal_verifier"):
+            self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                                   actor_id="steward", actor_role="steward", reason="not a bypass")
 
     def test_lifecycle_rejects_skipped_states_and_wrong_roles(self):
         self.engine.ingest(sample_asset())
