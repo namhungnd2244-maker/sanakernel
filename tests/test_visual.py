@@ -338,8 +338,11 @@ class VisualModelTests(unittest.TestCase):
         self.assertEqual(asset.asset_uri, "https://cdn.example.org/figure.png")
 
     def test_approved_reference_requires_q1_journal(self):
+        raw = sample_asset(status="APPROVED_REFERENCE", quartile="Q2")
+        for record in raw["ranking_records"]:
+            record["quartile"] = "Q2"
         with self.assertRaisesRegex(VisualValidationError, "requires independently evidenced Q1"):
-            VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", quartile="Q2"))
+            VisualAsset.from_dict(raw)
 
     def test_approved_reference_cannot_bypass_source_and_figure_rights_gates(self):
         cases = [
@@ -388,7 +391,7 @@ class VisualEngineTests(unittest.TestCase):
             "journal_verified_at": None, "quartile_system": None, "quartile": None,
             "subject_category": None, "ranking_year": None, "journal_rank": None,
             "category_size": None, "quartile_evidence_url": None,
-            "ranking_snapshot_ids": [], "status": "DRAFT",
+            "ranking_snapshot_ids": [], "ranking_records": [], "status": "DRAFT",
         })
         token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
         self.engine.ingest(clean, access_token=token)
