@@ -21,9 +21,9 @@ class OIDCAuthenticatorTests(unittest.TestCase):
         self.private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         self.settings = IAMSettings(
             issuer="https://id.example.test/realms/sana",
-            audience="sana-vki-api",
-            client_id="sana-vki",
-            roles_claim="resource_access.sana-vki.roles",
+            audience="sana-kernel",
+            client_id="sana-kernel",
+            roles_claim="resource_access.sana-kernel.roles",
         )
         self.auth = OIDCAuthenticator(self.settings, jwks_client=FakeJWKS(self.private_key.public_key()))
 
@@ -38,7 +38,7 @@ class OIDCAuthenticatorTests(unittest.TestCase):
             "auth_time": int(time.time()) - 10,
             "jti": "jti-123",
             "amr": ["pwd", "otp"],
-            "resource_access": {"sana-vki": {"roles": ["journal_verifier"]}},
+            "resource_access": {"sana-kernel": {"roles": ["journal_verifier"]}},
         }
         claims.update(overrides)
         return jwt.encode(claims, self.private_key, algorithm="RS256", headers={"kid": "test-key"})
@@ -47,7 +47,7 @@ class OIDCAuthenticatorTests(unittest.TestCase):
         principal = self.auth.verify_access_token(self.token())
         self.assertEqual(principal.subject, "user-123")
         self.assertEqual(principal.issuer, self.settings.issuer)
-        self.assertEqual(principal.client_id, "sana-vki")
+        self.assertEqual(principal.client_id, "sana-kernel")
         self.assertEqual(principal.roles, frozenset({"journal_verifier"}))
         self.assertEqual(principal.token_id, "jti-123")
         self.assertEqual(principal.amr, ("pwd", "otp"))
@@ -75,7 +75,7 @@ class OIDCAuthenticatorTests(unittest.TestCase):
     def test_rejects_unknown_application_role(self):
         with self.assertRaisesRegex(IAMAuthenticationError, "unknown SANA VKI role"):
             self.auth.verify_access_token(self.token(
-                resource_access={"sana-vki": {"roles": ["super_admin"]}}
+                resource_access={"sana-kernel": {"roles": ["super_admin"]}}
             ))
 
     def test_rejects_modified_signature(self):
