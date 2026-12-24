@@ -734,6 +734,52 @@ class VisualEngineTests(unittest.TestCase):
     def test_sqlite_integrity_check(self):
         self.assertEqual(self.store.integrity_check(), "ok")
 
+    def test_independent_provider_snapshots_are_persisted_and_hash_verifiable(self):
+        self.ingest(sample_asset())
+        snapshots = self.store.provenance_snapshots("SANA-VIS-D01-000001")
+        self.assertEqual({s["verification_type"] for s in snapshots},
+                         {"ARTICLE_SOURCE", "JOURNAL_RANKING"})
+        self.assertEqual({s["provider"] for s in snapshots}, {"CROSSREF", "JCR_JIF"})
+        with self.store._connect() as db:
+            rows = db.execute("SELECT payload_sha256, raw_payload FROM provenance_snapshots").fetchall()
+        for row in rows:
+            self.assertEqual(hashlib.sha256(row["raw_payload"].encode()).hexdigest(),
+                             row["payload_sha256"])
+        with self.assertRaisesRegex(Exception, "immutable"):
+            with self.store._connect() as db:
+                db.execute("UPDATE provenance_snapshots SET provider='FAKE'")
+
+    def test_verification_snapshots_are_included_in_portable_evidence_export(self):
+        self.ingest(sample_asset())
+        target = Path(self.tmp.name) / "provenance-export.json"
+        self.store.export_json(target)
+        bundle = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual(len(bundle["provenance_snapshots"]), 2)
+        self.assertTrue(all(item["raw_payload"] for item in bundle["provenance_snapshots"]))
+        self.assertEqual(bundle["content_type"], "metadata-only")
+
+    def test_ingestion_cannot_self_assert_verified_article_or_journal(self):
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor", "article_source_verifier"])
+        with self.assertRaisesRegex(VisualValidationError, "verification claims cannot be supplied"):
+            self.engine.ingest(sample_asset(), access_token=token)
+
+    def test_article_source_verification_requires_human_figure_caption_confirmation(self):
+        raw = sample_asset(article_source_verification="unverified", article_source_verifier=None,
+                           article_source_verified_at=None, article_source_evidence_url=None,
+                           article_source_record_title=None, article_source_record_journal=None,
+                           article_source_record_year=None, article_source_record_doi=None,
+                           article_source_record_url=None, article_source_snapshot_ids=[],
+                           journal_verification="unverified", journal_verifier=None,
+                           journal_verified_at=None, quartile_system=None, quartile=None,
+                           ranking_year=None, subject_category=None, quartile_evidence_url=None,
+                           ranking_snapshot_ids=[])
+        token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
+        self.engine.ingest(raw, access_token=token)
+        verifier = self.auth.issue("article-source-1", ["article_source_verifier"])
+        with self.assertRaisesRegex(VisualValidationError, "human verifier must explicitly confirm"):
+            self.engine.verify_article_source(raw["id"], access_token=verifier,
+                                              confirm_figure_caption=False)
+
     def test_store_rejects_newer_schema_version(self):
         future_path = Path(self.tmp.name) / "future.sqlite3"
         db = sqlite3.connect(future_path)
