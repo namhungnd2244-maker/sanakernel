@@ -405,6 +405,20 @@ class VisualAsset:
             and self.article_source_verifier != self.journal_verifier
         ):
             raise VisualValidationError("SOURCE_VERIFIED requires independently verified article identity/source and journal ranking records")
+        if self.status == "SOURCE_VERIFIED":
+            ranking_providers = {record["provider"] for record in self.ranking_records}
+            has_clarivate = bool(ranking_providers & {"JCR_JIF", "JCR_JCI"})
+            has_scimago = "SCIMAGO_SJR" in ranking_providers
+            if not (has_clarivate and has_scimago):
+                raise VisualValidationError("SOURCE_VERIFIED requires independent Clarivate JCR and SCImago SJR ranking snapshots")
+            matching_year_category = {
+                (record["ranking_year"], _norm_model(record["subject_category"]))
+                for record in self.ranking_records
+                if record["provider"] in {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"}
+            }
+            if not any(year == self.ranking_year and category == _norm_model(self.subject_category)
+                       for year, category in matching_year_category):
+                raise VisualValidationError("selected ranking year and category must be represented in provider snapshots")
         if self.status in {"SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
             if (self.article_source_verification != "verified" or self.journal_verification != "verified"
                     or self.article_source_verifier == self.journal_verifier
