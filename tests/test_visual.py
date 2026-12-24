@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 from pathlib import Path
 
 from sana_kernel.visual_engine import VisualKnowledgeEngine
@@ -145,7 +146,14 @@ class VisualEngineTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = VisualSQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3")
-        self.engine = VisualKnowledgeEngine(self.store)
+        self.engine = VisualKnowledgeEngine(self.store, role_map={
+            "source-1": ["source_verifier"],
+            "Test reviewer": ["scientific_reviewer"],
+            "rights-1": ["rights_officer"],
+            "approver-1": ["knowledge_approver"],
+            "reviewer": ["scientific_reviewer"],
+            "approver": ["knowledge_approver"],
+        })
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -243,6 +251,13 @@ class VisualEngineTests(unittest.TestCase):
         history = self.engine.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
                          ["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
+
+    def test_lifecycle_fails_closed_without_trusted_role_assignment(self):
+        engine = VisualKnowledgeEngine(self.store)
+        engine.ingest(sample_asset())
+        with self.assertRaisesRegex(VisualValidationError, "not authorized"):
+            engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                              actor_id="unregistered", actor_role="source_verifier", reason="try")
 
     def test_lifecycle_rejects_skipped_states_and_wrong_roles(self):
         self.engine.ingest(sample_asset())

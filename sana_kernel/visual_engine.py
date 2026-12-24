@@ -10,8 +10,9 @@ from .visual_store import VisualSQLiteStore
 class VisualKnowledgeEngine:
     """Traceable visual-asset catalog; not a diagnostic or journal-ranking authority."""
 
-    def __init__(self, store: VisualSQLiteStore):
+    def __init__(self, store: VisualSQLiteStore, role_map: Optional[Dict[str, List[str]]] = None):
         self.store = store
+        self.role_map = role_map or {}
 
     def validate(self, raw: Dict[str, Any]) -> VisualAsset:
         return VisualAsset.from_dict(raw)
@@ -28,6 +29,9 @@ class VisualKnowledgeEngine:
                    actor_role: str, reason: str) -> VisualAsset:
         if not actor_id or not actor_id.strip() or not reason or not reason.strip():
             raise VisualValidationError("actor_id and reason are required for every lifecycle transition")
+        assigned_roles = self.role_map.get(actor_id, [])
+        if actor_role not in assigned_roles:
+            raise VisualValidationError("actor is not authorized for the asserted role; configure a trusted role map")
         allowed = {
             "DRAFT": ("SOURCE_VERIFIED", "source_verifier"),
             "SOURCE_VERIFIED": ("SCIENTIFICALLY_REVIEWED", "scientific_reviewer"),

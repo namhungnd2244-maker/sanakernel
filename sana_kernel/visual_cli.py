@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -56,7 +57,15 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     store = VisualSQLiteStore(args.store)
-    engine = VisualKnowledgeEngine(store)
+    try:
+        role_map = json.loads(os.environ.get("SANA_VKI_ROLE_MAP", "{}"))
+    except json.JSONDecodeError as exc:
+        print(f"ERROR: invalid SANA_VKI_ROLE_MAP: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(role_map, dict) or any(not isinstance(v, list) for v in role_map.values()):
+        print("ERROR: SANA_VKI_ROLE_MAP must map actor IDs to arrays of roles", file=sys.stderr)
+        return 2
+    engine = VisualKnowledgeEngine(store, role_map=role_map)
     try:
         if args.command == "init":
             emit({"status": "OK", "database": str(store.path), "registry": "VKI metadata-only"})
