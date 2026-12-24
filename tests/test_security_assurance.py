@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -20,6 +21,17 @@ class VerifiedBackupTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        self._original_tempdir = tempfile.tempdir
+        if os.name == "nt":
+            account = subprocess.run(["whoami"], capture_output=True, text=True, check=True).stdout.strip()
+            subprocess.run(
+                ["icacls", str(self.root), "/inheritance:r", "/grant:r",
+                 f"{account}:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F",
+                 "*S-1-5-32-544:(OI)(CI)F"],
+                capture_output=True, text=True, check=True,
+            )
+            # Keep SQLite snapshots and restore staging under the same restricted test ACL.
+            tempfile.tempdir = str(self.root)
         self.db_path = self.root / "live.sqlite3"
         self.store = VisualSQLiteStore(self.db_path)
         RightsGovernanceStore(self.db_path)
@@ -35,6 +47,7 @@ class VerifiedBackupTests(unittest.TestCase):
 
     def tearDown(self):
         self.env.stop()
+        tempfile.tempdir = self._original_tempdir
         self.tmp.cleanup()
 
     def test_inspection_is_read_only_and_checks_immutability_guards(self):
