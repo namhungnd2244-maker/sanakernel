@@ -21,7 +21,7 @@ def snapshot(provider, payload):
         "http_status": 200,
         "content_type": "application/json",
         "payload_sha256": hashlib.sha256(raw.encode()).hexdigest(),
-        "raw_payload": raw,
+        "snapshot_payload": raw,
         "normalized_payload": payload,
     }
 
