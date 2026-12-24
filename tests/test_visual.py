@@ -32,6 +32,10 @@ def sample_asset(**overrides):
         "article_doi": "10.0000/example",
         "source_url": "https://example.org/article",
         "figure_number": "Figure 1",
+        "article_source_verification": "verified",
+        "article_source_verifier": "article-source-1",
+        "article_source_verified_at": "2026-12-24T09:00:00+00:00",
+        "article_source_evidence_url": "https://example.org/article-source-evidence",
         "journal_verification": "verified",
         "journal_verifier": "source-1",
         "journal_verified_at": "2026-12-24T10:00:00+00:00",
@@ -46,6 +50,7 @@ def sample_asset(**overrides):
         "rights_status": "open_license",
         "rights_reviewer": "rights-1",
         "rights_reviewed_at": "2026-12-24T10:00:00+00:00",
+        "rights_evidence_url": "https://example.org/rights-evidence",
         "approver": "approver-1",
         "approved_at": "2026-12-24T10:00:00+00:00",
         "license_name": "CC BY 4.0",
@@ -61,6 +66,30 @@ class VisualModelTests(unittest.TestCase):
     def test_valid_q1_asset(self):
         asset = VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE"))
         self.assertEqual(asset.quartile_system, "JCR_JIF")
+
+    def test_article_source_and_journal_ranking_are_independently_verified(self):
+        raw = sample_asset(article_source_verifier="source-1")
+        with self.assertRaisesRegex(VisualValidationError, "different actors"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(article_source_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "independent verifier"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(article_source_verification="unverified", article_source_verifier=None,
+                           article_source_verified_at=None, article_source_evidence_url=None,
+                           status="SOURCE_VERIFIED")
+        with self.assertRaisesRegex(VisualValidationError, "independently verified article"):
+            VisualAsset.from_dict(raw)
+
+    def test_rights_governance_requires_action_scope_and_evidence(self):
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "evidence URL"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", permitted_uses=[])
+        with self.assertRaisesRegex(VisualValidationError, "explicitly permitted action"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(permitted_uses=["redistribute_everything"])
+        with self.assertRaisesRegex(VisualValidationError, "unsupported rights action"):
+            VisualAsset.from_dict(raw)
 
     def test_q1_system_is_explicit(self):
         raw = sample_asset(quartile_system="JCR_JIF")
@@ -135,6 +164,10 @@ class VisualModelTests(unittest.TestCase):
             with self.subTest(key=key):
                 with self.assertRaises(VisualValidationError):
                     VisualAsset.from_dict(raw)
+
+    def test_full_eighteen_domain_taxonomy_is_present_and_unique(self):
+        from sana_kernel.visual_models import DOMAINS
+        self.assertEqual(DOMAINS, {f"D{i:02d}" for i in range(1, 19)})
 
     def test_anatomy_and_cross_cutting_taxonomies_are_controlled(self):
         with self.assertRaisesRegex(VisualValidationError, "unsupported anatomy_regions"):

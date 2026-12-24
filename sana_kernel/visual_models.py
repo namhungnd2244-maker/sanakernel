@@ -28,6 +28,7 @@ MODALITIES = {
 JOURNAL_VERIFICATION = {"unverified", "verified", "rejected"}
 QUARTILE_SYSTEMS = {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"}
 RIGHTS_STATES = {"unknown", "open_license", "permission_granted", "permission_pending", "restricted"}
+RIGHTS_ACTIONS = {"store", "display", "annotate", "distribute"}
 ASSET_STATUSES = {"DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"}
 FORBIDDEN_KEYS = {
     "patientname", "patientid", "mrn", "medicalrecordnumber", "accessionnumber",
@@ -96,6 +97,10 @@ class VisualAsset:
     article_doi: Optional[str] = None
     article_pmid: Optional[str] = None
     panel_label: Optional[str] = None
+    article_source_verification: str = "unverified"
+    article_source_verifier: Optional[str] = None
+    article_source_verified_at: Optional[str] = None
+    article_source_evidence_url: Optional[str] = None
     journal_verification: str = "unverified"
     journal_verifier: Optional[str] = None
     journal_verified_at: Optional[str] = None
@@ -113,6 +118,8 @@ class VisualAsset:
     rights_status: str = "unknown"
     rights_reviewer: Optional[str] = None
     rights_reviewed_at: Optional[str] = None
+    rights_evidence_url: Optional[str] = None
+    rights_restrictions: Optional[str] = None
     approver: Optional[str] = None
     approved_at: Optional[str] = None
     license_name: Optional[str] = None
@@ -205,6 +212,15 @@ class VisualAsset:
         invalid_cross_cutting = set(self.cross_cutting_domains) - CROSS_CUTTING_DOMAINS
         if invalid_cross_cutting:
             raise VisualValidationError(f"unsupported cross_cutting_domains: {', '.join(sorted(invalid_cross_cutting))}")
+        if self.article_source_verification not in JOURNAL_VERIFICATION:
+            raise VisualValidationError("invalid article_source_verification")
+        if self.article_source_verification == "verified":
+            if not all((self.article_source_verifier, self.article_source_verified_at, self.article_source_evidence_url)):
+                raise VisualValidationError("verified article source requires independent verifier, timestamp and evidence URL")
+            if not _https(self.article_source_evidence_url):
+                raise VisualValidationError("article_source_evidence_url must be HTTPS")
+            if self.article_source_verifier == self.journal_verifier:
+                raise VisualValidationError("article source and journal ranking must be independently verified by different actors")
         if self.journal_verification not in JOURNAL_VERIFICATION:
             raise VisualValidationError("invalid journal_verification")
         if self.quartile_system and self.quartile_system not in QUARTILE_SYSTEMS:
@@ -242,8 +258,13 @@ class VisualAsset:
                 raise VisualValidationError("scientific_reviewed_at must be ISO-8601") from exc
             if reviewed_at.tzinfo is None:
                 raise VisualValidationError("scientific_reviewed_at must include a timezone")
-        if self.status == "SOURCE_VERIFIED" and not (self.journal_verification == "verified" and self.journal_verifier and self.journal_verified_at):
-            raise VisualValidationError("SOURCE_VERIFIED requires a verified journal/source record with verifier and timestamp")
+        if self.status == "SOURCE_VERIFIED" and not (
+            self.article_source_verification == "verified" and self.article_source_verifier
+            and self.article_source_verified_at and self.article_source_evidence_url
+            and self.journal_verification == "verified" and self.journal_verifier and self.journal_verified_at
+            and self.article_source_verifier != self.journal_verifier
+        ):
+            raise VisualValidationError("SOURCE_VERIFIED requires independently verified article identity/source and journal ranking records")
         if self.status == "SCIENTIFICALLY_REVIEWED":
             if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
                 raise VisualValidationError("SCIENTIFICALLY_REVIEWED requires verified source and named scientific review")
@@ -252,12 +273,18 @@ class VisualAsset:
                 raise VisualValidationError("RIGHTS_CLEARED requires verified source and named scientific review")
             if self.rights_status not in {"open_license", "permission_granted"}:
                 raise VisualValidationError("RIGHTS_CLEARED requires cleared reuse rights")
-            if not (self.rights_reviewer and self.rights_reviewed_at):
-                raise VisualValidationError("RIGHTS_CLEARED requires named rights reviewer and timestamp")
+            if not (self.rights_reviewer and self.rights_reviewed_at and self.rights_evidence_url):
+                raise VisualValidationError("RIGHTS_CLEARED requires named rights reviewer, timestamp and evidence URL")
+            if not self.permitted_uses:
+                raise VisualValidationError("RIGHTS_CLEARED requires at least one explicitly permitted action")
         if self.rights_status not in RIGHTS_STATES:
             raise VisualValidationError("invalid rights_status")
+        if any(use not in RIGHTS_ACTIONS for use in self.permitted_uses):
+            raise VisualValidationError("permitted_uses contains an unsupported rights action")
         if self.rights_status == "open_license" and not (self.license_name and self.license_url and _https(self.license_url)):
             raise VisualValidationError("open_license requires license_name and HTTPS license_url")
+        if self.rights_evidence_url and not _https(self.rights_evidence_url):
+            raise VisualValidationError("rights_evidence_url must be HTTPS")
         if self.rights_status == "permission_granted" and not self.permission_reference:
             raise VisualValidationError("permission_granted requires permission_reference")
         if self.sha256 and not re.fullmatch(r"[a-fA-F0-9]{64}", self.sha256):
@@ -273,7 +300,7 @@ class VisualAsset:
                 raise VisualValidationError("APPROVED_REFERENCE requires verified journal and completed scientific review")
             if not (self.approver and self.approved_at):
                 raise VisualValidationError("APPROVED_REFERENCE requires named approver and approval timestamp")
-        for timestamp_name in ("created_at", "updated_at", "journal_verified_at",
+        for timestamp_name in ("created_at", "updated_at", "article_source_verified_at", "journal_verified_at",
                                "scientific_reviewed_at", "rights_reviewed_at", "approved_at"):
             timestamp = getattr(self, timestamp_name)
             if timestamp is None:
