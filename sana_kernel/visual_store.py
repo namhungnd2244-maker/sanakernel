@@ -146,12 +146,22 @@ class VisualSQLiteStore:
         temporary = target.with_name(target.name + ".tmp")
         if temporary.exists():
             temporary.unlink()
-        with self._connect() as source:
-            with sqlite3.connect(str(temporary)) as backup_db:
-                source.backup(backup_db)
-                backup_db.execute("PRAGMA integrity_check")
-        os.replace(temporary, target)
-        return target
+        try:
+            with self._connect() as source:
+                backup_db = sqlite3.connect(str(temporary))
+                try:
+                    source.backup(backup_db)
+                    integrity = backup_db.execute("PRAGMA integrity_check").fetchone()[0]
+                    if integrity != "ok":
+                        raise VisualValidationError(f"backup integrity check failed: {integrity}")
+                finally:
+                    backup_db.close()
+            os.replace(temporary, target)
+            return target
+        except Exception:
+            if temporary.exists():
+                temporary.unlink()
+            raise
 
     def export_json(self, destination: str | Path) -> Path:
         target = Path(destination).expanduser()
