@@ -86,20 +86,21 @@ class OIDCAuthenticator:
         return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
 
     def _load_discovery(self) -> Dict[str, Any]:
-        if self._discovery is not None:
-            return self._discovery
-        url = self.settings.discovery_url or self.settings.issuer + "/.well-known/openid-configuration"
-        request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
-        try:
-            with urlopen(request, timeout=self.settings.timeout_seconds) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except Exception as exc:
-            raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
+        if self._discovery is None:
+            url = self.settings.discovery_url or self.settings.issuer + "/.well-known/openid-configuration"
+            if not self._https_or_loopback(url):
+                raise IAMAuthenticationError("OIDC discovery URL must use HTTPS")
+            request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
+            try:
+                with urlopen(request, timeout=self.settings.timeout_seconds) as response:
+                    self._discovery = json.loads(response.read().decode("utf-8"))
+            except Exception as exc:
+                raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
+        payload = self._discovery
         if not isinstance(payload, dict) or payload.get("issuer") != self.settings.issuer:
             raise IAMAuthenticationError("OIDC discovery issuer mismatch")
         if not isinstance(payload.get("jwks_uri"), str) or not self._https_or_loopback(payload["jwks_uri"]):
-            raise IAMAuthenticationError("OIDC discovery did not provide an HTTPS JWKS URI")
-        self._discovery = payload
+            raise IAMAuthenticationError("OIDC discovery did not provide a secure JWKS URI")
         return payload
 
     def _get_jwks_client(self) -> Any:
