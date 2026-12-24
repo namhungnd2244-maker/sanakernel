@@ -13,6 +13,7 @@ from sana_kernel.security_assurance import (
     inspect_database,
     restore_verified_backup,
     _assess_windows_sddl,
+    _windows_acl_report,
 )
 from sana_kernel.visual_models import VisualValidationError
 from sana_kernel.visual_store import VisualSQLiteStore
@@ -126,6 +127,17 @@ class VerifiedBackupTests(unittest.TestCase):
         report = inspect_database(tampered)
         self.assertEqual(report["assessment"], "FAIL")
         self.assertIn("visual_audit_no_update", report["missing_immutable_triggers"])
+
+    def test_published_backup_and_manifest_permissions_are_restricted(self):
+        backup = self.root / "private-artifact.sqlite3"
+        create_verified_backup(self.store, backup, key=self.key)
+        manifest = Path(str(backup) + ".manifest.json")
+        if os.name == "nt":
+            self.assertEqual(_windows_acl_report(backup)["status"], "VERIFIED")
+            self.assertEqual(_windows_acl_report(manifest)["status"], "VERIFIED")
+        else:
+            self.assertEqual(os.stat(backup).st_mode & 0o777, 0o600)
+            self.assertEqual(os.stat(manifest).st_mode & 0o777, 0o600)
 
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
