@@ -36,6 +36,15 @@ def sample_asset(**overrides):
         "article_source_verifier": "article-source-1",
         "article_source_verified_at": "2026-12-24T09:00:00+00:00",
         "article_source_evidence_url": "https://example.org/article-source-evidence",
+        "article_source_record_title": "Synthetic test article",
+        "article_source_record_journal": "Example Journal",
+        "article_source_record_year": 2026,
+        "article_source_record_doi": "10.0000/example",
+        "article_source_record_url": "https://api.crossref.org/works/10.0000%2Fexample",
+        "figure_source_url": "https://example.org/article#figure-1",
+        "figure_caption_evidence_url": "https://example.org/article#figure-1-caption",
+        "figure_caption_verified_by": "article-source-1",
+        "figure_caption_verified_at": "2026-12-24T09:05:00+00:00",
         "journal_verification": "verified",
         "journal_verifier": "source-1",
         "journal_verified_at": "2026-12-24T10:00:00+00:00",
@@ -51,6 +60,7 @@ def sample_asset(**overrides):
         "rights_reviewer": "rights-1",
         "rights_reviewed_at": "2026-12-24T10:00:00+00:00",
         "rights_evidence_url": "https://example.org/rights-evidence",
+        "rights_scope": "figure",
         "approver": "approver-1",
         "approved_at": "2026-12-24T10:00:00+00:00",
         "license_name": "CC BY 4.0",
@@ -80,9 +90,24 @@ class VisualModelTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "independently verified article"):
             VisualAsset.from_dict(raw)
 
+    def test_article_source_snapshot_must_match_declared_metadata(self):
+        for overrides, message in [
+            ({"article_source_record_title": "Different title"}, "does not match the declared article title"),
+            ({"article_source_record_journal": "Different journal"}, "does not match the declared journal"),
+            ({"article_source_record_year": 2025}, "does not match publication_year"),
+            ({"article_source_record_doi": "10.0000/other"}, "does not match article_doi"),
+            ({"figure_source_url": None}, "figure-level source and original-caption verification"),
+        ]:
+            with self.subTest(overrides=overrides):
+                with self.assertRaisesRegex(VisualValidationError, message):
+                    VisualAsset.from_dict(sample_asset(**overrides))
+
     def test_rights_governance_requires_action_scope_and_evidence(self):
         raw = sample_asset(status="RIGHTS_CLEARED", rights_evidence_url=None)
         with self.assertRaisesRegex(VisualValidationError, "evidence URL"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", rights_scope=None)
+        with self.assertRaisesRegex(VisualValidationError, "specific figure"):
             VisualAsset.from_dict(raw)
         raw = sample_asset(status="RIGHTS_CLEARED", permitted_uses=[])
         with self.assertRaisesRegex(VisualValidationError, "explicitly permitted action"):

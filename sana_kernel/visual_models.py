@@ -101,6 +101,16 @@ class VisualAsset:
     article_source_verifier: Optional[str] = None
     article_source_verified_at: Optional[str] = None
     article_source_evidence_url: Optional[str] = None
+    article_source_record_title: Optional[str] = None
+    article_source_record_journal: Optional[str] = None
+    article_source_record_year: Optional[int] = None
+    article_source_record_doi: Optional[str] = None
+    article_source_record_pmid: Optional[str] = None
+    article_source_record_url: Optional[str] = None
+    figure_source_url: Optional[str] = None
+    figure_caption_evidence_url: Optional[str] = None
+    figure_caption_verified_by: Optional[str] = None
+    figure_caption_verified_at: Optional[str] = None
     journal_verification: str = "unverified"
     journal_verifier: Optional[str] = None
     journal_verified_at: Optional[str] = None
@@ -119,6 +129,7 @@ class VisualAsset:
     rights_reviewer: Optional[str] = None
     rights_reviewed_at: Optional[str] = None
     rights_evidence_url: Optional[str] = None
+    rights_scope: Optional[str] = None
     rights_restrictions: Optional[str] = None
     approver: Optional[str] = None
     approved_at: Optional[str] = None
@@ -219,6 +230,30 @@ class VisualAsset:
                 raise VisualValidationError("verified article source requires independent verifier, timestamp and evidence URL")
             if not _https(self.article_source_evidence_url):
                 raise VisualValidationError("article_source_evidence_url must be HTTPS")
+            if not all((self.article_source_record_title, self.article_source_record_journal,
+                        self.article_source_record_year, self.article_source_record_url)):
+                raise VisualValidationError("verified article source requires an independent bibliographic metadata snapshot")
+            if not _https(self.article_source_record_url):
+                raise VisualValidationError("article_source_record_url must be HTTPS")
+            if self.article_source_record_title.strip().casefold() != self.article_title.strip().casefold():
+                raise VisualValidationError("article source record title does not match the declared article title")
+            if self.article_source_record_journal.strip().casefold() != self.journal_title.strip().casefold():
+                raise VisualValidationError("article source record journal does not match the declared journal")
+            if self.article_source_record_year != self.publication_year:
+                raise VisualValidationError("article source record year does not match publication_year")
+            if self.article_doi and self.article_source_record_doi and self.article_doi.casefold() != self.article_source_record_doi.casefold():
+                raise VisualValidationError("article source record DOI does not match article_doi")
+            if self.article_pmid and self.article_source_record_pmid and self.article_pmid != self.article_source_record_pmid:
+                raise VisualValidationError("article source record PMID does not match article_pmid")
+            if self.article_doi and not self.article_source_record_doi:
+                raise VisualValidationError("article source record must independently confirm article_doi")
+            if self.article_pmid and not self.article_source_record_pmid:
+                raise VisualValidationError("article source record must independently confirm article_pmid")
+            if not all((self.figure_source_url, self.figure_caption_evidence_url,
+                        self.figure_caption_verified_by, self.figure_caption_verified_at)):
+                raise VisualValidationError("verified article source requires figure-level source and original-caption verification")
+            if not _https(self.figure_source_url) or not _https(self.figure_caption_evidence_url):
+                raise VisualValidationError("figure source and caption evidence URLs must be HTTPS")
             if self.article_source_verifier == self.journal_verifier:
                 raise VisualValidationError("article source and journal ranking must be independently verified by different actors")
         if self.journal_verification not in JOURNAL_VERIFICATION:
@@ -281,6 +316,8 @@ class VisualAsset:
                 raise VisualValidationError("rights review must be independent from source and scientific verification")
             if not self.permitted_uses:
                 raise VisualValidationError("RIGHTS_CLEARED requires at least one explicitly permitted action")
+            if self.rights_scope != "figure":
+                raise VisualValidationError("RIGHTS_CLEARED requires rights evidence scoped to the specific figure")
         if self.rights_status not in RIGHTS_STATES:
             raise VisualValidationError("invalid rights_status")
         if any(use not in RIGHTS_ACTIONS for use in self.permitted_uses):
@@ -291,6 +328,8 @@ class VisualAsset:
             raise VisualValidationError("rights_evidence_url must be HTTPS")
         if self.rights_status == "permission_granted" and not self.permission_reference:
             raise VisualValidationError("permission_granted requires permission_reference")
+        if self.rights_scope is not None and self.rights_scope != "figure":
+            raise VisualValidationError("rights_scope must explicitly identify the figure")
         if self.sha256 and not re.fullmatch(r"[a-fA-F0-9]{64}", self.sha256):
             raise VisualValidationError("sha256 must contain exactly 64 hexadecimal characters")
         if self.asset_uri and not _https(self.asset_uri):
@@ -312,7 +351,7 @@ class VisualAsset:
             if self.approver in {self.article_source_verifier, self.journal_verifier, self.scientific_reviewer, self.rights_reviewer}:
                 raise VisualValidationError("final approver must be independent from all prior verification gates")
         for timestamp_name in ("created_at", "updated_at", "article_source_verified_at", "journal_verified_at",
-                               "scientific_reviewed_at", "rights_reviewed_at", "approved_at"):
+                               "figure_caption_verified_at", "scientific_reviewed_at", "rights_reviewed_at", "approved_at"):
             timestamp = getattr(self, timestamp_name)
             if timestamp is None:
                 continue
