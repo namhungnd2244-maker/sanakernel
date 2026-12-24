@@ -605,7 +605,7 @@ class VisualEngineTests(unittest.TestCase):
         self.assertEqual(downgraded.status, "SCIENTIFICALLY_REVIEWED")
         self.assertEqual(downgraded.rights_status, "unknown")
         self.assertEqual(self.store.stats()["rights_cleared"], 0)
-        with self.assertRaisesRegex(VisualValidationError, "not authorized"):
+        with self.assertRaisesRegex(VisualValidationError, "blocked until"):
             self.engine.authorize_figure_action(
                 "SANA-VIS-D01-000001", "display", territory="VN",
                 access_token=self.auth.issue("reader", ["vki_reader"]),
