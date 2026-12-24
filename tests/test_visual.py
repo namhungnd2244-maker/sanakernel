@@ -440,6 +440,7 @@ class VisualEngineTests(unittest.TestCase):
         started = time.perf_counter()
         results = self.engine.search("pediatric anatomy", limit=50, approved_only=False)
         elapsed = time.perf_counter() - started
+        print(f"10k metadata search elapsed={elapsed:.3f}s")
         self.assertLess(elapsed, 30.0, "10k-record metadata search exceeded 30 seconds")
         self.assertEqual(len(results), 50)
         self.assertEqual(self.store.stats()["total"], 10000)
