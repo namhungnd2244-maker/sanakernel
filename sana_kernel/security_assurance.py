@@ -421,6 +421,7 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
     encrypted_temp = None
     manifest_temp = None
     private_dir = None
+    publish_dir = None
     published_backup = False
     try:
         source_report = _database_report(source_path)
@@ -443,7 +444,13 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
         database_report = _database_report(raw_temp)
         if not database_report["pass"]:
             raise SecurityAssuranceError("backup failed required database integrity or immutability checks")
-        fd, encrypted_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".enc.tmp", dir=str(target.parent))
+        # Stage publishable artifacts in a private directory on the destination
+        # filesystem. This prevents an untrusted destination directory from swapping
+        # temporary pathnames between link publication and cleanup.
+        publish_dir = Path(tempfile.mkdtemp(prefix=".sana-vki-publish-", dir=str(target.parent)))
+        if not _file_permissions_verified(publish_dir):
+            raise SecurityAssuranceError("backup publication workspace permissions are not restricted to trusted principals")
+        fd, encrypted_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".enc.tmp", dir=str(publish_dir))
         os.close(fd)
         encrypted_temp = Path(encrypted_name)
         encryption = _encrypt_file(raw_temp, encrypted_temp, cipher_key, encryption_key_id)
@@ -461,7 +468,7 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
         }
         manifest["hmac_sha256"] = hmac.new(signing_key, _canonical(manifest), hashlib.sha256).hexdigest()
         manifest_temp = _write_temp(
-            target.parent, manifest_path.name + ".",
+            publish_dir, manifest_path.name + ".",
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8"),
         )
         if not _file_permissions_verified(encrypted_temp) or not _file_permissions_verified(manifest_temp):
@@ -496,6 +503,8 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
                 path.unlink()
         if private_dir and private_dir.exists():
             shutil.rmtree(private_dir, ignore_errors=True)
+        if publish_dir and publish_dir.exists():
+            shutil.rmtree(publish_dir, ignore_errors=True)
 
 
 def _load_verified_manifest(source: Path, *, key: Optional[bytes] = None) -> Dict[str, Any]:
