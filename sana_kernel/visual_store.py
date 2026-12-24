@@ -372,11 +372,15 @@ class VisualSQLiteStore:
             raise VisualValidationError("a supported provenance type and at least one provider snapshot are required")
         if not actor or not actor.subject or not actor.issuer or not actor.client_id:
             raise VisualValidationError("authenticated IAM actor is required to persist provenance")
-        providers = {snapshot.get("provider") for snapshot in snapshots if isinstance(snapshot, dict)}
-        if verification_type == "ARTICLE_SOURCE" and providers != {"CROSSREF", "PUBMED", "PUBLISHER_FIGURE"}:
-            raise VisualValidationError("article provenance must persist Crossref, PubMed and publisher figure-caption snapshots")
-        if verification_type == "JOURNAL_RANKING" and len(providers) != 1:
-            raise VisualValidationError("a journal ranking verification must identify exactly one ranking provider")
+        if any(not isinstance(snapshot, dict) for snapshot in snapshots):
+            raise VisualValidationError("provider snapshots must be objects")
+        providers = [snapshot.get("provider") for snapshot in snapshots]
+        if verification_type == "ARTICLE_SOURCE" and (
+            len(providers) != 3 or set(providers) != {"CROSSREF", "PUBMED", "PUBLISHER_FIGURE"}
+        ):
+            raise VisualValidationError("article provenance must persist exactly one Crossref, PubMed and publisher figure-caption snapshot")
+        if verification_type == "JOURNAL_RANKING" and len(snapshots) != 1:
+            raise VisualValidationError("each journal ranking verification must persist exactly one provider snapshot")
         snapshot_ids = []
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -393,6 +397,42 @@ class VisualSQLiteStore:
                 digest = hashlib.sha256(snapshot_bytes).hexdigest()
                 if digest != snapshot["payload_sha256"]:
                     raise VisualValidationError("provider snapshot SHA-256 does not match its sanitized snapshot payload")
+                try:
+                    normalized = snapshot["normalized_payload"]
+                    if not isinstance(normalized, dict) or json.loads(snapshot_payload) != normalized:
+                        raise ValueError("snapshot payload does not match normalized payload")
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise VisualValidationError("provider snapshot payload must exactly match its normalized evidence") from exc
+                if verification_type == "ARTICLE_SOURCE":
+                    provider = snapshot["provider"]
+                    if provider in {"CROSSREF", "PUBMED"}:
+                        if (str(normalized.get("title", "")).casefold() != asset.article_title.casefold()
+                                or str(normalized.get("journal", "")).casefold() != asset.journal_title.casefold()
+                                or normalized.get("publication_year") != asset.publication_year):
+                            raise VisualValidationError("article provider snapshot does not match declared title, journal and year")
+                        if asset.article_doi and str(normalized.get("doi", "")).casefold() != asset.article_doi.casefold():
+                            raise VisualValidationError("article provider snapshot DOI does not match the declared DOI")
+                        if provider == "PUBMED" and asset.article_pmid and str(normalized.get("pmid", "")) != asset.article_pmid:
+                            raise VisualValidationError("PubMed snapshot PMID does not match the declared PMID")
+                    else:
+                        expected_figure = (normalized.get("original_caption") == asset.original_caption
+                            and normalized.get("figure_number") == asset.figure_number
+                            and normalized.get("figure_source_url") == asset.figure_source_url
+                            and normalized.get("article_title") == asset.article_title)
+                        if not expected_figure:
+                            raise VisualValidationError("publisher figure snapshot does not match the declared figure and caption")
+                else:
+                    provider = snapshot["provider"]
+                    matches = [record for record in asset.ranking_records
+                        if record.get("provider") == provider and record.get("snapshot_sha256") == digest]
+                    if len(matches) != 1:
+                        raise VisualValidationError("ranking snapshot must map to exactly one normalized ranking record")
+                    record = matches[0]
+                    if any(normalized.get(key) != record.get(target) for key, target in (
+                        ("issn", "issn"), ("journal_title", "journal_title"),
+                        ("ranking_year", "ranking_year"), ("subject_category", "subject_category"),
+                        ("quartile", "quartile"))):
+                        raise VisualValidationError("ranking snapshot and normalized journal ranking record disagree")
                 source_digest = snapshot.get("source_response_sha256", digest)
                 if (not isinstance(source_digest, str) or len(source_digest) != 64
                         or any(ch not in "0123456789abcdefABCDEF" for ch in source_digest)):
