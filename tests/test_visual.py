@@ -1,5 +1,7 @@
+import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from sana_kernel.visual_engine import VisualKnowledgeEngine
@@ -91,6 +93,37 @@ class VisualModelTests(unittest.TestCase):
             VisualAsset.from_dict(sample_asset(sha256="bad"))
 
 
+    def test_review_status_requires_reviewer_and_timezone(self):
+        raw = sample_asset(status="SCIENTIFICALLY_REVIEWED",
+                           scientific_review_status="unreviewed",
+                           scientific_reviewer=None, scientific_reviewed_at=None)
+        with self.assertRaisesRegex(VisualValidationError, "requires verified source and named scientific review"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(scientific_reviewed_at="2026-12-24T10:00:00")
+        with self.assertRaisesRegex(VisualValidationError, "include a timezone"):
+            VisualAsset.from_dict(raw)
+
+    def test_status_lifecycle_enforces_all_prior_quality_gates(self):
+        raw = sample_asset(status="SOURCE_VERIFIED", journal_verification="unverified",
+                           quartile_system=None, quartile=None, subject_category=None,
+                           quartile_evidence_url=None)
+        with self.assertRaisesRegex(VisualValidationError, "SOURCE_VERIFIED requires"):
+            VisualAsset.from_dict(raw)
+        raw = sample_asset(status="RIGHTS_CLEARED", scientific_review_status="unreviewed",
+                           scientific_reviewer=None, scientific_reviewed_at=None)
+        with self.assertRaisesRegex(VisualValidationError, "requires verified source and named scientific review"):
+            VisualAsset.from_dict(raw)
+
+    def test_phi_guard_normalizes_field_name_variants(self):
+        for key in ("patientName", "Patient-ID", "patient id", "dicomStudyUID",
+                    "pixelData", "medicalRecordNumber", "patient_email"):
+            raw = sample_asset()
+            raw[key] = "must-not-enter-registry"
+            with self.subTest(key=key):
+                with self.assertRaises(VisualValidationError):
+                    VisualAsset.from_dict(raw)
+
+
 class VisualEngineTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -123,6 +156,54 @@ class VisualEngineTests(unittest.TestCase):
                                         scientific_review_status="unreviewed", scientific_reviewer=None,
                                         scientific_reviewed_at=None, license_name=None, license_url=None))
         self.assertEqual(self.engine.search(rights_cleared=True), [])
+
+
+    def test_duplicate_hash_is_rejected_atomically_by_store(self):
+        digest = "b" * 64
+        self.store.put(VisualAsset.from_dict(sample_asset(sha256=digest)))
+        with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
+            self.store.put(VisualAsset.from_dict(
+                sample_asset(id="SANA-VIS-D01-000003", sha256=digest.upper())
+            ))
+
+    def test_concurrent_duplicate_hash_ingest_allows_exactly_one(self):
+        digest = "c" * 64
+        payloads = [
+            sample_asset(id="SANA-VIS-D01-000010", sha256=digest),
+            sample_asset(id="SANA-VIS-D01-000011", sha256=digest),
+        ]
+        def ingest(raw):
+            try:
+                self.engine.ingest(raw)
+                return "registered"
+            except VisualValidationError:
+                return "rejected"
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(ingest, payloads))
+        self.assertCountEqual(outcomes, ["registered", "rejected"])
+        self.assertEqual(len(self.store.list()), 1)
+
+    def test_registry_search_with_10000_metadata_records(self):
+        template = VisualAsset.from_dict(sample_asset()).to_dict()
+        rows = []
+        for index in range(1, 10001):
+            asset_id = f"SANA-VIS-D01-{index:06d}"
+            raw = dict(template, id=asset_id)
+            payload = json.dumps(raw, ensure_ascii=False, sort_keys=True)
+            rows.append((asset_id, raw["primary_domain"], raw["visual_type"], raw["modality"],
+                         raw["journal_verification"], raw["quartile_system"], raw["quartile"],
+                         raw["rights_status"], raw["status"], raw["sha256"], payload,
+                         raw["created_at"], raw["updated_at"]))
+        with self.store._connect() as db:
+            db.executemany("""
+                INSERT INTO visual_assets
+                (id, primary_domain, visual_type, modality, journal_verification,
+                 quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """, rows)
+        results = self.engine.search("pediatric anatomy", limit=50)
+        self.assertEqual(len(results), 50)
+        self.assertEqual(self.store.stats()["total"], 10000)
 
     def test_get_missing_asset(self):
         with self.assertRaisesRegex(VisualValidationError, "not found"):

@@ -26,10 +26,11 @@ QUARTILE_SYSTEMS = {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"}
 RIGHTS_STATES = {"unknown", "open_license", "permission_granted", "permission_pending", "restricted"}
 ASSET_STATUSES = {"DRAFT", "SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"}
 FORBIDDEN_KEYS = {
-    "patient_name", "patient_id", "mrn", "medical_record_number", "accession_number",
-    "date_of_birth", "dob", "dicom", "dicom_path", "image_data", "pixel_data",
-    "clinical_note", "patient_address", "patient_phone", "guardian_name", "national_id",
-    "patient_image_path", "patient_file",
+    "patientname", "patientid", "mrn", "medicalrecordnumber", "accessionnumber",
+    "dateofbirth", "dob", "dicom", "dicompath", "dicomstudyuid", "dicomseriesuid",
+    "dicominstanceuid", "imagedata", "pixeldata", "clinicalnote", "patientaddress",
+    "patientphone", "guardianname", "nationalid", "patientimagepath", "patientfile",
+    "patientidentifier", "patientcontact", "patientemail",
 }
 
 
@@ -40,8 +41,11 @@ class VisualValidationError(ValueError):
 def _contains_forbidden(value: Any, path: str = "asset") -> Optional[str]:
     if isinstance(value, dict):
         for key, child in value.items():
-            normalized = re.sub(r"[^a-z0-9_]", "", str(key).lower())
-            if normalized in FORBIDDEN_KEYS:
+            normalized = re.sub(r"[^a-z0-9]", "", str(key).casefold())
+            if (normalized in FORBIDDEN_KEYS
+                    or normalized.startswith("dicom")
+                    or normalized.startswith("pixeldata")
+                    or normalized.startswith("patient")):
                 return f"{path}.{key} is patient-level or imaging-payload data and is not accepted"
             found = _contains_forbidden(child, f"{path}.{key}")
             if found:
@@ -178,8 +182,23 @@ class VisualAsset:
             raise VisualValidationError("journal_rank cannot exceed category_size")
         if self.scientific_review_status not in {"unreviewed", "reviewed", "rejected"}:
             raise VisualValidationError("invalid scientific_review_status")
-        if self.scientific_review_status == "reviewed" and not (self.scientific_reviewer and self.scientific_reviewed_at):
-            raise VisualValidationError("scientific review requires named reviewer and timestamp")
+        if self.scientific_review_status == "reviewed":
+            if not (self.scientific_reviewer and self.scientific_reviewed_at):
+                raise VisualValidationError("scientific review requires named reviewer and timestamp")
+            try:
+                reviewed_at = datetime.fromisoformat(self.scientific_reviewed_at.replace("Z", "+00:00"))
+            except (TypeError, ValueError) as exc:
+                raise VisualValidationError("scientific_reviewed_at must be ISO-8601") from exc
+            if reviewed_at.tzinfo is None:
+                raise VisualValidationError("scientific_reviewed_at must include a timezone")
+        if self.status == "SOURCE_VERIFIED" and self.journal_verification != "verified":
+            raise VisualValidationError("SOURCE_VERIFIED requires a verified journal/source record")
+        if self.status == "SCIENTIFICALLY_REVIEWED":
+            if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
+                raise VisualValidationError("SCIENTIFICALLY_REVIEWED requires verified source and named scientific review")
+        if self.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+            if self.journal_verification != "verified" or self.scientific_review_status != "reviewed":
+                raise VisualValidationError(f"{self.status} requires verified source and named scientific review")
         if self.rights_status not in RIGHTS_STATES:
             raise VisualValidationError("invalid rights_status")
         if self.rights_status == "open_license" and not (self.license_name and self.license_url and _https(self.license_url)):

@@ -46,7 +46,12 @@ class VisualSQLiteStore:
             """)
             db.execute("CREATE INDEX IF NOT EXISTS idx_visual_domain_status ON visual_assets(primary_domain, status)")
             db.execute("CREATE INDEX IF NOT EXISTS idx_visual_q1 ON visual_assets(quartile_system, quartile, journal_verification)")
-            db.execute("CREATE INDEX IF NOT EXISTS idx_visual_sha256 ON visual_assets(sha256)")
+            # Atomic uniqueness closes the check-then-insert race; NULL hashes remain allowed.
+            db.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS ux_visual_sha256
+                ON visual_assets(lower(sha256))
+                WHERE sha256 IS NOT NULL
+            """)
 
     def put(self, asset: VisualAsset) -> None:
         asset.validate()
@@ -64,6 +69,12 @@ class VisualSQLiteStore:
                       asset.rights_status, asset.status, asset.sha256, payload,
                       asset.created_at, asset.updated_at))
         except sqlite3.IntegrityError as exc:
+            if asset.sha256:
+                existing = self.find_hash(asset.sha256)
+                if existing:
+                    raise VisualValidationError(
+                        f"duplicate content hash: already registered as {existing}"
+                    ) from exc
             raise VisualValidationError(f"visual asset already exists: {asset.id}") from exc
 
     def get(self, asset_id: str) -> Optional[VisualAsset]:

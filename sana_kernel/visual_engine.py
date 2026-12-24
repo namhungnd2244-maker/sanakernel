@@ -17,10 +17,7 @@ class VisualKnowledgeEngine:
 
     def ingest(self, raw: Dict[str, Any]) -> VisualAsset:
         asset = self.validate(raw)
-        if asset.sha256:
-            existing = self.store.find_hash(asset.sha256)
-            if existing:
-                raise VisualValidationError(f"duplicate content hash: already registered as {existing}")
+        # SQLite enforces uniqueness atomically; no racy preflight hash lookup.
         self.store.put(asset)
         return asset
 
