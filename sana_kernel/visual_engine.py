@@ -47,11 +47,17 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("ingestion accepts DRAFT assets only; use governed lifecycle transitions")
         if "metadata_ingestor" not in principal.roles:
             raise VisualValidationError("metadata ingestion requires IAM role metadata_ingestor")
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        asset.created_at = now
+        asset.updated_at = now
         if asset.article_source_verification == "verified":
             if "article_source_verifier" not in principal.roles:
                 raise VisualValidationError("verified article source ingestion requires IAM role article_source_verifier")
             if asset.article_source_verifier != principal.subject:
                 raise VisualValidationError("article source verifier must match the authenticated IAM subject")
+            # Server timestamps and actor identity replace caller-supplied attribution.
+            asset.article_source_verifier = principal.subject
+            asset.article_source_verified_at = now
         # Ingest actor is recorded separately from the source verifier assertion.
         self.store.put(asset, actor=principal, actor_role="metadata_ingestor", reason="Authenticated metadata ingestion")
         return asset
