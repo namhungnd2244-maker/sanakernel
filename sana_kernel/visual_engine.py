@@ -69,7 +69,7 @@ class VisualKnowledgeEngine:
                modality: Optional[str] = None, age_group: Optional[str] = None,
                visual_type: Optional[str] = None, quartile_system: Optional[str] = None,
                quartile: Optional[str] = None, rights_cleared: bool = False,
-               approved_only: bool = False, limit: int = 50) -> List[Dict[str, Any]]:
+               approved_only: bool = True, limit: int = 50) -> List[Dict[str, Any]]:
         if limit < 1 or limit > 200:
             raise VisualValidationError("limit must be between 1 and 200")
         terms = [t for t in query.lower().split() if len(t) > 1]

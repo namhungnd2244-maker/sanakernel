@@ -152,12 +152,17 @@ class VisualEngineTests(unittest.TestCase):
 
     def test_ingest_search_and_stats(self):
         self.engine.ingest(sample_asset())
-        found = self.engine.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1")
+        found = self.engine.search("pediatric anatomy", quartile_system="JCR_JIF", quartile="Q1", approved_only=False)
         self.assertEqual(len(found), 1)
         stats = self.store.stats()
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["verified_q1"], 1)
         self.assertEqual(stats["rights_cleared"], 1)
+
+    def test_search_hides_unapproved_assets_by_default(self):
+        self.engine.ingest(sample_asset())
+        self.assertEqual(self.engine.search("pediatric anatomy"), [])
+        self.assertEqual(len(self.engine.search("pediatric anatomy", approved_only=False)), 1)
 
     def test_duplicate_sha256_rejected(self):
         digest = "a" * 64
@@ -218,7 +223,7 @@ class VisualEngineTests(unittest.TestCase):
                  quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, rows)
-        results = self.engine.search("pediatric anatomy", limit=50)
+        results = self.engine.search("pediatric anatomy", limit=50, approved_only=False)
         self.assertEqual(len(results), 50)
         self.assertEqual(self.store.stats()["total"], 10000)
 

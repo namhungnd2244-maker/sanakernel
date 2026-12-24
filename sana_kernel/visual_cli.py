@@ -25,6 +25,14 @@ def build_parser():
     add.add_argument("json_file")
     get = sub.add_parser("get", help="retrieve a visual asset")
     get.add_argument("asset_id")
+    transition = sub.add_parser("transition", help="advance a visual asset through governed lifecycle gates")
+    transition.add_argument("asset_id")
+    transition.add_argument("target_status", choices=["SOURCE_VERIFIED", "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE", "RETIRED"])
+    transition.add_argument("--actor-id", required=True)
+    transition.add_argument("--actor-role", required=True, choices=["source_verifier", "scientific_reviewer", "rights_officer", "knowledge_approver", "steward"])
+    transition.add_argument("--reason", required=True)
+    audit = sub.add_parser("audit", help="show lifecycle audit history")
+    audit.add_argument("asset_id")
     search = sub.add_parser("search", help="search visual metadata")
     search.add_argument("query", nargs="?", default="")
     search.add_argument("--domain")
@@ -34,7 +42,7 @@ def build_parser():
     search.add_argument("--quartile-system", choices=["JCR_JIF", "JCR_JCI", "SCIMAGO_SJR", "OTHER"])
     search.add_argument("--quartile", choices=["Q1", "Q2", "Q3", "Q4"])
     search.add_argument("--rights-cleared", action="store_true")
-    search.add_argument("--approved-only", action="store_true")
+    search.add_argument("--include-unapproved", action="store_true", help="administrative view; includes non-approved metadata")
     search.add_argument("--limit", type=int, default=50)
     sub.add_parser("stats", help="show inventory and quality-gate counts")
     return parser
@@ -59,11 +67,17 @@ def main(argv=None):
             emit({"status": "REGISTERED", "id": asset.id, "asset_status": asset.status})
         elif args.command == "get":
             emit(engine.get(args.asset_id).to_dict())
+        elif args.command == "transition":
+            asset = engine.transition(args.asset_id, args.target_status, actor_id=args.actor_id,
+                                       actor_role=args.actor_role, reason=args.reason)
+            emit({"status": "TRANSITIONED", "id": asset.id, "asset_status": asset.status})
+        elif args.command == "audit":
+            emit({"events": engine.audit_history(args.asset_id)})
         elif args.command == "search":
             emit({"results": engine.search(args.query, domain=args.domain, modality=args.modality,
                 age_group=args.age_group, visual_type=args.visual_type,
                 quartile_system=args.quartile_system, quartile=args.quartile,
-                rights_cleared=args.rights_cleared, approved_only=args.approved_only, limit=args.limit)})
+                rights_cleared=args.rights_cleared, approved_only=not args.include_unapproved, limit=args.limit)})
         elif args.command == "stats":
             emit(store.stats())
         return 0

@@ -190,7 +190,7 @@ class VisualAsset:
                         self.subject_category, self.quartile_evidence_url)):
                 raise VisualValidationError("verified journal requires ISSN, ranking year, ranking system, quartile, category and evidence URL")
             if not re.fullmatch(r"\d{4}-\d{3}[\dXx]", self.journal_issn):
-                raise VisualValidationError("journal_issn must use the NNNN-NNNN format")
+                raise VisualValidationError("ISSN must use the NNNN-NNNN format")
             if not _https(self.quartile_evidence_url):
                 raise VisualValidationError("quartile_evidence_url must be HTTPS")
         if self.journal_rank is not None and self.journal_rank < 1:
