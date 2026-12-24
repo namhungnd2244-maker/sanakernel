@@ -83,6 +83,7 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertEqual(snap["normalized_payload"]["original_caption"], asset.original_caption)
         self.assertNotIn("unrelated publisher page content", snap["snapshot_payload"])
         self.assertEqual(snap["source_response_sha256"], hashlib.sha256(html).hexdigest())
+        self.assertNotIn("<html>", snap["snapshot_payload"])
 
     def test_publisher_figure_caption_must_match_page_text(self):
         asset = type("Asset", (), sample_asset())()
@@ -222,7 +223,10 @@ class JournalRankingSnapshotTests(unittest.TestCase):
             )
         self.assertEqual(record["quartile"], "Q1")
         self.assertEqual(record["metric_value"], 1.418)
-        self.assertEqual(snap["payload_sha256"], hashlib.sha256(body).hexdigest())
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(body).hexdigest())
+        self.assertEqual(snap["payload_sha256"],
+                         hashlib.sha256(snap["snapshot_payload"].encode("utf-8")).hexdigest())
+        self.assertNotIn("Title,Issn,SJR", snap["snapshot_payload"])
 
     def test_scimago_official_profile_html_reads_category_year_matrix(self):
         html = """<!doctype html><html><head><title>Insights into Imaging - SJR</title></head>
