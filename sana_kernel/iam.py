@@ -36,7 +36,7 @@ class IAMSettings:
             raise IAMAuthenticationError(
                 "SANA_IAM_ISSUER, SANA_IAM_AUDIENCE and SANA_IAM_CLIENT_ID are required"
             )
-        roles_claim = os.environ.get("SANA_IAM_ROLES_CLAIM", "resource_access.sana-vki.roles").strip()
+        roles_claim = os.environ.get("SANA_IAM_ROLES_CLAIM", f"resource_access.{client_id}.roles").strip()
         algorithms = tuple(x.strip() for x in os.environ.get("SANA_IAM_ALGORITHMS", "RS256").split(",") if x.strip())
         asymmetric = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
         if not algorithms or any(x not in asymmetric for x in algorithms):
