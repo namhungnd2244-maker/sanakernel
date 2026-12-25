@@ -24,7 +24,7 @@ def rights_row(digest, status="authorized_internal"):
 
 
 class BookExtractionTests(unittest.TestCase):
-    def test_rights_manifest_only_accepts_known_sha_and_approved_status(self):
+    def test_rights_record_requires_exact_hash_and_approved_status(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             digest = hashlib.sha256(b"book").hexdigest()
@@ -34,9 +34,10 @@ class BookExtractionTests(unittest.TestCase):
                 {"sha256": "a" * 64, "rights_status": "unknown"},
                 {"sha256": "short", "rights_status": "public_domain"},
             ]}), encoding="utf-8")
-            rights = book_extraction.load_rights_manifest(manifest)
-            self.assertEqual(rights, {digest: "authorized_internal"})
-
+            record = book_extraction.load_rights_record(manifest, digest)
+            self.assertEqual(record["rights_status"], "authorized_internal")
+            with self.assertRaises(PermissionError):
+                book_extraction.load_rights_record(manifest, "a" * 64)
 
     @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
     def test_ocr_parses_tesseract_tsv_word_rows_and_confidence(self):
