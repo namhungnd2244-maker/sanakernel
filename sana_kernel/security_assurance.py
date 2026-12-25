@@ -540,9 +540,12 @@ def _pin_database_source(source_path: Path, workspace: Path):
                         "SQLite sidecar appeared while the backup snapshot was being created"
                     )
                 current = os.fstat(fd)
-                if _stat_fingerprint(current) != fingerprint:
+                # SQLite's -shm file is a volatile lock/index mapping. Its bytes
+                # and timestamps may legitimately change while a read transaction
+                # is established; the pinned inode identity must still remain stable.
+                if not original.name.endswith("-shm") and _stat_fingerprint(current) != fingerprint:
                     raise SecurityAssuranceError(
-                        "backup source or SQLite sidecar changed while the snapshot was being created"
+                        f"backup source or SQLite sidecar changed while the snapshot was being created: {original.name}"
                     )
                 try:
                     original_stat = os.stat(original, follow_symlinks=False)
@@ -607,7 +610,7 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
         # Hard links pin the main DB and any WAL/SHM/journal sidecars to the
         # exact file objects opened and verified here. Keep the descriptors open
         # through SQLite's backup API to detect mutation and pathname replacement.
-        private_dir = Path(tempfile.mkdtemp(prefix=".sana-vki-backup-", dir=str(source_path.parent)))
+        private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-", dir=str(source_path.parent)))
         if not _file_permissions_verified(private_dir):
             raise SecurityAssuranceError("private backup workspace permissions are not restricted to trusted principals")
         pinned_source, source_handles, verify_source_unchanged = _pin_database_source(source_path, private_dir)
