@@ -1,0 +1,113 @@
+import json
+import os
+import urllib.parse
+import unittest
+from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
+
+from sana_kernel.provenance import (
+    ProvenanceError,
+    _crossref_record,
+    _http_get,
+    _provider_params,
+    _pubmed_record,
+    _retry_delay,
+    _safe_provider_url,
+)
+
+
+class ProviderTransportPolicyTests(unittest.TestCase):
+    def test_crossref_requires_configured_contact_and_uses_mailto(self):
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}):
+            params = _provider_params("CROSSREF", {"filter": "type:journal-article"})
+        self.assertEqual(params["mailto"], "provenance@example.org")
+        self.assertEqual(params["filter"], "type:journal-article")
+
+    def test_pubmed_identifies_tool_contact_and_optional_api_key(self):
+        with patch.dict(os.environ, {
+            "SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org",
+            "NCBI_API_KEY": "A" * 36,
+        }):
+            params = _provider_params("PUBMED", {"db": "pubmed"})
+        self.assertEqual(params["tool"], "SANA-VKI")
+        self.assertEqual(params["email"], "provenance@example.org")
+        self.assertEqual(params["api_key"], "A" * 36)
+
+    def test_invalid_contact_fails_closed(self):
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "not-an-email"}):
+            with self.assertRaisesRegex(ProvenanceError, "SANA_PROVENANCE_CONTACT_EMAIL"):
+                _provider_params("PUBMED", {"db": "pubmed"})
+
+    def test_api_key_is_redacted_from_evidence_urls(self):
+        url = "https://eutils.ncbi.nlm.nih.gov/efetch?db=pubmed&email=person%40example.org&api_key=secret"
+        safe = _safe_provider_url(url)
+        self.assertNotIn("person%40example.org", safe)
+        self.assertNotIn("secret", safe)
+        self.assertIn("db=pubmed", safe)
+        self.assertEqual(urllib.parse.parse_qs(urllib.parse.urlsplit(safe).query)["api_key"], ["[REDACTED]"])
+
+    def test_retry_after_numeric_is_bounded(self):
+        headers = {"Retry-After": "999"}
+        self.assertEqual(_retry_delay(headers, 0), 30.0)
+
+    def test_http_get_retries_transient_503_and_then_succeeds(self):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = "https://api.crossref.org/works/10.1%2Ftest"
+        response.read.return_value = b'{"message": {}}'
+        response.headers = {"Content-Type": "application/json"}
+        transient = HTTPError(
+            "https://api.crossref.org/works/10.1%2Ftest", 503, "busy",
+            {"Retry-After": "0"}, None,
+        )
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \
+             patch("sana_kernel.provenance._pace_provider"), \
+             patch("sana_kernel.provenance.time.sleep"), \
+             patch("sana_kernel.provenance.urllib.request.urlopen", side_effect=[transient, response]) as open_url:
+            body, final_url, content_type = _http_get("https://api.crossref.org/works/10.1%2Ftest")
+        self.assertEqual(body, b'{"message": {}}')
+        self.assertEqual(final_url, "https://api.crossref.org/works/10.1%2Ftest")
+        self.assertEqual(content_type, "application/json")
+        self.assertEqual(open_url.call_count, 2)
+
+    def test_crossref_uses_online_year_and_preserves_print_date(self):
+        payload = {"message": {
+            "DOI": "10.0000/example",
+            "title": ["Example article"],
+            "container-title": ["Example Journal"],
+            "published-online": {"date-parts": [[2022, 11, 4]]},
+            "published-print": {"date-parts": [[2023, 2]]},
+            "issued": {"date-parts": [[2023]]},
+        }}
+        body = json.dumps(payload).encode()
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \
+             patch("sana_kernel.provenance._http_get", return_value=(
+                 body, "https://api.crossref.org/works/10.0000%2Fexample", "application/json"
+             )):
+            record, snap = _crossref_record("10.0000/example")
+        self.assertEqual(record["publication_year"], 2022)
+        self.assertEqual(record["publication_dates"]["published-print"]["year"], 2023)
+        self.assertEqual(record["publication_dates"]["published-online"]["precision"], "day")
+        self.assertNotIn("provenance@example.org", snap["request_url"])
+
+    def test_pubmed_prefers_article_date_over_issue_year(self):
+        xml = b"""<PubmedArticleSet><PubmedArticle>
+        <MedlineCitation><PMID>12345678</PMID><Article>
+        <ArticleTitle>Example article</ArticleTitle><Journal><Title>Example Journal</Title>
+        <JournalIssue><PubDate><Year>2023</Year></PubDate></JournalIssue></Journal>
+        <ArticleDate DateType="Electronic"><Year>2022</Year><Month>11</Month><Day>4</Day></ArticleDate>
+        <ELocationID EIdType="doi">10.0000/example</ELocationID>
+        </Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \
+             patch("sana_kernel.provenance._http_get", return_value=(
+                 xml, "https://eutils.ncbi.nlm.nih.gov/efetch.fcgi", "application/xml"
+             )):
+            record, snap = _pubmed_record(pmid="12345678")
+        self.assertEqual(record["publication_year"], 2022)
+        self.assertEqual(record["publication_dates"]["journal_issue_date"]["year"], 2023)
+        self.assertEqual(record["publication_dates"]["article_date"]["precision"], "day")
+        self.assertNotIn("provenance@example.org", snap["request_url"])
+
+
+if __name__ == "__main__":
+    unittest.main()
