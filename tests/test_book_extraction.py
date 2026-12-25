@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 import unittest
 
 from sana_kernel import book_extraction
@@ -21,6 +22,18 @@ class BookExtractionTests(unittest.TestCase):
             rights = book_extraction.load_rights_manifest(manifest)
             self.assertEqual(rights, {digest: "authorized_internal"})
 
+    def test_ocr_fails_closed_when_tesseract_is_missing(self):
+        if book_extraction.fitz is None:
+            self.skipTest("PyMuPDF optional extra is not installed")
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page()
+            with patch.object(book_extraction.shutil, "which", return_value=None):
+                with self.assertRaisesRegex(RuntimeError, "Tesseract is not installed"):
+                    book_extraction._ocr_page(page, language="eng", max_chars=1000)
+        finally:
+            document.close()
+
     def test_rights_gate_blocks_unapproved_source_before_writing_output(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -36,6 +49,40 @@ class BookExtractionTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
     @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_ocr_runs_for_scanned_page_and_keeps_original_page_number(self):
+        if book_extraction.fitz is None:
+            self.skipTest("PyMuPDF optional extra is not installed")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "scan.pdf"
+            document = book_extraction.fitz.open()
+            document.new_page()
+            document.save(source)
+            document.close()
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [
+                {"sha256": digest, "rights_status": "authorized_internal"}
+            ]}), encoding="utf-8")
+            output = root / "derived.json"
+            mocked_ocr = {
+                "text": "scanned page text", "character_count": 17,
+                "stored_character_count": 17, "truncated": False,
+                "ocr_status": "ocr_text_found", "ocr_word_count": 3,
+                "ocr_mean_confidence": 91.2, "ocr_engine": "tesseract test",
+                "ocr_language": "vie+eng",
+            }
+            with patch.object(book_extraction, "_ocr_page", return_value=mocked_ocr) as mocked:
+                book_extraction.extract_pdf_pages(
+                    source, rights_manifest=manifest, output=output,
+                    ocr=True, ocr_language="vie+eng")
+            data = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(mocked.call_count, 1)
+            self.assertEqual(data["pages"][0]["page_number"], 1)
+            self.assertEqual(data["pages"][0]["content_method"], "tesseract_ocr")
+            self.assertEqual(data["pages"][0]["ocr_mean_confidence"], 91.2)
+            self.assertEqual(data["ocr"]["language"], "vie+eng")
+
     def test_extracts_pages_with_source_hash_and_page_numbers(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
