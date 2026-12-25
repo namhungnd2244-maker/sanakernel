@@ -4,6 +4,7 @@ import http.client
 import io
 import json
 import os
+import socket
 from pathlib import Path
 import tempfile
 import threading
@@ -356,6 +357,25 @@ class SettingsTests(unittest.TestCase):
         with patch.object(web_server, "analyze_article", side_effect=IntakeError("stop here")):
             self.run_main("--doi", "x")
         self.assertEqual(os.environ["SANA_PROVENANCE_CONTACT_EMAIL"], "ops@example.org")
+
+    def test_a_second_start_shows_the_first(self):
+        first = web_server.Workbench(0, self.home)
+        self.addCleanup(first.server_close)
+        self.addCleanup(first.shutdown)
+        threading.Thread(target=first.serve_forever, daemon=True).start()
+        (self.home / "index.html").write_text("page", encoding="utf-8")
+        options = ("--web-root", str(self.home), "--shelf", str(self.home / "s"), "--port")
+        with patch.object(web_server.webbrowser, "open") as browser:
+            code, text = self.run_main(*options, str(first.server_port))
+            self.assertEqual(code, 0, text)
+            browser.assert_called_once()
+            with self.assertRaises(OSError):
+                web_server.Workbench(first.server_port, self.home)
+            with contextlib.closing(socket.create_server(("127.0.0.1", 0))) as other:
+                code, text = self.run_main(*options, str(other.getsockname()[1]))
+                self.assertEqual(code, 2)
+                self.assertIn("--port", text)
+            browser.assert_called_once()
 
     def test_wrong_settings_are_refused_and_damaged_ones_ignored(self):
         for args in (("--email", "nobody"), ("--library", str(self.home / "missing.sqlite"))):

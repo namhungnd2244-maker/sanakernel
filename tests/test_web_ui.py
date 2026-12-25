@@ -53,7 +53,7 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "community", "evidence", "figures", "rights", "review", "audit", "terms"},
+            {"overview", "community", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
@@ -130,6 +130,16 @@ class WorkedExampleTests(unittest.TestCase):
                 self.assertEqual(figure["suggested"], classify_caption(figure["caption"], is_table=figure["is_table"]))
 
 
+class GovernanceStandardTests(unittest.TestCase):
+    def test_the_draft_covers_what_the_charter_asks_for_and_claims_no_force(self):
+        js = (WEB / "governance.js").read_text(encoding="utf-8")
+        # Charter 13.2, in its order.
+        self.assertEqual(re.findall(r'\{\s+id: "(\w+)"', js),
+                         ["roles", "interests", "risk", "procedures", "history", "rights", "updates"])
+        self.assertIn("no force until Owner_A approves it", js)
+        self.assertIn("It takes effect only when *Owner_A* approves it", (WEB / "app.js").read_text(encoding="utf-8"))
+
+
 class CommunityStationTests(unittest.TestCase):
     def setUp(self):
         self.js = (WEB / "community.js").read_text(encoding="utf-8")
@@ -162,7 +172,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js"))
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)

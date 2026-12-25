@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -16,9 +17,13 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from .article_intake import PMC_BUCKET, IntakeError, analyze_article, find_by_title
+from .cli import DEFAULT_STORE
 from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, find_new, load_library
+from .engine import KnowledgeEngine
+from .models import ValidationError
 from .provenance import ProvenanceError, _provider_contact_email
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, item_key
+from .store import SQLiteStore
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -39,9 +44,12 @@ def default_web_root() -> Path:
 
 class Workbench(ThreadingHTTPServer):
     daemon_threads = True
+    # On Windows this option lets two programs share a port, and a second start would seem to work.
+    allow_reuse_address = os.name != "nt"
 
     def __init__(self, port: int, web_root: Path, analyze: Callable = analyze_article, *,
-                 find: Callable = find_by_title, library: Optional[dict] = None, inbox: str | Path = DEFAULT_INBOX, shelf: Optional[Shelf] = None):
+                 find: Callable = find_by_title, library: Optional[dict] = None, inbox: str | Path = DEFAULT_INBOX, shelf: Optional[Shelf] = None,
+                 store: str | Path = DEFAULT_STORE):
         self.web_root = Path(web_root).resolve()
         self.analyze = analyze
         self.find = find
@@ -49,6 +57,7 @@ class Workbench(ThreadingHTTPServer):
         self.library = library
         self.inbox = Path(inbox)
         self.shelf = shelf
+        self.store = Path(store)
         super().__init__(("127.0.0.1", port), Handler)
         # Another site cannot reach this server under its own name (DNS rebinding).
         self.allowed_hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
@@ -109,6 +118,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.library is None:
                 return self._json(404, {"error": "no library was given; start sana-web with --library"})
             return self._json(200, self.server.library)
+        if url.path == "/api/knowledge":
+            return self._json(200, {"records": self._approved()})
         if url.path == "/api/proposals":
             # Reading must not create the inbox.
             found = CommunityInbox(self.server.inbox).list() if self.server.inbox.exists() else []
@@ -138,6 +149,16 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # The page needs an answer; the details stay on this computer.
             print(f"article analysis failed: {type(exc).__name__}: {exc}", file=sys.stderr)
             return self._json(500, {"error": f"unexpected {type(exc).__name__}"})
+
+    def _approved(self):
+        """Approved open knowledge, which anyone may read. The registry is never changed here."""
+        if not self.server.store.is_file():
+            return []
+        try:
+            return KnowledgeEngine(SQLiteStore(self.server.store, read_only=True)).search("", limit=100)
+        except (ValidationError, sqlite3.Error) as exc:
+            print(f"the knowledge registry cannot be read: {exc}", file=sys.stderr)
+            return []
 
     def _pdf(self, path):
         # Opened by following a link, which cannot carry the API header. Other sites are refused.
@@ -181,6 +202,18 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
+def already_running(port: int) -> bool:
+    """Whether another start of this workbench holds the port."""
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        connection.request("GET", "/api/status", headers={"X-SANA-Request": "1"})
+        return isinstance(json.loads(connection.getresponse().read()).get("ready"), bool)
+    except (OSError, ValueError, AttributeError, http.client.HTTPException):
+        return False
+    finally:
+        connection.close()
+
+
 def settings_file() -> Path:
     return Path.home() / ".sana-kernel" / "settings.json"
 
@@ -207,6 +240,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--remember", action="store_true",
                         help="save the library, folders and address given here for the next start, then exit")
     parser.add_argument("--library", type=Path, help="PRKI-NETWORK SQLite registry for the community station; only read")
+    parser.add_argument("--store", type=Path, help="knowledge registry; only approved open records are shown")
     parser.add_argument("--inbox", type=Path, help="file that keeps community proposals")
     parser.add_argument("--shelf", type=Path, help="folder that keeps the open-access PDFs")
     parser.add_argument("--pdf-limit-gb", type=float, default=DEFAULT_LIMIT_GB, help="most disk space for PDFs")
@@ -217,6 +251,7 @@ def main(argv: Optional[list] = None) -> int:
     given = lambda value, name, default=None: value or (Path(saved[name]) if saved.get(name) else default)
     args.library = given(args.library, "library")
     args.inbox = given(args.inbox, "inbox", Path(DEFAULT_INBOX))
+    args.store = given(args.store, "store", Path(DEFAULT_STORE))
     args.shelf = given(args.shelf, "shelf", Path(DEFAULT_SHELF))
     args.email = args.email or saved.get("email", "")
     if args.email:
@@ -236,15 +271,21 @@ def main(argv: Optional[list] = None) -> int:
     try:
         library = load_library(args.library) if args.library else None
         shelf = Shelf(args.shelf, limit_bytes=int(args.pdf_limit_gb * 1e9))
-        server = Workbench(args.port, args.web_root, library=library, inbox=args.inbox, shelf=shelf)
+        server = Workbench(args.port, args.web_root, library=library, inbox=args.inbox, shelf=shelf, store=args.store)
     except CommunityError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     except OSError as exc:
+        if already_running(args.port):
+            # A second double-click on the shortcut: show the workbench that is already open.
+            print(f"SANA Kernel is already running at http://127.0.0.1:{args.port}/")
+            if not args.no_browser:
+                webbrowser.open(f"http://127.0.0.1:{args.port}/#community")
+            return 0
         print(f"error: port {args.port} is not available: {exc.strerror}; choose another with --port", file=sys.stderr)
         return 2
-    address = f"http://127.0.0.1:{server.server_port}/#evidence"
-    print(f"SANA Kernel workbench: {address}\nPress Ctrl+C to stop.")
+    address = f"http://127.0.0.1:{server.server_port}/#{'community' if library else 'evidence'}"
+    print(f"SANA Kernel workbench: {address}\nKeep this window open. Close it to stop.")
     if not args.email:
         print("Article analysis is off until a contact address is given with --email.")
     if library:
@@ -278,7 +319,7 @@ def remember(args) -> int:
     # Stored in full, so that a shortcut finds them from anywhere. Path.resolve() leaves a
     # folder that does not exist yet relative on Windows before Python 3.10.
     value = {name: os.path.abspath(getattr(args, name).expanduser())
-             for name in ("library", "inbox", "shelf") if getattr(args, name)}
+             for name in ("library", "store", "inbox", "shelf") if getattr(args, name)}
     path.write_text(json.dumps({**value, "email": args.email}, ensure_ascii=False, indent=2), encoding="utf-8")
     os.chmod(path, 0o600)
     print(f"Saved in {path}. Next time, sana-web is enough.")

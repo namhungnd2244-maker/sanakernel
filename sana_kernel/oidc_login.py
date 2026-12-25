@@ -35,8 +35,9 @@ def _post_token_endpoint(request, timeout):
 
 
 class _CallbackServer(HTTPServer):
-    # Permit immediate sequential CLI logins after the previous loopback socket closes.
-    allow_reuse_address = True
+    # Permit immediate sequential CLI logins after the previous loopback socket closes. On Windows
+    # that already works, and the option would let another program take over the callback port.
+    allow_reuse_address = os.name != "nt"
 
 
 def _b64url(raw: bytes) -> str:

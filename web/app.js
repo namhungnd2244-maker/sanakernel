@@ -46,6 +46,7 @@
     rights: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
     review: "M4 12l5 5L20 6",
     audit: "M5 5h.01M5 12h.01M5 19h.01M10 5h10M10 12h10M10 19h10",
+    governance: "M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z",
     terms: "M4 5h7v15H4zM13 5h7v15h-7M7 9h1M16 9h1"
   };
   const names = {
@@ -56,6 +57,7 @@
     rights: ["Usage rights", "Quyền sử dụng"],
     review: ["Scientific review", "Thẩm định khoa học"],
     audit: ["Audit trail", "Nhật ký truy vết"],
+    governance: ["Governance standard", "Quy chế quản trị"],
     terms: ["Medical terms", "Thuật ngữ y khoa"]
   };
   const icon = (view) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[view]}"/></svg>`;
@@ -457,6 +459,17 @@
       ${rule(["No entries to show yet", "Chưa có mục nào để hiển thị"], ["Entries will come from the *protected server*. This page never makes up people, times or decisions.", "Dữ liệu sẽ lấy từ *máy chủ được bảo vệ*. Trang này không tự tạo ra người, thời gian hay quyết định."])}`;
   }
 
+  // -- Governance -------------------------------------------------------------
+
+  function governancePage() {
+    const { version, date, sections } = window.SANA_GOVERNANCE;
+    const kept = { true: ["Enforced by the software", "Phần mềm đã kiểm soát"], part: ["Partly enforced by the software", "Phần mềm kiểm soát một phần"], false: ["Done by people", "Con người thực hiện"] };
+    return `
+      ${heading(["Knowledge Governance Standard", "Quy chế quản trị tri thức"], ["How people decide what becomes *official knowledge*. This is document D2 of the charter.", "Cách con người quyết định điều gì trở thành *tri thức chính thức*. Đây là tài liệu D2 theo hiến chương."])}
+      ${rule([`Draft ${version}, not in force`, `Bản thảo ${version}, chưa có hiệu lực`], [`Written with AI on ${date} as a proposal. It takes effect only when *Owner_A* approves it. The time limits are suggestions to discuss.`, `Soạn với AI ngày ${date} để góp ý. Quy chế chỉ có hiệu lực khi *Owner_A* phê duyệt. Các thời hạn là đề xuất để thảo luận.`])}
+      ${sections.map(({ title, rules }) => section(title, rows(rules.map((item) => ({ ...item, meta: kept[item.software] })), "ol", true))).join("")}`;
+  }
+
   // -- Terms ------------------------------------------------------------------
 
   const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -524,7 +537,7 @@
   // -- Community station ------------------------------------------------------
 
   const station = window.SANA_COMMUNITY({
-    bi, notice, esc, fold, toEnglish, section, rule, heading, ask,
+    bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, ask,
     isLocal: () => local,
     connected: () => connection,
     refresh: (top) => {
@@ -540,7 +553,7 @@
 
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, community: station.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, terms: termsPage };
+  const renderers = { overview: overviewPage, community: station.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";

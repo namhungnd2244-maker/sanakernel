@@ -4,10 +4,10 @@
 window.SANA_COMMUNITY = (ui) => {
   "use strict";
 
-  const { bi, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
+  const { bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
 
   const state = { topic: "", part: "", kind: "", words: "", pdf: false, shown: 25, form: "source" };
-  let library = null, problem = "", loading = false, tried = false, proposals = [], shelf = null, timer = 0;
+  let library = null, problem = "", loading = false, tried = false, proposals = [], approved = [], shelf = null, timer = 0;
 
   const kinds = {
     guideline: ["Guidelines and consensus", "Khuyến cáo và đồng thuận"],
@@ -131,6 +131,8 @@ window.SANA_COMMUNITY = (ui) => {
         else problem = result.error;
         const inbox = await ask("proposals");
         if (inbox.ok) proposals = (await inbox.json()).proposals;
+        const knowledge = await ask("knowledge");
+        if (knowledge.ok) approved = (await knowledge.json()).records;
         await watchShelf();
       } else {
         await new Promise((resolve) => {
@@ -296,6 +298,20 @@ window.SANA_COMMUNITY = (ui) => {
     </form>`;
   }
 
+  // -- Approved knowledge -----------------------------------------------------
+  // The only content here that people have reviewed and approved. It is kept apart.
+
+  function approvedList() {
+    if (!approved.length) return bi(["*None yet.* A record appears here only after three different people have written, reviewed and approved it.", "*Chưa có.* Bản ghi chỉ xuất hiện ở đây sau khi ba người khác nhau đã soạn, thẩm định và phê duyệt."], "p", "columns");
+    return `<ul class="refs">${approved.map((record) => `<li class="ref"><h3 lang="und">${esc(record.title)}</h3><p>${esc(record.summary)}</p>
+      <ul class="claims">${record.claims.map((claim) => `<li>${esc(claim.text)} <span class="quiet">[${esc((claim.source_ids || []).join(", "))}]</span></li>`).join("")}</ul>
+      ${biHtml(`<b>Limits:</b> ${esc(record.limitations.join(" "))}`, `<b>Hạn chế:</b> ${esc(record.limitations.join(" "))}`, "p", "columns quiet")}
+      <p class="ref-foot">${biHtml(`<b>Approved by ${esc(record.approval_authority || "")}</b>`, `<b>${esc(record.approval_authority || "")} phê duyệt</b>`, "span", "inline")}
+      ${biHtml(`Certainty: ${esc(record.certainty)}`, `Độ chắc chắn: ${esc(record.certainty)}`, "span", "inline")}
+      ${biHtml(`Review by ${esc(record.review_due || "")}`, `Xem lại trước ${esc(record.review_due || "")}`, "span", "inline")}<code>${esc(record.id)}</code></p>
+      ${record.review_overdue ? bi(["*Overdue for review.* Check newer sources before you rely on it.", "*Đã quá hạn xem lại.* Hãy kiểm tra nguồn mới hơn trước khi sử dụng."], "p", "columns missing") : ""}</li>`).join("")}</ul>`;
+  }
+
   // -- Proposals --------------------------------------------------------------
 
   function proposalForm() {
@@ -379,6 +395,7 @@ window.SANA_COMMUNITY = (ui) => {
       ${searchBox(topic)}
       <div id="library-results" aria-live="polite">${results()}</div>
       <div id="inside-results" aria-live="polite"></div>
+      ${topic || !isLocal() ? "" : section(["Approved knowledge", "Tri thức đã phê duyệt"], approvedList())}
       ${topic ? "" : section(["Topics", "Chủ đề"], directory(), [`${library.items.length} sources from the PRKI-NETWORK registry. The bar shows how many each topic holds.`, `${library.items.length} nguồn từ sổ đăng ký PRKI-NETWORK. Thanh ngang cho biết số nguồn của mỗi chủ đề.`])}
       <div id="contribute">${section(["Contribute", "Đóng góp"], proposalForm(), topic ? [`About: ${topic.name[0]}.`, `Về chủ đề: ${topic.name[1]}.`] : null)}</div>
       ${section(["Proposals from the community", "Đề xuất của cộng đồng"], `<div id="proposal-list">${proposalList()}</div>`, ["Unverified. Accepting a proposal means someone will *work on it*, not that it is *approved knowledge*.", "Chưa được xác minh. Nhận một đề xuất nghĩa là sẽ có người *xử lý*, không phải *tri thức đã phê duyệt*."])}
