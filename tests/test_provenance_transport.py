@@ -105,8 +105,24 @@ class ProviderTransportPolicyTests(unittest.TestCase):
             record, snap = _pubmed_record(pmid="12345678")
         self.assertEqual(record["publication_year"], 2022)
         self.assertEqual(record["publication_dates"]["journal_issue_date"]["year"], 2023)
-        self.assertEqual(record["publication_dates"]["article_date"]["precision"], "day")
+        self.assertEqual(record["publication_dates"]["article_date_electronic"]["precision"], "day")
         self.assertNotIn("provenance@example.org", snap["request_url"])
+
+    def test_pubmed_print_article_date_does_not_override_issue_canonical_date(self):
+        xml = b"""<PubmedArticleSet><PubmedArticle>
+        <MedlineCitation><PMID>12345678</PMID><Article>
+        <ArticleTitle>Example article</ArticleTitle><Journal><Title>Example Journal</Title>
+        <JournalIssue><PubDate><Year>2023</Year></PubDate></JournalIssue></Journal>
+        <ArticleDate DateType="Print"><Year>2022</Year><Month>11</Month><Day>4</Day></ArticleDate>
+        <ELocationID EIdType="doi">10.0000/example</ELocationID>
+        </Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \\
+             patch("sana_kernel.provenance._http_get", return_value=(
+                 xml, "https://eutils.ncbi.nlm.nih.gov/efetch.fcgi", "application/xml"
+             )):
+            record, _ = _pubmed_record(pmid="12345678")
+        self.assertEqual(record["publication_year"], 2023)
+        self.assertEqual(record["publication_dates"]["article_date_print"]["year"], 2022)
 
 
 if __name__ == "__main__":
