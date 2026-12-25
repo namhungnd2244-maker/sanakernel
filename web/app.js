@@ -190,7 +190,7 @@
 
   const renderers = { overview: overviewPage, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage };
 
-  function setView(view) {
+  function setView(view, syncLocation = true) {
     const key = Object.hasOwn(renderers, view) ? view : "overview";
     pageContent.innerHTML = renderers[key]();
     breadcrumbCurrent.textContent = pageTitles[key];
@@ -203,7 +203,7 @@
     sidebar.classList.remove("open");
     mobileMenu.setAttribute("aria-expanded", "false");
     pageContent.focus({ preventScroll: true });
-    window.location.hash = key;
+    if (syncLocation && window.location.hash !== `#${key}`) window.location.hash = key;
   }
 
   document.addEventListener("click", (event) => {
@@ -263,6 +263,17 @@
       sidebar.classList.remove("open");
       mobileMenu.setAttribute("aria-expanded", "false");
     }
+  });
+
+  window.addEventListener("hashchange", () => {
+    const requested = window.location.hash.slice(1);
+    const nextView = Object.hasOwn(renderers, requested) ? requested : "overview";
+    if (requested !== nextView) {
+      setView(nextView);
+      return;
+    }
+    const activeView = navButtons.find((button) => button.classList.contains("active"))?.dataset.view;
+    if (activeView !== nextView) setView(nextView, false);
   });
 
   // Keep the initial route deterministic and local; no browser storage or network calls.
