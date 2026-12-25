@@ -113,7 +113,7 @@ class OIDCAuthenticator:
                 raise IAMAuthenticationError("OIDC discovery URL must use HTTPS")
             request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
             try:
-                with urlopen(request, timeout=self.settings.timeout_seconds) as response:
+                with urlopen(request, timeout=self.settings.timeout_seconds) as response:  # nosec B310 - scheme checked above
                     self._discovery = json.loads(response.read().decode("utf-8"))
             except Exception as exc:
                 raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc

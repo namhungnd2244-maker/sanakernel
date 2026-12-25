@@ -250,6 +250,13 @@ class ArticleProvenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ProvenanceError, "journal ISSN mismatch"):
                 verify_article(asset)
 
+    def test_provider_xml_with_entities_is_refused(self):
+        bomb = b'<!DOCTYPE x [<!ENTITY a "aaaa">]><PubmedArticleSet><PubmedArticle>&a;</PubmedArticle></PubmedArticleSet>'
+        with patch("sana_kernel.provenance._http_get", return_value=(bomb, "https://eutils.ncbi.nlm.nih.gov/", "text/xml")), \
+                self.assertRaises(ProvenanceError) as caught:
+            _pubmed_record("25256565", None)
+        self.assertIn("entity", str(caught.exception.__cause__))
+
     def test_pubmed_identifier_must_be_confirmed(self):
         asset = type("Asset", (), sample_asset(article_doi=None, article_pmid="25256565"))()
         bad = {"doi": "", "pmid": "", "title": asset.article_title,

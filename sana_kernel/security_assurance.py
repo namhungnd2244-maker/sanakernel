@@ -247,7 +247,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
             ("figure_rights", "figure_rights_events", "figure rights events are immutable"),
         ):
             expected_triggers[f"{prefix}_no_replace"] = (table, (
-                f"BEFORE INSERT ON {table} WHEN EXISTS "
+                f"BEFORE INSERT ON {table} WHEN EXISTS "  # nosec B608 - fixed text
                 f"(SELECT 1 FROM {table} WHERE event_id = NEW.event_id) {abort(message)}"))
         expected_triggers["provenance_snapshots_no_replace"] = ("provenance_snapshots", (
             "BEFORE INSERT ON provenance_snapshots WHEN EXISTS "
@@ -274,7 +274,7 @@ def _database_report(path: Path) -> Dict[str, Any]:
         counts = {}
         for table in COUNTED_TABLES:
             if table in tables:
-                counts[table] = int(db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
+                counts[table] = int(db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])  # nosec B608 - fixed table names
         user_version = int(db.execute("PRAGMA user_version").fetchone()[0])
         rights_schema = None
         if "figure_rights_schema" in tables:

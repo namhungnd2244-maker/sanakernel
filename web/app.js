@@ -23,6 +23,11 @@
   // The same pair when a part comes from outside: callers pass markup they have escaped.
   const biHtml = (en, vi, tag = "span", cls = "") => `<${tag} class="bi ${cls}"><span lang="en">${en}</span><span lang="vi">${vi}</span></${tag}>`;
 
+  // Feedback under a form: an optional identifier, the message, and an optional detail or aside.
+  const notice = (pair, { code = "", detail = "", aside = null } = {}) =>
+    (code ? `<code>${esc(code)}</code>` : "") + bi(pair, "p", "columns") + (detail ? `<p class="quiet">${esc(detail)}</p>` : "") +
+    (aside ? bi(aside, "p", "columns quiet") : "");
+
   // A row is one idea: optional number, title, explanation, and who or what is behind it.
   const row = ({ mark = "", title, text, meta }) =>
     `<li class="row${mark ? "" : " plain"}">${mark ? `<span class="mark">${mark}</span>` : ""}${bi(title, "h3")}${text ? bi(text, "p") : ""}${meta ? bi(meta, "p", "meta") : ""}</li>`;
@@ -192,8 +197,7 @@
       title: ["Read as a *title*. A title alone cannot be verified: find the article's *DOI*.", "Được hiểu là *tên bài báo*. Chỉ có tên thì chưa thể xác minh: hãy tìm *DOI* của bài."]
     };
     const sent = ["Preview: *no network request* was sent.", "Bản xem trước: *không gửi yêu cầu* qua mạng."];
-    byId("evidence-feedback").innerHTML =
-      `${found.value ? `<code>${esc(found.value)}</code>` : ""}${bi(messages[found.kind], "p", "columns")}${found.value && !connected ? bi(sent, "p", "columns quiet") : ""}`;
+    byId("evidence-feedback").innerHTML = notice(messages[found.kind], { code: found.value, aside: found.value && !connected ? sent : null });
     if (found.kind === "doi" && connected) analyse(found.value);
   }
 
@@ -214,7 +218,7 @@
     const mine = ++request;
     const status = (pair, detail = "") => {
       const node = byId("evidence-feedback");
-      if (node) node.innerHTML = `<code>${esc(doi)}</code>${bi(pair, "p", "columns")}${detail ? `<p class="quiet">${esc(detail)}</p>` : ""}`;
+      if (node) node.innerHTML = notice(pair, { code: doi, detail });
     };
     status(["Reading Crossref, PubMed and PMC. This takes a few seconds.", "Đang đọc Crossref, PubMed và PMC, mất vài giây."]);
     try {
@@ -465,7 +469,7 @@
   // -- Community station ------------------------------------------------------
 
   const station = window.SANA_COMMUNITY({
-    bi, esc, fold, section, rule, heading, ask,
+    bi, notice, esc, fold, section, rule, heading, ask,
     isLocal: () => local,
     connected: () => connection,
     refresh: (top) => {
@@ -482,6 +486,8 @@
   // -- Shell ------------------------------------------------------------------
 
   const renderers = { overview: overviewPage, community: station.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, terms: termsPage };
+  const renderPage = (key) => renderers[key]();
+  const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
 
   function closeMenu() {
@@ -493,7 +499,7 @@
     const key = Object.hasOwn(renderers, view) ? view : "overview";
     const moved = currentView && currentView !== key;
     currentView = key;
-    pageContent.innerHTML = renderers[key]();
+    pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
     byId("breadcrumb-current").innerHTML = bi(names[key], "span", "inline");
@@ -529,7 +535,7 @@
   }
 
   navButtons.forEach((button) => { button.innerHTML = icon(button.dataset.view) + bi(names[button.dataset.view], "span", "stack"); });
-  byId("command-list").innerHTML = Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
+  byId("command-list").innerHTML = commandList();
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("[data-go], [data-view]");

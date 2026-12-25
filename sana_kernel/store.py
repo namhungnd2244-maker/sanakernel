@@ -34,7 +34,7 @@ KNOWLEDGE_TRIGGERS = {
         "BEFORE DELETE ON knowledge_audit " + _abort("knowledge audit events are immutable")),
     # INSERT OR REPLACE removes the old row without firing a DELETE trigger.
     "knowledge_audit_no_replace": ("knowledge_audit",
-        "BEFORE INSERT ON knowledge_audit WHEN EXISTS "
+        "BEFORE INSERT ON knowledge_audit WHEN EXISTS "  # nosec B608 - fixed text
         "(SELECT 1 FROM knowledge_audit WHERE event_id = NEW.event_id) "
         + _abort("knowledge audit events are immutable")),
     "knowledge_versions_no_update": ("knowledge_versions",
@@ -42,17 +42,17 @@ KNOWLEDGE_TRIGGERS = {
     "knowledge_versions_no_delete": ("knowledge_versions",
         "BEFORE DELETE ON knowledge_versions " + _abort("knowledge versions are immutable")),
     "knowledge_versions_no_replace": ("knowledge_versions",
-        "BEFORE INSERT ON knowledge_versions WHEN EXISTS "
+        "BEFORE INSERT ON knowledge_versions WHEN EXISTS "  # nosec B608 - fixed text
         "(SELECT 1 FROM knowledge_versions WHERE record_id = NEW.record_id AND revision = NEW.revision) "
         + _abort("knowledge versions are immutable")),
     "knowledge_records_no_delete": ("knowledge_records",
         "BEFORE DELETE ON knowledge_records " + _abort("knowledge records are retired, never deleted")),
     "knowledge_records_enter_as_draft": ("knowledge_records",
-        "BEFORE INSERT ON knowledge_records WHEN NEW.status <> 'DRAFT' OR NEW.revision <> 1 "
+        "BEFORE INSERT ON knowledge_records WHEN NEW.status <> 'DRAFT' OR NEW.revision <> 1 "  # nosec B608 - fixed text
         "OR EXISTS (SELECT 1 FROM knowledge_records WHERE id = NEW.id) "
         + _abort("knowledge records enter the registry once, as DRAFT revision 1")),
     "knowledge_records_versioned": ("knowledge_records",
-        "BEFORE UPDATE ON knowledge_records WHEN NEW.id <> OLD.id OR NEW.revision <> OLD.revision + 1 "
+        "BEFORE UPDATE ON knowledge_records WHEN NEW.id <> OLD.id OR NEW.revision <> OLD.revision + 1 "  # nosec B608 - fixed text
         "OR NOT EXISTS (SELECT 1 FROM knowledge_versions WHERE record_id = NEW.id "
         "AND revision = NEW.revision AND payload = NEW.payload) "
         "OR NOT EXISTS (SELECT 1 FROM knowledge_audit WHERE record_id = NEW.id "
@@ -267,7 +267,7 @@ class SQLiteStore:
         event["event_hash"] = event_hash(event)
         db.execute("INSERT INTO knowledge_versions(record_id, revision, payload) VALUES(?,?,?)",
                    (record_id, revision, payload))
-        db.execute(f"INSERT INTO knowledge_audit({', '.join(event)}) VALUES({', '.join('?' * len(event))})",
+        db.execute(f"INSERT INTO knowledge_audit({', '.join(event)}) VALUES({', '.join('?' * len(event))})",  # nosec B608 - fixed column names
                    tuple(event.values()))
 
     @staticmethod

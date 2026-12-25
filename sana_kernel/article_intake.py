@@ -15,7 +15,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 from .provenance import (
-    ProvenanceError, _http_get, _now, _provider_params, linked_issns, normalize_title,
+    ProvenanceError, _http_get, _now, _provider_params, linked_issns, normalize_title, parse_xml,
 )
 from .visual_models import VisualAsset, VisualValidationError
 
@@ -177,10 +177,10 @@ def _text(node: Optional[ET.Element]) -> str:
 
 
 def _parse_xml(body: bytes, provider: str) -> ET.Element:
-    if b"<!ENTITY" in body:
-        raise IntakeError(f"{provider} returned XML with entity declarations, which is not accepted")
     try:
-        return ET.fromstring(body)
+        return parse_xml(body)
+    except ProvenanceError as exc:
+        raise IntakeError(f"{provider}: {exc}") from exc
     except ET.ParseError as exc:
         raise IntakeError(f"{provider} returned unreadable XML") from exc
 

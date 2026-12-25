@@ -4,7 +4,7 @@
 window.SANA_COMMUNITY = (ui) => {
   "use strict";
 
-  const { bi, esc, fold, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
+  const { bi, notice, esc, fold, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
 
   const state = { topic: "", part: "", kind: "", words: "", shown: 25, form: "source" };
   let library = null, problem = "", loading = false, tried = false, proposals = [];
@@ -91,7 +91,9 @@ window.SANA_COMMUNITY = (ui) => {
       ${item.doi ? `<button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}</p></li>`;
   }
 
+  // The full list appears only inside a topic or for a search.
   function results() {
+    if (!state.topic && !state.words) return "";
     const found = matching();
     if (!found.length) return bi(["Nothing in this library matches. That does *not* mean no evidence exists.", "Không có mục nào khớp trong thư viện này. Điều đó *không* có nghĩa là không có bằng chứng."], "p", "columns none");
     const more = found.length - state.shown;
@@ -190,7 +192,7 @@ window.SANA_COMMUNITY = (ui) => {
     const proposal = { kind: state.form, topic: state.topic, subject: value("proposal-subject"), detail: value("proposal-detail"), name: value("proposal-name") };
     const say = (pair, detail = "") => {
       const node = document.getElementById("proposal-feedback");
-      if (node) node.innerHTML = bi(pair, "p", "columns") + (detail ? `<p class="quiet">${esc(detail)}</p>` : "");
+      if (node) node.innerHTML = notice(pair, { detail });
     };
     if (!isLocal()) {
       try {
@@ -231,7 +233,7 @@ window.SANA_COMMUNITY = (ui) => {
     const topic = state.topic && topicOf(state.topic);
     return `${topic ? `<div class="block">${topicView(topic)}</div>` : head}
       ${searchBox(topic)}
-      <div id="library-results" aria-live="polite">${topic || state.words ? results() : ""}</div>
+      <div id="library-results" aria-live="polite">${results()}</div>
       ${topic ? "" : section(["Topics", "Chủ đề"], directory(), [`${library.items.length} sources from the PRKI-NETWORK registry. The bar shows how many each topic holds.`, `${library.items.length} nguồn từ sổ đăng ký PRKI-NETWORK. Thanh ngang cho biết số nguồn của mỗi chủ đề.`])}
       <div id="contribute">${section(["Contribute", "Đóng góp"], proposalForm(), topic ? [`About: ${topic.name[0]}.`, `Về chủ đề: ${topic.name[1]}.`] : null)}</div>
       ${section(["Proposals from the community", "Đề xuất của cộng đồng"], `<div id="proposal-list">${proposalList()}</div>`, ["Unverified. Accepting a proposal means someone will *work on it*, not that it is *approved knowledge*.", "Chưa được xác minh. Nhận một đề xuất nghĩa là sẽ có người *xử lý*, không phải *tri thức đã phê duyệt*."])}
@@ -243,7 +245,7 @@ window.SANA_COMMUNITY = (ui) => {
     document.querySelectorAll(".bar i").forEach((node) => { node.style.width = `${node.dataset.width}%`; });
   }
 
-  const update = () => { document.getElementById("library-results").innerHTML = state.topic || state.words ? results() : ""; };
+  const update = () => { document.getElementById("library-results").innerHTML = results(); };
 
   return {
     page, draw,

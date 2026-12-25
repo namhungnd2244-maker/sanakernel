@@ -231,7 +231,7 @@ class CommunityInbox:
                 # INSERT OR REPLACE would delete the old row without firing the DELETE trigger.
                 db.execute(f"""CREATE TRIGGER IF NOT EXISTS {table}_no_replace BEFORE INSERT ON {table}
                     WHEN EXISTS (SELECT 1 FROM {table} WHERE {key} = NEW.{key})
-                    BEGIN SELECT RAISE(ABORT, 'community entries are immutable'); END""")
+                    BEGIN SELECT RAISE(ABORT, 'community entries are immutable'); END""")  # nosec B608 - fixed names
 
     @contextmanager
     def _connect(self):

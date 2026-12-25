@@ -174,6 +174,13 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         raise ProvenanceError("provider redirects are not permitted")
 
 
+def parse_xml(body: bytes) -> ET.Element:
+    """Parse a provider answer. Entity declarations are refused: they can expand without limit."""
+    if b"<!ENTITY" in body:
+        raise ProvenanceError("XML with entity declarations is not accepted")
+    return ET.fromstring(body)  # nosec B314 - entity declarations are refused above
+
+
 def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
               timeout: int = 15) -> Tuple[bytes, str, str]:
     parsed = urllib.parse.urlsplit(url)
@@ -350,7 +357,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     body, final_url, content_type = _http_get(url, timeout=timeout)
     transport = _provider_transport_metadata()
     try:
-        root = ET.fromstring(body)
+        root = parse_xml(body)
         article = root.find(".//PubmedArticle")
         if article is None:
             raise ValueError("PubMed article not found")

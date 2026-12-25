@@ -13,8 +13,41 @@ permissions:
   contents: read
 
 jobs:
+  static-analysis:
+    name: Static security analysis (Bandit and ESLint)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Scan Python, failing on medium severity or higher
+        run: |
+          python -m pip install bandit==1.9.4
+          bandit -q -r sana_kernel scripts --severity-level medium
+
+      - name: Scan web pages, failing on unescaped HTML or dynamic code
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts eslint@10.17.0 eslint-plugin-no-unsanitized@4.1.5
+          npx eslint --config .github/eslint.config.mjs web
+
+  # CodeQL's terms allow automated analysis only for open-source code or under a paid
+  # GitHub licence. This repository is private, so the job runs only when the owner sets
+  # SANA_CODEQL_ENABLED after buying the licence or releasing the code as open source.
   codeql:
     name: CodeQL (Python and JavaScript)
+    if: vars.SANA_CODEQL_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       actions: read
