@@ -11,7 +11,7 @@ Configure a real operational contact before any Crossref or NCBI E-utilities req
 - `SANA_PROVENANCE_CONTACT_EMAIL`: required, non-secret contact email for the service owner.
 - `NCBI_API_KEY`: optional NCBI key. Never commit it, print it, or include it in evidence artifacts.
 
-Crossref requests include `mailto`. NCBI requests include `tool=SANA-VKI` and `email`; the API key is included only when configured. Evidence URLs redact `mailto`, `email`, and `api_key` values. Do not set a personal address merely to satisfy a test; use an address monitored by the service owner.
+Crossref requests include `mailto`. NCBI requests include `tool=SANA-VKI` and `email`; the API key is included only when configured. Evidence URLs redact `mailto`, `email`, and `api_key` values. Provider redirects are refused rather than followed, preventing query credentials from being forwarded to another origin. Do not set a personal address merely to satisfy a test; use an address monitored by the service owner.
 
 ## Rate and retry policy (BLK3-F02)
 
