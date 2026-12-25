@@ -36,7 +36,9 @@ CONTENT_TYPES = {
     ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 }
 MAX_POST_BYTES = 100_000
-DEFAULT_PORT = 8080
+# "SANA" on a telephone keypad. Not 8080: PACS and RIS software in a hospital commonly uses it,
+# as DICOM and HL7 use 104, 2575, 4242, 8042, 8443 and 11112.
+DEFAULT_PORT = 17262
 MAX_LIBRARY_BYTES = 200_000_000
 SECURITY_HEADERS = {
     "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
@@ -358,7 +360,7 @@ def main(argv: Optional[list] = None) -> int:
         prog="sana-web", description="Open the SANA Kernel workbench on this computer and analyse articles by DOI",
         epilog="Article lookups go to Crossref, PubMed and the PMC open-access dataset. "
                "Crossref and NCBI ask callers for a contact address: give it with --email or SANA_PROVENANCE_CONTACT_EMAIL.")
-    parser.add_argument("--port", type=int, help="default: 8080, or the next free one if another program uses it")
+    parser.add_argument("--port", type=int, help=f"default: {DEFAULT_PORT}, or the next free one if another program uses it")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--web-root", type=Path, default=default_web_root(), help="folder that holds the web pages")
     parser.add_argument("--email", default=os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip(),
