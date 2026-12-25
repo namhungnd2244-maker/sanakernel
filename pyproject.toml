@@ -12,6 +12,7 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = ["PyJWT[crypto]>=2.8,<3"]
 
 [project.optional-dependencies]
+# AGPL-3.0 or commercial: internal pilot only, to be replaced before a community release. See NOTICE.
 pdf = ["PyMuPDF>=1.24,<2"]
 
 [project.scripts]

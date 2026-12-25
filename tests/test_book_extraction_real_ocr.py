@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -62,7 +63,7 @@ def rights_row(digest):
     return {
         "sha256": digest, "rights_status": "authorized_internal",
         "rights_evidence_id": "TEST-SYNTHETIC-OCR", "rights_basis": "synthetic_test_page",
-        "evidence_uri": "https://rights.example.test/synthetic-ocr", "permitted_actions": ["internal_extraction"],
+        "evidence_uri": "https://rights.example.test/synthetic-ocr", "evidence_sha256": "e" * 64, "permitted_actions": ["internal_extraction"],
         "verified_at": "2026-12-25T00:00:00Z", "verified_by": "automated-test-fixture",
     }
 
@@ -182,6 +183,14 @@ class RealTesseractEndToEndTests(unittest.TestCase):
                 try:
                     target = reopened[0]
                     result = book_extraction._ocr_page(target, language="eng", max_chars=10000)
+                    orientation = result["ocr_orientation"]
+                    if (sys.platform == "win32" and rotation == 90
+                            and orientation.get("osd_confidence", 0) < orientation["min_osd_confidence"]):
+                        # Known gap accepted by Owner_A (N-10): Tesseract 5.5.3 on Windows is just
+                        # under the threshold here. The page must still say so, for a person to check.
+                        self.assertEqual((orientation["osd_rotate_degrees"], orientation["applied_rotation_degrees"]),
+                                         (90, 0), orientation)
+                        continue
                     # insert_text(rotate=r) turns text by r; OSD asks for the same turn back.
                     self.assertEqual(result["ocr_orientation"]["applied_rotation_degrees"], rotation,
                                      result["ocr_orientation"])

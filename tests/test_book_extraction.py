@@ -17,6 +17,7 @@ def rights_row(digest, status="authorized_internal"):
         "rights_evidence_id": "TEST-RIGHTS-001",
         "rights_basis": "test_fixture_permission",
         "evidence_uri": "https://rights.example.test/evidence/001",
+        "evidence_sha256": "e" * 64,
         "permitted_actions": ["internal_extraction"],
         "verified_at": "2026-12-25T00:00:00Z",
         "verified_by": "automated-test-fixture",
@@ -256,6 +257,7 @@ class BookExtractionTests(unittest.TestCase):
             self.assertIn("Pediatric radiology", data["pages"][0]["text"])
             self.assertEqual(data["source"]["sha256"], digest)
             self.assertEqual(data["source"]["rights_evidence"]["rights_evidence_id"], "TEST-RIGHTS-001")
+            self.assertEqual(data["source"]["rights_evidence"]["evidence_sha256"], "e" * 64)
             self.assertEqual(data["source"]["rights_manifest_sha256"],
                              hashlib.sha256(manifest.read_bytes()).hexdigest())
             self.assertEqual(data["publication_status"], "local_derived_artifact_not_published")
@@ -803,6 +805,7 @@ class AuditMediumFixTests(unittest.TestCase):
             self.assertTrue(record["not_for_publication"])
             self.assertEqual(record["publication_status"], "local_derived_asset_not_published")
             self.assertEqual(record["rights_evidence_id"], "TEST-RIGHTS-001")
+            self.assertEqual(record["rights_evidence_sha256"], "e" * 64)
             self.assertEqual(record["rights_manifest_sha256"], data["source"]["rights_manifest_sha256"])
 
     def test_f10_ocr_settings_recorded_on_page(self):
@@ -843,6 +846,16 @@ class AuditMediumFixTests(unittest.TestCase):
     def test_f11_rights_requires_https_evidence_uri(self):
         self.assertIn("HTTPS", self._rights_error(evidence_uri="urn:test:rights-evidence:001"))
         self.assertIn("HTTPS", self._rights_error(evidence_uri="https://user:pw@example.test/x"))
+
+    def test_n04_rights_requires_the_digest_of_the_evidence(self):
+        for value in (None, "", "e" * 63, "g" * 64, "e" * 64 + "\n", 7):
+            with self.subTest(value=value):
+                self.assertIn("evidence_sha256", self._rights_error(evidence_sha256=value))
+        with tempfile.TemporaryDirectory() as temporary:
+            digest = hashlib.sha256(b"rights").hexdigest()
+            manifest = Path(temporary) / "rights.json"
+            manifest.write_text(json.dumps({"books": [{**rights_row(digest), "evidence_sha256": "E" * 64}]}), encoding="utf-8")
+            self.assertEqual(book_extraction.load_rights_record(manifest, digest)["evidence_sha256"], "e" * 64)
 
     def test_f11_rights_rejects_future_verification_time(self):
         self.assertIn("future", self._rights_error(verified_at="2999-01-01T00:00:00Z"))

@@ -3,6 +3,11 @@
 Extraction is local, opt-in, and writes a derived JSON artifact. It never modifies
 source PDFs. Rights must be independently documented as authorized_internal or
 public_domain in a caller-supplied JSON manifest before content is extracted.
+
+The manifest is {"books": [record, ...]}. Each record needs: sha256 (of the PDF),
+rights_status, rights_evidence_id, rights_basis, evidence_uri (HTTPS), evidence_sha256
+(of the evidence document as it was read, so a later change can be noticed),
+permitted_actions (including "internal_extraction"), verified_at and verified_by.
 """
 from __future__ import annotations
 
@@ -81,6 +86,9 @@ def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
         raise PermissionError("rights verified_at must not be in the future")
     if not _is_https_evidence_url(row["evidence_uri"]):
         raise PermissionError("rights evidence_uri must be an HTTPS URL without credentials")
+    evidence_sha256 = row.get("evidence_sha256")
+    if not isinstance(evidence_sha256, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", evidence_sha256):
+        raise PermissionError("rights evidence_sha256 must be the 64-character SHA-256 of the evidence document")
     if (not isinstance(actions, list) or
             any(not isinstance(action, str) or not action.strip() for action in actions)):
         raise PermissionError("rights permitted_actions must be a list of non-empty strings")
@@ -91,6 +99,7 @@ def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
         "rights_evidence_id": row["rights_evidence_id"],
         "rights_basis": row["rights_basis"],
         "evidence_uri": row["evidence_uri"],
+        "evidence_sha256": evidence_sha256.lower(),
         "permitted_actions": actions,
         "verified_at": timestamp,
         "verified_by": row["verified_by"],
@@ -128,6 +137,12 @@ class OcrError(RuntimeError):
 TESSERACT_OUTPUT_ENCODING = "utf-8"
 OCR_RENDER_ZOOM = 2  # 72 dpi * 2 = 144 dpi rendering for Tesseract
 OCR_OSD_MIN_CONFIDENCE = 2.0  # provisional; calibrate on the pilot books
+# Accepted by Owner_A on 2026-12-25 (re-review N-10): one synthetic page is not enough
+# evidence to change the threshold, and a lower one could turn upright pages over.
+OCR_ORIENTATION_LIMITATION = (
+    "Sideways pages with little text may be read without being turned upright, because the "
+    "orientation confidence depends on the Tesseract build; check pages whose ocr_orientation "
+    "has a non-zero osd_rotate_degrees and applied_rotation_degrees 0")
 OCR_QUALITY_MIN_MEAN_CONFIDENCE = 60.0  # provisional; calibrate on the pilot books
 
 
@@ -848,6 +863,7 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                             "rights_status": status,
                             "rights_evidence_id": rights_record["rights_evidence_id"],
                             "rights_evidence_uri": rights_record["evidence_uri"],
+                            "rights_evidence_sha256": rights_record["evidence_sha256"],
                             "rights_basis": rights_record["rights_basis"],
                             "permitted_actions": rights_record["permitted_actions"],
                             "publication_status": "local_derived_asset_not_published",
@@ -883,6 +899,7 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                         "rights_status": status,
                         "rights_evidence_id": rights_record["rights_evidence_id"],
                         "rights_evidence_uri": rights_record["evidence_uri"],
+                        "rights_evidence_sha256": rights_record["evidence_sha256"],
                         "rights_basis": rights_record["rights_basis"],
                         "permitted_actions": rights_record["permitted_actions"],
                         "publication_status": "local_derived_asset_not_published",
@@ -1117,6 +1134,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                 "min_mean_confidence": ocr_quality_min_mean_confidence,
                 "status": "provisional_threshold_not_calibrated",
             } if ocr else None,
+            "known_limitations": [OCR_ORIENTATION_LIMITATION] if ocr else [],
             "render_dpi": 72 * OCR_RENDER_ZOOM if ocr else None,
             "word_boxes": "pdf_page_unrotated_points_top_left_origin" if ocr else None,
             "caption_linking": (
@@ -1166,7 +1184,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ocr-min-image-coverage", type=float, default=OCR_MIN_IMAGE_COVERAGE,
                         help="scan heuristic: page share covered by images (0..1)")
     parser.add_argument("--ocr-osd-min-confidence", type=float, default=OCR_OSD_MIN_CONFIDENCE,
-                        help="minimum Tesseract OSD confidence before re-orienting a page")
+                        help="minimum Tesseract OSD confidence before re-orienting a page; "
+                             "sideways pages with little text can fall below it")
     parser.add_argument("--ocr-quality-min-mean-confidence", type=float,
                         default=OCR_QUALITY_MIN_MEAN_CONFIDENCE,
                         help="mean OCR confidence below which a page is flagged for review")
