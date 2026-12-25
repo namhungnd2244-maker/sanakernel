@@ -120,9 +120,135 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
     }
 
 
+
+def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
+    """Return nearby text blocks as caption candidates; semantic match remains unverified."""
+    candidates: List[Dict[str, Any]] = []
+    for block in page.get_text("dict").get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        parts = []
+        for line in block.get("lines", []):
+            parts.extend(span.get("text", "") for span in line.get("spans", []))
+        value = " ".join(x.strip() for x in parts if x.strip()).strip()
+        if not value:
+            continue
+        rect = fitz.Rect(block.get("bbox", (0, 0, 0, 0)))
+        gap = max(0.0, rect.y0 - image_rect.y1, image_rect.y0 - rect.y1)
+        overlap = max(0.0, min(rect.x1, image_rect.x1) - max(rect.x0, image_rect.x0))
+        if gap <= 72 and overlap > 0:
+            marker = value[:120].lower()
+            pattern = marker.startswith(("fig", "figure", "image", "plate", "hình", "ảnh"))
+            candidates.append({
+                "text": value[:2000],
+                "bbox": [round(v, 2) for v in rect],
+                "relation": "below" if rect.y0 >= image_rect.y1 else "above",
+                "vertical_gap_points": round(gap, 2),
+                "caption_pattern_match": pattern,
+                "association": "heuristic_candidate_not_verified",
+            })
+    candidates.sort(key=lambda x: (not x["caption_pattern_match"], x["vertical_gap_points"]))
+    return candidates[:5]
+
+
+def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
+                        assets_dir: str | Path) -> Dict[str, Any]:
+    """Extract embedded raster images with original page numbers and caption candidates."""
+    if fitz is None:
+        raise RuntimeError("PyMuPDF is required; install with pip install -e '.[pdf]'")
+    source = Path(pdf_path).expanduser()
+    rights_path = Path(rights_manifest).expanduser()
+    destination = Path(assets_dir).expanduser()
+    if not source.is_file() or source.suffix.lower() != ".pdf":
+        raise ValueError("source must be an existing PDF file")
+    if not rights_path.is_file():
+        raise ValueError("a rights manifest is required")
+    before = source.stat()
+    digest = sha256_file(source)
+    status = load_rights_manifest(rights_path).get(digest.lower())
+    if status not in ALLOWED_RIGHTS:
+        raise PermissionError("figure extraction blocked: no approved rights status for this PDF SHA-256")
+
+    figures: List[Dict[str, Any]] = []
+    pending: List[tuple[str, bytes]] = []
+    try:
+        with fitz.open(source) as document:
+            if document.is_encrypted:
+                raise PermissionError("password-protected PDF cannot be processed")
+            for page_index, page in enumerate(document):
+                page_number = page_index + 1
+                figure_index = 0
+                for image_info in page.get_images(full=True):
+                    xref = image_info[0]
+                    extracted = document.extract_image(xref)
+                    payload = extracted.get("image", b"")
+                    if not payload:
+                        continue
+                    image_hash = hashlib.sha256(payload).hexdigest()
+                    extension = str(extracted.get("ext") or "bin").lower()
+                    for rect in page.get_image_rects(xref):
+                        figure_index += 1
+                        filename = "page-%04d-figure-%03d-%s.%s" % (
+                            page_number, figure_index, image_hash[:12], extension)
+                        pending.append((filename, payload))
+                        figures.append({
+                            "figure_id": "FIG-P%04d-%03d" % (page_number, figure_index),
+                            "source_sha256": digest,
+                            "source_file_name": source.name,
+                            "page_number": page_number,
+                            "page_index_zero_based": page_index,
+                            "page_figure_index": figure_index,
+                            "image_sha256": image_hash,
+                            "asset_file": filename,
+                            "image_width": extracted.get("width"),
+                            "image_height": extracted.get("height"),
+                            "bbox_points": [round(v, 2) for v in rect],
+                            "caption_candidates": _caption_candidates(page, rect),
+                            "caption_status": "candidate_only_requires_human_verification",
+                            "rights_status": status,
+                            "publication_status": "local_derived_asset_not_published",
+                        })
+    except (PermissionError, ValueError):
+        raise
+    except Exception as exc:
+        raise RuntimeError("PDF figure extraction failed: " + type(exc).__name__) from None
+
+    after = source.stat()
+    if (before.st_size, before.st_mtime_ns, before.st_ino) != (
+            after.st_size, after.st_mtime_ns, after.st_ino) or sha256_file(source) != digest:
+        raise RuntimeError("source PDF changed during figure extraction; assets were not written")
+    destination.mkdir(parents=True, exist_ok=True)
+    for filename, payload in pending:
+        target = destination / filename
+        fd, temporary = tempfile.mkstemp(prefix=filename + ".", suffix=".tmp", dir=str(destination))
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise
+    return {
+        "status": "FIGURES_EXTRACTED",
+        "source_sha256": digest,
+        "source_file_name": source.name,
+        "rights_status": status,
+        "assets_dir": str(destination),
+        "figure_count": len(figures),
+        "figures": figures,
+        "publication_status": "local_derived_assets_not_published",
+    }
+
+
 def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                       output: str | Path, max_chars_per_page: int = 200000,
-                      ocr: bool = False, ocr_language: str = "eng") -> Dict[str, Any]:
+                      ocr: bool = False, ocr_language: str = "eng",
+                      extract_figures: bool = False, assets_dir: str | Path | None = None) -> Dict[str, Any]:
     if fitz is None:
         raise RuntimeError("PyMuPDF is required; install with pip install -e '.[pdf]'")
     source = Path(pdf_path).expanduser()
@@ -177,6 +303,12 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
             after.st_size, after.st_mtime_ns, after.st_ino) or sha256_file(source) != digest:
         raise RuntimeError("source PDF changed during extraction; output was not written")
 
+    figure_result = None
+    if extract_figures:
+        if assets_dir is None:
+            raise ValueError("assets_dir is required when extract_figures is enabled")
+        figure_result = extract_pdf_figures(source, rights_manifest=rights_path, assets_dir=assets_dir)
+
     result = {
         "schema_version": SCHEMA_VERSION,
         "artifact_type": "page_preserving_pdf_text_extraction",
@@ -198,6 +330,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
         "page_count": len(pages),
         "text_page_count": sum(1 for page in pages if page["text"].strip()),
         "pages": pages,
+        "figures": figure_result,
         "publication_status": "local_derived_artifact_not_published",
     }
     _atomic_json(result, destination)
@@ -217,6 +350,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="OCR pages without native text using local Tesseract")
     parser.add_argument("--ocr-language", default="eng",
                         help="Tesseract language code(s), e.g. eng or vie+eng")
+    parser.add_argument("--extract-figures", action="store_true",
+                        help="extract embedded raster figures and nearby caption candidates")
+    parser.add_argument("--assets-dir", help="output directory for figures; required with --extract-figures")
     return parser
 
 
@@ -225,7 +361,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         result = extract_pdf_pages(args.pdf, rights_manifest=args.rights_manifest,
                                    output=args.output, max_chars_per_page=args.max_chars_per_page,
-                                   ocr=args.ocr, ocr_language=args.ocr_language)
+                                   ocr=args.ocr, ocr_language=args.ocr_language,
+                                   extract_figures=args.extract_figures, assets_dir=args.assets_dir)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, PermissionError, RuntimeError) as exc:
