@@ -15,9 +15,9 @@ A1 is a deterministic assurance layer. It is not an autonomous software engineer
 
 | Capability | Trigger | Output / enforcement |
 |---|---|---|
-| Regression CI | Pull requests to any base branch; pushes to feature/default branches; manual dispatch | Existing 2-OS × 3-Python test matrix |
+| Regression CI | Pull requests to any base branch; pushes to `main`; manual dispatch | Existing 2-OS × 3-Python test matrix |
 | CI evidence manifest | Always-run post-check step in each matrix job | Sanitized JSON manifest uploaded for 14 days |
-| CodeQL | Pull requests, pushes to branches, weekly schedule, manual dispatch | Code scanning for Python and JavaScript |
+| CodeQL | Pull requests, pushes to `main`, weekly schedule, manual dispatch | Code scanning for Python and JavaScript |
 | Python dependency audit | Pull requests, pushes to `main`, weekly schedule, manual dispatch | `pip-audit .` against dependencies declared in `pyproject.toml` |
 | Dependency review | Pull requests only when `SANA_DEPENDENCY_REVIEW_ENABLED=true` is configured | Fail on newly introduced high/critical vulnerability findings; intentionally skipped by default until repository Dependency Graph is enabled |
 | Dependency update monitoring | Weekly after this configuration reaches the default branch | Dependabot PRs for Python and GitHub Actions; staged in this Draft PR and not yet active |
