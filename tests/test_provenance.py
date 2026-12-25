@@ -29,6 +29,7 @@ def snapshot(provider, payload):
     }
 
 
+@patch.dict("os.environ", {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance-tests@example.org"})
 class ArticleProvenanceTests(unittest.TestCase):
     def test_crossref_and_pubmed_are_checked_independently(self):
         asset = type("Asset", (), sample_asset(article_pmid="25256565"))()
