@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import io
 from unittest.mock import patch
 import unittest
 
@@ -82,6 +83,42 @@ class BookExtractionTests(unittest.TestCase):
             self.assertEqual(data["pages"][0]["content_method"], "tesseract_ocr")
             self.assertEqual(data["pages"][0]["ocr_mean_confidence"], 91.2)
             self.assertEqual(data["ocr"]["language"], "vie+eng")
+
+
+    def test_extracts_embedded_figure_with_original_page_and_caption_candidate(self):
+        if book_extraction.fitz is None:
+            self.skipTest("PyMuPDF optional extra is not installed")
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "illustrated.pdf"
+            image_buffer = io.BytesIO()
+            Image.new("RGB", (40, 30), "white").save(image_buffer, format="PNG")
+            document = book_extraction.fitz.open()
+            document.new_page()
+            page = document.new_page()
+            page.insert_image(book_extraction.fitz.Rect(72, 72, 172, 147),
+                              stream=image_buffer.getvalue())
+            page.insert_text((72, 165), "Figure 2. Example pediatric chest image")
+            document.save(source)
+            document.close()
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [
+                {"sha256": digest, "rights_status": "authorized_internal"}
+            ]}), encoding="utf-8")
+            assets = root / "assets"
+            result = book_extraction.extract_pdf_figures(
+                source, rights_manifest=manifest, assets_dir=assets)
+            self.assertEqual(result["figure_count"], 1)
+            figure = result["figures"][0]
+            self.assertEqual(figure["page_number"], 2)
+            self.assertEqual(figure["page_index_zero_based"], 1)
+            self.assertEqual(figure["caption_status"],
+                             "candidate_only_requires_human_verification")
+            self.assertTrue(any("Figure 2" in item["text"]
+                                for item in figure["caption_candidates"]))
+            self.assertTrue((assets / figure["asset_file"]).is_file())
 
     def test_extracts_pages_with_source_hash_and_page_numbers(self):
         with tempfile.TemporaryDirectory() as temporary:
