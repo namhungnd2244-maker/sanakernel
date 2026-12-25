@@ -314,7 +314,7 @@ Before formal ratification, the following acceptance criteria must be addressed:
 | D1-09 | Ecosystem boundaries | Roles and unresolved boundaries are explicit. |
 | D1-10 | Long-term succession | Stewardship and legacy commitments are explicit. |
 
-### 13.1 Open decisions for Owner_A
+### 13.1 Decisions by Owner_A
 
 | ID | Decision | Recommended direction |
 |---|---|---|
@@ -323,6 +323,8 @@ Before formal ratification, the following acceptance criteria must be addressed:
 | R-03 | Who approves knowledge? | Establish qualified professional review and defined approval authority; AI must not self-approve. |
 | R-04 | International standards or local practice? | Use international evidence as reference while explicitly documenting local applicability and constraints. |
 | R-05 | Non-profit or commercial orientation? | Do not lock the legal or business model in this Charter; patient benefit and scientific integrity remain paramount. |
+
+**Decision:** Owner_A adopted R-01 to R-05 as recommended above on 2026-12-25. This settles these five questions only; it does not ratify the Charter or the proposed version 1.1.
 
 ### 13.2 Required next document
 
@@ -361,6 +363,7 @@ The following sources inform this Charter. They do not imply endorsement, certif
 |---|---|---|
 | 1.0 | 2026-12-24 | Initial foundational Charter draft committed for Owner_A review. |
 | 1.1 (proposed) | 2026-12-25 | Adds 6.8 on bilingual fidelity and 9.3 on separation of duties. Drafted with AI; awaiting Owner_A review. |
+| 1.1 (proposed) | 2026-12-25 | Records in 13.1 that Owner_A adopted R-01 to R-05 as recommended. |
 
-**Approval status:** Pending explicit Owner_A ratification.  
+**Approval status:** R-01 to R-05 adopted; ratification of the Charter is pending explicit Owner_A approval.  
 **Implementation status:** Documentation only. No code, integration, activation, or operational policy change is authorized by this document.

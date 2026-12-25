@@ -75,7 +75,6 @@ CLAUSES = {
 }
 OPEN_GATES = {
     "Owner_A ratification of the charter (article 13)": "human decision",
-    "Decisions R-01 to R-05 (article 13.1)": "human decision",
     "D2 Knowledge Governance Standard (article 13.2)": "required document, not written",
     "Live Keycloak login, roles and auth_time claim": "run scripts/iam_live_smoke.py against the real realm",
     "Live Crossref and PubMed reconciliation": "run scripts/provenance_live_smoke.py with network access",
