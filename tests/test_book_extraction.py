@@ -43,12 +43,12 @@ class BookExtractionTests(unittest.TestCase):
         document = book_extraction.fitz.open()
         try:
             page = document.new_page()
-            tsv = "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            tsv += "5\\t1\\t1\\t1\\t1\\t1\\t10\\t10\\t30\\t12\\t92.5\\tPediatric\\n"
-            tsv += "5\\t1\\t1\\t1\\t1\\t2\\t45\\t10\\t25\\t12\\t88.5\\tchest\\n"
+            tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            tsv += "5\t1\t1\t1\t1\t1\t10\t10\t30\t12\t92.5\tPediatric\n"
+            tsv += "5\t1\t1\t1\t1\t2\t45\t10\t25\t12\t88.5\tchest\n"
             completed = [
                 book_extraction.subprocess.CompletedProcess(["tesseract", "--version"], 0,
-                    stdout="tesseract 5.4.0\\n", stderr=""),
+                    stdout="tesseract 5.4.0\n", stderr=""),
                 book_extraction.subprocess.CompletedProcess(["tesseract", "page.png"], 0,
                     stdout=tsv, stderr=""),
             ]
@@ -82,6 +82,17 @@ class BookExtractionTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionError, "ISO-8601"):
                 book_extraction.load_rights_record(manifest, digest)
 
+    def test_rights_record_rejects_timezone_naive_timestamp(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            digest = hashlib.sha256(b"naive timestamp").hexdigest()
+            row = rights_row(digest)
+            row["verified_at"] = "2026-12-25T00:00:00"
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [row]}), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "ISO-8601"):
+                book_extraction.load_rights_record(manifest, digest)
+
     def test_ocr_fails_closed_when_tesseract_is_missing(self):
         if book_extraction.fitz is None:
             self.skipTest("PyMuPDF optional extra is not installed")
@@ -98,7 +109,7 @@ class BookExtractionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "book.pdf"
-            source.write_bytes(b"%PDF-1.4\\n")
+            source.write_bytes(b"%PDF-1.4\n")
             manifest = root / "rights.json"
             manifest.write_text('{"books":[]}', encoding="utf-8")
             output = root / "derived.json"
