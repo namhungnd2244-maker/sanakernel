@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+# Local registries and evidence are runtime data, never repository content.
+.sana-kernel/
+*.sqlite3
+*.sqlite3-*
+artifacts/
+evidence/

@@ -5,10 +5,14 @@ import hashlib
 from html.parser import HTMLParser
 import io
 import json
+import os
 import re
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -19,7 +23,77 @@ class ProvenanceError(ValueError):
 
 
 MAX_SNAPSHOT_BYTES = 2_000_000
-USER_AGENT = "SANA-VKI-Provenance/1.0 (metadata verification; contact: vki-admin)"
+USER_AGENT = "SANA-VKI-Provenance/1.1"
+_PROVIDER_LOCK = threading.Lock()
+_PROVIDER_NEXT_ALLOWED: Dict[str, float] = {}
+_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0}
+_PROVIDER_MAX_RETRIES = 2
+_PROVIDER_REQUEST_STATE = threading.local()
+
+
+def _provider_transport_metadata() -> Dict[str, Any]:
+    return dict(getattr(_PROVIDER_REQUEST_STATE, "last", {}))
+
+
+def _provider_contact_email() -> str:
+    email = os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip()
+    if (len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)):
+        raise ProvenanceError(
+            "SANA_PROVENANCE_CONTACT_EMAIL must be configured with a valid operational contact email"
+        )
+    return email
+
+
+def _provider_params(provider: str, params: Dict[str, str]) -> Dict[str, str]:
+    contact = _provider_contact_email()
+    result = dict(params)
+    if provider == "PUBMED":
+        result.update({"tool": "SANA-VKI", "email": contact})
+        api_key = os.environ.get("NCBI_API_KEY", "").strip()
+        if api_key:
+            if not re.fullmatch(r"[A-Za-z0-9_-]{20,64}", api_key):
+                raise ProvenanceError("NCBI_API_KEY has an invalid format")
+            result["api_key"] = api_key
+    elif provider == "CROSSREF":
+        result["mailto"] = contact
+    return result
+
+
+def _pace_provider(host: str) -> None:
+    interval = _PROVIDER_INTERVALS.get(host, 1.0)
+    now = time.monotonic()
+    with _PROVIDER_LOCK:
+        scheduled = max(now, _PROVIDER_NEXT_ALLOWED.get(host, 0.0))
+        _PROVIDER_NEXT_ALLOWED[host] = scheduled + interval
+    if scheduled > now:
+        time.sleep(scheduled - now)
+
+
+def _safe_provider_url(url: str) -> str:
+    parsed = urllib.parse.urlsplit(url)
+    sensitive = {"api_key", "email", "mailto"}
+    query = [
+        (key, "[REDACTED]" if key.lower() in sensitive else value)
+        for key, value in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    ]
+    return urllib.parse.urlunsplit((
+        parsed.scheme, parsed.netloc, parsed.path,
+        urllib.parse.urlencode(query), parsed.fragment,
+    ))
+
+
+def _retry_delay(headers: Any, attempt: int) -> float:
+    value = headers.get("Retry-After") if headers is not None else None
+    if value:
+        try:
+            return min(30.0, max(0.0, float(value)))
+        except (TypeError, ValueError):
+            try:
+                when = parsedate_to_datetime(value)
+                return min(30.0, max(0.0, (when - datetime.now(timezone.utc)).total_seconds()))
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return min(8.0, 0.5 * (2 ** attempt))
 
 
 def _now() -> str:
@@ -50,49 +124,134 @@ def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
     }
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects so provider query credentials cannot be forwarded elsewhere."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ProvenanceError("provider redirects are not permitted")
+
+
 def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
               timeout: int = 15) -> Tuple[bytes, str, str]:
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         raise ProvenanceError("provenance source must use HTTPS without embedded credentials")
+    if parsed.hostname in {"api.crossref.org", "eutils.ncbi.nlm.nih.gov"}:
+        _provider_contact_email()
     request = urllib.request.Request(
         url, headers={"Accept": "application/json, application/xml, text/csv;q=0.9, */*;q=0.1",
                       "User-Agent": USER_AGENT, **(headers or {})}
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            final_url = response.geturl()
-            final = urllib.parse.urlsplit(final_url)
-            if final.scheme != "https" or final.hostname != parsed.hostname:
-                raise ProvenanceError("provider redirected outside its verified HTTPS origin")
-            body = response.read(MAX_SNAPSHOT_BYTES + 1)
-            if len(body) > MAX_SNAPSHOT_BYTES:
-                raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
-            return body, final_url, response.headers.get("Content-Type", "")
-    except ProvenanceError:
-        raise
-    except Exception as exc:
-        raise ProvenanceError("independent provider request failed") from exc
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    retry_statuses = []
+    retry_delays = []
+    for attempt in range(_PROVIDER_MAX_RETRIES + 1):
+        _pace_provider(parsed.hostname)
+        try:
+            with opener.open(request, timeout=timeout) as response:
+                final_url = response.geturl()
+                final = urllib.parse.urlsplit(final_url)
+                if (final.scheme != "https" or final.hostname != parsed.hostname
+                        or final.port != parsed.port):
+                    raise ProvenanceError("provider redirected outside its verified HTTPS origin")
+                body = response.read(MAX_SNAPSHOT_BYTES + 1)
+                if len(body) > MAX_SNAPSHOT_BYTES:
+                    raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
+                _PROVIDER_REQUEST_STATE.last = {
+                    "host": parsed.hostname,
+                    "attempt_count": attempt + 1,
+                    "retry_statuses": retry_statuses,
+                    "retry_delays_seconds": retry_delays,
+                    "final_http_status": 200,
+                    "outcome": "success",
+                }
+                return body, final_url, response.headers.get("Content-Type", "")
+        except urllib.error.HTTPError as exc:
+            status = int(exc.code)
+            retryable = status in {429, 500, 502, 503, 504}
+            if not retryable or attempt >= _PROVIDER_MAX_RETRIES:
+                _PROVIDER_REQUEST_STATE.last = {
+                    "host": parsed.hostname,
+                    "attempt_count": attempt + 1,
+                    "retry_statuses": retry_statuses,
+                    "retry_delays_seconds": retry_delays,
+                    "final_http_status": status,
+                    "outcome": "http_error",
+                }
+                raise ProvenanceError(f"provider HTTP failure: status={status}; retryable={retryable}") from exc
+            delay = _retry_delay(exc.headers, attempt)
+            retry_statuses.append(status)
+            retry_delays.append(delay)
+            time.sleep(delay)
+        except ProvenanceError:
+            _PROVIDER_REQUEST_STATE.last = {
+                "host": parsed.hostname,
+                "attempt_count": attempt + 1,
+                "retry_statuses": retry_statuses,
+                "retry_delays_seconds": retry_delays,
+                "outcome": "rejected",
+            }
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if attempt >= _PROVIDER_MAX_RETRIES:
+                reason = getattr(exc, "reason", exc)
+                _PROVIDER_REQUEST_STATE.last = {
+                    "host": parsed.hostname,
+                    "attempt_count": attempt + 1,
+                    "retry_statuses": retry_statuses,
+                    "retry_delays_seconds": retry_delays,
+                    "outcome": "transport_error",
+                    "error_type": type(reason).__name__,
+                }
+                raise ProvenanceError(f"provider transport failure after {attempt + 1} attempts: {type(reason).__name__}") from exc
+            delay = _retry_delay(None, attempt)
+            retry_statuses.append("TRANSPORT")
+            retry_delays.append(delay)
+            time.sleep(delay)
+        except Exception as exc:
+            _PROVIDER_REQUEST_STATE.last = {
+                "host": parsed.hostname,
+                "attempt_count": attempt + 1,
+                "retry_statuses": retry_statuses,
+                "retry_delays_seconds": retry_delays,
+                "outcome": "request_error",
+                "error_type": type(exc).__name__,
+            }
+            raise ProvenanceError(f"provider request failed: {type(exc).__name__}") from exc
+    raise ProvenanceError("provider request exhausted bounded retries")
 
 
 def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     encoded = urllib.parse.quote(doi, safe="")
-    url = "https://api.crossref.org/works/" + encoded
+    url = "https://api.crossref.org/works/" + encoded + "?" + urllib.parse.urlencode(_provider_params("CROSSREF", {}))
     retrieved = _now()
     body, final_url, content_type = _http_get(url, timeout=timeout)
+    transport = _provider_transport_metadata()
     try:
         payload = json.loads(body.decode("utf-8"))
         message = payload["message"]
         titles = message.get("title") or []
         journals = message.get("container-title") or []
-        date_parts = (message.get("published-print") or message.get("published-online")
-                      or message.get("issued") or {}).get("date-parts") or []
-        year = date_parts[0][0] if date_parts and date_parts[0] else None
+        date_fields = {}
+        for field in ("published-online", "published-print", "issued"):
+            parts = (message.get(field) or {}).get("date-parts") or []
+            if parts and parts[0]:
+                values = parts[0]
+                date_fields[field] = {
+                    "year": int(values[0]),
+                    "month": int(values[1]) if len(values) > 1 else None,
+                    "day": int(values[2]) if len(values) > 2 else None,
+                    "precision": ("day" if len(values) > 2 else "month" if len(values) > 1 else "year"),
+                }
+        canonical_date = date_fields.get("published-online") or date_fields.get("published-print") or date_fields.get("issued")
+        year = canonical_date["year"] if canonical_date else None
         normalized = {
             "doi": str(message.get("DOI", "")).lower(),
             "title": titles[0] if titles else "",
             "journal": journals[0] if journals else "",
             "publication_year": year,
+            "publication_date_policy": "first_publication_online_then_print_then_issued",
+            "publication_dates": date_fields,
             "issn": message.get("ISSN", []),
             "publisher": message.get("publisher"),
             "type": message.get("type"),
@@ -100,78 +259,286 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
     except Exception as exc:
         raise ProvenanceError("Crossref response is not a valid work metadata record") from exc
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    snap = _json_snapshot("CROSSREF", url, final_url, snapshot_body, normalized, retrieved)
+    snap = _json_snapshot("CROSSREF", _safe_provider_url(url), _safe_provider_url(final_url), snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
+    snap["transport"] = transport
     snap["content_type"] = "application/json"
     return normalized, snap
 
 
-def _pubmed_record(pmid: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    query = urllib.parse.urlencode({"db": "pubmed", "id": pmid, "retmode": "xml"})
+def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
+                    timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Resolve a PubMed record by PMID or DOI and snapshot the canonical EFetch record."""
+    lookup_url = None
+    lookup_final_url = None
+    lookup_sha256 = None
+    lookup_transport = None
+    if pmid:
+        if not re.fullmatch(r"\d+", str(pmid)):
+            raise ProvenanceError("PubMed lookup requires a numeric PMID")
+    elif doi:
+        # PubMed DOI lookup is a separate provider reconciliation, not a Crossref-only pass.
+        lookup_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(
+            _provider_params("PUBMED", {
+                "db": "pubmed", "term": '"' + doi.replace('"', '') + '"[AID]',
+                "retmode": "json", "retmax": "2",
+            })
+        )
+        lookup_body, lookup_final, _ = _http_get(lookup_url, timeout=timeout)
+        lookup_transport = _provider_transport_metadata()
+        lookup_final_url = lookup_final
+        try:
+            search_payload = json.loads(lookup_body.decode("utf-8"))
+            identifiers = search_payload["esearchresult"]["idlist"]
+        except Exception as exc:
+            raise ProvenanceError("PubMed DOI lookup returned an invalid ESearch response") from exc
+        if len(identifiers) != 1:
+            raise ProvenanceError("PubMed DOI lookup must resolve to exactly one article")
+        pmid = str(identifiers[0])
+        if not re.fullmatch(r"\d+", pmid):
+            raise ProvenanceError("PubMed DOI lookup returned an invalid PMID")
+        lookup_sha256 = hashlib.sha256(lookup_body).hexdigest()
+    else:
+        raise ProvenanceError("PubMed verification requires a PMID or DOI")
+
+    query = urllib.parse.urlencode(_provider_params("PUBMED", {"db": "pubmed", "id": pmid, "retmode": "xml"}))
     url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + query
     retrieved = _now()
     body, final_url, content_type = _http_get(url, timeout=timeout)
+    transport = _provider_transport_metadata()
     try:
         root = ET.fromstring(body)
         article = root.find(".//PubmedArticle")
         if article is None:
             raise ValueError("PubMed article not found")
-        title = "".join(article.find(".//ArticleTitle").itertext())
-        journal = "".join(article.find(".//Journal/Title").itertext())
-        year_node = article.find(".//PubDate/Year")
-        if year_node is None:
-            year_node = article.find(".//PubDate/MedlineDate")
-        year_text = year_node.text if year_node is not None else ""
-        year_match = re.search(r"(19|20)\d{2}", year_text or "")
-        doi = ""
+        title_node = article.find(".//ArticleTitle")
+        journal_node = article.find(".//Journal/Title")
+        title = "".join(title_node.itertext()) if title_node is not None else ""
+        journal = "".join(journal_node.itertext()) if journal_node is not None else ""
+        date_fields = {}
+        article_date = article.find(".//Article/ArticleDate")
+        if article_date is not None:
+            y = article_date.findtext("Year")
+            m = article_date.findtext("Month")
+            d = article_date.findtext("Day")
+            date_type = (article_date.attrib.get("DateType") or "").strip().lower()
+            if y and y.isdigit():
+                key = "article_date_electronic" if date_type == "electronic" else (
+                    "article_date_print" if date_type == "print" else "article_date_unspecified"
+                )
+                date_fields[key] = {
+                    "year": int(y), "month": int(m) if m and m.isdigit() else None,
+                    "day": int(d) if d and d.isdigit() else None,
+                    "precision": "day" if d and d.isdigit() else "month" if m and m.isdigit() else "year",
+                    "date_type": date_type or "unspecified",
+                }
+        issue_date = article.find(".//Journal/JournalIssue/PubDate")
+        if issue_date is not None:
+            y = issue_date.findtext("Year")
+            if not y:
+                medline = issue_date.findtext("MedlineDate") or ""
+                match = re.search(r"(19|20)\d{2}", medline)
+                y = match.group(0) if match else None
+            m = issue_date.findtext("Month")
+            d = issue_date.findtext("Day")
+            if y and str(y).isdigit():
+                date_fields["journal_issue_date"] = {
+                    "year": int(y), "month": int(m) if m and m.isdigit() else None,
+                    "day": int(d) if d and d.isdigit() else None,
+                    "precision": "day" if d and d.isdigit() else "month" if m and m.isdigit() else "year",
+                }
+        medline_date = article.findtext(".//PubDate/MedlineDate") or ""
+        match = re.search(r"(19|20)\d{2}", medline_date)
+        if match:
+            date_fields["medline_date"] = {"year": int(match.group(0)), "precision": "year_or_range"}
+        canonical_date = date_fields.get("article_date_electronic") or date_fields.get("journal_issue_date") or date_fields.get("article_date_print") or date_fields.get("article_date_unspecified") or date_fields.get("medline_date")
+        year_match = canonical_date["year"] if canonical_date else None
+        doi_value = ""
         for node in article.findall(".//ELocationID"):
             if node.attrib.get("EIdType", "").lower() == "doi":
-                doi = (node.text or "").strip()
+                doi_value = (node.text or "").strip()
                 break
         for node in article.findall(".//ArticleId"):
             if node.attrib.get("IdType", "").lower() == "doi":
-                doi = (node.text or "").strip()
+                doi_value = (node.text or "").strip()
                 break
         pmid_node = article.find(".//MedlineCitation/PMID")
         normalized = {
-            "pmid": (pmid_node.text or "").strip() if pmid_node is not None else pmid,
-            "doi": doi.lower(),
+            "pmid": (pmid_node.text or "").strip() if pmid_node is not None else str(pmid),
+            "doi": doi_value.lower(),
             "title": title,
             "journal": journal,
             "issn": [node.text.strip() for node in article.findall(".//Journal/ISSN") if node.text],
-            "publication_year": int(year_match.group(0)) if year_match else None,
+            "publication_year": int(year_match) if year_match else None,
+            "publication_date_policy": "first_publication_article_date_then_journal_issue_then_medline",
+            "publication_dates": date_fields,
         }
     except Exception as exc:
         raise ProvenanceError("PubMed response is not a valid article record") from exc
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    snap = _json_snapshot("PUBMED", url, final_url, snapshot_body, normalized, retrieved)
+    snap = _json_snapshot("PUBMED", _safe_provider_url(url), _safe_provider_url(final_url), snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
+    snap["transport"] = transport
     snap["content_type"] = "application/json"
+    if lookup_url:
+        snap["normalized_payload"]["pubmed_doi_lookup"] = {
+            "request_url": _safe_provider_url(lookup_url),
+            "final_url": _safe_provider_url(lookup_final_url),
+            "response_sha256": lookup_sha256,
+            "transport": lookup_transport,
+        }
+        # Bind the DOI search evidence into the immutable sanitized snapshot hash.
+        snapshot_body = json.dumps(snap["normalized_payload"], ensure_ascii=False, sort_keys=True).encode("utf-8")
+        snap["snapshot_payload"] = snapshot_body.decode("utf-8")
+        snap["payload_sha256"] = hashlib.sha256(snapshot_body).hexdigest()
     return normalized, snap
+
+class _VisibleTextParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.urls = []
+        self.ids = []
+        self.figures = []
+        self._figure = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for key in ("src", "data-src", "href"):
+            value = attrs.get(key)
+            if value:
+                self.urls.append(value.strip())
+                if self._figure is not None:
+                    self._figure["urls"].append(value.strip())
+        element_id = attrs.get("id")
+        if element_id:
+            self.ids.append(element_id.strip())
+            if self._figure is not None:
+                self._figure["ids"].append(element_id.strip())
+        srcset = attrs.get("srcset", "")
+        for candidate in srcset.split(","):
+            value = candidate.strip().split(" ")[0] if candidate.strip() else ""
+            if value:
+                self.urls.append(value)
+                if self._figure is not None:
+                    self._figure["urls"].append(value)
+        if tag.lower() == "figure":
+            self._figure = {"parts": [], "urls": [], "ids": [element_id.strip()] if element_id else []}
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "figure" and self._figure is not None:
+            self.figures.append(self._figure)
+            self._figure = None
+
+    def handle_data(self, data):
+        if data and data.strip():
+            self.parts.append(data.strip())
+            if self._figure is not None:
+                self._figure["parts"].append(data.strip())
+
+
+def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
+    """Capture the publisher page hash and prove the declared image and caption co-occur."""
+    if not asset.figure_source_url or not asset.original_caption or not asset.figure_number:
+        raise ProvenanceError("figure source URL, figure number and original publisher caption are required")
+    evidence_url = asset.figure_caption_evidence_url or asset.source_url
+    source_parts = urllib.parse.urlsplit(asset.source_url)
+    evidence_parts = urllib.parse.urlsplit(evidence_url)
+    figure_parts = urllib.parse.urlsplit(asset.figure_source_url)
+    if (not source_parts.hostname or evidence_parts.hostname != source_parts.hostname
+            or evidence_parts.scheme != "https" or figure_parts.scheme != "https"
+            or not figure_parts.hostname or figure_parts.username or figure_parts.password):
+        raise ProvenanceError("figure and caption evidence must use secure URLs on the publisher origin")
+    retrieved = _now()
+    body, final_url, content_type = _http_get(evidence_url, timeout=timeout)
+    final_parts = urllib.parse.urlsplit(final_url)
+    if final_parts.hostname != source_parts.hostname:
+        raise ProvenanceError("publisher figure-caption evidence redirected outside the article origin")
+    if "html" not in content_type.lower() and not body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        raise ProvenanceError("figure-caption evidence must be a publisher HTML article page")
+    try:
+        parser = _VisibleTextParser()
+        parser.feed(body.decode("utf-8", errors="strict"))
+        parser.close()
+    except Exception as exc:
+        raise ProvenanceError("publisher figure-caption page could not be parsed") from exc
+    page_text = _norm(" ".join(parser.parts))
+    caption = _norm(asset.original_caption)
+    target_url = urllib.parse.urljoin(final_url, asset.figure_source_url)
+    page_urls = {urllib.parse.urljoin(final_url, value) for value in parser.urls}
+    target_fragment = urllib.parse.urlsplit(target_url).fragment
+    target_present = (target_fragment in parser.ids if target_fragment else target_url in page_urls)
+    if not target_present:
+        raise ProvenanceError("declared figure URL or figure anchor was not found in the publisher article page")
+    if not caption or caption not in page_text:
+        raise ProvenanceError("original publisher caption was not found verbatim in the captured article page")
+    matching_figure = any(
+        caption in _norm(" ".join(figure["parts"]))
+        and (target_url in {urllib.parse.urljoin(final_url, value) for value in figure["urls"]}
+             or (target_fragment and target_fragment in figure["ids"]))
+        for figure in parser.figures
+    )
+    if parser.figures and not matching_figure:
+        raise ProvenanceError("figure image and original caption are not associated within the same publisher figure")
+    normalized = {
+        "article_title": asset.article_title,
+        "article_doi": asset.article_doi,
+        "article_pmid": asset.article_pmid,
+        "figure_number": asset.figure_number,
+        "original_caption": asset.original_caption,
+        "figure_source_url": asset.figure_source_url,
+        "resolved_figure_url": target_url,
+        "evidence_url": final_url,
+        "publisher_host": source_parts.hostname,
+    }
+    snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return {
+        "provider": "PUBLISHER_FIGURE",
+        "request_url": evidence_url,
+        "final_url": final_url,
+        "retrieved_at": retrieved,
+        "http_status": 200,
+        "content_type": "application/json",
+        "payload_sha256": hashlib.sha256(snapshot_body).hexdigest(),
+        "source_response_sha256": hashlib.sha256(body).hexdigest(),
+        "snapshot_payload": snapshot_body.decode("utf-8"),
+        "normalized_payload": normalized,
+    }
 
 
 def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    """Require independent Crossref AND PubMed reconciliation for every verified article."""
     if not asset.article_doi and not asset.article_pmid:
         raise ProvenanceError("article DOI or PMID is required")
-    records: List[Tuple[str, Dict[str, Any]]] = []
-    snapshots: List[Dict[str, Any]] = []
-    if asset.article_doi:
-        record, snapshot = _crossref_record(asset.article_doi, timeout)
-        records.append(("Crossref", record))
-        snapshots.append(snapshot)
-    if asset.article_pmid:
-        record, snapshot = _pubmed_record(asset.article_pmid, timeout)
-        records.append(("PubMed", record))
-        snapshots.append(snapshot)
 
+    crossref = None
+    crossref_snapshot = None
+    pubmed = None
+    pubmed_snapshot = None
+    if asset.article_doi:
+        # Fail fast on a known DOI mismatch before making the second provider request.
+        crossref, crossref_snapshot = _crossref_record(asset.article_doi, timeout)
+        if not crossref.get("doi") or _norm(crossref["doi"]) != _norm(asset.article_doi):
+            raise ProvenanceError("Crossref: DOI not independently confirmed")
+        pubmed, pubmed_snapshot = _pubmed_record(
+            pmid=asset.article_pmid, doi=None if asset.article_pmid else asset.article_doi,
+            timeout=timeout,
+        )
+    else:
+        # PMID-only input: PubMed resolves the DOI, which is then independently checked by Crossref.
+        pubmed, pubmed_snapshot = _pubmed_record(pmid=asset.article_pmid, timeout=timeout)
+        if _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
+            raise ProvenanceError("PubMed: PMID not independently confirmed")
+        doi = pubmed.get("doi")
+        if not doi:
+            raise ProvenanceError("PubMed record does not expose a DOI; Crossref cross-provider reconciliation is impossible")
+        crossref, crossref_snapshot = _crossref_record(doi, timeout)
+
+    records = [("Crossref", crossref), ("PubMed", pubmed)]
     mismatches: List[str] = []
     for provider, record in records:
         if not record.get("title") or not record.get("journal") or not record.get("publication_year"):
             mismatches.append(provider + ": incomplete bibliographic metadata")
-        if provider == "Crossref" and (not record.get("doi") or _norm(record["doi"]) != _norm(asset.article_doi)):
-            mismatches.append("Crossref: DOI not independently confirmed")
-        if provider == "PubMed" and (not record.get("pmid") or _norm(record["pmid"]) != _norm(asset.article_pmid)):
-            mismatches.append("PubMed: PMID not independently confirmed")
         if record.get("title") and _norm(record["title"]) != _norm(asset.article_title):
             mismatches.append(provider + ": title mismatch")
         if record.get("journal") and _norm(record["journal"]) != _norm(asset.journal_title):
@@ -183,23 +550,42 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
             source_issns = [re.sub(r"[^0-9Xx]", "", str(value)) for value in record["issn"]]
             if expected_issn not in source_issns:
                 mismatches.append(provider + ": journal ISSN mismatch")
-        if asset.article_doi and provider == "PubMed" and not record.get("doi"):
-            mismatches.append("PubMed: DOI missing for cross-provider DOI reconciliation")
-        if asset.article_doi and record.get("doi") and _norm(record["doi"]) != _norm(asset.article_doi):
-            mismatches.append(provider + ": DOI mismatch")
-        if asset.article_pmid and record.get("pmid") and _norm(record["pmid"]) != _norm(asset.article_pmid):
-            mismatches.append(provider + ": PMID mismatch")
+    resolved_doi = asset.article_doi or pubmed.get("doi")
+    if not pubmed.get("pmid") or not re.fullmatch(r"\d+", str(pubmed["pmid"])):
+        mismatches.append("PubMed: PMID not independently confirmed")
+    if asset.article_pmid and _norm(pubmed.get("pmid")) != _norm(asset.article_pmid):
+        mismatches.append("resolved PMID does not match the declared article_pmid")
+    if not pubmed.get("doi") or _norm(pubmed["doi"]) != _norm(resolved_doi):
+        mismatches.append("PubMed: DOI does not reconcile with Crossref")
+    if asset.article_doi and _norm(crossref.get("doi")) != _norm(asset.article_doi):
+        mismatches.append("resolved DOI does not match the declared article_doi")
+    if _norm(crossref.get("doi")) != _norm(pubmed.get("doi")):
+        mismatches.append("Crossref and PubMed disagree on DOI")
+    if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
+        mismatches.append("Crossref and PubMed disagree on article title")
+    if _norm(crossref.get("journal")) != _norm(pubmed.get("journal")):
+        mismatches.append("Crossref and PubMed disagree on journal title")
+    if crossref.get("publication_year") != pubmed.get("publication_year"):
+        mismatches.append("Crossref and PubMed disagree on canonical first-publication year")
+    date_warning = None
+    crossref_dates = crossref.get("publication_dates") or {}
+    pubmed_dates = pubmed.get("publication_dates") or {}
+    if crossref_dates and pubmed_dates and crossref_dates != pubmed_dates:
+        date_warning = {
+            "code": "PUBLICATION_DATE_VARIANCE",
+            "message": "Provider publication date fields differ; canonical first-publication year was compared.",
+            "crossref": crossref_dates,
+            "pubmed": pubmed_dates,
+        }
     if mismatches:
-        raise ProvenanceError("; ".join(mismatches))
-    if len(records) == 2:
-        crossref, pubmed = records[0][1], records[1][1]
-        if crossref.get("doi") and pubmed.get("doi") and _norm(crossref["doi"]) != _norm(pubmed["doi"]):
-            raise ProvenanceError("Crossref and PubMed disagree on DOI")
-        if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
-            raise ProvenanceError("Crossref and PubMed disagree on article title")
-    return {"providers": [name for name, _ in records],
-            "verified": True, "records": [record for _, record in records]}, snapshots
-
+        raise ProvenanceError("; ".join(dict.fromkeys(mismatches)))
+    return {
+        "providers": ["Crossref", "PubMed"],
+        "verified": True,
+        "records": [crossref, pubmed],
+        "publication_date_policy": "first_publication_year",
+        "publication_date_warning": date_warning,
+    }, [crossref_snapshot, pubmed_snapshot]
 
 def _walk_dicts(value: Any):
     if isinstance(value, dict):
@@ -234,7 +620,7 @@ def _normalise_ranking_record(record: Dict[str, Any], system: str) -> Dict[str, 
     out = {key: _pick(record, names) for key, names in aliases.items()}
     out["quartile_system"] = system
     if isinstance(out["issn"], list):
-        out["issn"] = out["issn"][0] if out["issn"] else None
+        out["issn"] = [str(value).strip() for value in out["issn"] if value]
     if isinstance(out["subject_category"], list):
         out["subject_category"] = out["subject_category"][0] if len(out["subject_category"]) == 1 else None
     if out["ranking_year"] is not None:
@@ -382,7 +768,9 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
             matches = []
             for row in rows:
                 record = _normalise_ranking_record(row, system)
-                issns = re.sub(r"[^0-9Xx]", "", str(record.get("issn") or ""))
+                raw_issns = record.get("issn") or []
+                raw_issns = raw_issns if isinstance(raw_issns, list) else [raw_issns]
+                issns = {re.sub(r"[^0-9Xx]", "", str(value)) for value in raw_issns}
                 expected = re.sub(r"[^0-9Xx]", "", expected_issn)
                 if expected in issns:
                     matches.append(record)
@@ -399,7 +787,9 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
             candidates = []
             for record in _walk_dicts(payload):
                 normalized_record = _normalise_ranking_record(record, system)
-                issns = re.sub(r"[^0-9Xx]", "", str(normalized_record.get("issn") or ""))
+                raw_issns = normalized_record.get("issn") or []
+                raw_issns = raw_issns if isinstance(raw_issns, list) else [raw_issns]
+                issns = {re.sub(r"[^0-9Xx]", "", str(value)) for value in raw_issns}
                 expected = re.sub(r"[^0-9Xx]", "", expected_issn)
                 if expected and expected in issns:
                     candidates.append(normalized_record)
@@ -410,8 +800,12 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
             raise
         except Exception as exc:
             raise ProvenanceError("ranking provider response is not supported JSON/CSV metadata") from exc
-    if re.sub(r"[^0-9Xx]", "", str(normalized.get("issn") or "")) != re.sub(r"[^0-9Xx]", "", expected_issn):
+    raw_issns = normalized.get("issn") or []
+    raw_issns = raw_issns if isinstance(raw_issns, list) else [raw_issns]
+    normalized_issns = {re.sub(r"[^0-9Xx]", "", str(value)) for value in raw_issns}
+    if re.sub(r"[^0-9Xx]", "", expected_issn) not in normalized_issns:
         raise ProvenanceError("ranking ISSN mismatch")
+    normalized["issn"] = expected_issn
     if normalized.get("ranking_year") != expected_year:
         raise ProvenanceError("ranking year mismatch")
     if _norm(normalized.get("subject_category")) != _norm(expected_category):
@@ -429,16 +823,19 @@ def capture_journal_ranking(system: str, source_url: str, expected_issn: str,
     if normalized.get("rank") is not None and normalized.get("category_size") is not None:
         if normalized["rank"] < 1 or normalized["category_size"] < normalized["rank"]:
             raise ProvenanceError("ranking position is invalid")
+    # Persist only the one matched journal/category/year record. Keep the exact
+    # provider response digest for integrity without retaining bulk/licensed exports.
+    snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
     snapshot = {
         "provider": system,
         "request_url": source_url,
         "final_url": final_url,
         "retrieved_at": retrieved,
         "http_status": 200,
-        "content_type": content_type,
-        "payload_sha256": hashlib.sha256(body).hexdigest(),
+        "content_type": "application/json",
+        "payload_sha256": hashlib.sha256(snapshot_body).hexdigest(),
         "source_response_sha256": hashlib.sha256(body).hexdigest(),
-        "snapshot_payload": body.decode("utf-8", errors="strict"),
+        "snapshot_payload": snapshot_body.decode("utf-8"),
         "normalized_payload": normalized,
     }
     return normalized, snapshot

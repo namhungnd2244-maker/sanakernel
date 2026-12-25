@@ -3,6 +3,7 @@ import hashlib
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from pathlib import Path
@@ -62,6 +63,7 @@ def sample_asset(**overrides):
         "journal_issn": "1234-5679",
         "publication_year": 2026,
         "article_doi": "10.0000/example",
+        "article_pmid": None,
         "source_url": "https://example.org/article",
         "figure_number": "Figure 1",
         "article_source_verification": "verified",
@@ -74,7 +76,18 @@ def sample_asset(**overrides):
         "article_source_record_doi": "10.0000/example",
         "article_source_record_url": "https://api.crossref.org/works/10.0000%2Fexample",
         "article_source_snapshot_ids": ["VKS-ARTICLE-SOURCE-TEST"],
-        "ranking_snapshot_ids": ["VKS-JOURNAL-RANKING-TEST"],
+        "ranking_snapshot_ids": ["VKS-JCR-TEST", "VKS-SCIMAGO-TEST"],
+        "ranking_records": [
+            {"provider": "JCR_JIF", "issn": "1234-5679", "journal_title": "Example Journal",
+             "ranking_year": 2026, "subject_category": "Radiology", "quartile": "Q1",
+             "evidence_url": "https://example.org/jcr-evidence", "verifier": "source-1",
+             "verified_at": "2026-12-24T10:00:00+00:00", "snapshot_sha256": "a" * 64},
+            {"provider": "SCIMAGO_SJR", "issn": "1234-5679", "journal_title": "Example Journal",
+             "ranking_year": 2026, "subject_category": "Radiology", "quartile": "Q1",
+             "evidence_url": "https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+             "verifier": "source-1", "verified_at": "2026-12-24T10:01:00+00:00",
+             "snapshot_sha256": "b" * 64},
+        ],
         "figure_source_url": "https://example.org/article#figure-1",
         "figure_caption_evidence_url": "https://example.org/article#figure-1-caption",
         "figure_caption_verified_by": "article-source-1",
@@ -191,6 +204,7 @@ class VisualModelTests(unittest.TestCase):
         raw["quartile_system"] = "SCIMAGO_SJR"
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "SCIMAGO_SJR")
         raw["quartile_system"] = "JCR_JCI"
+        raw["ranking_records"][0]["provider"] = "JCR_JCI"
         self.assertEqual(VisualAsset.from_dict(raw).quartile_system, "JCR_JCI")
         raw["quartile_system"] = "OTHER"
         with self.assertRaisesRegex(VisualValidationError, "invalid quartile_system"):
@@ -326,8 +340,11 @@ class VisualModelTests(unittest.TestCase):
         self.assertEqual(asset.asset_uri, "https://cdn.example.org/figure.png")
 
     def test_approved_reference_requires_q1_journal(self):
+        raw = sample_asset(status="APPROVED_REFERENCE", quartile="Q2")
+        for record in raw["ranking_records"]:
+            record["quartile"] = "Q2"
         with self.assertRaisesRegex(VisualValidationError, "requires independently evidenced Q1"):
-            VisualAsset.from_dict(sample_asset(status="APPROVED_REFERENCE", quartile="Q2"))
+            VisualAsset.from_dict(raw)
 
     def test_approved_reference_cannot_bypass_source_and_figure_rights_gates(self):
         cases = [
@@ -376,7 +393,7 @@ class VisualEngineTests(unittest.TestCase):
             "journal_verified_at": None, "quartile_system": None, "quartile": None,
             "subject_category": None, "ranking_year": None, "journal_rank": None,
             "category_size": None, "quartile_evidence_url": None,
-            "ranking_snapshot_ids": [], "status": "DRAFT",
+            "ranking_snapshot_ids": [], "ranking_records": [], "status": "DRAFT",
         })
         token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
         self.engine.ingest(clean, access_token=token)
@@ -390,10 +407,39 @@ class VisualEngineTests(unittest.TestCase):
             "payload_sha256": hashlib.sha256(article_raw.encode()).hexdigest(),
             "snapshot_payload": article_raw, "normalized_payload": article_record,
         }
+        pubmed_record = dict(article_record, pmid="25256565")
+        pubmed_raw = json.dumps(pubmed_record, sort_keys=True)
+        pubmed_snapshot = {
+            "provider": "PUBMED", "request_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+            "final_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi", "retrieved_at": "2026-12-24T00:00:01+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(pubmed_raw.encode()).hexdigest(),
+            "source_response_sha256": hashlib.sha256(b"<PubmedArticle/>").hexdigest(),
+            "snapshot_payload": pubmed_raw, "normalized_payload": pubmed_record,
+        }
+        figure_record = {
+            "article_title": clean["article_title"], "article_doi": clean["article_doi"],
+            "article_pmid": None, "figure_number": clean["figure_number"],
+            "original_caption": clean["original_caption"],
+            "figure_source_url": clean["figure_source_url"],
+            "evidence_url": clean["source_url"], "publisher_host": "example.org",
+        }
+        figure_raw = json.dumps(figure_record, ensure_ascii=False, sort_keys=True)
+        figure_snapshot = {
+            "provider": "PUBLISHER_FIGURE", "request_url": clean["source_url"],
+            "final_url": clean["source_url"], "retrieved_at": "2026-12-24T00:00:02+00:00",
+            "http_status": 200, "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(figure_raw.encode()).hexdigest(),
+            "source_response_sha256": hashlib.sha256(b"<html>publisher figure caption</html>").hexdigest(),
+            "snapshot_payload": figure_raw, "normalized_payload": figure_record,
+        }
         article_token = self.auth.issue("article-source-1", ["article_source_verifier"])
         with patch("sana_kernel.visual_engine.verify_article",
-                   return_value=({"providers": ["Crossref"], "verified": True, "records": [article_record]},
-                                 [article_snapshot])):
+                   return_value=({"providers": ["Crossref", "PubMed"], "verified": True,
+                                  "records": [article_record, pubmed_record]},
+                                 [article_snapshot, pubmed_snapshot])), \
+             patch("sana_kernel.visual_engine.capture_figure_caption",
+                   return_value=figure_snapshot):
             self.engine.verify_article_source(clean["id"], access_token=article_token,
                                                confirm_figure_caption=True)
         ranking_record = {"issn": clean["journal_issn"], "journal_title": clean["journal_title"],
@@ -417,6 +463,26 @@ class VisualEngineTests(unittest.TestCase):
                 source_url="https://api.clarivate.com/test", ranking_year=2026,
                 subject_category="Radiology",
             )
+        scimago_record = dict(ranking_record, quartile_system="SCIMAGO_SJR",
+                              metric_name="SJR", metric_value=1.25, rank=12)
+        scimago_raw = json.dumps(scimago_record, sort_keys=True)
+        scimago_snapshot = {
+            "provider": "SCIMAGO_SJR",
+            "request_url": "https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+            "final_url": "https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+            "retrieved_at": "2026-12-24T00:02:00+00:00", "http_status": 200,
+            "content_type": "application/json",
+            "payload_sha256": hashlib.sha256(scimago_raw.encode()).hexdigest(),
+            "source_response_sha256": hashlib.sha256(b"synthetic SCImago response").hexdigest(),
+            "snapshot_payload": scimago_raw, "normalized_payload": scimago_record,
+        }
+        with patch("sana_kernel.visual_engine.capture_journal_ranking",
+                   return_value=(scimago_record, scimago_snapshot)):
+            self.engine.verify_journal_ranking(
+                clean["id"], access_token=journal_token, system="SCIMAGO_SJR",
+                source_url="https://www.scimagojr.com/journalrank.php?issn=1234-5679",
+                ranking_year=2026, subject_category="Radiology",
+            )
         return self.store.get(clean["id"])
 
     def transition(self, asset_id, target_status, *, actor_id, actor_role, reason):
@@ -437,6 +503,21 @@ class VisualEngineTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_ingestion_discards_caller_supplied_rights_and_asset_uri(self):
+        self.ingest(sample_asset(
+            permitted_uses=["store", "display"],
+            asset_uri="https://cdn.example.org/figure.png",
+            rights_status="open_license",
+            rights_reviewer="forged-reviewer",
+            rights_evidence_url="https://example.org/forged-rights",
+        ))
+        asset = self.store.get("SANA-VIS-D01-000001")
+        self.assertEqual(asset.rights_status, "unknown")
+        self.assertIsNone(asset.rights_reviewer)
+        self.assertIsNone(asset.rights_evidence_url)
+        self.assertIsNone(asset.asset_uri)
+        self.assertEqual(asset.permitted_uses, ["store", "display"])
 
     def test_ingest_search_and_stats(self):
         self.ingest(sample_asset())
@@ -482,6 +563,32 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="source-1", actor_role="journal_verifier", reason="Source verified")
         self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Scientific review")
+        rights_token = self.auth.issue("rights-1", ["rights_officer"])
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        decisions = []
+        for action in ("display", "annotate"):
+            decisions.append({
+                "action": action,
+                "evidence_url": "https://example.org/figure-rights-evidence",
+                "evidence_sha256": "d" * 64,
+                "terms": {
+                    "rights_holder": "Example publisher",
+                    "basis": "CC_LICENSE",
+                    "license_id": "CC-BY-4.0",
+                    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                    "territories": ["VN"],
+                    "valid_from": now,
+                    "valid_until": None,
+                    "derivatives_allowed": True,
+                    "sublicensing_allowed": False,
+                    "attribution_required": True,
+                    "attribution_text": "Original authors, journal, DOI; CC BY 4.0.",
+                },
+            })
+        self.engine.grant_figure_rights(
+            "SANA-VIS-D01-000001", decisions, access_token=rights_token,
+            reason="Independent figure-level license review",
+        )
         self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="License verified")
         self.assertEqual(len(self.search(rights_cleared=True, approved_only=False)), 1)
@@ -490,6 +597,19 @@ class VisualEngineTests(unittest.TestCase):
                          {"store": 0, "display": 1, "annotate": 1, "distribute": 0})
         self.assertEqual(len(self.search(permitted_use="display", approved_only=False)), 1)
         self.assertEqual(self.search(permitted_use="distribute", approved_only=False), [])
+        self.engine.revoke_figure_rights(
+            "SANA-VIS-D01-000001", "display", access_token=rights_token,
+            reason="Publisher permission withdrawn",
+        )
+        downgraded = self.store.get("SANA-VIS-D01-000001")
+        self.assertEqual(downgraded.status, "SCIENTIFICALLY_REVIEWED")
+        self.assertEqual(downgraded.rights_status, "unknown")
+        self.assertEqual(self.store.stats()["rights_cleared"], 0)
+        with self.assertRaisesRegex(VisualValidationError, "blocked until"):
+            self.engine.authorize_figure_action(
+                "SANA-VIS-D01-000001", "display", territory="VN",
+                access_token=self.auth.issue("reader", ["vki_reader"]),
+            )
 
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
@@ -565,6 +685,30 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="source-1", actor_role="journal_verifier", reason="Verified journal record")
         self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
                                actor_id="Test reviewer", actor_role="scientific_reviewer", reason="Reviewed article and figure")
+        rights_token = self.auth.issue("rights-1", ["rights_officer"])
+        now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        decisions = [{
+            "action": action,
+            "evidence_url": "https://example.org/figure-rights-evidence",
+            "evidence_sha256": "e" * 64,
+            "terms": {
+                "rights_holder": "Example publisher",
+                "basis": "CC_LICENSE",
+                "license_id": "CC-BY-4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "territories": ["VN"],
+                "valid_from": now,
+                "valid_until": None,
+                "derivatives_allowed": True,
+                "sublicensing_allowed": False,
+                "attribution_required": True,
+                "attribution_text": "Original authors, journal, DOI; CC BY 4.0.",
+            },
+        } for action in ("display", "annotate")]
+        self.engine.grant_figure_rights(
+            "SANA-VIS-D01-000001", decisions, access_token=rights_token,
+            reason="Independent figure-level rights review",
+        )
         self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
                                actor_id="rights-1", actor_role="rights_officer", reason="Verified CC BY license")
         with self.assertRaisesRegex(VisualValidationError, "independent"):
@@ -574,7 +718,7 @@ class VisualEngineTests(unittest.TestCase):
                                actor_id="approver-1", actor_role="knowledge_approver", reason="Independent approval")
         history = self.audit_history("SANA-VIS-D01-000001")
         self.assertEqual([x["to_status"] for x in history],
-                         ["DRAFT", "DRAFT", "DRAFT", "SOURCE_VERIFIED",
+                         ["DRAFT", "DRAFT", "DRAFT", "DRAFT", "SOURCE_VERIFIED",
                           "SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"])
         self.assertTrue(all(x["actor_issuer"] == "https://iam.example.test/realms/sana" for x in history))
         self.assertTrue(all(x["authorization_decision"] == "ALLOW" for x in history))
@@ -697,7 +841,7 @@ class VisualEngineTests(unittest.TestCase):
             self.transition("SANA-VIS-D01-000001", "APPROVED_REFERENCE",
                                    actor_id="approver", actor_role="knowledge_approver", reason="skip")
         history = self.audit_history("SANA-VIS-D01-000001")
-        self.assertEqual(len(history), 3)
+        self.assertEqual(len(history), 4)
         self.assertEqual(history[-1]["to_status"], "DRAFT")
 
     def test_ingestion_cannot_bypass_approval_lifecycle(self):
@@ -732,7 +876,7 @@ class VisualEngineTests(unittest.TestCase):
         restored = VisualSQLiteStore.restore(backup_path, restored_path)
         self.assertEqual(restored.integrity_check(), "ok")
         self.assertEqual(restored.get("SANA-VIS-D01-000001").status, "SOURCE_VERIFIED")
-        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 4)
+        self.assertEqual(len(restored.audit_history("SANA-VIS-D01-000001")), 5)
         with self.assertRaisesRegex(VisualValidationError, "must not exist"):
             VisualSQLiteStore.restore(backup_path, restored_path)
 
@@ -754,7 +898,8 @@ class VisualEngineTests(unittest.TestCase):
         snapshots = self.store.provenance_snapshots("SANA-VIS-D01-000001")
         self.assertEqual({s["verification_type"] for s in snapshots},
                          {"ARTICLE_SOURCE", "JOURNAL_RANKING"})
-        self.assertEqual({s["provider"] for s in snapshots}, {"CROSSREF", "JCR_JIF"})
+        self.assertEqual({s["provider"] for s in snapshots},
+                         {"CROSSREF", "PUBMED", "PUBLISHER_FIGURE", "JCR_JIF", "SCIMAGO_SJR"})
         with self.store._connect() as db:
             rows = db.execute("SELECT payload_sha256, snapshot_payload FROM provenance_snapshots").fetchall()
         for row in rows:
@@ -769,7 +914,7 @@ class VisualEngineTests(unittest.TestCase):
         target = Path(self.tmp.name) / "provenance-export.json"
         self.store.export_json(target)
         bundle = json.loads(target.read_text(encoding="utf-8"))
-        self.assertEqual(len(bundle["provenance_snapshots"]), 2)
+        self.assertEqual(len(bundle["provenance_snapshots"]), 5)
         self.assertTrue(all(item["snapshot_payload"] for item in bundle["provenance_snapshots"]))
         self.assertEqual(bundle["content_type"], "metadata-only")
 

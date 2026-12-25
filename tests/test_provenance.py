@@ -6,6 +6,7 @@ from unittest.mock import patch
 from sana_kernel.provenance import (
     ProvenanceError,
     capture_journal_ranking,
+    capture_figure_caption,
     verify_article,
     _crossref_record,
     _pubmed_record,
@@ -28,6 +29,7 @@ def snapshot(provider, payload):
     }
 
 
+@patch.dict("os.environ", {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance-tests@example.org"})
 class ArticleProvenanceTests(unittest.TestCase):
     def test_crossref_and_pubmed_are_checked_independently(self):
         asset = type("Asset", (), sample_asset(article_pmid="25256565"))()
@@ -44,6 +46,111 @@ class ArticleProvenanceTests(unittest.TestCase):
         self.assertEqual(result["providers"], ["Crossref", "PubMed"])
         self.assertTrue(result["verified"])
         self.assertEqual(len(snapshots), 2)
+
+    def test_doi_only_input_is_resolved_by_pubmed_then_reconciled_with_crossref(self):
+        asset = type("Asset", (), sample_asset(article_pmid=None))()
+        crossref = {"doi": asset.article_doi, "title": asset.article_title,
+                    "journal": asset.journal_title, "publication_year": asset.publication_year}
+        pubmed = {"doi": asset.article_doi, "pmid": "25256565",
+                  "title": asset.article_title, "journal": asset.journal_title,
+                  "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._crossref_record",
+                   return_value=(crossref, snapshot("CROSSREF", crossref))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(pubmed, snapshot("PUBMED", pubmed))) as pubmed_lookup:
+            result, snapshots = verify_article(asset)
+        pubmed_lookup.assert_called_once_with(pmid=None, doi=asset.article_doi, timeout=15)
+        self.assertEqual(result["providers"], ["Crossref", "PubMed"])
+        self.assertEqual({item["provider"] for item in snapshots}, {"CROSSREF", "PUBMED"})
+
+    def test_pubmed_only_input_must_supply_doi_for_crossref_reconciliation(self):
+        asset = type("Asset", (), sample_asset(article_doi=None, article_pmid="25256565"))()
+        pubmed = {"doi": "", "pmid": asset.article_pmid, "title": asset.article_title,
+                  "journal": asset.journal_title, "publication_year": asset.publication_year}
+        with patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(pubmed, snapshot("PUBMED", pubmed))):
+            with self.assertRaisesRegex(ProvenanceError, "does not expose a DOI"):
+                verify_article(asset)
+
+    def test_publisher_figure_caption_is_captured_without_storing_full_page(self):
+        asset = type("Asset", (), sample_asset(
+            figure_source_url="https://example.org/images/figure-1.png"
+        ))()
+        html = (b"<html><body><h1>Synthetic test article</h1>"
+                b'<figure><img src="https://example.org/images/figure-1.png">'
+                b"<figcaption>Figure 1. Example original publisher caption.</figcaption></figure>"
+                b"<p>unrelated publisher page content</p></body></html>")
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, asset.source_url, "text/html; charset=utf-8")):
+            snap = capture_figure_caption(asset)
+        self.assertEqual(snap["provider"], "PUBLISHER_FIGURE")
+        self.assertEqual(snap["normalized_payload"]["original_caption"], asset.original_caption)
+        self.assertNotIn("unrelated publisher page content", snap["snapshot_payload"])
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(html).hexdigest())
+        self.assertNotIn("<html>", snap["snapshot_payload"])
+
+    def test_publisher_figure_caption_must_match_page_text(self):
+        asset = type("Asset", (), sample_asset(
+            figure_source_url="https://example.org/images/figure-1.png"
+        ))()
+        html = (b'<html><body><figure><img src="https://example.org/images/figure-1.png">'
+                b"<figcaption>Figure 1. A different caption.</figcaption></figure></body></html>")
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, asset.source_url, "text/html")):
+            with self.assertRaisesRegex(ProvenanceError, "not found verbatim"):
+                capture_figure_caption(asset)
+
+    def test_publisher_figure_image_and_caption_must_be_in_same_figure(self):
+        asset = type("Asset", (), sample_asset(
+            figure_source_url="https://example.org/images/figure-1.png"
+        ))()
+        html = (b'<html><body><figure><img src="https://example.org/images/figure-1.png"></figure>'
+                b"<figure><figcaption>Figure 1. Example original publisher caption.</figcaption></figure>"
+                b"</body></html>")
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(html, asset.source_url, "text/html")):
+            with self.assertRaisesRegex(ProvenanceError, "not associated"):
+                capture_figure_caption(asset)
+
+    def test_publisher_figure_evidence_must_share_article_origin(self):
+        asset = type("Asset", (), sample_asset(figure_caption_evidence_url="https://other.example/article"))()
+        with patch("sana_kernel.provenance._http_get") as fetch:
+            with self.assertRaisesRegex(ProvenanceError, "publisher origin"):
+                capture_figure_caption(asset)
+            fetch.assert_not_called()
+
+    def test_pubmed_doi_lookup_requires_exactly_one_result(self):
+        search_body = json.dumps({"esearchresult": {"idlist": ["25256565", "87654321"]}}).encode()
+        with patch("sana_kernel.provenance._http_get",
+                   return_value=(search_body, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+                                 "application/json")):
+            with self.assertRaisesRegex(ProvenanceError, "exactly one article"):
+                _pubmed_record(doi="10.0000/example")
+
+    def test_pubmed_doi_lookup_captures_esearch_and_efetch_evidence(self):
+        search = json.dumps({"esearchresult": {"idlist": ["25256565"]}}).encode()
+        xml = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>25256565</PMID>
+        <Article><ArticleTitle>Synthetic test article</ArticleTitle><Journal>
+        <ISSN IssnType="Print">1234-5679</ISSN><Title>Example Journal</Title>
+        <JournalIssue><PubDate><Year>2026</Year></PubDate></JournalIssue></Journal>
+        <ELocationID EIdType="doi">10.0000/example</ELocationID></Article>
+        </MedlineCitation></PubmedArticle></PubmedArticleSet>""".encode()
+        with patch("sana_kernel.provenance._http_get", side_effect=[
+            (search, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi", "application/json"),
+            (xml, "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi", "application/xml"),
+        ]):
+            record, snap = _pubmed_record(doi="10.0000/example")
+        self.assertEqual(record["pmid"], "25256565")
+        self.assertEqual(record["doi"], "10.0000/example")
+        lookup = snap["normalized_payload"]["pubmed_doi_lookup"]
+        self.assertEqual(lookup["response_sha256"], hashlib.sha256(search).hexdigest())
+        self.assertIn("esearch.fcgi", lookup["request_url"])
+        self.assertIn("efetch.fcgi", snap["request_url"])
+        self.assertEqual(
+            snap["payload_sha256"],
+            hashlib.sha256(snap["snapshot_payload"].encode("utf-8")).hexdigest(),
+        )
+        self.assertIn("pubmed_doi_lookup", snap["snapshot_payload"])
 
     def test_crossref_snapshot_excludes_abstract_but_preserves_original_response_hash(self):
         payload = {"message": {
@@ -82,8 +189,13 @@ class ArticleProvenanceTests(unittest.TestCase):
         asset = type("Asset", (), sample_asset(article_pmid=None))()
         bad = {"doi": asset.article_doi, "title": "Different title",
                "journal": asset.journal_title, "publication_year": asset.publication_year}
+        good_pubmed = {"doi": asset.article_doi, "pmid": "25256565",
+                       "title": asset.article_title, "journal": asset.journal_title,
+                       "publication_year": asset.publication_year}
         with patch("sana_kernel.provenance._crossref_record",
-                   return_value=(bad, snapshot("CROSSREF", bad))):
+                   return_value=(bad, snapshot("CROSSREF", bad))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(good_pubmed, snapshot("PUBMED", good_pubmed))):
             with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
                 verify_article(asset)
 
@@ -92,8 +204,13 @@ class ArticleProvenanceTests(unittest.TestCase):
         bad = {"doi": asset.article_doi, "title": asset.article_title,
                "journal": asset.journal_title, "publication_year": asset.publication_year,
                "issn": ["9999-9999"]}
+        good_pubmed = {"doi": asset.article_doi, "pmid": "25256565",
+                       "title": asset.article_title, "journal": asset.journal_title,
+                       "publication_year": asset.publication_year, "issn": ["1234-5679"]}
         with patch("sana_kernel.provenance._crossref_record",
-                   return_value=(bad, snapshot("CROSSREF", bad))):
+                   return_value=(bad, snapshot("CROSSREF", bad))), \
+             patch("sana_kernel.provenance._pubmed_record",
+                   return_value=(good_pubmed, snapshot("PUBMED", good_pubmed))):
             with self.assertRaisesRegex(ProvenanceError, "journal ISSN mismatch"):
                 verify_article(asset)
 
@@ -135,7 +252,10 @@ class JournalRankingSnapshotTests(unittest.TestCase):
             )
         self.assertEqual(record["quartile"], "Q1")
         self.assertEqual(record["metric_value"], 1.418)
-        self.assertEqual(snap["payload_sha256"], hashlib.sha256(body).hexdigest())
+        self.assertEqual(snap["source_response_sha256"], hashlib.sha256(body).hexdigest())
+        self.assertEqual(snap["payload_sha256"],
+                         hashlib.sha256(snap["snapshot_payload"].encode("utf-8")).hexdigest())
+        self.assertNotIn("Title,Issn,SJR", snap["snapshot_payload"])
 
     def test_scimago_official_profile_html_reads_category_year_matrix(self):
         html = """<!doctype html><html><head><title>Insights into Imaging - SJR</title></head>
@@ -171,7 +291,7 @@ class JournalRankingSnapshotTests(unittest.TestCase):
 
     def test_jcr_json_snapshot_requires_exact_category_and_year(self):
         payload = {"data": [{
-            "issn": "1869-4101", "title": "Insights into Imaging", "year": 2025,
+            "issn": ["1234-5678", "1869-4101"], "title": "Insights into Imaging", "year": 2025,
             "category": "Radiology", "quartile": "Q1", "jif": 4.2,
             "rank": 12, "category_size": 150,
         }]}
@@ -183,6 +303,7 @@ class JournalRankingSnapshotTests(unittest.TestCase):
                 "Radiology", api_key="test-only",
             )
         self.assertEqual(record["quartile"], "Q1")
+        self.assertEqual(record["issn"], "1869-4101")
         self.assertEqual(record["metric_value"], 4.2)
         self.assertEqual(record["rank"], 12)
 

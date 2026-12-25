@@ -6,17 +6,28 @@ from typing import Any, Dict, List, Optional
 from .iam import AuthenticatedPrincipal, OIDCAuthenticator
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
-from .provenance import capture_journal_ranking, verify_article
+from .provenance import capture_figure_caption, capture_journal_ranking, verify_article
+from .rights_governance import FigureRightsGovernance, RightsGovernanceStore
 
 
 class VisualKnowledgeEngine:
     """VKI engine. All governed writes require a verified OIDC access token."""
 
-    def __init__(self, store: VisualSQLiteStore, authenticator: Optional[OIDCAuthenticator] = None):
+    def __init__(self, store: VisualSQLiteStore, authenticator: Optional[OIDCAuthenticator] = None,
+                 rights_governance: Optional[FigureRightsGovernance] = None):
         if authenticator is not None and not callable(getattr(authenticator, "verify_access_token", None)):
             raise VisualValidationError("a trusted OIDC authenticator is required; local role maps are disabled")
         self.store = store
         self.authenticator = authenticator
+        if rights_governance is not None:
+            self.rights_governance = rights_governance
+        elif authenticator is not None:
+            # Keep the immutable rights ledger in the registry database so one backup
+            # captures assets, provenance, lifecycle audit and figure-rights events.
+            rights_store = RightsGovernanceStore(store.path)
+            self.rights_governance = FigureRightsGovernance(rights_store, authenticator)
+        else:
+            self.rights_governance = None
 
     def validate(self, raw: Dict[str, Any]) -> VisualAsset:
         return VisualAsset.from_dict(raw)
@@ -53,6 +64,20 @@ class VisualKnowledgeEngine:
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         asset.created_at = now
         asset.updated_at = now
+        # Caller-supplied rights assertions are untrusted at ingestion. Keep only
+        # requested action scope; grants and evidence are recorded by the rights service.
+        asset.rights_status = "unknown"
+        asset.rights_reviewer = None
+        asset.rights_reviewed_at = None
+        asset.rights_evidence_url = None
+        asset.rights_scope = None
+        asset.rights_restrictions = None
+        asset.license_name = None
+        asset.license_url = None
+        asset.permission_reference = None
+        asset.asset_uri = None
+        asset.approver = None
+        asset.approved_at = None
         if asset.article_source_verification == "verified":
             if "article_source_verifier" not in principal.roles:
                 raise VisualValidationError("verified article source ingestion requires IAM role article_source_verifier")
@@ -76,6 +101,8 @@ class VisualKnowledgeEngine:
         if not confirm_figure_caption or not asset.figure_source_url or not asset.original_caption.strip():
             raise VisualValidationError("human verifier must explicitly confirm the figure source and original publisher caption")
         result, snapshots = verify_article(asset)
+        figure_snapshot = capture_figure_caption(asset)
+        snapshots.append(figure_snapshot)
         preferred = next((r for r in result["records"] if r.get("doi")), result["records"][0])
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         asset.article_source_verification = "verified"
@@ -89,7 +116,7 @@ class VisualKnowledgeEngine:
         pubmed_record = next((r for r in result["records"] if r.get("pmid")), {})
         asset.article_source_record_pmid = pubmed_record.get("pmid") or preferred.get("pmid") or None
         asset.article_source_record_url = snapshots[0]["final_url"]
-        asset.figure_caption_evidence_url = asset.figure_source_url
+        asset.figure_caption_evidence_url = figure_snapshot["final_url"]
         asset.figure_caption_verified_by = principal.subject
         asset.figure_caption_verified_at = now
         self.store.persist_provenance(
@@ -110,22 +137,47 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("verify article DOI/PMID first using Crossref/PubMed")
         if asset.article_source_verifier == principal.subject:
             raise VisualValidationError("journal ranking verifier must be independent from article source verifier")
+        record_key = (system, ranking_year, " ".join(subject_category.casefold().split()))
+        if any((record.get("provider"), record.get("ranking_year"),
+                " ".join(str(record.get("subject_category", "")).casefold().split())) == record_key
+               for record in asset.ranking_records):
+            raise VisualValidationError("this ranking provider/year/category has already been verified")
         normalized, snapshot = capture_journal_ranking(
             system, source_url, asset.journal_issn, ranking_year, subject_category, api_key=api_key
         )
         if " ".join(normalized["journal_title"].casefold().split()) != " ".join(asset.journal_title.casefold().split()):
             raise VisualValidationError("ranking provider journal title does not match the declared journal")
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-        asset.journal_verification = "verified"
-        asset.journal_verifier = principal.subject
-        asset.journal_verified_at = now
-        asset.quartile_system = system
-        asset.quartile = normalized["quartile"]
-        asset.subject_category = subject_category
-        asset.ranking_year = ranking_year
-        asset.journal_rank = normalized.get("rank")
-        asset.category_size = normalized.get("category_size")
-        asset.quartile_evidence_url = snapshot["final_url"]
+        ranking_record = {
+            "provider": system,
+            "issn": asset.journal_issn,
+            "journal_title": normalized["journal_title"],
+            "ranking_year": ranking_year,
+            "subject_category": subject_category,
+            "quartile": normalized["quartile"],
+            "metric_name": normalized.get("metric_name"),
+            "metric_value": normalized.get("metric_value"),
+            "rank": normalized.get("rank"),
+            "category_size": normalized.get("category_size"),
+            "evidence_url": snapshot["final_url"],
+            "verifier": principal.subject,
+            "verified_at": now,
+            "snapshot_sha256": snapshot["payload_sha256"],
+        }
+        asset.ranking_records.append(ranking_record)
+        if asset.journal_verification != "verified":
+            # The first verified system remains the selected summary; later providers
+            # are retained independently instead of overwriting the first ranking.
+            asset.journal_verification = "verified"
+            asset.journal_verifier = principal.subject
+            asset.journal_verified_at = now
+            asset.quartile_system = system
+            asset.quartile = normalized["quartile"]
+            asset.subject_category = subject_category
+            asset.ranking_year = ranking_year
+            asset.journal_rank = normalized.get("rank")
+            asset.category_size = normalized.get("category_size")
+            asset.quartile_evidence_url = snapshot["final_url"]
         self.store.persist_provenance(
             asset, [snapshot], verification_type="JOURNAL_RANKING", actor=principal,
             actor_role="journal_verifier",
@@ -137,6 +189,63 @@ class VisualKnowledgeEngine:
         self.authorize(access_token, {"vki_auditor", "steward"})
         self._get(asset_id)
         return self.store.provenance_snapshots(asset_id)
+
+    def grant_figure_rights(self, asset_id: str, decisions, *, access_token: str,
+                            reason: str):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        asset = self._get(asset_id)
+        return self.rights_governance.grant(asset, decisions, access_token=access_token, reason=reason)
+
+    def authorize_figure_action(self, asset_id: str, action: str, *, territory: str,
+                                access_token: str, derivative: bool = False):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        asset = self._get(asset_id)
+        return self.rights_governance.authorize_action(
+            asset, action, territory=territory, access_token=access_token,
+            derivative=derivative,
+        )
+
+    def revoke_figure_rights(self, asset_id: str, action: str, *, access_token: str,
+                             reason: str):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        principal = self.authorize(access_token, {"rights_officer"})
+        asset = self._get(asset_id)
+        old_status = asset.status
+        event_id = self.rights_governance.revoke(
+            asset, action, access_token=access_token, reason=reason,
+        )
+        if old_status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
+            # Revocation invalidates the prior clearance and any published reference state.
+            asset.status = "SCIENTIFICALLY_REVIEWED"
+            asset.rights_status = "unknown"
+            asset.rights_reviewer = None
+            asset.rights_reviewed_at = None
+            asset.rights_evidence_url = None
+            asset.rights_scope = None
+            asset.rights_restrictions = None
+            asset.license_name = None
+            asset.license_url = None
+            asset.permission_reference = None
+            asset.asset_uri = None
+            asset.approver = None
+            asset.approved_at = None
+            now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            asset.updated_at = now
+            self.store.transition(
+                asset, old_status, principal, "rights_officer",
+                f"Rights revoked for action '{action}': {reason}", now,
+            )
+        return event_id
+
+    def figure_rights_history(self, asset_id: str, *, access_token: str):
+        if self.rights_governance is None:
+            raise VisualValidationError("figure rights governance is unavailable without trusted IAM")
+        return self.rights_governance.history(
+            self._get(asset_id), access_token=access_token,
+        )
 
     def transition(self, asset_id: str, target_status: str, *, access_token: str,
                    reason: str) -> VisualAsset:
@@ -160,6 +269,19 @@ class VisualKnowledgeEngine:
             required_role = expected[1]
         if required_role not in principal.roles:
             raise VisualValidationError(f"{target_status} requires IAM role {required_role}")
+        if target_status == "RIGHTS_CLEARED":
+            if self.rights_governance is None:
+                raise VisualValidationError("RIGHTS_CLEARED requires the independent figure rights governance service")
+            self.rights_governance.assert_cleared(asset, asset.permitted_uses)
+            clearance = self.rights_governance.clearance_summary(asset)
+            asset.permitted_uses = clearance["permitted_uses"]
+            asset.rights_status = clearance["rights_status"]
+            asset.rights_evidence_url = clearance["rights_evidence_url"]
+            asset.rights_scope = clearance["rights_scope"]
+            asset.rights_restrictions = clearance["rights_restrictions"]
+            asset.license_name = clearance["license_name"]
+            asset.license_url = clearance["license_url"]
+            asset.permission_reference = clearance["permission_reference"]
         prior_events = self.store.audit_history(asset_id)
         if target_status != "RETIRED" and any(
             event.get("actor_issuer") == principal.issuer and event["actor_id"] == principal.subject

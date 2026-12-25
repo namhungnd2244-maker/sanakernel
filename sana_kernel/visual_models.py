@@ -76,6 +76,10 @@ def _contains_forbidden(value: Any, path: str = "asset") -> Optional[str]:
     return None
 
 
+def _norm_model(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
 def _valid_issn(value: str) -> bool:
     if not re.fullmatch(r"\d{4}-\d{3}[\dXx]", value):
         return False
@@ -131,6 +135,7 @@ class VisualAsset:
     article_source_record_url: Optional[str] = None
     article_source_snapshot_ids: List[str] = field(default_factory=list)
     ranking_snapshot_ids: List[str] = field(default_factory=list)
+    ranking_records: List[Dict[str, Any]] = field(default_factory=list)
     figure_source_url: Optional[str] = None
     figure_caption_evidence_url: Optional[str] = None
     figure_caption_verified_by: Optional[str] = None
@@ -314,7 +319,52 @@ class VisualAsset:
             raise VisualValidationError("ranking claims require journal_verification=verified")
         if self.ranking_year is not None and (not isinstance(self.ranking_year, int) or isinstance(self.ranking_year, bool) or self.ranking_year < 1900 or self.ranking_year > date.today().year + 1):
             raise VisualValidationError("ranking_year is outside the accepted range")
+        if not isinstance(self.ranking_records, list):
+            raise VisualValidationError("ranking_records must be an array")
+        seen_ranking_records = set()
+        for record in self.ranking_records:
+            if not isinstance(record, dict):
+                raise VisualValidationError("each ranking record must be an object")
+            required = ("provider", "issn", "journal_title", "ranking_year", "subject_category",
+                        "quartile", "evidence_url", "verifier", "verified_at", "snapshot_sha256")
+            if any(not record.get(key) for key in required):
+                raise VisualValidationError("ranking record is missing provider, journal identity, category, year, quartile or evidence")
+            if record["provider"] not in QUARTILE_SYSTEMS:
+                raise VisualValidationError("ranking record provider is unsupported")
+            if not isinstance(record["issn"], str) or not _valid_issn(record["issn"]):
+                raise VisualValidationError("ranking record ISSN is invalid")
+            if self.journal_issn and not _valid_issn(self.journal_issn):
+                raise VisualValidationError("journal_issn must be a valid ISSN including checksum")
+            if re.sub(r"[^0-9Xx]", "", record["issn"]) != re.sub(r"[^0-9Xx]", "", self.journal_issn or ""):
+                raise VisualValidationError("ranking record ISSN does not match the asset journal")
+            if _norm_model(record["journal_title"]) != _norm_model(self.journal_title):
+                raise VisualValidationError("ranking record journal title does not match the asset journal")
+            if (not isinstance(record["ranking_year"], int) or isinstance(record["ranking_year"], bool)
+                    or record["ranking_year"] < 1900 or record["ranking_year"] > date.today().year + 1):
+                raise VisualValidationError("ranking record year is outside the accepted range")
+            if record["quartile"] not in {"Q1", "Q2", "Q3", "Q4"}:
+                raise VisualValidationError("ranking record quartile is invalid")
+            if not isinstance(record["subject_category"], str) or not record["subject_category"].strip():
+                raise VisualValidationError("ranking record subject category is required")
+            if not _https(record["evidence_url"]):
+                raise VisualValidationError("ranking record evidence URL must be HTTPS")
+            if not isinstance(record["verifier"], str) or not record["verifier"].strip():
+                raise VisualValidationError("ranking record verifier is required")
+            try:
+                record_time = datetime.fromisoformat(record["verified_at"].replace("Z", "+00:00"))
+            except (TypeError, ValueError, AttributeError) as exc:
+                raise VisualValidationError("ranking record verified_at must be ISO-8601") from exc
+            if record_time.tzinfo is None:
+                raise VisualValidationError("ranking record verified_at must include a timezone")
+            if not isinstance(record["snapshot_sha256"], str) or not re.fullmatch(r"[a-fA-F0-9]{64}", record["snapshot_sha256"]):
+                raise VisualValidationError("ranking record snapshot_sha256 must be 64 hexadecimal characters")
+            identity = (record["provider"], record["ranking_year"], _norm_model(record["subject_category"]))
+            if identity in seen_ranking_records:
+                raise VisualValidationError("duplicate ranking provider/year/category record")
+            seen_ranking_records.add(identity)
         if self.journal_verification == "verified":
+            if not self.ranking_records:
+                raise VisualValidationError("verified journal ranking requires normalized provider records")
             if not self.ranking_snapshot_ids:
                 raise VisualValidationError("verified journal ranking requires immutable provider snapshot IDs")
             if not all((self.journal_issn, self.ranking_year, self.quartile_system, self.quartile,
@@ -325,6 +375,12 @@ class VisualAsset:
                 raise VisualValidationError("journal_issn must be a valid ISSN including checksum")
             if not _https(self.quartile_evidence_url):
                 raise VisualValidationError("quartile_evidence_url must be HTTPS")
+            if not any(record["provider"] == self.quartile_system
+                       and record["ranking_year"] == self.ranking_year
+                       and _norm_model(record["subject_category"]) == _norm_model(self.subject_category)
+                       and record["quartile"] == self.quartile
+                       for record in self.ranking_records):
+                raise VisualValidationError("selected journal ranking must match a preserved provider record")
         if self.journal_rank is not None and (not isinstance(self.journal_rank, int) or isinstance(self.journal_rank, bool) or self.journal_rank < 1):
             raise VisualValidationError("journal_rank must be positive")
         if self.category_size is not None and (not isinstance(self.category_size, int) or isinstance(self.category_size, bool) or self.category_size < 1):
@@ -352,6 +408,15 @@ class VisualAsset:
             and self.article_source_verifier != self.journal_verifier
         ):
             raise VisualValidationError("SOURCE_VERIFIED requires independently verified article identity/source and journal ranking records")
+        if self.status == "SOURCE_VERIFIED":
+            ranking_providers = {record["provider"] for record in self.ranking_records}
+            has_clarivate = bool(ranking_providers & {"JCR_JIF", "JCR_JCI"})
+            has_scimago = "SCIMAGO_SJR" in ranking_providers
+            if not (has_clarivate and has_scimago):
+                raise VisualValidationError("SOURCE_VERIFIED requires independent Clarivate JCR and SCImago SJR ranking snapshots")
+            # JCR and SJR publish independent annual datasets and category taxonomies.
+            # Preserve each provider's own year/category; do not falsely force them into
+            # a single shared ranking-year field.
         if self.status in {"SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"}:
             if (self.article_source_verification != "verified" or self.journal_verification != "verified"
                     or self.article_source_verifier == self.journal_verifier

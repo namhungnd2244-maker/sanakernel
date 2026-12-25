@@ -20,7 +20,7 @@ class IAMSettings:
     issuer: str
     audience: str
     client_id: str
-    roles_claim: str = "resource_access.sana-vki.roles"
+    roles_claim: str = ""
     discovery_url: Optional[str] = None
     jwks_url: Optional[str] = None
     algorithms: Tuple[str, ...] = ("RS256",)
@@ -159,6 +159,12 @@ class OIDCAuthenticator:
         except Exception as exc:
             raise IAMAuthenticationError("OIDC access token validation failed") from exc
 
+        # Keycloak emits typ=Bearer in access-token claims and typ=ID in ID
+        # tokens. Audience/azp alone cannot distinguish them when both target the
+        # same public client; reject missing or non-access token types.
+        if claims.get("typ") != "Bearer":
+            raise IAMAuthenticationError("token is not a Keycloak Bearer access token")
+
         subject = claims.get("sub")
         issuer = claims.get("iss")
         if not isinstance(subject, str) or not subject.strip() or issuer != self.settings.issuer:
@@ -170,7 +176,8 @@ class OIDCAuthenticator:
         if authorized_party != self.settings.client_id:
             raise IAMAuthenticationError("token authorized party does not match the configured OIDC client")
 
-        roles = self._claim(claims, self.settings.roles_claim)
+        roles_claim = self.settings.roles_claim or f"resource_access.{self.settings.client_id}.roles"
+        roles = self._claim(claims, roles_claim)
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
         allowed_roles = {
@@ -183,10 +190,14 @@ class OIDCAuthenticator:
 
         issued_at = claims.get("iat")
         expires_at = claims.get("exp")
-        if not isinstance(issued_at, int) or not isinstance(expires_at, int):
-            raise IAMAuthenticationError("token timestamps are invalid")
+        if (
+            isinstance(issued_at, bool) or not isinstance(issued_at, int)
+            or isinstance(expires_at, bool) or not isinstance(expires_at, int)
+            or expires_at <= issued_at
+        ):
+            raise IAMAuthenticationError("token timestamps are invalid or expiration does not follow issuance")
         auth_time = claims.get("auth_time")
-        if auth_time is not None and not isinstance(auth_time, int):
+        if auth_time is not None and (isinstance(auth_time, bool) or not isinstance(auth_time, int)):
             raise IAMAuthenticationError("auth_time is invalid")
         amr = claims.get("amr", [])
         if not isinstance(amr, list) or any(not isinstance(item, str) for item in amr):

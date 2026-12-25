@@ -12,6 +12,7 @@ dependencies = ["PyJWT[crypto]>=2.8,<3"]
 [project.scripts]
 sana-kernel = "sana_kernel.cli:main"
 sana-visual = "sana_kernel.visual_cli:main"
+sana-security = "sana_kernel.security_cli:main"
 
 [tool.setuptools]
 packages = ["sana_kernel"]
