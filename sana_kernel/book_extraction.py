@@ -52,6 +52,37 @@ def load_rights_manifest(path: Path) -> Dict[str, str]:
     return rights
 
 
+
+def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
+    """Load an auditable rights decision for one exact source hash."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("books"), list):
+        raise ValueError("rights manifest must contain a books array")
+    for row in data["books"]:
+        if not isinstance(row, dict) or str(row.get("sha256", "")).lower() != source_sha256.lower():
+            continue
+        status = row.get("rights_status")
+        actions = row.get("permitted_actions")
+        required = ("rights_evidence_id", "rights_basis", "evidence_uri",
+                    "verified_at", "verified_by")
+        if status not in ALLOWED_RIGHTS:
+            break
+        if any(not isinstance(row.get(key), str) or not row[key].strip() for key in required):
+            raise PermissionError("rights record is incomplete: evidence id, basis, URI, verifier and timestamp are required")
+        if not isinstance(actions, list) or "internal_extraction" not in actions:
+            raise PermissionError("rights record does not authorize internal_extraction")
+        return {
+            "rights_status": status,
+            "rights_evidence_id": row["rights_evidence_id"],
+            "rights_basis": row["rights_basis"],
+            "evidence_uri": row["evidence_uri"],
+            "permitted_actions": actions,
+            "verified_at": row["verified_at"],
+            "verified_by": row["verified_by"],
+        }
+    raise PermissionError("no auditable rights evidence for this exact PDF SHA-256")
+
+
 def _atomic_json(data: Dict[str, Any], destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=destination.name + ".", suffix=".tmp",
@@ -94,7 +125,7 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
             detail = (exc.stderr or "").strip().splitlines()
             raise RuntimeError("Tesseract OCR failed: " +
                                (detail[-1][:300] if detail else "non-zero exit")) from None
-    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\\t")
+    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\t")
     words: List[str] = []
     confidences: List[float] = []
     for row in reader:
@@ -241,9 +272,8 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
         raise ValueError("a rights manifest is required")
     before = source.stat()
     digest = sha256_file(source)
-    status = load_rights_manifest(rights_path).get(digest.lower())
-    if status not in ALLOWED_RIGHTS:
-        raise PermissionError("figure extraction blocked: no approved rights status for this PDF SHA-256")
+    rights_record = load_rights_record(rights_path, digest)
+    status = rights_record["rights_status"]
 
     figures: List[Dict[str, Any]] = []
     pending: List[tuple[str, bytes]] = []
@@ -283,6 +313,10 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                             "caption_candidates": _caption_candidates(page, rect),
                             "caption_status": "candidate_only_requires_human_verification",
                             "rights_status": status,
+                            "rights_evidence_id": rights_record["rights_evidence_id"],
+                            "rights_evidence_uri": rights_record["evidence_uri"],
+                            "rights_basis": rights_record["rights_basis"],
+                            "permitted_actions": rights_record["permitted_actions"],
                             "publication_status": "local_derived_asset_not_published",
                         })
                 # Vector-only diagrams are represented as page-region candidates.
@@ -312,6 +346,10 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                         "caption_candidates": _caption_candidates(page, rect),
                         "caption_status": "candidate_only_requires_human_verification",
                         "rights_status": status,
+                        "rights_evidence_id": rights_record["rights_evidence_id"],
+                        "rights_evidence_uri": rights_record["evidence_uri"],
+                        "rights_basis": rights_record["rights_basis"],
+                        "permitted_actions": rights_record["permitted_actions"],
                         "publication_status": "local_derived_asset_not_published",
                     })
     except (PermissionError, ValueError):
@@ -370,9 +408,8 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
     before = source.stat()
     digest = sha256_file(source)
     rights = load_rights_manifest(rights_path)
-    status = rights.get(digest.lower())
-    if status not in ALLOWED_RIGHTS:
-        raise PermissionError("extraction blocked: no approved rights status for this PDF SHA-256")
+    rights_record = load_rights_record(rights_path, digest)
+    status = rights_record["rights_status"]
 
     pages: List[Dict[str, Any]] = []
     try:
@@ -424,6 +461,8 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
             "file_size_bytes": after.st_size,
             "rights_status": status,
             "rights_manifest_name": rights_path.name,
+            "rights_manifest_sha256": sha256_file(rights_path),
+            "rights_evidence": rights_record,
         },
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "extractor": "PyMuPDF",
