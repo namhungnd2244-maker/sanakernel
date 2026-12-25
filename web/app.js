@@ -209,7 +209,6 @@
       if (commandDialog.open) commandDialog.close();
       return;
     }
-    if (event.target.closest("#mobile-menu")) sidebar.classList.toggle("open");
   });
 
   navButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
