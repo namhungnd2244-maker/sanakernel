@@ -88,17 +88,17 @@ class BookExtractionTests(unittest.TestCase):
     def test_extracts_embedded_figure_with_original_page_and_caption_candidate(self):
         if book_extraction.fitz is None:
             self.skipTest("PyMuPDF optional extra is not installed")
-        from PIL import Image
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "illustrated.pdf"
-            image_buffer = io.BytesIO()
-            Image.new("RGB", (40, 30), "white").save(image_buffer, format="PNG")
+            pixmap = book_extraction.fitz.Pixmap(book_extraction.fitz.csRGB, book_extraction.fitz.IRect(0, 0, 40, 30), False)
+            pixmap.clear_with(255)
+            image_bytes = pixmap.tobytes("png")
             document = book_extraction.fitz.open()
             document.new_page()
             page = document.new_page()
             page.insert_image(book_extraction.fitz.Rect(72, 72, 172, 147),
-                              stream=image_buffer.getvalue())
+                              stream=image_bytes)
             page.insert_text((72, 165), "Figure 2. Example pediatric chest image")
             document.save(source)
             document.close()
