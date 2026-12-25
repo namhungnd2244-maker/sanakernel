@@ -147,8 +147,84 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
                 "caption_pattern_match": pattern,
                 "association": "heuristic_candidate_not_verified",
             })
-    candidates.sort(key=lambda x: (not x["caption_pattern_match"], x["vertical_gap_points"]))
+    for candidate in candidates:
+        overlap = max(0.0, min(candidate["bbox"][2], image_rect.x1) -
+                      max(candidate["bbox"][0], image_rect.x0))
+        width = max(1.0, min(candidate["bbox"][2] - candidate["bbox"][0], image_rect.width))
+        candidate["horizontal_overlap_ratio"] = round(overlap / width, 3)
+        candidate["caption_score"] = round(
+            (5.0 if candidate["caption_pattern_match"] else 0.0) +
+            (2.0 if candidate["relation"] == "below" else 0.0) +
+            candidate["horizontal_overlap_ratio"] * 2.0 -
+            candidate["vertical_gap_points"] / 72.0, 3)
+        candidate["association"] = "ranked_heuristic_candidate_not_verified"
+    candidates.sort(key=lambda x: (-x["caption_score"], x["vertical_gap_points"]))
     return candidates[:5]
+
+
+
+def _vector_region_candidates(page: Any) -> List[Any]:
+    """Cluster nearby vector drawing paths into conservative figure-region candidates."""
+    drawings = page.get_drawings()
+    entries = []
+    for drawing in drawings:
+        raw = drawing.get("rect")
+        if not raw:
+            continue
+        rect = fitz.Rect(raw)
+        if rect.is_empty or rect.width < 1.5 or rect.height < 1.5:
+            continue
+        if rect.width * rect.height < 4:
+            continue
+        entries.append(rect)
+    if not entries:
+        return []
+
+    # Connected components of drawing bounds with a small spatial tolerance.
+    remaining = set(range(len(entries)))
+    components = []
+    while remaining:
+        seed = remaining.pop()
+        component = [seed]
+        bounds = fitz.Rect(entries[seed])
+        changed = True
+        while changed:
+            changed = False
+            expanded = fitz.Rect(bounds)
+            expanded.x0 -= 14
+            expanded.y0 -= 14
+            expanded.x1 += 14
+            expanded.y1 += 14
+            touching = [idx for idx in remaining if expanded.intersects(entries[idx])]
+            if touching:
+                for idx in touching:
+                    remaining.remove(idx)
+                    component.append(idx)
+                    bounds |= entries[idx]
+                changed = True
+        components.append((len(component), bounds))
+
+    page_area = max(1.0, page.rect.width * page.rect.height)
+    candidates = []
+    for count, bounds in components:
+        area = bounds.width * bounds.height
+        if area < 1600 or area > page_area * 0.70:
+            continue
+        if count < 3 and area < 6000:
+            continue
+        if bounds.width < 28 or bounds.height < 24:
+            continue
+        candidates.append(bounds)
+    candidates.sort(key=lambda rect: rect.width * rect.height, reverse=True)
+
+    # Suppress nested/near-identical regions while retaining distinct panels.
+    selected = []
+    for candidate in candidates:
+        if any((candidate & prior).get_area() / max(1.0, min(
+                candidate.get_area(), prior.get_area())) > 0.82 for prior in selected):
+            continue
+        selected.append(candidate)
+    return selected[:20]
 
 
 def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
@@ -208,6 +284,35 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                             "rights_status": status,
                             "publication_status": "local_derived_asset_not_published",
                         })
+                # Vector-only diagrams are represented as page-region candidates.
+                # This deliberately does not claim semantic figure recognition.
+                for vector_index, rect in enumerate(_vector_region_candidates(page), start=1):
+                    pixmap = page.get_pixmap(
+                        matrix=fitz.Matrix(2, 2), clip=rect, alpha=False)
+                    payload = pixmap.tobytes("png")
+                    image_hash = hashlib.sha256(payload).hexdigest()
+                    figure_index += 1
+                    filename = "page-%04d-vector-%03d-%s.png" % (
+                        page_number, vector_index, image_hash[:12])
+                    pending.append((filename, payload))
+                    figures.append({
+                        "figure_id": "FIG-P%04d-%03d" % (page_number, figure_index),
+                        "figure_kind": "vector_region_candidate",
+                        "source_sha256": digest,
+                        "source_file_name": source.name,
+                        "page_number": page_number,
+                        "page_index_zero_based": page_index,
+                        "page_figure_index": figure_index,
+                        "image_sha256": image_hash,
+                        "asset_file": filename,
+                        "image_width": pixmap.width,
+                        "image_height": pixmap.height,
+                        "bbox_points": [round(v, 2) for v in rect],
+                        "caption_candidates": _caption_candidates(page, rect),
+                        "caption_status": "candidate_only_requires_human_verification",
+                        "rights_status": status,
+                        "publication_status": "local_derived_asset_not_published",
+                    })
     except (PermissionError, ValueError):
         raise
     except Exception as exc:
