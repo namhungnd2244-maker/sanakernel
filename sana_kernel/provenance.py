@@ -269,7 +269,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             y = issue_date.findtext("Year")
             if not y:
                 medline = issue_date.findtext("MedlineDate") or ""
-                match = re.search(r"(19|20)\\d{2}", medline)
+                match = re.search(r"(19|20)\d{2}", medline)
                 y = match.group(0) if match else None
             m = issue_date.findtext("Month")
             d = issue_date.findtext("Day")
@@ -280,7 +280,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
                     "precision": "day" if d and d.isdigit() else "month" if m and m.isdigit() else "year",
                 }
         medline_date = article.findtext(".//PubDate/MedlineDate") or ""
-        match = re.search(r"(19|20)\\d{2}", medline_date)
+        match = re.search(r"(19|20)\d{2}", medline_date)
         if match:
             date_fields["medline_date"] = {"year": int(match.group(0)), "precision": "year_or_range"}
         canonical_date = date_fields.get("article_date") or date_fields.get("journal_issue_date") or date_fields.get("medline_date")
