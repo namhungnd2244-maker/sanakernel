@@ -38,7 +38,7 @@ jobs:
 
       - name: Check web JavaScript syntax
         id: node_check
-        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js
+        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js && node --check web/desk.js
 
       - name: Compile live-smoke entry points without running live checks
         id: smoke_compile

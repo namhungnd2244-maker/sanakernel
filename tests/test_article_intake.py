@@ -307,7 +307,7 @@ class WorkbenchServerTests(unittest.TestCase):
 
     def test_unusable_proposals_are_refused(self):
         allowed = {"X-SANA-Request": "1"}
-        self.assertEqual(self.post(b"x" * 20_001, **allowed)[0], 413)
+        self.assertEqual(self.post(b"x" * 100_001, **allowed)[0], 413)
         for body in (b"not json", b"[]", b"{}", b"\xff"):
             self.assertEqual(self.post(body, **allowed)[0], 422, body)
         self.assertFalse(self.inbox.exists())

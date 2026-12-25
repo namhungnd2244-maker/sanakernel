@@ -44,7 +44,7 @@ class Tokens:
         self.principals[token] = AuthenticatedPrincipal(
             issuer="https://iam.example.test/realms/sana", subject=subject, audience=("sana",),
             client_id="sana-kernel", roles=frozenset(roles or {ROLES[subject]}), token_id=f"jti-{token}",
-            issued_at=1800000000, expires_at=1800003600, auth_time=int(time.time()) - signed_in_seconds_ago if human else None,
+            issued_at=int(time.time()), expires_at=int(time.time()) + 3600, auth_time=int(time.time()) - signed_in_seconds_ago if human else None,
             acr=None, amr=())
         return token
 

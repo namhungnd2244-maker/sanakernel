@@ -398,6 +398,12 @@ def _doi_of(pmid: str, fetch: Fetch) -> str:
     return parse_doi(doi)
 
 
+def describe_source(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any]:
+    """Title and year of one article, for citing it as a source."""
+    article = _crossref(parse_doi(doi), fetch or _http_get)[0]
+    return {name: article[name] for name in ("doi", "title", "journal", "year")}
+
+
 def find_by_title(title: Any, *, fetch: Optional[Fetch] = None) -> List[Dict[str, Any]]:
     """The closest titles in Crossref, for a person to choose from. A match proves nothing."""
     words = re.sub(r"\s+", " ", str(title or "")).strip()

@@ -41,6 +41,7 @@
   const icons = {
     overview: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
     community: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    desk: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3M12 20h8",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
     figures: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01",
     rights: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
@@ -52,6 +53,7 @@
   const names = {
     overview: ["Overview", "Tổng quan"],
     community: ["Community station", "Trạm tri thức cộng đồng"],
+    desk: ["Knowledge desk", "Bàn soạn tri thức"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
     figures: ["Figure library", "Thư viện hình ảnh"],
     rights: ["Usage rights", "Quyền sử dụng"],
@@ -355,7 +357,7 @@
     return `
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
-      ${result.pdf ? `<p class="ref-foot">${station.pdfLink(result.pdf)}</p>` : ""}
+      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
       ${section(["Abstract", "Tóm tắt"], abstract.sections.length
@@ -551,9 +553,18 @@
     }
   });
 
+  // -- Knowledge desk ---------------------------------------------------------
+
+  const desk = window.SANA_DESK({
+    bi, biHtml, notice, esc, section, heading, rule, ask, TERMS,
+    isLocal: () => local,
+    connected: () => connection,
+    refresh: () => { if (currentView === "desk") setView("desk", false); }
+  });
+
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, community: station.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
+  const renderers = { overview: overviewPage, community: station.page, desk: desk.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -620,6 +631,11 @@
       showRecognition();
     }
     if (currentView === "community") station.click(event.target);
+    if (currentView === "desk") desk.click(event.target);
+    if (event.target.closest("[data-cite]") && analysis) {
+      desk.use(analysis.article);
+      setView("desk");
+    }
     const language = event.target.closest("[data-set-lang]");
     if (language) {
       setLanguage(language.dataset.setLang);
@@ -666,12 +682,17 @@
     event.preventDefault();
     if (event.target.id === "evidence-form") showRecognition();
     if (currentView === "community") station.submit(event.target.id);
+    if (currentView === "desk") desk.submit(event);
   });
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
     if (currentView === "community") {
       station.input(event.target);
+      return;
+    }
+    if (currentView === "desk") {
+      desk.input(event.target);
       return;
     }
     if (id === "terms-query") termQuery = value;
