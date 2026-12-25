@@ -56,12 +56,25 @@ def _provider_params(provider: str, params: Dict[str, str]) -> Dict[str, str]:
 
 def _pace_provider(host: str) -> None:
     interval = _PROVIDER_INTERVALS.get(host, 1.0)
+    now = time.monotonic()
     with _PROVIDER_LOCK:
-        now = time.monotonic()
-        wait = max(0.0, _PROVIDER_NEXT_ALLOWED.get(host, 0.0) - now)
-        if wait:
-            time.sleep(wait)
-        _PROVIDER_NEXT_ALLOWED[host] = time.monotonic() + interval
+        scheduled = max(now, _PROVIDER_NEXT_ALLOWED.get(host, 0.0))
+        _PROVIDER_NEXT_ALLOWED[host] = scheduled + interval
+    if scheduled > now:
+        time.sleep(scheduled - now)
+
+
+def _safe_provider_url(url: str) -> str:
+    parsed = urllib.parse.urlsplit(url)
+    sensitive = {"api_key", "email", "mailto"}
+    query = [
+        (key, "[REDACTED]" if key.lower() in sensitive else value)
+        for key, value in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    ]
+    return urllib.parse.urlunsplit((
+        parsed.scheme, parsed.netloc, parsed.path,
+        urllib.parse.urlencode(query), parsed.fragment,
+    ))
 
 
 def _retry_delay(headers: Any, attempt: int) -> float:
@@ -187,7 +200,7 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
     except Exception as exc:
         raise ProvenanceError("Crossref response is not a valid work metadata record") from exc
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    snap = _json_snapshot("CROSSREF", url, final_url, snapshot_body, normalized, retrieved)
+    snap = _json_snapshot("CROSSREF", _safe_provider_url(url), _safe_provider_url(final_url), snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
     snap["content_type"] = "application/json"
     return normalized, snap
@@ -295,13 +308,13 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     except Exception as exc:
         raise ProvenanceError("PubMed response is not a valid article record") from exc
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    snap = _json_snapshot("PUBMED", url, final_url, snapshot_body, normalized, retrieved)
+    snap = _json_snapshot("PUBMED", _safe_provider_url(url), _safe_provider_url(final_url), snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
     snap["content_type"] = "application/json"
     if lookup_url:
         snap["normalized_payload"]["pubmed_doi_lookup"] = {
-            "request_url": lookup_url,
-            "final_url": lookup_final_url,
+            "request_url": _safe_provider_url(lookup_url),
+            "final_url": _safe_provider_url(lookup_final_url),
             "response_sha256": lookup_sha256,
         }
         # Bind the DOI search evidence into the immutable sanitized snapshot hash.
