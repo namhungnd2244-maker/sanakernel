@@ -66,6 +66,8 @@ jobs:
           sana-community --help
           sana-kernel --help
           sana-security --help
+          sana-books --help
+          sana-extract-book --help
 
       - name: Write sanitized CI evidence manifest
         id: evidence
@@ -101,3 +103,33 @@ jobs:
             artifacts/acceptance-v1.json
           if-no-files-found: error
           retention-days: 14
+
+  real-ocr:
+    # Runs the synthetic end-to-end OCR tests against the real Tesseract binary.
+    # SANA_REQUIRE_REAL_OCR=1 turns a missing Tesseract, language pack or font into
+    # a failure instead of a skip, so this job cannot pass without real OCR.
+    name: Real OCR end-to-end (ubuntu-24.04, Python 3.12, Tesseract eng+vie)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Tesseract and test font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-vie fonts-dejavu-core
+          tesseract --version
+          tesseract --list-langs
+
+      - name: Install project
+        run: python -m pip install -e ".[pdf]"
+
+      - name: Run real-OCR end-to-end tests
+        env:
+          SANA_REQUIRE_REAL_OCR: "1"
+        run: python -m unittest tests.test_book_extraction_real_ocr -v
