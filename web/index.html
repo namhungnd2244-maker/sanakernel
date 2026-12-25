@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="SANA Kernel — pediatric radiology knowledge workbench preview.">
+  <title>SANA Kernel — Knowledge Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="SANA Kernel overview" data-view-link="overview">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <strong>SANA <span>Kernel</span></strong>
+          <small>PEDIATRIC KNOWLEDGE INTELLIGENCE</small>
+        </span>
+      </a>
+
+      <div class="workspace-switcher">
+        <span class="workspace-icon" aria-hidden="true">SK</span>
+        <span><strong>Knowledge workspace</strong><small>Local preview</small></span>
+        <span class="chevron" aria-hidden="true">⌄</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="Workspace">
+        <p class="nav-label">WORKSPACE</p>
+        <button class="nav-item active" type="button" data-view="overview" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>Overview</span><span class="nav-shortcut">01</span>
+        </button>
+        <button class="nav-item" type="button" data-view="evidence">
+          <span class="nav-icon" aria-hidden="true">⌕</span><span>Scientific evidence</span>
+        </button>
+        <button class="nav-item" type="button" data-view="figures">
+          <span class="nav-icon" aria-hidden="true">▧</span><span>Figure library</span>
+        </button>
+
+        <p class="nav-label nav-label-spaced">GOVERNANCE</p>
+        <button class="nav-item" type="button" data-view="rights">
+          <span class="nav-icon" aria-hidden="true">◇</span><span>Rights & licences</span>
+        </button>
+        <button class="nav-item" type="button" data-view="review">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>Scientific review</span>
+        </button>
+        <button class="nav-item" type="button" data-view="audit">
+          <span class="nav-icon" aria-hidden="true">≋</span><span>Audit trail</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="safety-note">
+          <span class="safety-dot"></span>
+          <div><strong>Evidence before confidence</strong><p>Source, rights, and review stay distinct.</p></div>
+        </div>
+        <div class="sidebar-version"><span>SANA KERNEL</span><span>UI PREVIEW · 0.1</span></div>
+      </div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span>SANA Kernel</span><span class="crumb-divider">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <label class="global-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Search workspace" aria-label="Search workspace">
+            <kbd>⌘ K</kbd>
+          </label>
+          <span class="preview-pill"><span></span> PREVIEW</span>
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+          <div class="actor-chip"><span class="actor-avatar">PV</span><span><strong>Preview viewer</strong><small>No IAM session</small></span></div>
+        </div>
+      </header>
+
+      <div class="preview-banner" role="status">
+        <span class="banner-symbol">i</span>
+        <span><strong>Prototype environment</strong> — no live providers, backend records, user identity, or patient data are connected.</span>
+        <span class="banner-right">LOCAL · READ-ONLY</span>
+      </div>
+
+      <section class="page-content" id="page-content" tabindex="-1" aria-live="polite"></section>
+
+      <footer class="main-footer">
+        <span>Knowledge for Children. Wisdom for Humanity.</span>
+        <span>Design preview · Not for clinical or operational use</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-title">
+    <div class="command-heading"><div><p class="eyebrow">QUICK NAVIGATION</p><h2 id="command-title">Go to a workspace</h2></div><button class="icon-button" id="close-command" type="button" aria-label="Close">×</button></div>
+    <div class="command-list">
+      <button type="button" data-command-view="overview"><span>⌂</span> Overview <kbd>01</kbd></button>
+      <button type="button" data-command-view="evidence"><span>⌕</span> Scientific evidence <kbd>02</kbd></button>
+      <button type="button" data-command-view="figures"><span>▧</span> Figure library <kbd>03</kbd></button>
+      <button type="button" data-command-view="rights"><span>◇</span> Rights & licences <kbd>04</kbd></button>
+      <button type="button" data-command-view="review"><span>✓</span> Scientific review <kbd>05</kbd></button>
+      <button type="button" data-command-view="audit"><span>≋</span> Audit trail <kbd>06</kbd></button>
+    </div>
+    <p class="command-footnote">Keyboard shortcut: Ctrl / ⌘ + K</p>
+  </dialog>
+</body>
+</html>
