@@ -16,11 +16,15 @@ def rights_row(digest, status="authorized_internal"):
         "rights_status": status,
         "rights_evidence_id": "TEST-RIGHTS-001",
         "rights_basis": "test_fixture_permission",
-        "evidence_uri": "urn:test:rights-evidence:001",
+        "evidence_uri": "https://rights.example.test/evidence/001",
         "permitted_actions": ["internal_extraction"],
         "verified_at": "2026-12-25T00:00:00Z",
         "verified_by": "automated-test-fixture",
     }
+
+
+OSD_NOT_DETERMINED = book_extraction.subprocess.CompletedProcess(
+    ["tesseract", "--psm", "0"], 1, stdout="", stderr="Too few characters. Skipping this page")
 
 
 class BookExtractionTests(unittest.TestCase):
@@ -50,6 +54,7 @@ class BookExtractionTests(unittest.TestCase):
             completed = [
                 book_extraction.subprocess.CompletedProcess(["tesseract", "--version"], 0,
                     stdout="tesseract 5.4.0\n", stderr=""),
+                OSD_NOT_DETERMINED,
                 book_extraction.subprocess.CompletedProcess(["tesseract", "page.png"], 0,
                     stdout=tsv, stderr=""),
             ]
@@ -299,6 +304,7 @@ class BookExtractionTests(unittest.TestCase):
             completed = [
                 book_extraction.subprocess.CompletedProcess(["tesseract", "--version"], 0,
                     stdout="tesseract 5.4.0\n", stderr=""),
+                OSD_NOT_DETERMINED,
                 book_extraction.subprocess.CompletedProcess(["tesseract", "page.png"], 0,
                     stdout=tsv, stderr=""),
             ]
@@ -377,6 +383,7 @@ class AuditFixRegressionTests(unittest.TestCase):
             page = document.new_page(width=600, height=300)
             completed = [
                 book_extraction.subprocess.CompletedProcess([], 0, stdout="tesseract 5.3.4\n", stderr=""),
+                OSD_NOT_DETERMINED,
                 book_extraction.subprocess.CompletedProcess([], 0, stdout=tsv, stderr=""),
             ]
             with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
@@ -499,7 +506,8 @@ class AuditFixRegressionTests(unittest.TestCase):
                              "not_applicable_requires_layout_segmentation")
             self.assertEqual(scans[0]["source_sha256"], digest)
             self.assertNotIn("asset_file", scans[0])
-            self.assertEqual(len(list((root / "assets").iterdir())), 1)
+            images = [p for p in (root / "assets").iterdir() if not p.name.endswith(".provenance.json")]
+            self.assertEqual(len(images), 1)
 
     # F-03: text and figure passes must describe the same source bytes.
     def test_f03_source_swapped_between_text_and_figure_pass_is_rejected(self):
@@ -580,6 +588,326 @@ class AuditFixRegressionTests(unittest.TestCase):
             self.assertEqual(page["text"], "scanned words")
             self.assertEqual(page["content_method"], "tesseract_ocr")
             self.assertEqual(page["extraction_status"], "text_found")
+
+
+def osd(rotate, confidence):
+    return book_extraction.subprocess.CompletedProcess(
+        ["tesseract", "--psm", "0"], 0, stderr="",
+        stdout=("Page number: 0\nOrientation in degrees: %d\nRotate: %d\n"
+                "Orientation confidence: %.2f\nScript: Latin\nScript confidence: 9.0\n")
+        % ((360 - rotate) % 360, rotate, confidence))
+
+
+@unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+class AuditMediumFixTests(unittest.TestCase):
+    """Regression tests for audit findings F-07..F-12 (PR #17 audit)."""
+
+    fitz = book_extraction.fitz
+
+    def _ocr(self, page, tsv, osd_result=OSD_NOT_DETERMINED, **kwargs):
+        completed = [
+            book_extraction.subprocess.CompletedProcess([], 0, stdout="tesseract 5.3.4\n", stderr=""),
+            osd_result,
+            book_extraction.subprocess.CompletedProcess([], 0, stdout=tsv, stderr=""),
+        ]
+        with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+            with patch.object(book_extraction.subprocess, "run", side_effect=completed):
+                return book_extraction._ocr_page(page, language="eng", max_chars=10000, **kwargs)
+
+    def _rights(self, root, *digests):
+        manifest = root / "rights.json"
+        manifest.write_text(json.dumps({"books": [rights_row(d) for d in digests]}), encoding="utf-8")
+        return manifest
+
+    def _save(self, root, document, name="book.pdf"):
+        source = root / name
+        document.save(source)
+        document.close()
+        return source, hashlib.sha256(source.read_bytes()).hexdigest()
+
+    # F-07: orientation detection and an explicit OCR quality flag.
+    def test_f07_osd_rotation_is_applied_and_boxes_map_back(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            result = self._ocr(page, TSV_HEADER + tsv_row(0, "word"), osd_result=osd(180, 5.0))
+            orientation = result["ocr_orientation"]
+            self.assertEqual(orientation["osd_status"], "determined")
+            self.assertEqual(orientation["osd_rotate_degrees"], 180)
+            self.assertEqual(orientation["applied_rotation_degrees"], 180)
+            # pixel box (10,10)-(40,22) in the 180-degree rendering at zoom 2
+            self.assertEqual(result["ocr_word_boxes"][0]["bbox_points"], [580.0, 289.0, 595.0, 295.0])
+        finally:
+            document.close()
+
+    def test_f07_low_osd_confidence_keeps_rendered_orientation(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            result = self._ocr(page, TSV_HEADER + tsv_row(0, "word"), osd_result=osd(180, 0.5))
+            self.assertEqual(result["ocr_orientation"]["applied_rotation_degrees"], 0)
+            self.assertEqual(result["ocr_orientation"]["min_osd_confidence"], 2.0)
+            self.assertEqual(result["ocr_word_boxes"][0]["bbox_points"], [5.0, 5.0, 20.0, 11.0])
+        finally:
+            document.close()
+
+    def test_f07_osd_failure_is_recorded_and_not_fatal(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            result = self._ocr(page, TSV_HEADER + tsv_row(1, "word"))
+            self.assertEqual(result["ocr_orientation"]["osd_status"], "not_determined")
+            self.assertEqual(result["text"], "word")
+        finally:
+            document.close()
+
+    def test_f07_low_mean_confidence_is_flagged_for_review(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            low = self._ocr(page, TSV_HEADER + tsv_row(1, "VHd", conf="53") + tsv_row(2, "VOAWO", conf="53"))
+            self.assertEqual(low["ocr_quality"], "low_mean_confidence_requires_review")
+            self.assertEqual(low["ocr_quality_min_mean_confidence"], 60.0)
+            ok = self._ocr(page, TSV_HEADER + tsv_row(1, "ALPHA", conf="96"))
+            self.assertEqual(ok["ocr_quality"], "ok")
+            none = self._ocr(page, TSV_HEADER)
+            self.assertEqual(none["ocr_quality"], "no_text")
+        finally:
+            document.close()
+
+    # F-08: caption relation and gaps follow the page as displayed.
+    def test_f08_relation_uses_displayed_page_frame_on_rotated_page(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=595, height=842)
+            page.set_rotation(90)
+            to_stored = page.derotation_matrix
+            figure = self.fitz.Rect(150, 100, 445, 330) * to_stored
+            caption = self.fitz.Rect(150, 340, 300, 356) * to_stored
+            words = [{"text": "Figure", "bbox_points": list(caption), "confidence": 95.0,
+                      "block_num": 1, "paragraph_num": 1, "line_num": 1, "word_num": 1},
+                     {"text": "4.2.", "bbox_points": list(caption), "confidence": 95.0,
+                      "block_num": 1, "paragraph_num": 1, "line_num": 1, "word_num": 2}]
+            top = book_extraction._caption_candidates(page, figure, words)[0]
+            self.assertEqual(top["relation"], "below")
+            self.assertEqual(top["vertical_gap_points"], 10.0)
+            self.assertEqual(top["geometry_frame"], "displayed_page_points")
+        finally:
+            document.close()
+
+    # F-09: scan detection counts every image, inline ones included, and is configurable.
+    def _png(self, w, h, level=200):
+        pix = self.fitz.Pixmap(self.fitz.csRGB, self.fitz.IRect(0, 0, w, h), False)
+        pix.clear_with(level)
+        return pix.tobytes("png")
+
+    def test_f09_tiled_scan_strips_trigger_ocr(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=300, height=400)
+            for i in range(5):
+                page.insert_image(self.fitz.Rect(0, i * 80, 300, (i + 1) * 80), stream=self._png(30, 8))
+            page.insert_text((20, 25), "Plate 3")
+            self.assertTrue(book_extraction._page_needs_ocr(page, page.get_text("text")))
+            details = book_extraction._scan_detection(page, page.get_text("text"))
+            self.assertGreaterEqual(details["image_coverage_ratio"], 0.99)
+            self.assertEqual(details["image_count"], 5)
+        finally:
+            document.close()
+
+    def test_f09_inline_image_scan_triggers_ocr(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=300, height=400)
+            stream = (b"q 300 0 0 400 0 0 cm BI /W 4 /H 4 /CS /G /BPC 8 ID " +
+                      bytes([128] * 16) + b" EI Q")
+            page.insert_text((20, 25), "Plate 3")
+            xref = document.get_new_xref()
+            document.update_object(xref, "<< /Length 0 >>")
+            document.update_stream(xref, stream)
+            contents = page.get_contents()
+            document.xref_set_key(page.xref, "Contents",
+                                  "[%d 0 R %s]" % (xref, " ".join("%d 0 R" % c for c in contents)))
+            page = document[0]
+            self.assertEqual(page.get_images(), [])
+            self.assertTrue(book_extraction._page_needs_ocr(page, page.get_text("text")))
+        finally:
+            document.close()
+
+    def test_f09_detection_settings_are_configurable_and_recorded(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            document = self.fitz.open()
+            page = document.new_page()
+            page.insert_text((72, 72), "A native paragraph that is clearly longer than forty characters.")
+            source, digest = self._save(root, document)
+            manifest = self._rights(root, digest)
+            ocr_result = {"text": "", "character_count": 0, "stored_character_count": 0,
+                          "truncated": False, "ocr_status": "ocr_no_text", "ocr_word_boxes": []}
+            output = root / "auto.json"
+            with patch.object(book_extraction, "_ocr_page", return_value=dict(ocr_result)) as mocked:
+                book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output, ocr=True)
+            self.assertEqual(mocked.call_count, 0)
+            data = json.loads(output.read_text(encoding="utf-8"))
+            detection = data["pages"][0]["scan_detection"]
+            self.assertFalse(detection["needs_ocr"])
+            self.assertEqual(detection["min_native_chars"], 40)
+            self.assertEqual(detection["min_image_coverage"], 0.25)
+            self.assertEqual(data["ocr"]["page_selection"], "auto")
+            output = root / "all.json"
+            with patch.object(book_extraction, "_ocr_page", return_value=dict(ocr_result)) as mocked:
+                book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output,
+                                                  ocr=True, ocr_pages="all")
+            self.assertEqual(mocked.call_count, 1)
+            data = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIn("native paragraph", data["pages"][0]["text"])
+            with self.assertRaises(ValueError):
+                book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output,
+                                                  ocr=True, ocr_pages="some")
+
+    # F-10: provenance needed to rebuild source -> page -> region -> words -> caption -> asset.
+    def test_f10_page_geometry_versions_and_asset_sidecars(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            document = self.fitz.open()
+            page = document.new_page(width=595, height=842)
+            page.insert_image(self.fitz.Rect(150, 100, 445, 330), stream=self._png(80, 60, 70))
+            page.insert_text((150, 350), "Figure 1. Synthetic test figure")
+            page.set_cropbox(self.fitz.Rect(10, 10, 585, 832))
+            source, digest = self._save(root, document)
+            manifest = self._rights(root, digest)
+            output = root / "derived.json"
+            book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output,
+                                              extract_figures=True, assets_dir=root / "assets")
+            data = json.loads(output.read_text(encoding="utf-8"))
+            geometry = data["pages"][0]["page_geometry"]
+            self.assertEqual(geometry["rotation_degrees"], 0)
+            self.assertEqual(geometry["cropbox"], [10.0, 10.0, 585.0, 832.0])
+            self.assertEqual(geometry["mediabox"], [0.0, 0.0, 595.0, 842.0])
+            self.assertEqual(geometry["coordinate_frame"], "cropbox_relative_unrotated_points_top_left_origin")
+            versions = data["extractor_versions"]
+            self.assertTrue(versions["pymupdf"])
+            module_bytes = Path(book_extraction.__file__).read_bytes()
+            self.assertEqual(versions["extractor_module_sha256"], hashlib.sha256(module_bytes).hexdigest())
+            self.assertEqual(data["ocr"]["caption_linking"], "native_text_geometry_candidates")
+            figure = data["figures"]["figures"][0]
+            self.assertEqual(figure["coordinate_frame"], "cropbox_relative_unrotated_points_top_left_origin")
+            sidecar = root / "assets" / (figure["asset_file"] + ".provenance.json")
+            record = json.loads(sidecar.read_text(encoding="utf-8"))
+            self.assertEqual(record["source_sha256"], digest)
+            self.assertEqual(record["page_number"], 1)
+            self.assertEqual(record["bbox_points"], figure["bbox_points"])
+            self.assertEqual(record["image_sha256"], figure["image_sha256"])
+            self.assertTrue(record["not_for_publication"])
+            self.assertEqual(record["publication_status"], "local_derived_asset_not_published")
+            self.assertEqual(record["rights_evidence_id"], "TEST-RIGHTS-001")
+            self.assertEqual(record["rights_manifest_sha256"], data["source"]["rights_manifest_sha256"])
+
+    def test_f10_ocr_settings_recorded_on_page(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            result = self._ocr(page, TSV_HEADER + tsv_row(1, "word"))
+            self.assertEqual(result["ocr_render_dpi"], 144)
+            self.assertEqual(result["ocr_engine_args"], ["-l", "eng", "tsv"])
+        finally:
+            document.close()
+
+    def test_f10_ocr_caption_candidate_references_its_words(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=500, height=500)
+            words = [{"text": "Figure", "bbox_points": [205, 310, 240, 322], "confidence": 94.0,
+                      "block_num": 1, "paragraph_num": 1, "line_num": 2, "word_num": 1},
+                     {"text": "7.", "bbox_points": [243, 310, 255, 322], "confidence": 90.0,
+                      "block_num": 1, "paragraph_num": 1, "line_num": 2, "word_num": 2}]
+            top = book_extraction._caption_candidates(page, self.fitz.Rect(100, 100, 400, 300), words)[0]
+            self.assertEqual(top["ocr_word_refs"], [[1, 1, 2, 1], [1, 1, 2, 2]])
+        finally:
+            document.close()
+
+    # F-11: rights evidence follows the kernel's rights_governance rules.
+    def _rights_error(self, **changes):
+        with tempfile.TemporaryDirectory() as temporary:
+            digest = hashlib.sha256(b"rights").hexdigest()
+            row = rights_row(digest)
+            row.update(changes)
+            manifest = Path(temporary) / "rights.json"
+            manifest.write_text(json.dumps({"books": [row]}), encoding="utf-8")
+            with self.assertRaises(PermissionError) as raised:
+                book_extraction.load_rights_record(manifest, digest)
+            return str(raised.exception)
+
+    def test_f11_rights_requires_https_evidence_uri(self):
+        self.assertIn("HTTPS", self._rights_error(evidence_uri="urn:test:rights-evidence:001"))
+        self.assertIn("HTTPS", self._rights_error(evidence_uri="https://user:pw@example.test/x"))
+
+    def test_f11_rights_rejects_future_verification_time(self):
+        self.assertIn("future", self._rights_error(verified_at="2999-01-01T00:00:00Z"))
+
+    def test_f11_rights_actions_must_be_strings(self):
+        self.assertIn("permitted_actions",
+                      self._rights_error(permitted_actions=["internal_extraction", 7]))
+
+    # F-12: columns, shared captions and page margins.
+    def test_f12_same_baseline_captions_in_two_columns_are_split(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=595, height=842)
+            page.insert_text((60, 300), "Figure 5. Left column caption.")
+            page.insert_text((320, 300), "Figure 6. Right column caption.")
+            left = book_extraction._caption_candidates(page, self.fitz.Rect(60, 100, 280, 285))
+            right = book_extraction._caption_candidates(page, self.fitz.Rect(320, 100, 540, 285))
+            self.assertEqual(left[0]["text"], "Figure 5. Left column caption.")
+            self.assertEqual(right[0]["text"], "Figure 6. Right column caption.")
+        finally:
+            document.close()
+
+    def test_f12_multiline_caption_stays_one_candidate(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=595, height=842)
+            page.insert_text((150, 350), "Figure 2. Frontal radiograph of a child with\n"
+                                         "right lower lobe consolidation.")
+            top = book_extraction._caption_candidates(page, self.fitz.Rect(150, 100, 445, 330))[0]
+            self.assertEqual(top["text"], "Figure 2. Frontal radiograph of a child with "
+                                          "right lower lobe consolidation.")
+        finally:
+            document.close()
+
+    def test_f12_header_footer_text_is_flagged_and_ranked_below_caption(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=595, height=842)
+            page.insert_text((150, 785), "Figure 3. Bottom figure caption.")
+            page.insert_text((290, 830), "57", fontsize=9)
+            candidates = book_extraction._caption_candidates(page, self.fitz.Rect(150, 560, 445, 770))
+            self.assertIn("Figure 3", candidates[0]["text"])
+            footer = [c for c in candidates if c["text"] == "57"][0]
+            self.assertTrue(footer["page_margin_text"])
+            self.assertFalse(candidates[0]["page_margin_text"])
+        finally:
+            document.close()
+
+    def test_f12_caption_shared_by_two_panels_is_marked(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            document = self.fitz.open()
+            page = document.new_page(width=595, height=842)
+            page.insert_image(self.fitz.Rect(150, 100, 295, 330), stream=self._png(40, 60, 60))
+            page.insert_image(self.fitz.Rect(300, 100, 445, 330), stream=self._png(40, 60, 120))
+            page.insert_text((150, 350), "Figure 9. (A) Ultrasound. (B) CT of the same child.")
+            source, digest = self._save(root, document)
+            manifest = self._rights(root, digest)
+            result = book_extraction.extract_pdf_figures(source, rights_manifest=manifest,
+                                                         assets_dir=root / "assets")
+            first, second = result["figures"]
+            top_a, top_b = first["caption_candidates"][0], second["caption_candidates"][0]
+            self.assertEqual(top_a["shared_with_figure_ids"], [second["figure_id"]])
+            self.assertEqual(top_b["shared_with_figure_ids"], [first["figure_id"]])
+            self.assertFalse(top_a["exclusive"])
+            self.assertEqual(first["possible_panel_group"], second["possible_panel_group"])
+            self.assertTrue(first["possible_panel_group"].startswith("PG-P0001-"))
 
 
 if __name__ == "__main__":

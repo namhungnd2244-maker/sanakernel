@@ -62,7 +62,7 @@ def rights_row(digest):
     return {
         "sha256": digest, "rights_status": "authorized_internal",
         "rights_evidence_id": "TEST-SYNTHETIC-OCR", "rights_basis": "synthetic_test_page",
-        "evidence_uri": "urn:test:synthetic-ocr", "permitted_actions": ["internal_extraction"],
+        "evidence_uri": "https://rights.example.test/synthetic-ocr", "permitted_actions": ["internal_extraction"],
         "verified_at": "2026-12-25T00:00:00Z", "verified_by": "automated-test-fixture",
     }
 
@@ -161,6 +161,36 @@ class RealTesseractEndToEndTests(unittest.TestCase):
                         error = (((truth.x0 + truth.x1) - (box[0] + box[2])) ** 2 +
                                  ((truth.y0 + truth.y1) - (box[1] + box[3])) ** 2) ** 0.5 / 2
                         self.assertLess(error, 3.0, (word, list(truth), box))
+                finally:
+                    reopened.close()
+
+    def test_upside_down_or_sideways_display_is_reoriented(self):
+        """No /Rotate fix-up: the page displays sideways or upside down (audit F-07)."""
+        self.require("eng")
+        lines = ["The thymus is normal in this child", "Frontal chest radiograph shows",
+                 "no consolidation or pleural effusion"]
+        starts = {90: lambda i: (120 + i * 34, 390), 180: lambda i: (390, 140 + i * 34),
+                  270: lambda i: (300 - i * 34, 30)}
+        for rotation in (90, 180, 270):
+            with self.subTest(content_rotation=rotation):
+                document = fitz.open()
+                page = self.page(document, 420, 420)
+                for index, line in enumerate(lines):
+                    self.text(page, starts[rotation](index), line, size=15, rotate=rotation)
+                reopened = fitz.open("pdf", document.tobytes())
+                document.close()
+                try:
+                    target = reopened[0]
+                    result = book_extraction._ocr_page(target, language="eng", max_chars=10000)
+                    # insert_text(rotate=r) turns text by r; OSD asks for the same turn back.
+                    self.assertEqual(result["ocr_orientation"]["applied_rotation_degrees"], rotation)
+                    self.assertIn("thymus", result["text"])
+                    self.assertEqual(result["ocr_quality"], "ok")
+                    truth = target.search_for("thymus")[0]
+                    box = [b["bbox_points"] for b in result["ocr_word_boxes"] if b["text"] == "thymus"][0]
+                    error = (((truth.x0 + truth.x1) - (box[0] + box[2])) ** 2 +
+                             ((truth.y0 + truth.y1) - (box[1] + box[3])) ** 2) ** 0.5 / 2
+                    self.assertLess(error, 3.0, (list(truth), box))
                 finally:
                     reopened.close()
 
