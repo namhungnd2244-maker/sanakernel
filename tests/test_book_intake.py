@@ -1,10 +1,12 @@
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 
-from sana_kernel.book_intake import inventory_library, write_manifest
+from sana_kernel.book_intake import inventory_library, main, write_manifest
 
 
 class BookIntakeTests(unittest.TestCase):
@@ -45,6 +47,21 @@ class BookIntakeTests(unittest.TestCase):
             loaded = json.loads(destination.read_text(encoding="utf-8"))
             self.assertEqual(loaded["schema_version"], "1.0")
             self.assertFalse(list(destination.parent.glob("*.tmp")))
+
+    def test_cli_writes_manifest_and_reports_inventory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "library"
+            root.mkdir()
+            (root / "sample.pdf").write_bytes(b"%PDF-1.4\\n")
+            destination = Path(temporary) / "inventory.json"
+            output = io.StringIO()
+            with redirect_stdout(output):
+                code = main([str(root), "--output", str(destination), "--no-pdf-inspection"])
+            self.assertEqual(code, 0)
+            report = json.loads(output.getvalue())
+            self.assertEqual(report["status"], "INVENTORIED")
+            self.assertEqual(report["counts"]["total_pdf_candidates"], 1)
+            self.assertTrue(destination.is_file())
 
     def test_missing_root_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
