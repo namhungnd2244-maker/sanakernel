@@ -7,12 +7,13 @@
 | Field | Value |
 |---|---|
 | Document ID | SK-CHARTER-001 |
-| Version | 1.0 |
+| Version | 1.1 (proposed) |
 | Document type | Foundational Charter |
 | Domain | Pediatric Radiology Knowledge & Intelligence |
 | Owner / final authority | Owner_A |
 | Status | Published as an initial repository baseline; formal ratification remains with Owner_A |
 | Created | 2026-12-24 |
+| Last amended | 2026-12-25 (proposal, not ratified) |
 | Repository | `namhungnd2244-maker/sanakernel` |
 | Change scope | Documentation only |
 
@@ -139,6 +140,13 @@ Important knowledge must be traceable to its sources, contributors, reviewers, a
 
 Knowledge must not be locked into a single model, vendor, platform, or proprietary format. Technologies may change; the integrity and portability of the knowledge foundation must be preserved.
 
+### 6.8 Faithful across languages
+
+- Vietnamese and English versions of a knowledge item must carry the same meaning, limits, and approval status.
+- Medical terminology must be reviewed by a qualified professional working in that language before it is presented as reference wording.
+- AI-drafted translation must be labelled as such until that review is complete.
+- When two language versions disagree, the disputed content must not be used as official knowledge until the disagreement is resolved.
+
 ## Article 7. Priority and conflict-resolution doctrine
 
 When principles or interests conflict, the following order applies:
@@ -234,6 +242,12 @@ Each official knowledge item should include, as applicable:
 
 Rejected or unreviewed material must not be displayed as official approved knowledge. Superseded material should retain an auditable history rather than being silently erased.
 
+### 9.3 Separation of duties
+
+- The contributor, the reviewer, and the approver of a knowledge item must be three different people.
+- Review and approval must be performed by an identified person. AI systems and service accounts must not review or approve.
+- Every change of status must record who made it, under which role, when, and why.
+
 ## Article 10. Relationship to the SANA ecosystem
 
 SANA Kernel establishes the knowledge charter and domain principles. It does not replace the operational responsibilities of ecosystem applications.
@@ -300,7 +314,7 @@ Before formal ratification, the following acceptance criteria must be addressed:
 | D1-09 | Ecosystem boundaries | Roles and unresolved boundaries are explicit. |
 | D1-10 | Long-term succession | Stewardship and legacy commitments are explicit. |
 
-### 13.1 Open decisions for Owner_A
+### 13.1 Decisions by Owner_A
 
 | ID | Decision | Recommended direction |
 |---|---|---|
@@ -309,6 +323,8 @@ Before formal ratification, the following acceptance criteria must be addressed:
 | R-03 | Who approves knowledge? | Establish qualified professional review and defined approval authority; AI must not self-approve. |
 | R-04 | International standards or local practice? | Use international evidence as reference while explicitly documenting local applicability and constraints. |
 | R-05 | Non-profit or commercial orientation? | Do not lock the legal or business model in this Charter; patient benefit and scientific integrity remain paramount. |
+
+**Decision:** Owner_A adopted R-01 to R-05 as recommended above on 2026-12-25. This settles these five questions only; it does not ratify the Charter or the proposed version 1.1.
 
 ### 13.2 Required next document
 
@@ -346,6 +362,8 @@ The following sources inform this Charter. They do not imply endorsement, certif
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-24 | Initial foundational Charter draft committed for Owner_A review. |
+| 1.1 (proposed) | 2026-12-25 | Adds 6.8 on bilingual fidelity and 9.3 on separation of duties. Drafted with AI; awaiting Owner_A review. |
+| 1.1 (proposed) | 2026-12-25 | Records in 13.1 that Owner_A adopted R-01 to R-05 as recommended. |
 
-**Approval status:** Pending explicit Owner_A ratification.  
+**Approval status:** R-01 to R-05 adopted; ratification of the Charter is pending explicit Owner_A approval.  
 **Implementation status:** Documentation only. No code, integration, activation, or operational policy change is authorized by this document.

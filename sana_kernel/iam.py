@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import os
+import time
 from typing import Any, Dict, FrozenSet, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -20,7 +21,7 @@ class IAMSettings:
     issuer: str
     audience: str
     client_id: str
-    roles_claim: str = "resource_access.sana-vki.roles"
+    roles_claim: str = ""
     discovery_url: Optional[str] = None
     jwks_url: Optional[str] = None
     algorithms: Tuple[str, ...] = ("RS256",)
@@ -52,6 +53,9 @@ class IAMSettings:
         )
 
 
+MAX_REVIEW_LOGIN_AGE_SECONDS = 3600
+
+
 @dataclass(frozen=True)
 class AuthenticatedPrincipal:
     """Identity derived only from a successfully verified OIDC access token."""
@@ -67,6 +71,16 @@ class AuthenticatedPrincipal:
     auth_time: Optional[int]
     acr: Optional[str]
     amr: Tuple[str, ...]
+
+    def human_presence_problem(self) -> str:
+        """Why this login cannot carry a review or approval; empty when it can."""
+        # Service accounts and other client-credential tokens carry no auth_time.
+        if self.auth_time is None:
+            return "review and approval require an interactive human login (auth_time claim)"
+        # An old browser session does not show that the person is present for this decision.
+        if time.time() - self.auth_time > MAX_REVIEW_LOGIN_AGE_SECONDS:
+            return "review and approval require a sign-in within the last hour; sign in again"
+        return ""
 
 
 class OIDCAuthenticator:
@@ -99,7 +113,7 @@ class OIDCAuthenticator:
                 raise IAMAuthenticationError("OIDC discovery URL must use HTTPS")
             request = Request(url, headers={"Accept": "application/json", "User-Agent": "SANA-VKI/1"})
             try:
-                with urlopen(request, timeout=self.settings.timeout_seconds) as response:
+                with urlopen(request, timeout=self.settings.timeout_seconds) as response:  # nosec B310 - scheme checked above
                     self._discovery = json.loads(response.read().decode("utf-8"))
             except Exception as exc:
                 raise IAMAuthenticationError("OIDC discovery endpoint is unavailable") from exc
@@ -159,6 +173,12 @@ class OIDCAuthenticator:
         except Exception as exc:
             raise IAMAuthenticationError("OIDC access token validation failed") from exc
 
+        # Keycloak emits typ=Bearer in access-token claims and typ=ID in ID
+        # tokens. Audience/azp alone cannot distinguish them when both target the
+        # same public client; reject missing or non-access token types.
+        if claims.get("typ") != "Bearer":
+            raise IAMAuthenticationError("token is not a Keycloak Bearer access token")
+
         subject = claims.get("sub")
         issuer = claims.get("iss")
         if not isinstance(subject, str) or not subject.strip() or issuer != self.settings.issuer:
@@ -170,7 +190,8 @@ class OIDCAuthenticator:
         if authorized_party != self.settings.client_id:
             raise IAMAuthenticationError("token authorized party does not match the configured OIDC client")
 
-        roles = self._claim(claims, self.settings.roles_claim)
+        roles_claim = self.settings.roles_claim or f"resource_access.{self.settings.client_id}.roles"
+        roles = self._claim(claims, roles_claim)
         if not isinstance(roles, list) or any(not isinstance(role, str) for role in roles):
             raise IAMAuthenticationError("required IAM roles claim is missing or malformed")
         allowed_roles = {
@@ -183,10 +204,14 @@ class OIDCAuthenticator:
 
         issued_at = claims.get("iat")
         expires_at = claims.get("exp")
-        if not isinstance(issued_at, int) or not isinstance(expires_at, int):
-            raise IAMAuthenticationError("token timestamps are invalid")
+        if (
+            isinstance(issued_at, bool) or not isinstance(issued_at, int)
+            or isinstance(expires_at, bool) or not isinstance(expires_at, int)
+            or expires_at <= issued_at
+        ):
+            raise IAMAuthenticationError("token timestamps are invalid or expiration does not follow issuance")
         auth_time = claims.get("auth_time")
-        if auth_time is not None and not isinstance(auth_time, int):
+        if auth_time is not None and (isinstance(auth_time, bool) or not isinstance(auth_time, int)):
             raise IAMAuthenticationError("auth_time is invalid")
         amr = claims.get("amr", [])
         if not isinstance(amr, list) or any(not isinstance(item, str) for item in amr):

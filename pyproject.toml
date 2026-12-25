@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,14 +7,19 @@ name = "sana-kernel"
 version = "1.0.0"
 description = "Evidence-traceable pediatric radiology knowledge registry and retrieval core"
 requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 dependencies = ["PyJWT[crypto]>=2.8,<3"]
 
 [project.scripts]
 sana-kernel = "sana_kernel.cli:main"
 sana-visual = "sana_kernel.visual_cli:main"
+sana-security = "sana_kernel.security_cli:main"
+sana-web = "sana_kernel.web_server:main"
+sana-community = "sana_kernel.community:main"
 
 [tool.setuptools]
 packages = ["sana_kernel"]
 
 [tool.setuptools.package-data]
-sana_kernel = ["taxonomy.json", "visual_taxonomy.json"]
+sana_kernel = ["taxonomy.json", "visual_taxonomy.json", "community_topics.json"]

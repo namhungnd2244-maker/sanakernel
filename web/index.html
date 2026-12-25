@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SANA Kernel: pediatric radiology knowledge workbench, preview.">
+  <title>SANA Kernel</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./terms.js" defer></script>
+  <script src="./example.js" defer></script>
+  <script src="./community.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" data-aria-en="Main navigation" data-aria-vi="Điều hướng chính">
+      <a class="brand" href="#overview">SANA <span>Kernel</span></a>
+      <nav id="nav">
+        <button type="button" data-view="overview"></button>
+        <button type="button" data-view="community"></button>
+        <button type="button" data-view="evidence"></button>
+        <button type="button" data-view="figures"></button>
+        <button type="button" data-view="rights"></button>
+        <button type="button" data-view="review"></button>
+        <button type="button" data-view="audit"></button>
+        <button type="button" data-view="terms"></button>
+      </nav>
+      <p class="side-note bi"><span lang="en">Not signed in. Nothing here is for clinical use.</span><span lang="vi">Chưa đăng nhập. Không dùng cho lâm sàng.</span></p>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="icon-button" id="mobile-menu" type="button" aria-controls="sidebar" aria-expanded="false" data-aria-en="Open navigation" data-aria-vi="Mở điều hướng">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <strong class="here" id="breadcrumb-current"></strong>
+        <div class="search">
+          <input id="global-search" type="search" autocomplete="off" data-ph-en="Term, DOI or PMID" data-ph-vi="Thuật ngữ, DOI, PMID">
+          <button id="command-trigger" type="button" data-aria-en="Go to a page" data-aria-vi="Chuyển trang"><kbd>Ctrl K</kbd></button>
+        </div>
+        <div class="langs" id="langs" role="group" data-aria-en="Display language" data-aria-vi="Ngôn ngữ hiển thị">
+          <button type="button" data-set-lang="vi">Tiếng Việt y khoa</button>
+          <button type="button" data-set-lang="en">English</button>
+          <button type="button" data-set-lang="split">Song ngữ</button>
+        </div>
+        <button class="icon-button" id="theme-toggle" type="button" data-aria-en="Switch between light and dark" data-aria-vi="Đổi giao diện sáng, tối">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="solid"/></svg>
+        </button>
+      </header>
+
+      <div class="preview" id="preview" role="status">
+        <p class="bi"><span lang="en"><b>Prototype environment.</b> There are no live providers, records, accounts or patient data here.</span><span lang="vi"><b>Bản xem trước.</b> Chưa kết nối nguồn dữ liệu, hồ sơ, tài khoản hay dữ liệu người bệnh.</span></p>
+      </div>
+
+      <div class="split-head" aria-hidden="true"><span>English</span><span>Tiếng Việt y khoa</span></div>
+
+      <section class="page" id="page-content" tabindex="-1"></section>
+    </main>
+  </div>
+
+  <dialog id="command-dialog" aria-labelledby="command-title">
+    <header>
+      <h2 class="bi inline" id="command-title"><span lang="en">Go to a page</span><span lang="vi">Chuyển trang</span></h2>
+      <button class="icon-button" id="close-command" type="button" data-aria-en="Close" data-aria-vi="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="command-list"></div>
+  </dialog>
+</body>
+</html>

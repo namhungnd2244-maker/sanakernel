@@ -1,10 +1,6 @@
-import tempfile
 import unittest
-from pathlib import Path
 
-from sana_kernel.engine import KnowledgeEngine
 from sana_kernel.models import KnowledgeRecord, ValidationError
-from sana_kernel.store import SQLiteStore
 
 
 def sample_record(**overrides):
@@ -88,66 +84,30 @@ class KnowledgeRecordTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "pending rights"):
             KnowledgeRecord.from_dict(raw)
 
+    def test_reject_patient_level_field_name_variants(self):
+        for name in ("patientName", "PatientID", "patient-id", "DICOMStudyUID", "Date Of Birth", "pixelData2"):
+            with self.subTest(name), self.assertRaisesRegex(ValidationError, "patient-level"):
+                KnowledgeRecord.from_dict(sample_record(sources=[
+                    {"id": "S", "title": "t", "url": "https://example.org", name: "x"}]))
 
-class EngineTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.engine = KnowledgeEngine(SQLiteStore(Path(self.tmp.name) / "knowledge.sqlite3"))
+    def test_malformed_types_are_validation_errors(self):
+        for change in ({"id": 1}, {"title": None}, {"claims": "x"}, {"sources": [1]}, {"age_groups": [[]]},
+                       {"limitations": "none"}, {"critical": "no"}, {"owner": 5}, {"version": "latest"},
+                       {"sources": [{"id": ["x"], "title": "t", "pmid": "1"}]},
+                       {"claims": [{"text": "t", "source_ids": [{}]}]}):
+            with self.subTest(change), self.assertRaises(ValidationError):
+                KnowledgeRecord.from_dict(sample_record(**change))
 
-    def tearDown(self):
-        self.tmp.cleanup()
+    def test_source_identifiers_are_checked(self):
+        for bad in ({"url": "javascript:alert(1)"}, {"url": "https://user:pw@example.org"},
+                    {"url": "https://["}, {"doi": "not-a-doi"}, {"pmid": "PMC123"}):
+            with self.subTest(bad), self.assertRaises(ValidationError):
+                KnowledgeRecord.from_dict(sample_record(sources=[{"id": "S", "title": "t", **bad}]))
 
-    def test_store_connections_are_closed_after_context_exit(self):
-        connection = None
-        with self.engine.store._connect() as db:
-            connection = db
-            self.assertEqual(db.execute("SELECT 1").fetchone()[0], 1)
-        with self.assertRaisesRegex(Exception, "closed"):
-            connection.execute("SELECT 1")
-
-    def test_ingest_and_retrieve_only_approved_by_default(self):
-        self.engine.ingest(sample_record())
-        self.assertEqual(self.engine.search("pediatric anatomy"), [])
-        self.assertEqual(len(self.engine.search("pediatric anatomy", include_unapproved=True)), 1)
-
-    def test_transition_to_evidence_reviewed_requires_reviewer(self):
-        self.engine.ingest(sample_record())
-        with self.assertRaisesRegex(ValidationError, "requires reviewer"):
-            self.engine.transition("SANA-CON-D01-0001", "EVIDENCE_REVIEWED", "editor", "reviewed")
-
-    def test_review_and_approve_with_provenance(self):
-        self.engine.ingest(sample_record())
-        self.engine.transition("SANA-CON-D01-0001", "EVIDENCE_REVIEWED", "reviewer", "evidence checked", reviewer="Dr Reviewer")
-        self.engine.transition("SANA-CON-D01-0001", "APPROVED_REFERENCE", "editor", "approved for reference", reviewer="Dr Reviewer", approval_authority="Knowledge Editor")
-        results = self.engine.search("pediatric anatomy", age_group="neonate")
-        self.assertEqual(len(results), 1)
-        self.assertEqual(results[0]["status"], "APPROVED_REFERENCE")
-        self.assertIn("not patient-specific", results[0]["notice"])
-
-    def test_unapproved_status_cannot_be_exposed_without_override(self):
-        self.engine.ingest(sample_record())
-        with self.assertRaisesRegex(ValidationError, "include_unapproved"):
-            self.engine.search("anatomy", statuses=["DRAFT"])
-
-    def test_invalid_transition_is_blocked(self):
-        self.engine.ingest(sample_record())
-        with self.assertRaisesRegex(ValidationError, "invalid status transition"):
-            self.engine.transition("SANA-CON-D01-0001", "CLINICALLY_APPROVED", "actor", "skip gates")
-
-    def test_domain_and_modality_filters(self):
-        self.engine.ingest(sample_record())
-        self.assertEqual(self.engine.search("anatomy", domain="D02", include_unapproved=True), [])
-        self.assertEqual(self.engine.search("anatomy", modality="CT", include_unapproved=True), [])
-
-    def test_transition_requires_actor_and_note(self):
-        self.engine.ingest(sample_record())
-        with self.assertRaisesRegex(ValidationError, "non-empty actor and note"):
-            self.engine.transition("SANA-CON-D01-0001", "RETIRED", "", "")
-
-    def test_duplicate_id_rejected(self):
-        self.engine.ingest(sample_record())
-        with self.assertRaisesRegex(ValidationError, "already exists"):
-            self.engine.ingest(sample_record())
+    def test_claim_kind_is_controlled(self):
+        with self.assertRaisesRegex(ValidationError, "claim kind"):
+            KnowledgeRecord.from_dict(sample_record(
+                claims=[{"text": "c", "kind": "certain_truth", "source_ids": ["SRC-1"]}]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,100 @@
+name: SANA Kernel security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
+  schedule:
+    - cron: "37 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-analysis:
+    name: Static security analysis (Bandit and ESLint)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Scan Python, failing on medium severity or higher
+        run: |
+          python -m pip install bandit==1.9.4
+          bandit -q -r sana_kernel scripts --severity-level medium
+
+      - name: Scan web pages, failing on unescaped HTML or dynamic code
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts eslint@10.17.0 eslint-plugin-no-unsanitized@4.1.5
+          npx eslint --config .github/eslint.config.mjs web
+
+  # CodeQL's terms allow automated analysis of open-source code hosted on GitHub.com. The
+  # code is under Apache-2.0, so the job runs while the repository is public. On private
+  # code it needs a paid GitHub licence, so it stops by itself if that changes.
+  codeql:
+    name: CodeQL (Python and JavaScript)
+    if: github.event.repository.visibility == 'public' || github.repository_visibility == 'public'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python,javascript
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+
+  python-dependency-audit:
+    name: Python dependency vulnerability audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install audit tool
+        run: python -m pip install --upgrade pip pip-audit
+
+      - name: Audit dependencies declared by pyproject.toml
+        run: pip-audit .
+
+  dependency-review:
+    name: Review dependency changes in pull requests
+    if: github.event_name == 'pull_request' && vars.SANA_DEPENDENCY_REVIEW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Review changed dependencies
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          license-check: false

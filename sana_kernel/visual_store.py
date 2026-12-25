@@ -8,9 +8,11 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
-from typing import List, Optional
+from typing import Callable, List, Optional
 from urllib.parse import urlsplit
 
+from .provenance import journal_matches, linked_issns, normalize_title
+from .store import secure_database_file
 from .visual_models import VisualAsset, VisualValidationError
 
 
@@ -21,7 +23,7 @@ class VisualSQLiteStore:
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        secure_database_file(self.path)
         self._initialize()
 
     @contextmanager
@@ -123,6 +125,20 @@ class VisualSQLiteStore:
             db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_delete
                 BEFORE DELETE ON visual_audit BEGIN
                 SELECT RAISE(ABORT, 'visual audit events are immutable');
+            END""")
+            # INSERT OR REPLACE deletes the old row without firing a DELETE trigger.
+            db.execute("""CREATE TRIGGER IF NOT EXISTS visual_audit_no_replace
+                BEFORE INSERT ON visual_audit
+                WHEN EXISTS (SELECT 1 FROM visual_audit WHERE event_id = NEW.event_id) BEGIN
+                SELECT RAISE(ABORT, 'visual audit events are immutable');
+            END""")
+            # IGNORE keeps the existing row, so re-verification stays idempotent.
+            db.execute("""CREATE TRIGGER IF NOT EXISTS provenance_snapshots_no_replace
+                BEFORE INSERT ON provenance_snapshots
+                WHEN EXISTS (SELECT 1 FROM provenance_snapshots WHERE snapshot_id = NEW.snapshot_id
+                    OR (asset_id = NEW.asset_id AND verification_type = NEW.verification_type
+                        AND provider = NEW.provider AND payload_sha256 = NEW.payload_sha256)) BEGIN
+                SELECT RAISE(IGNORE);
             END""")
             db.execute("""
                 CREATE UNIQUE INDEX IF NOT EXISTS ux_visual_sha256
@@ -232,20 +248,21 @@ class VisualSQLiteStore:
             raise VisualValidationError(f"visual asset already exists: {asset.id}") from exc
 
     def transition(self, asset: VisualAsset, expected_status: str, actor, actor_role: str,
-                   reason: str, occurred_at: str) -> None:
+                   reason: str, occurred_at: str, *, expected_payload: Optional[str] = None) -> None:
         asset.validate()
         if not actor or not actor.subject or not actor.issuer or not actor.client_id:
             raise VisualValidationError("authenticated IAM actor is required for lifecycle transitions")
         payload = json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT status FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
+            row = db.execute("SELECT status, payload FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
             if row is None:
                 raise VisualValidationError(f"visual asset not found: {asset.id}")
             if row["status"] != expected_status:
                 raise VisualValidationError("asset status changed concurrently; reload before retrying")
-            db.execute("UPDATE visual_assets SET status=?, payload=?, updated_at=? WHERE id=?",
-                       (asset.status, payload, occurred_at, asset.id))
+            self._require_unchanged(row, expected_payload)
+            db.execute("UPDATE visual_assets SET status=?, rights_status=?, payload=?, updated_at=? WHERE id=?",
+                       (asset.status, asset.rights_status, payload, occurred_at, asset.id))
             identity = self._audit_identity(actor)
             db.execute("""INSERT INTO visual_audit
                 (asset_id, from_status, to_status, actor_id, actor_role, reason, occurred_at,
@@ -255,6 +272,16 @@ class VisualSQLiteStore:
                 (asset.id, expected_status, asset.status, identity[0], actor_role, reason, occurred_at,
                  identity[1], identity[2], identity[3], identity[4], identity[5], identity[6],
                  identity[7], identity[8], "ALLOW"))
+
+    @staticmethod
+    def _require_unchanged(row, expected_payload: Optional[str]) -> None:
+        """Refuse to overwrite a change made after the caller read the asset."""
+        if expected_payload is None:
+            return
+        # Compare content, not text: a row from an older version may lack newer fields.
+        stored = VisualAsset.from_dict(json.loads(row["payload"])).to_dict()
+        if stored != json.loads(expected_payload):
+            raise VisualValidationError("asset changed concurrently; reload before retrying")
 
     def audit_history(self, asset_id: str):
         with self._connect() as db:
@@ -296,21 +323,31 @@ class VisualSQLiteStore:
             raise
 
     @classmethod
-    def restore(cls, backup_source: str | Path, destination: str | Path) -> "VisualSQLiteStore":
-        """Restore a verified backup into a new database path; never overwrite a live registry."""
+    def restore(
+        cls, backup_source: str | Path, destination: str | Path,
+        *, permission_check: Optional[Callable[[Path], bool]] = None,
+    ) -> "VisualSQLiteStore":
+        """Restore into a new path using exclusive publication; never overwrite an existing path.
+
+        Security-sensitive callers may supply a fail-closed validator for the
+        staging file's effective permissions before SQLite writes plaintext to it.
+        """
         source_path = Path(backup_source).expanduser()
         target = Path(destination).expanduser()
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not source_path.is_file():
-            raise VisualValidationError("backup source does not exist")
+        if not source_path.is_file() or source_path.is_symlink():
+            raise VisualValidationError("backup source must be an existing regular non-symlink file")
         if source_path.resolve() == target.resolve():
             raise VisualValidationError("restore destination must differ from backup source")
-        if target.exists():
+        if target.exists() or target.is_symlink():
             raise VisualValidationError("restore destination must not exist; refusing to overwrite a registry")
         fd, temporary_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".restore.tmp", dir=str(target.parent))
         os.close(fd)
         temporary = Path(temporary_name)
+        published = False
         try:
+            if permission_check is not None and not permission_check(temporary):
+                raise VisualValidationError("restore staging file permissions are not restricted to trusted principals")
             source = sqlite3.connect(str(source_path))
             restored = sqlite3.connect(str(temporary))
             try:
@@ -321,16 +358,30 @@ class VisualSQLiteStore:
             finally:
                 restored.close()
                 source.close()
-            os.replace(temporary, target)
+            # A hard link is an atomic no-replace publication on the same filesystem.
+            # Unlike os.replace(), it cannot clobber a path created after the preflight check.
+            try:
+                os.link(str(temporary), str(target))
+            except FileExistsError as exc:
+                raise VisualValidationError("restore destination appeared during publication; refusing to overwrite") from exc
+            except OSError as exc:
+                raise VisualValidationError("filesystem does not support safe exclusive restore publication") from exc
+            published = True
+            temporary.unlink()
             result = cls(target)
             if result.integrity_check() != "ok":
                 raise VisualValidationError("restored database failed post-restore integrity check")
             return result
-        except Exception:
+        except Exception as exc:
             if temporary.exists():
                 temporary.unlink()
-            if target.exists():
-                target.unlink()
+            if published:
+                # Never unlink by pathname after publication: another process may have
+                # replaced the path, and pathname cleanup could delete its unrelated file.
+                raise VisualValidationError(
+                    f"restore failed after publishing to {target}; the published path was retained "
+                    "for explicit inspection/quarantine and was not automatically deleted"
+                ) from exc
             raise
 
     def export_json(self, destination: str | Path) -> Path:
@@ -367,19 +418,33 @@ class VisualSQLiteStore:
         return [dict(row) for row in rows]
 
     def persist_provenance(self, asset: VisualAsset, snapshots: List[dict], *,
-                           verification_type: str, actor, actor_role: str, reason: str) -> List[str]:
+                           verification_type: str, actor, actor_role: str, reason: str,
+                           expected_payload: Optional[str] = None) -> List[str]:
         if verification_type not in {"ARTICLE_SOURCE", "JOURNAL_RANKING"} or not snapshots:
             raise VisualValidationError("a supported provenance type and at least one provider snapshot are required")
         if not actor or not actor.subject or not actor.issuer or not actor.client_id:
             raise VisualValidationError("authenticated IAM actor is required to persist provenance")
+        if any(not isinstance(snapshot, dict) for snapshot in snapshots):
+            raise VisualValidationError("provider snapshots must be objects")
+        providers = [snapshot.get("provider") for snapshot in snapshots]
+        if verification_type == "ARTICLE_SOURCE" and (
+            len(providers) != 3 or set(providers) != {"CROSSREF", "PUBMED", "PUBLISHER_FIGURE"}
+        ):
+            raise VisualValidationError("article provenance must persist exactly one Crossref, PubMed and publisher figure-caption snapshot")
+        if verification_type == "JOURNAL_RANKING" and len(snapshots) != 1:
+            raise VisualValidationError("each journal ranking verification must persist exactly one provider snapshot")
+        records = {snapshot["provider"]: snapshot.get("normalized_payload") for snapshot in snapshots}
+        issns = (linked_issns(records["CROSSREF"], records["PUBMED"])
+                 if all(isinstance(records.get(name), dict) for name in ("CROSSREF", "PUBMED")) else set())
         snapshot_ids = []
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT status FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
+            row = db.execute("SELECT status, payload FROM visual_assets WHERE id=?", (asset.id,)).fetchone()
             if row is None:
                 raise VisualValidationError(f"visual asset not found: {asset.id}")
             if row["status"] != "DRAFT":
                 raise VisualValidationError("provenance can only be updated while the asset is DRAFT")
+            self._require_unchanged(row, expected_payload)
             for snapshot in snapshots:
                 snapshot_payload = snapshot["snapshot_payload"]
                 snapshot_bytes = snapshot_payload.encode("utf-8")
@@ -388,11 +453,53 @@ class VisualSQLiteStore:
                 digest = hashlib.sha256(snapshot_bytes).hexdigest()
                 if digest != snapshot["payload_sha256"]:
                     raise VisualValidationError("provider snapshot SHA-256 does not match its sanitized snapshot payload")
+                try:
+                    normalized = snapshot["normalized_payload"]
+                    if not isinstance(normalized, dict) or json.loads(snapshot_payload) != normalized:
+                        raise ValueError("snapshot payload does not match normalized payload")
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise VisualValidationError("provider snapshot payload must exactly match its normalized evidence") from exc
+                if verification_type == "ARTICLE_SOURCE":
+                    provider = snapshot["provider"]
+                    if provider in {"CROSSREF", "PUBMED"}:
+                        if (normalize_title(normalized.get("title")) != normalize_title(asset.article_title)
+                                or not journal_matches(normalized, asset.journal_title, asset.journal_issn,
+                                                       issns if provider == "PUBMED" else set())
+                                or normalized.get("publication_year") != asset.publication_year):
+                            raise VisualValidationError("article provider snapshot does not match declared title, journal and year")
+                        if asset.article_doi and str(normalized.get("doi", "")).casefold() != asset.article_doi.casefold():
+                            raise VisualValidationError("article provider snapshot DOI does not match the declared DOI")
+                        if provider == "PUBMED" and asset.article_pmid and str(normalized.get("pmid", "")) != asset.article_pmid:
+                            raise VisualValidationError("PubMed snapshot PMID does not match the declared PMID")
+                    else:
+                        expected_figure = (normalized.get("original_caption") == asset.original_caption
+                            and normalized.get("figure_number") == asset.figure_number
+                            and normalized.get("figure_source_url") == asset.figure_source_url
+                            and normalized.get("article_title") == asset.article_title)
+                        if not expected_figure:
+                            raise VisualValidationError("publisher figure snapshot does not match the declared figure and caption")
+                else:
+                    provider = snapshot["provider"]
+                    matches = [record for record in asset.ranking_records
+                        if record.get("provider") == provider and record.get("snapshot_sha256") == digest]
+                    if len(matches) != 1:
+                        raise VisualValidationError("ranking snapshot must map to exactly one normalized ranking record")
+                    record = matches[0]
+                    snapshot_issn = "".join(ch for ch in str(normalized.get("issn", "")).upper() if ch.isalnum())
+                    record_issn = "".join(ch for ch in str(record.get("issn", "")).upper() if ch.isalnum())
+                    if (snapshot_issn != record_issn
+                            or str(normalized.get("journal_title", "")).casefold().strip()
+                               != str(record.get("journal_title", "")).casefold().strip()
+                            or normalized.get("ranking_year") != record.get("ranking_year")
+                            or " ".join(str(normalized.get("subject_category", "")).casefold().split())
+                               != " ".join(str(record.get("subject_category", "")).casefold().split())
+                            or normalized.get("quartile") != record.get("quartile")):
+                        raise VisualValidationError("ranking snapshot and normalized journal ranking record disagree")
                 source_digest = snapshot.get("source_response_sha256", digest)
                 if (not isinstance(source_digest, str) or len(source_digest) != 64
                         or any(ch not in "0123456789abcdefABCDEF" for ch in source_digest)):
                     raise VisualValidationError("original provider response SHA-256 is invalid")
-                allowed_providers = ({"CROSSREF", "PUBMED"} if verification_type == "ARTICLE_SOURCE"
+                allowed_providers = ({"CROSSREF", "PUBMED", "PUBLISHER_FIGURE"} if verification_type == "ARTICLE_SOURCE"
                                      else {"JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"})
                 if snapshot.get("provider") not in allowed_providers or snapshot.get("http_status") != 200:
                     raise VisualValidationError("provider identity or HTTP status is not accepted")
