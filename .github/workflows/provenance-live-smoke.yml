@@ -32,7 +32,7 @@ jobs:
           SANA_PROVENANCE_CONTACT_EMAIL: ${{ vars.SANA_PROVENANCE_CONTACT_EMAIL }}
         run: |
           if [ -z "$SANA_PROVENANCE_CONTACT_EMAIL" ]; then
-            echo "::error::Configure repository secret SANA_PROVENANCE_CONTACT_EMAIL before dispatching this workflow."
+            echo "::error::Configure repository variable SANA_PROVENANCE_CONTACT_EMAIL before dispatching this workflow."
             exit 1
           fi
       - name: Run live Crossref and PubMed smoke
