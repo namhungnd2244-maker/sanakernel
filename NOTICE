@@ -1,0 +1,20 @@
+SANA Kernel
+Copyright 2026 namhungnd2244-maker
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0. See the LICENSE file.
+
+The licence does not cover:
+
+- docs/charter: the SANA Kernel Charter. All rights are reserved by its owner.
+- web/fonts: the Be Vietnam Pro fonts, under the SIL Open Font License 1.1.
+  See web/fonts/OFL.txt.
+- web/example.js: abstract and figure captions quoted from Ponrartana S, et al.
+  "Low-field 0.55 T MRI evaluation of the fetus", Pediatric Radiology, 2023,
+  https://doi.org/10.1007/s00247-023-05604-x, under CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/. The draft labels were added by
+  SANA Kernel; the quoted text is unchanged.
+- The name SANA Kernel, and any article, image or registry read by the software.
+
+SANA Kernel is for education and research by imaging professionals. It is not a
+medical device and must not be used for diagnosis or treatment decisions.

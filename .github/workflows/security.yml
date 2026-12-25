@@ -42,12 +42,12 @@ jobs:
           npm install --no-save --no-audit --no-fund --ignore-scripts eslint@10.17.0 eslint-plugin-no-unsanitized@4.1.5
           npx eslint --config .github/eslint.config.mjs web
 
-  # CodeQL's terms allow automated analysis only for open-source code or under a paid
-  # GitHub licence. This repository has no open-source licence yet, so the job runs only
-  # when the owner sets SANA_CODEQL_ENABLED after adding one or buying the GitHub licence.
+  # CodeQL's terms allow automated analysis of open-source code hosted on GitHub.com. The
+  # code is under Apache-2.0, so the job runs while the repository is public. On private
+  # code it needs a paid GitHub licence, so it stops by itself if that changes.
   codeql:
     name: CodeQL (Python and JavaScript)
-    if: vars.SANA_CODEQL_ENABLED == 'true'
+    if: github.event.repository.visibility == 'public' || github.repository_visibility == 'public'
     runs-on: ubuntu-latest
     permissions:
       actions: read
