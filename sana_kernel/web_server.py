@@ -47,7 +47,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") not in self.server.allowed_hosts:
             return self._json(403, {"error": "unknown host"})
-        url = urlsplit(self.path)
+        # "//name" would otherwise be read as a host with no path, depending on the Python version.
+        url = urlsplit("/" + self.path.lstrip("/"))
         if url.path.startswith("/api/"):
             # A browser only sends this header cross-site after a preflight, which is never granted.
             if self.headers.get("X-SANA-Request") != "1":

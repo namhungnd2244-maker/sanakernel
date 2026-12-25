@@ -247,8 +247,17 @@ class WorkbenchServerTests(unittest.TestCase):
         status, body, headers = self.get("/")
         self.assertEqual((status, body), (200, "page"))
         self.assertIn("default-src 'none'", headers["Content-Security-Policy"])
-        for path in ("/../secret.txt", "/%2e%2e/secret.txt", "//secret.txt", "/missing.js"):
+        for path in ("/../secret.txt", "/%2e%2e/secret.txt", "//secret.txt", "/C:/secret.txt", "/missing.js"):
             self.assertEqual(self.get(path)[0], 404, path)
+
+    def test_a_double_slash_path_is_not_the_home_page_on_any_python(self):
+        # Older Python versions hand the handler the path without collapsing "//".
+        handler = web_server.Handler.__new__(web_server.Handler)
+        handler.server, handler.headers = self.server, {"Host": next(iter(self.server.allowed_hosts))}
+        handler.path, sent = "//secret.txt", []
+        handler._send = lambda status, *_rest: sent.append(status)
+        handler.do_GET()
+        self.assertEqual(sent, [404])
 
     def test_only_this_page_can_ask_for_an_article(self):
         allowed = {"X-SANA-Request": "1"}
