@@ -480,6 +480,102 @@ def _publish_exclusive(temp: Path, target: Path) -> None:
             temp.unlink()
 
 
+
+def _stat_fingerprint(value) -> tuple:
+    return (
+        value.st_dev, value.st_ino, value.st_size,
+        getattr(value, "st_mtime_ns", int(value.st_mtime * 1_000_000_000)),
+        getattr(value, "st_ctime_ns", int(value.st_ctime * 1_000_000_000)),
+    )
+
+
+def _pin_database_source(source_path: Path, workspace: Path):
+    """Pin the database and existing SQLite sidecars by hard-linking verified file objects.
+
+    SQLite is opened only through private aliases. Replacing the caller's source
+    pathname after pinning cannot redirect the backup to a different inode.
+    Any source/sidecar identity or metadata change during snapshot causes failure.
+    """
+    source_path = source_path.absolute()
+    handles = []
+    entries = []
+    pinned_path = workspace / "source.sqlite3"
+    try:
+        candidates = [(source_path, pinned_path)]
+        candidates.extend(
+            (Path(str(source_path) + suffix), Path(str(pinned_path) + suffix))
+            for suffix in ("-wal", "-shm", "-journal")
+        )
+        for original, pinned in candidates:
+            try:
+                os.lstat(original)
+                present = True
+            except FileNotFoundError:
+                present = False
+            if not present:
+                entries.append((original, pinned, None, None))
+                continue
+            fd = _open_regular_readonly(original)
+            handles.append(fd)
+            before = os.fstat(fd)
+            try:
+                os.link(str(original), str(pinned), follow_symlinks=False)
+            except OSError as exc:
+                raise SecurityAssuranceError(
+                    "backup source and SQLite sidecars must support safe same-volume hard-link pinning"
+                ) from exc
+            linked = os.stat(pinned, follow_symlinks=False)
+            if (linked.st_dev, linked.st_ino) != (before.st_dev, before.st_ino):
+                raise SecurityAssuranceError("backup source identity changed while it was being pinned")
+            entries.append((original, pinned, fd, _stat_fingerprint(before)))
+
+        def verify_unchanged():
+            for original, pinned, fd, fingerprint in entries:
+                if fd is None:
+                    try:
+                        os.lstat(original)
+                    except FileNotFoundError:
+                        continue
+                    raise SecurityAssuranceError(
+                        "SQLite sidecar appeared while the backup snapshot was being created"
+                    )
+                current = os.fstat(fd)
+                if _stat_fingerprint(current) != fingerprint:
+                    raise SecurityAssuranceError(
+                        "backup source or SQLite sidecar changed while the snapshot was being created"
+                    )
+                try:
+                    original_stat = os.stat(original, follow_symlinks=False)
+                    pinned_stat = os.stat(pinned, follow_symlinks=False)
+                except OSError as exc:
+                    raise SecurityAssuranceError(
+                        "backup source or SQLite sidecar path changed while the snapshot was being created"
+                    ) from exc
+                expected_identity = (current.st_dev, current.st_ino)
+                if (
+                    (original_stat.st_dev, original_stat.st_ino) != expected_identity
+                    or (pinned_stat.st_dev, pinned_stat.st_ino) != expected_identity
+                ):
+                    raise SecurityAssuranceError(
+                        "backup source or SQLite sidecar identity changed while the snapshot was being created"
+                    )
+
+        verify_unchanged()
+        return pinned_path, handles, verify_unchanged
+    except Exception:
+        for fd in handles:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        for _original, pinned, _fd, _fingerprint in entries:
+            try:
+                pinned.unlink()
+            except OSError:
+                pass
+        raise
+
+
 def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: str | Path,
                            *, key: Optional[bytes] = None,
                            encryption_key: Optional[bytes] = None) -> Dict[str, Any]:
@@ -505,22 +601,28 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
     manifest_temp = None
     private_dir = None
     publish_dir = None
+    source_handles = []
     published_backup = False
     try:
-        source_report = _database_report(source_path)
-        if not source_report["pass"]:
-            raise SecurityAssuranceError("backup source database or SQLite sidecars failed security assurance")
-        private_dir = Path(tempfile.mkdtemp(prefix="sana-vki-backup-"))
+        # Hard links pin the main DB and any WAL/SHM/journal sidecars to the
+        # exact file objects opened and verified here. Keep the descriptors open
+        # through SQLite's backup API to detect mutation and pathname replacement.
+        private_dir = Path(tempfile.mkdtemp(prefix=".sana-vki-backup-", dir=str(source_path.parent)))
         if not _file_permissions_verified(private_dir):
             raise SecurityAssuranceError("private backup workspace permissions are not restricted to trusted principals")
+        pinned_source, source_handles, verify_source_unchanged = _pin_database_source(source_path, private_dir)
+        source_report = _database_report(pinned_source)
+        if not source_report["pass"]:
+            raise SecurityAssuranceError("backup source database or SQLite sidecars failed security assurance")
         raw_fd, raw_name = tempfile.mkstemp(prefix="snapshot-", suffix=".sqlite", dir=str(private_dir))
         os.close(raw_fd)
         raw_temp = Path(raw_name)
-        source_db = _readonly(source_path)
+        source_db = _readonly(pinned_source)
         snapshot_db = sqlite3.connect(str(raw_temp))
         try:
             source_db.backup(snapshot_db)
             snapshot_db.commit()
+            verify_source_unchanged()
         finally:
             snapshot_db.close()
             source_db.close()
@@ -584,6 +686,11 @@ def create_verified_backup(store: VisualSQLiteStore | str | Path, destination: s
         for path in (encrypted_temp, manifest_temp):
             if path and path.exists():
                 path.unlink()
+        for fd in source_handles:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         if private_dir and private_dir.exists():
             shutil.rmtree(private_dir, ignore_errors=True)
         if publish_dir and publish_dir.exists():
