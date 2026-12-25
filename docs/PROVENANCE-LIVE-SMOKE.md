@@ -51,6 +51,12 @@ The command calls Crossref and PubMed independently, compares DOI, PMID, title, 
 
 A run is accepted as a **live smoke PASS** only if both providers return successfully and all cross-provider identity checks pass. A smoke PASS does not prove journal ranking, figure-level provenance, rights, IAM, or production readiness. Retain the evidence JSON and its SHA-256 together; do not edit the file after hashing.
 
+## Optional GitHub Actions live run
+
+For a network-enabled runner, configure repository Actions secrets `SANA_PROVENANCE_CONTACT_EMAIL` (required) and optionally `NCBI_API_KEY`. Then manually run the **SANA provenance live provider smoke** workflow from the Actions tab, supplying the DOI and expected PMID. It uploads the JSON evidence as the `provenance-live-smoke` artifact even when the provider comparison fails (provided the harness wrote the file).
+
+The workflow is manual-only and does not run during normal CI. It does not modify repository contents. Do not put contact addresses or API keys in workflow inputs or source files; use Actions secrets.
+
 ## Acceptance gate
 
 Block 3 remains incomplete until there is a successful live run with both providers, a complete comparison record, an evidence-file SHA-256, and independent review of the resulting artifact. A mocked unit test, search result, or HTTP response from only one provider is not sufficient.
