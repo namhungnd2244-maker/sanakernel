@@ -119,6 +119,10 @@ def _atomic_json(data: Dict[str, Any], destination: Path) -> None:
         raise
 
 
+class OcrError(RuntimeError):
+    """An OCR failure whose message is safe to show to the caller."""
+
+
 OCR_RENDER_ZOOM = 2  # 72 dpi * 2 = 144 dpi rendering for Tesseract
 OCR_OSD_MIN_CONFIDENCE = 2.0  # provisional; calibrate on the pilot books
 OCR_QUALITY_MIN_MEAN_CONFIDENCE = 60.0  # provisional; calibrate on the pilot books
@@ -159,7 +163,7 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
     """
     executable = shutil.which("tesseract")
     if not executable:
-        raise RuntimeError("OCR requested but Tesseract is not installed or not on PATH")
+        raise OcrError("OCR requested but Tesseract is not installed or not on PATH")
     engine_args = ["-l", language, "tsv"]
     with tempfile.TemporaryDirectory(prefix="sana-ocr-") as temporary:
         image_path = Path(temporary) / "page.png"
@@ -187,11 +191,13 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
                 check=True, capture_output=True, text=True, timeout=180,
             )
         except subprocess.TimeoutExpired:
-            raise RuntimeError("Tesseract OCR timed out") from None
+            raise OcrError("Tesseract OCR timed out") from None
         except subprocess.CalledProcessError as exc:
-            detail = (exc.stderr or "").strip().splitlines()
-            raise RuntimeError("Tesseract OCR failed: " +
-                               (detail[-1][:300] if detail else "non-zero exit")) from None
+            # Keep the reason but never the local temporary path (audit F-16).
+            detail = (exc.stderr or "").replace(str(image_path), "<page-image>")
+            detail_lines = detail.replace(str(temporary), "<ocr-temp>").strip().splitlines()
+            raise OcrError("Tesseract OCR failed: " +
+                           (detail_lines[-1][:300] if detail_lines else "non-zero exit")) from None
     # Pixel -> displayed page points -> stored (unrotated) page points.
     to_page = ~matrix * page.derotation_matrix
     origin_x, origin_y = float(pixmap.x), float(pixmap.y)
@@ -201,11 +207,15 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
     reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\t",
                             quoting=csv.QUOTE_NONE)
     recognized: List[Dict[str, Any]] = []
+    rejected = 0  # rows that carried a word but failed validation
+    # Boxes must lie on the visible page (CropBox, unrotated frame) (audit F-15).
+    visible = fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
     for row in reader:
+        token = (row.get("text") or "").strip() if isinstance(row.get("text"), str) else ""
         # Rows with missing or extra columns are rejected, never repaired.
         if None in row or any(value is None for value in row.values()):
+            rejected += 1 if token else 0
             continue
-        token = (row.get("text") or "").strip()
         try:
             confidence = float(row.get("conf", "-1"))
             left, top = float(row.get("left", 0)), float(row.get("top", 0))
@@ -217,24 +227,27 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
                 "word_num": int(row.get("word_num") or 0),
             }
         except (TypeError, ValueError):
+            rejected += 1 if token else 0
             continue
-        if not token or width <= 0 or height <= 0:
+        if not token:
             continue
         # Tesseract reports -1 for non-word rows; anything outside 0..100 or
         # non-finite is malformed (audit F-13).
-        if not all(math.isfinite(v) for v in (confidence, left, top, width, height)):
+        if (width <= 0 or height <= 0 or
+                not all(math.isfinite(v) for v in (confidence, left, top, width, height)) or
+                confidence < 0 or confidence > 100):
+            rejected += 1
             continue
-        if confidence < 0 or confidence > 100:
+        box = fitz.Rect(left + origin_x, top + origin_y,
+                        left + width + origin_x, top + height + origin_y) * to_page
+        clipped_box = box & visible
+        if clipped_box.is_empty or clipped_box.width <= 0 or clipped_box.height <= 0:
+            rejected += 1
             continue
         recognized.append({
             "text": token,
-            "bbox_points": [
-                round(value, 3) for value in (
-                    fitz.Rect(left + origin_x, top + origin_y,
-                              left + width + origin_x,
-                              top + height + origin_y) * to_page
-                )
-            ],
+            "bbox_points": [round(value, 3) for value in clipped_box],
+            "bbox_clipped_to_page": bool(clipped_box != box),
             "page_rotation_degrees": int(page.rotation),
             "confidence": round(confidence, 2),
             **identity,
@@ -260,6 +273,7 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
         "truncated": len(stored) < len(recognized),
         "ocr_status": "ocr_text_found" if full_text else "ocr_no_text",
         "ocr_word_count": len(recognized),
+        "ocr_rejected_word_count": rejected,
         "ocr_stored_word_count": len(stored),
         "ocr_mean_confidence": round(sum(confidences) / len(confidences), 2) if confidences else None,
         "ocr_confidence_scope": "all_recognized_words",
@@ -624,10 +638,65 @@ def _mark_shared_captions(figures: List[Dict[str, Any]]) -> None:
                 figure["possible_panel_group"] = "PG-P%04d-%s" % (figure["page_number"], token)
 
 
+def _write_staged_file(path: Path, payload: bytes) -> None:
+    with path.open("xb") as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def _commit_staged_assets(staging: Path, destination: Path, names: List[str]) -> List[Path]:
+    """Move staged assets into place; on failure remove what this call created.
+
+    Returns the asset paths that did not exist before, so a caller can roll them
+    back if the JSON artifact that describes them cannot be written (audit F-17).
+    """
+    created: List[Path] = []
+    try:
+        destination.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            target = destination / name
+            existed = target.exists()
+            os.replace(str(staging / name), str(target))
+            if not existed:
+                created.append(target)
+    except BaseException:
+        _remove_files(created)
+        raise
+    finally:
+        shutil.rmtree(str(staging), ignore_errors=True)
+    return created
+
+
+def _remove_files(paths: List[Path]) -> None:
+    for path in paths:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
 def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                         assets_dir: str | Path,
                         ocr_word_boxes_by_page: Optional[Dict[int, List[Dict[str, Any]]]] = None) -> Dict[str, Any]:
     """Extract embedded raster images with original page numbers and caption candidates."""
+    result, staging, names = _extract_pdf_figures_staged(
+        pdf_path, rights_manifest=rights_manifest, assets_dir=assets_dir,
+        ocr_word_boxes_by_page=ocr_word_boxes_by_page)
+    _commit_staged_assets(staging, Path(result["assets_dir"]), names)
+    return result
+
+
+def _extract_pdf_figures_staged(pdf_path: str | Path, *, rights_manifest: str | Path,
+                                assets_dir: str | Path,
+                                ocr_word_boxes_by_page: Optional[Dict[int, List[Dict[str, Any]]]] = None,
+                                ) -> tuple:
+    """Extract figures into a private staging directory next to assets_dir.
+
+    Each image is written to disk as soon as it is produced instead of being
+    held in memory until the end (audit F-19). Nothing reaches assets_dir until
+    the caller commits the staged files.
+    """
     if fitz is None:
         raise RuntimeError("PyMuPDF is required; install with pip install -e '.[pdf]'")
     source = Path(pdf_path).expanduser()
@@ -646,7 +715,27 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
 
     figures: List[Dict[str, Any]] = []
     full_page_scans: List[Dict[str, Any]] = []
-    pending: List[tuple[str, bytes]] = []
+    pending: List[str] = []
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix="." + destination.name + ".staging-",
+                                    dir=str(destination.parent)))
+    try:
+        result = _extract_figures_into(
+            source, digest, status, rights_record, rights_path, rights_manifest_digest,
+            before, rights_before, destination, staging, figures, full_page_scans,
+            pending, ocr_word_boxes_by_page)
+    except BaseException:
+        shutil.rmtree(str(staging), ignore_errors=True)
+        raise
+    return result, staging, result.pop("_staged_names")
+
+
+def _extract_figures_into(source: Path, digest: str, status: str, rights_record: Dict[str, Any],
+                          rights_path: Path, rights_manifest_digest: str, before: Any,
+                          rights_before: Any, destination: Path, staging: Path,
+                          figures: List[Dict[str, Any]], full_page_scans: List[Dict[str, Any]],
+                          pending: List[str],
+                          ocr_word_boxes_by_page: Optional[Dict[int, List[Dict[str, Any]]]]) -> Dict[str, Any]:
     try:
         with fitz.open(source) as document:
             if document.is_encrypted:
@@ -687,7 +776,8 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                         figure_index += 1
                         filename = "page-%04d-figure-%03d-%s.%s" % (
                             page_number, figure_index, image_hash[:12], extension)
-                        pending.append((filename, payload))
+                        _write_staged_file(staging / filename, payload)
+                        pending.append(filename)
                         figures.append({
                             "figure_id": "FIG-P%04d-%03d" % (page_number, figure_index),
                             "source_sha256": digest,
@@ -721,7 +811,8 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                     figure_index += 1
                     filename = "page-%04d-vector-%03d-%s.png" % (
                         page_number, vector_index, image_hash[:12])
-                    pending.append((filename, payload))
+                    _write_staged_file(staging / filename, payload)
+                    pending.append(filename)
                     figures.append({
                         "figure_id": "FIG-P%04d-%03d" % (page_number, figure_index),
                         "figure_kind": "vector_region_candidate",
@@ -763,8 +854,8 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
     # to its source, page, region and rights record (audit F-10).
     versions = _extractor_versions()
     by_asset = {figure["asset_file"]: figure for figure in figures}
-    sidecars: List[tuple[str, bytes]] = []
-    for filename, _payload in pending:
+    sidecars: List[str] = []
+    for filename in list(pending):
         figure = by_asset[filename]
         record = {key: value for key, value in figure.items() if key != "caption_candidates"}
         record.update({
@@ -774,25 +865,12 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
             "extractor_versions": versions,
             "not_for_publication": True,
         })
-        sidecars.append((filename + ".provenance.json", (json.dumps(
-            record, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")))
-    destination.mkdir(parents=True, exist_ok=True)
-    for filename, payload in pending + sidecars:
-        target = destination / filename
-        fd, temporary = tempfile.mkstemp(prefix=filename + ".", suffix=".tmp", dir=str(destination))
-        try:
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(payload)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, target)
-        except Exception:
-            try:
-                os.unlink(temporary)
-            except OSError:
-                pass
-            raise
+        sidecar = filename + ".provenance.json"
+        _write_staged_file(staging / sidecar, (json.dumps(
+            record, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8"))
+        sidecars.append(sidecar)
     return {
+        "_staged_names": pending + sidecars,
         "status": "FIGURES_EXTRACTED",
         "source_sha256": digest,
         "source_file_name": source.name,
@@ -922,7 +1000,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                     if page_record.get("ocr_word_boxes"):
                         ocr_word_boxes_by_page[index + 1] = page_record["ocr_word_boxes"]
                 pages.append(page_record)
-    except (PermissionError, ValueError):
+    except (PermissionError, ValueError, OcrError):
         raise
     except Exception as exc:
         raise RuntimeError("PDF extraction failed: " + type(exc).__name__) from None
@@ -937,15 +1015,22 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
         raise RuntimeError("rights manifest changed during extraction; output was not written")
 
     figure_result = None
+    staging: Optional[Path] = None
+    staged_names: List[str] = []
     if extract_figures:
         if assets_dir is None:
             raise ValueError("assets_dir is required when extract_figures is enabled")
-        figure_result = extract_pdf_figures(source, rights_manifest=rights_path, assets_dir=assets_dir,
-                                            ocr_word_boxes_by_page=ocr_word_boxes_by_page)
-        if figure_result["rights_manifest_sha256"] != rights_manifest_digest:
-            raise RuntimeError("rights manifest changed between text and figure extraction; output was not written")
-        if figure_result["source_sha256"] != digest:
-            raise RuntimeError("source PDF changed between text and figure extraction; output was not written")
+        figure_result, staging, staged_names = _extract_pdf_figures_staged(
+            source, rights_manifest=rights_path, assets_dir=assets_dir,
+            ocr_word_boxes_by_page=ocr_word_boxes_by_page)
+        try:
+            if figure_result["rights_manifest_sha256"] != rights_manifest_digest:
+                raise RuntimeError("rights manifest changed between text and figure extraction; output was not written")
+            if figure_result["source_sha256"] != digest:
+                raise RuntimeError("source PDF changed between text and figure extraction; output was not written")
+        except BaseException:
+            shutil.rmtree(str(staging), ignore_errors=True)
+            raise
 
     result = {
         "schema_version": SCHEMA_VERSION,
@@ -993,7 +1078,16 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
         "figures": figure_result,
         "publication_status": "local_derived_artifact_not_published",
     }
-    _atomic_json(result, destination)
+    # Assets and the JSON that describes them are committed together: if the JSON
+    # cannot be written, the assets this run added are removed again (audit F-17).
+    created: List[Path] = []
+    if staging is not None:
+        created = _commit_staged_assets(staging, Path(figure_result["assets_dir"]), staged_names)
+    try:
+        _atomic_json(result, destination)
+    except BaseException:
+        _remove_files(created)
+        raise
     return {"status": "EXTRACTED", "output": str(destination),
             "page_count": len(pages), "text_page_count": result["text_page_count"],
             "source_sha256": digest}

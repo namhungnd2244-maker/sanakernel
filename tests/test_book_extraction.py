@@ -520,17 +520,19 @@ class AuditFixRegressionTests(unittest.TestCase):
             manifest = root / "rights.json"
             manifest.write_text(json.dumps({"books": [rights_row(digest), rights_row(other_digest)]}),
                                 encoding="utf-8")
-            real = book_extraction.extract_pdf_figures
+            real = book_extraction._extract_pdf_figures_staged
 
             def swapping(path, **kwargs):
                 Path(path).write_bytes(other.read_bytes())
                 return real(path, **kwargs)
             output = root / "derived.json"
-            with patch.object(book_extraction, "extract_pdf_figures", side_effect=swapping):
+            with patch.object(book_extraction, "_extract_pdf_figures_staged", side_effect=swapping):
                 with self.assertRaisesRegex(RuntimeError, "source PDF changed between text and figure"):
                     book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output,
                                                       extract_figures=True, assets_dir=root / "assets")
             self.assertFalse(output.exists())
+            self.assertFalse((root / "assets").exists() and any((root / "assets").iterdir()))
+            self.assertEqual([p.name for p in root.iterdir() if "staging" in p.name], [])
 
     # F-05: page status fields must agree after OCR, and native text must not be lost.
     def _sparse_scan_pdf(self, root):
@@ -908,6 +910,161 @@ class AuditMediumFixTests(unittest.TestCase):
             self.assertFalse(top_a["exclusive"])
             self.assertEqual(first["possible_panel_group"], second["possible_panel_group"])
             self.assertTrue(first["possible_panel_group"].startswith("PG-P0001-"))
+
+
+@unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+class AuditLowFixTests(unittest.TestCase):
+    """Regression tests for audit findings F-15, F-16, F-17, F-19 (PR #17 audit)."""
+
+    fitz = book_extraction.fitz
+
+    def _ocr(self, page, tsv):
+        completed = [
+            book_extraction.subprocess.CompletedProcess([], 0, stdout="tesseract 5.3.4\n", stderr=""),
+            OSD_NOT_DETERMINED,
+            book_extraction.subprocess.CompletedProcess([], 0, stdout=tsv, stderr=""),
+        ]
+        with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+            with patch.object(book_extraction.subprocess, "run", side_effect=completed):
+                return book_extraction._ocr_page(page, language="eng", max_chars=10000)
+
+    def _figure_pdf(self, root):
+        document = self.fitz.open()
+        page = document.new_page(width=595, height=842)
+        pix = self.fitz.Pixmap(self.fitz.csRGB, self.fitz.IRect(0, 0, 40, 30), False)
+        pix.clear_with(90)
+        page.insert_image(self.fitz.Rect(150, 100, 445, 330), stream=pix.tobytes("png"))
+        page.insert_text((150, 350), "Figure 1. Synthetic figure")
+        source = root / "book.pdf"
+        document.save(source)
+        document.close()
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        manifest = root / "rights.json"
+        manifest.write_text(json.dumps({"books": [rights_row(digest)]}), encoding="utf-8")
+        return source, manifest
+
+    # F-15: OCR boxes must lie on the visible page.
+    def test_f15_ocr_boxes_outside_page_rejected_and_partial_boxes_clipped(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=300, height=200)
+            tsv = TSV_HEADER
+            tsv += "5\t1\t1\t1\t1\t1\t-500\t-500\t30\t12\t90\toff\n"
+            tsv += "5\t1\t1\t1\t1\t2\t99999\t10\t30\t12\t90\tfar\n"
+            tsv += "5\t1\t1\t1\t1\t3\t580\t10\t60\t12\t90\tedge\n"
+            tsv += "5\t1\t1\t1\t1\t4\t100\t100\t30\t12\t90\tinside\n"
+            result = self._ocr(page, tsv)
+            self.assertEqual([b["text"] for b in result["ocr_word_boxes"]], ["edge", "inside"])
+            edge, inside = result["ocr_word_boxes"]
+            self.assertEqual(edge["bbox_points"], [290.0, 5.0, 300.0, 11.0])
+            self.assertTrue(edge["bbox_clipped_to_page"])
+            self.assertFalse(inside["bbox_clipped_to_page"])
+            self.assertEqual(result["ocr_rejected_word_count"], 2)
+        finally:
+            document.close()
+
+    # F-16: the reason an OCR run failed must reach the caller, without temp paths.
+    def test_f16_tesseract_missing_reason_reaches_public_api(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = self._figure_pdf(root)
+            with patch.object(book_extraction.shutil, "which", return_value=None):
+                with self.assertRaisesRegex(RuntimeError, "Tesseract is not installed"):
+                    book_extraction.extract_pdf_pages(source, rights_manifest=manifest,
+                                                      output=root / "out.json", ocr=True,
+                                                      ocr_pages="all")
+            self.assertFalse((root / "out.json").exists())
+
+    def test_f16_tesseract_failure_message_hides_temporary_paths(self):
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=300, height=200)
+
+            def failing(args, **kwargs):
+                if "--version" in args:
+                    return book_extraction.subprocess.CompletedProcess(args, 0, stdout="tesseract 5\n", stderr="")
+                if "--psm" in args:
+                    return OSD_NOT_DETERMINED
+                raise book_extraction.subprocess.CalledProcessError(
+                    1, args, stderr="Error, could not read input image " + str(args[1]))
+            with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+                with patch.object(book_extraction.subprocess, "run", side_effect=failing):
+                    with self.assertRaises(RuntimeError) as raised:
+                        book_extraction._ocr_page(page, language="eng", max_chars=100)
+            message = str(raised.exception)
+            self.assertIn("could not read input image", message)
+            self.assertNotIn("sana-ocr-", message)
+            self.assertIn("<page-image>", message)
+        finally:
+            document.close()
+
+    # F-17: the JSON and its assets are committed together or not at all.
+    def test_f17_json_failure_rolls_back_new_assets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = self._figure_pdf(root)
+            assets = root / "assets"
+            assets.mkdir()
+            (assets / "keep-me.txt").write_text("earlier run", encoding="utf-8")
+            with patch.object(book_extraction, "_atomic_json", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    book_extraction.extract_pdf_pages(source, rights_manifest=manifest,
+                                                      output=root / "out.json",
+                                                      extract_figures=True, assets_dir=assets)
+            self.assertEqual(sorted(p.name for p in assets.iterdir()), ["keep-me.txt"])
+            self.assertEqual([p.name for p in root.iterdir() if "staging" in p.name], [])
+            self.assertFalse((root / "out.json").exists())
+
+    def test_f17_successful_run_writes_json_and_assets_together(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = self._figure_pdf(root)
+            book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=root / "out.json",
+                                              extract_figures=True, assets_dir=root / "assets")
+            data = json.loads((root / "out.json").read_text(encoding="utf-8"))
+            for figure in data["figures"]["figures"]:
+                self.assertTrue((root / "assets" / figure["asset_file"]).is_file())
+                self.assertTrue((root / "assets" / (figure["asset_file"] + ".provenance.json")).is_file())
+            self.assertEqual([p.name for p in root.iterdir() if "staging" in p.name], [])
+
+    # F-19: figure payloads go to a staging directory as they are produced.
+    def test_f19_assets_are_staged_on_disk_during_extraction(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = self._figure_pdf(root)
+            seen = {}
+            real = book_extraction._commit_staged_assets
+
+            def inspect(staging, destination, names):
+                seen["files"] = sorted(p.name for p in Path(staging).iterdir())
+                seen["names"] = sorted(names)
+                return real(staging, destination, names)
+            with patch.object(book_extraction, "_commit_staged_assets", side_effect=inspect):
+                result = book_extraction.extract_pdf_figures(source, rights_manifest=manifest,
+                                                             assets_dir=root / "assets")
+            self.assertEqual(seen["files"], seen["names"])
+            self.assertIn(result["figures"][0]["asset_file"], seen["files"])
+            self.assertEqual([p.name for p in root.iterdir() if "staging" in p.name], [])
+
+    def test_f19_source_change_leaves_no_staged_or_final_assets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = self._figure_pdf(root)
+            real = book_extraction.sha256_file
+            calls = {"n": 0}
+
+            def changing(path):
+                if Path(path) == source:
+                    calls["n"] += 1
+                    if calls["n"] == 2:
+                        return "0" * 64
+                return real(path)
+            with patch.object(book_extraction, "sha256_file", side_effect=changing):
+                with self.assertRaisesRegex(RuntimeError, "source PDF changed"):
+                    book_extraction.extract_pdf_figures(source, rights_manifest=manifest,
+                                                        assets_dir=root / "assets")
+            self.assertFalse((root / "assets").exists() and any((root / "assets").iterdir()))
+            self.assertEqual([p.name for p in root.iterdir() if "staging" in p.name], [])
 
 
 if __name__ == "__main__":
