@@ -76,6 +76,19 @@ class ProviderTransportPolicyTests(unittest.TestCase):
         self.assertEqual(_provider_transport_metadata()["attempt_count"], 2)
         self.assertEqual(_provider_transport_metadata()["retry_statuses"], [503])
 
+    def test_non_transient_4xx_is_not_retried(self):
+        response_error = HTTPError(
+            "https://api.crossref.org/works/10.1%2Ftest", 404, "not found", {}, None,
+        )
+        opener = MagicMock()
+        opener.open.side_effect = response_error
+        with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \
+             patch("sana_kernel.provenance._pace_provider"), \
+             patch("sana_kernel.provenance.urllib.request.build_opener", return_value=opener):
+            with self.assertRaisesRegex(ProvenanceError, "status=404"):
+                _http_get("https://api.crossref.org/works/10.1%2Ftest")
+        self.assertEqual(opener.open.call_count, 1)
+
     def test_provider_redirects_are_rejected_before_credentials_can_be_forwarded(self):
         import urllib.request
         handler = _NoRedirectHandler()
