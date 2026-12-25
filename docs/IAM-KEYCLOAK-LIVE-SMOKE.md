@@ -55,7 +55,7 @@ The local workstation must be able to reach the Keycloak issuer and the browser 
 
 ## What the harness verifies
 
-1. Discovery issuer exactly matches configured issuer; Authorization Code and PKCE S256 are advertised.
+1. Discovery issuer exactly matches configured issuer; Authorization Code and PKCE S256 are advertised; endpoint evidence omits query and fragment components.
 2. Browser login returns an access token and ID token; access-token signature, issuer, audience, authorized party, expiry, Keycloak `typ=Bearer`, and client roles are verified. ID-token signature, issuer, client audience, `typ=ID`, nonce, azp and subject binding are verified by the PKCE flow.
 3. The real principal has `metadata_ingestor`; an absent application role is denied by the engine authorization method.
 4. A synthetic DRAFT record is ingested into a temporary SQLite database. The resulting audit event must match the verified issuer, subject, client ID and `metadata_ingestor` role, with decision `ALLOW`.
