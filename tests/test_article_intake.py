@@ -14,6 +14,7 @@ import urllib.parse
 
 from sana_kernel import web_server
 from sana_kernel.article_intake import IntakeError, analyze_article, classify_caption, find_by_title, parse_doi
+from sana_kernel.provenance import ProviderBlocked
 from sana_kernel.visual_models import VisualAsset
 
 DOI = "10.1234/synthetic.1"
@@ -146,6 +147,20 @@ class ReadingTests(IntakeCase):
         self.assertEqual(result["checks"]["identity"]["state"], "unknown")
         self.assertEqual(result["checks"]["retraction"]["state"], "unknown")
         self.assertEqual((result["abstract"]["source"], result["figures"]), ("Crossref", []))
+
+    def test_a_pubmed_block_leaves_crossref_readable_and_nothing_verified(self):
+        def fetch(url, **kwargs):
+            if "eutils.ncbi.nlm.nih.gov" in url:
+                raise ProviderBlocked("PubMed (NCBI) is temporarily blocking this network address")
+            return self.providers(url, **kwargs)
+        result = analyze_article(DOI, fetch=fetch)
+        self.assertEqual(result["checks"]["identity"], {"state": "unknown", "details": ["pubmed_blocked"]})
+        self.assertEqual(result["checks"]["retraction"]["state"], "unknown")
+        self.assertEqual((result["article"]["title"], result["abstract"]["source"], result["figures"]),
+                         (self.providers.title, "Crossref", []))
+        self.assertIn("blocking", result["full_text"]["problem"])
+        with self.assertRaises(ProviderBlocked):  # A PMID has no other source.
+            analyze_article("99", fetch=fetch)
 
     def test_an_article_without_open_full_text_still_gives_its_abstract(self):
         self.providers.pmcid = ""

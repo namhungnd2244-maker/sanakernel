@@ -7,6 +7,7 @@ from urllib.error import HTTPError
 
 from sana_kernel.provenance import (
     ProvenanceError,
+    ProviderBlocked,
     _crossref_record,
     _http_get,
     _NoRedirectHandler,
@@ -93,8 +94,23 @@ class ProviderTransportPolicyTests(unittest.TestCase):
         import urllib.request
         handler = _NoRedirectHandler()
         request = urllib.request.Request("https://eutils.ncbi.nlm.nih.gov/efetch.fcgi?api_key=secret")
-        with self.assertRaisesRegex(ProvenanceError, "redirects are not permitted"):
-            handler.redirect_request(request, None, 302, "Found", {}, "https://attacker.example/collect")
+        with self.assertRaisesRegex(ProvenanceError, "redirects are not permitted") as raised:
+            handler.redirect_request(request, None, 302, "Found", {}, "https://attacker.example/collect?api_key=secret")
+        self.assertNotIsInstance(raised.exception, ProviderBlocked)
+        self.assertNotIn("secret", str(raised.exception))
+
+    def test_ncbi_block_is_named_and_still_not_followed(self):
+        import urllib.request
+        page = "https://misuse.ncbi.nlm.nih.gov/error/abuse.shtml?orig_args=/entrez/eutils/esearch.fcgi"
+        handler = _NoRedirectHandler()
+        request = urllib.request.Request("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?api_key=secret")
+        with self.assertRaisesRegex(ProviderBlocked, "temporarily blocking"):
+            handler.redirect_request(request, None, 302, "Found", {}, page)
+        for source, target in (("https://api.crossref.org/works/10.1/x", page),
+                               (request.full_url, "https://misuse.ncbi.nlm.nih.gov.attacker.example/")):
+            with self.assertRaises(ProvenanceError) as raised:
+                handler.redirect_request(urllib.request.Request(source), None, 302, "Found", {}, target)
+            self.assertNotIsInstance(raised.exception, ProviderBlocked)
 
     def test_crossref_uses_online_year_and_preserves_print_date(self):
         payload = {"message": {
