@@ -16,6 +16,7 @@ import platform
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlsplit, urlunsplit
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +52,15 @@ def git_value(*args: str):
 
 def sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def safe_endpoint(value: str, authenticator: OIDCAuthenticator) -> str:
+    parsed = urlsplit(value)
+    if (not authenticator._https_or_loopback(value) or not parsed.hostname
+            or parsed.username or parsed.password):
+        raise RuntimeError("OIDC discovery contains an endpoint outside the secure HTTPS/loopback boundary")
+    # Query and fragment components are intentionally omitted from retained evidence.
+    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
 
 
 def build_audit_probe() -> VisualAsset:
@@ -123,10 +133,10 @@ def main() -> int:
         if any(not isinstance(discovery.get(key), str) for key in required_discovery):
             raise RuntimeError("Keycloak discovery is missing a required OIDC endpoint")
         discovery_summary = {
-            "issuer": discovery.get("issuer"),
-            "authorization_endpoint": discovery.get("authorization_endpoint"),
-            "token_endpoint": discovery.get("token_endpoint"),
-            "jwks_uri": discovery.get("jwks_uri"),
+            "issuer": safe_endpoint(discovery.get("issuer"), authenticator),
+            "authorization_endpoint": safe_endpoint(discovery.get("authorization_endpoint"), authenticator),
+            "token_endpoint": safe_endpoint(discovery.get("token_endpoint"), authenticator),
+            "jwks_uri": safe_endpoint(discovery.get("jwks_uri"), authenticator),
             "response_types_supported": discovery.get("response_types_supported"),
             "code_challenge_methods_supported": discovery.get("code_challenge_methods_supported"),
             "id_token_signing_alg_values_supported": discovery.get("id_token_signing_alg_values_supported"),
