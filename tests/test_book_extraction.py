@@ -37,6 +37,30 @@ class BookExtractionTests(unittest.TestCase):
             rights = book_extraction.load_rights_manifest(manifest)
             self.assertEqual(rights, {digest: "authorized_internal"})
 
+
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_ocr_parses_tesseract_tsv_word_rows_and_confidence(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page()
+            tsv = "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
+            tsv += "5\\t1\\t1\\t1\\t1\\t1\\t10\\t10\\t30\\t12\\t92.5\\tPediatric\\n"
+            tsv += "5\\t1\\t1\\t1\\t1\\t2\\t45\\t10\\t25\\t12\\t88.5\\tchest\\n"
+            completed = [
+                book_extraction.subprocess.CompletedProcess(["tesseract", "--version"], 0,
+                    stdout="tesseract 5.4.0\\n", stderr=""),
+                book_extraction.subprocess.CompletedProcess(["tesseract", "page.png"], 0,
+                    stdout=tsv, stderr=""),
+            ]
+            with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+                with patch.object(book_extraction.subprocess, "run", side_effect=completed):
+                    result = book_extraction._ocr_page(page, language="vie+eng", max_chars=1000)
+            self.assertEqual(result["text"], "Pediatric chest")
+            self.assertEqual(result["ocr_word_count"], 2)
+            self.assertEqual(result["ocr_mean_confidence"], 90.5)
+        finally:
+            document.close()
+
     def test_ocr_fails_closed_when_tesseract_is_missing(self):
         if book_extraction.fitz is None:
             self.skipTest("PyMuPDF optional extra is not installed")
