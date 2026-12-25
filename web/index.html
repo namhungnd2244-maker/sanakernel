@@ -62,15 +62,15 @@
     <main class="main-shell">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+          <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
           <div class="breadcrumb"><span>SANA Kernel</span><span class="crumb-divider">/</span><strong id="breadcrumb-current">Overview</strong></div>
         </div>
         <div class="topbar-actions">
-          <label class="global-search">
+          <div class="global-search">
             <span aria-hidden="true">⌕</span>
             <input id="global-search" type="search" placeholder="Search workspace" aria-label="Search workspace">
-            <kbd>⌘ K</kbd>
-          </label>
+            <button class="command-trigger" id="command-trigger" type="button" aria-label="Open quick navigation" title="Open quick navigation"><kbd>Ctrl / ⌘ K</kbd></button>
+          </div>
           <span class="preview-pill"><span></span> PREVIEW</span>
           <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
           <div class="actor-chip"><span class="actor-avatar">PV</span><span><strong>Preview viewer</strong><small>No IAM session</small></span></div>
