@@ -9,6 +9,7 @@ from sana_kernel.provenance import (
     ProvenanceError,
     _crossref_record,
     _http_get,
+    _NoRedirectHandler,
     _provider_params,
     _pubmed_record,
     _retry_delay,
@@ -60,15 +61,24 @@ class ProviderTransportPolicyTests(unittest.TestCase):
             "https://api.crossref.org/works/10.1%2Ftest", 503, "busy",
             {"Retry-After": "0"}, None,
         )
+        opener = MagicMock()
+        opener.open.side_effect = [transient, response]
         with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \
              patch("sana_kernel.provenance._pace_provider"), \
              patch("sana_kernel.provenance.time.sleep"), \
-             patch("sana_kernel.provenance.urllib.request.urlopen", side_effect=[transient, response]) as open_url:
+             patch("sana_kernel.provenance.urllib.request.build_opener", return_value=opener):
             body, final_url, content_type = _http_get("https://api.crossref.org/works/10.1%2Ftest")
         self.assertEqual(body, b'{"message": {}}')
         self.assertEqual(final_url, "https://api.crossref.org/works/10.1%2Ftest")
         self.assertEqual(content_type, "application/json")
-        self.assertEqual(open_url.call_count, 2)
+        self.assertEqual(opener.open.call_count, 2)
+
+    def test_provider_redirects_are_rejected_before_credentials_can_be_forwarded(self):
+        import urllib.request
+        handler = _NoRedirectHandler()
+        request = urllib.request.Request("https://eutils.ncbi.nlm.nih.gov/efetch.fcgi?api_key=secret")
+        with self.assertRaisesRegex(ProvenanceError, "redirects are not permitted"):
+            handler.redirect_request(request, None, 302, "Found", {}, "https://attacker.example/collect")
 
     def test_crossref_uses_online_year_and_preserves_print_date(self):
         payload = {"message": {
