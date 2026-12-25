@@ -377,6 +377,18 @@ class SettingsTests(unittest.TestCase):
                 self.assertIn("--port", text)
             browser.assert_called_once()
 
+    def test_another_program_on_the_port_is_avoided(self):
+        with contextlib.closing(socket.create_server(("127.0.0.1", 0))) as other:
+            taken = other.getsockname()[1]
+            with patch.object(web_server, "DEFAULT_PORT", taken):
+                self.assertGreater(web_server.free_port(), taken)
+        first = web_server.Workbench(0, self.home)
+        self.addCleanup(first.server_close)
+        self.addCleanup(first.shutdown)
+        threading.Thread(target=first.serve_forever, daemon=True).start()
+        with patch.object(web_server, "DEFAULT_PORT", first.server_port):
+            self.assertEqual(web_server.free_port(), first.server_port)
+
     def test_wrong_settings_are_refused_and_damaged_ones_ignored(self):
         for args in (("--email", "nobody"), ("--library", str(self.home / "missing.sqlite"))):
             self.assertEqual(self.run_main("--remember", *args)[0], 2, args)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -9,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import socket
 import sqlite3
 import sys
 import threading
@@ -32,6 +34,7 @@ CONTENT_TYPES = {
     ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 }
 MAX_POST_BYTES = 100_000
+DEFAULT_PORT = 8080
 SECURITY_HEADERS = {
     "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
                                f"connect-src 'self'; img-src 'self' {PMC_BUCKET}; base-uri 'none'; "
@@ -247,6 +250,16 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
+def free_port() -> int:
+    """The usual port, where this workbench may already run, or the next one nobody uses."""
+    for port in range(DEFAULT_PORT, DEFAULT_PORT + 10):
+        with contextlib.closing(socket.socket()) as probe:
+            probe.settimeout(1)
+            if probe.connect_ex(("127.0.0.1", port)) != 0 or already_running(port):
+                return port
+    return DEFAULT_PORT
+
+
 def already_running(port: int) -> bool:
     """Whether another start of this workbench holds the port."""
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
@@ -287,7 +300,7 @@ def main(argv: Optional[list] = None) -> int:
         prog="sana-web", description="Open the SANA Kernel workbench on this computer and analyse articles by DOI",
         epilog="Article lookups go to Crossref, PubMed and the PMC open-access dataset. "
                "Crossref and NCBI ask callers for a contact address: give it with --email or SANA_PROVENANCE_CONTACT_EMAIL.")
-    parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument("--port", type=int, help="default: 8080, or the next free one if another program uses it")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--web-root", type=Path, default=default_web_root(), help="folder that holds the web pages")
     parser.add_argument("--email", default=os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip(),
@@ -330,6 +343,7 @@ def main(argv: Optional[list] = None) -> int:
         library = load_library(args.library) if args.library else None
         shelf = Shelf(args.shelf, limit_bytes=int(args.pdf_limit_gb * 1e9))
         desk = Desk(args.store, login_settings(args.issuer))
+        args.port = args.port or free_port()
         server = Workbench(args.port, args.web_root, library=library, inbox=args.inbox, shelf=shelf, store=args.store,
                            desk=desk)
     except (CommunityError, IAMAuthenticationError) as exc:
