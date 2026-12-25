@@ -5,6 +5,7 @@
   const navButtons = Array.from(document.querySelectorAll("[data-view]"));
   const breadcrumbCurrent = document.getElementById("breadcrumb-current");
   const sidebar = document.getElementById("sidebar");
+  const mobileMenu = document.getElementById("mobile-menu");
   const commandDialog = document.getElementById("command-dialog");
 
   const pageTitles = {
@@ -33,10 +34,12 @@
         <div class="hero-panel">
           <div class="panel-heading"><strong>Knowledge assurance chain</strong><span>6 DISTINCT GATES</span></div>
           <div class="chain-list">
-            <div class="chain-item"><span class="chain-index">01</span><span><strong>Article identity</strong><small>DOI · PMID · original record</small></span>${notConnected}</div>
-            <div class="chain-item"><span class="chain-index">02</span><span><strong>Journal ranking</strong><small>Provider · year · category</small></span>${notConnected}</div>
-            <div class="chain-item"><span class="chain-index">03</span><span><strong>Figure provenance</strong><small>Original figure · caption</small></span>${notConnected}</div>
-            <div class="chain-item"><span class="chain-index">04</span><span><strong>Rights & review</strong><small>Permissions · scientific appraisal</small></span>${notConnected}</div>
+            <div class="chain-item"><span class="chain-index">01</span><span><strong>Article identity</strong><small>DOI · PMID · independent source records</small></span>${notConnected}</div>
+            <div class="chain-item"><span class="chain-index">02</span><span><strong>Journal ranking</strong><small>ISSN · provider · year · category</small></span>${notConnected}</div>
+            <div class="chain-item"><span class="chain-index">03</span><span><strong>Figure provenance</strong><small>Original asset · panel · caption</small></span>${notConnected}</div>
+            <div class="chain-item"><span class="chain-index">04</span><span><strong>Rights decision</strong><small>Store · display · annotate · distribute</small></span>${notConnected}</div>
+            <div class="chain-item"><span class="chain-index">05</span><span><strong>Scientific review</strong><small>Clinical context · rationale · limitations</small></span>${notConnected}</div>
+            <div class="chain-item"><span class="chain-index">06</span><span><strong>Final approval</strong><small>Named, accountable human decision</small></span>${notConnected}</div>
           </div>
         </div>
       </section>
@@ -160,11 +163,12 @@
       <section class="surface-card">
         <h2>Review and approval gates</h2><p>The sequence below describes the governance model. It is not a live queue.</p>
         <div class="gate-list">
-          <div class="gate-row"><span class="gate-number">01</span><span><strong>Article source verified</strong><small>Independent identity metadata and preserved provider snapshots.</small></span>${notConnected}</div>
+          <div class="gate-row"><span class="gate-number">01</span><span><strong>Article identity verified</strong><small>DOI/PMID identity, independent source records, and preserved snapshots.</small></span>${notConnected}</div>
           <div class="gate-row"><span class="gate-number">02</span><span><strong>Journal ranking verified</strong><small>ISSN, provider, year, category, quartile, and evidence snapshot.</small></span>${notConnected}</div>
-          <div class="gate-row"><span class="gate-number">03</span><span><strong>Scientific review completed</strong><small>Named independent reviewer, timestamp, rationale, and limitations.</small></span>${notConnected}</div>
+          <div class="gate-row"><span class="gate-number">03</span><span><strong>Figure provenance verified</strong><small>Original figure, panel identity, source location, and original caption.</small></span>${notConnected}</div>
           <div class="gate-row"><span class="gate-number">04</span><span><strong>Figure rights cleared</strong><small>Figure-level scope, permitted uses, restrictions, and rights reviewer.</small></span>${notConnected}</div>
-          <div class="gate-row"><span class="gate-number">05</span><span><strong>Final approval</strong><small>Accountable approver independent of prior verification roles.</small></span>${notConnected}</div>
+          <div class="gate-row"><span class="gate-number">05</span><span><strong>Scientific review completed</strong><small>Named independent reviewer, timestamp, rationale, and limitations.</small></span>${notConnected}</div>
+          <div class="gate-row"><span class="gate-number">06</span><span><strong>Final approval</strong><small>Accountable approver independent of prior verification roles.</small></span>${notConnected}</div>
         </div>
       </section>
       <div class="notice-card"><strong>Review integrity:</strong> source verification, journal ranking, scientific review, rights review, and final approval remain separate responsibilities with independent evidence.</div>`;
@@ -197,6 +201,7 @@
       else button.removeAttribute("aria-current");
     });
     sidebar.classList.remove("open");
+    mobileMenu.setAttribute("aria-expanded", "false");
     pageContent.focus({ preventScroll: true });
     window.location.hash = key;
   }
@@ -217,7 +222,10 @@
     document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   });
 
-  document.getElementById("mobile-menu").addEventListener("click", () => sidebar.classList.toggle("open"));
+  mobileMenu.addEventListener("click", () => {
+    const isOpen = sidebar.classList.toggle("open");
+    mobileMenu.setAttribute("aria-expanded", String(isOpen));
+  });
 
   document.getElementById("global-search").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -251,7 +259,10 @@
       event.preventDefault();
       commandDialog.showModal();
     }
-    if (event.key === "Escape") sidebar.classList.remove("open");
+    if (event.key === "Escape") {
+      sidebar.classList.remove("open");
+      mobileMenu.setAttribute("aria-expanded", "false");
+    }
   });
 
   // Keep the initial route deterministic and local; no browser storage or network calls.
