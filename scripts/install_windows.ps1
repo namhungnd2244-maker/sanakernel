@@ -29,14 +29,18 @@ foreach ($name in @("python", "py")) {
 }
 if (-not $python) { throw "Python 3.9 or newer is needed. Install it from https://www.python.org/downloads/ and run this again." }
 
+# ASCII only: Windows PowerShell 5.1 would garble Vietnamese accents in this file.
+Write-Host "1/4  Preparing Python / Dang chuan bi Python"
 $scripts = Join-Path $root ".venv\Scripts"
 if (-not (Test-Path -LiteralPath (Join-Path $scripts "python.exe"))) {
   & $python -m venv .venv
   if ($LASTEXITCODE -ne 0) { throw "The Python environment could not be created." }
 }
+Write-Host "2/4  Installing, 1 to 3 minutes / Dang cai dat, mat 1 den 3 phut"
 & (Join-Path $scripts "python.exe") -m pip install --quiet --disable-pip-version-check -e .
 if ($LASTEXITCODE -ne 0) { throw "The installation failed; see the messages above." }
 
+Write-Host "3/4  Saving the settings / Dang luu cai dat"
 $web = Join-Path $scripts "sana-web.exe"
 $options = @("--remember")
 if ($Registry) {
@@ -60,4 +64,7 @@ if (-not $NoShortcut) {
   $shortcut.Save()
   Write-Host "Shortcut created: $path"
 }
-if (-not $NoStart) { & $web }
+if (-not $NoStart) {
+  Write-Host "4/4  Opening SANA Kernel in the browser / Dang mo SANA Kernel trong trinh duyet"
+  & $web
+}
