@@ -70,6 +70,11 @@ class WebPreviewTests(unittest.TestCase):
         self.assertIn('setAttribute("aria-expanded", String(isOpen))', js)
         self.assertIn('setAttribute("aria-expanded", "false")', js)
 
+    def test_browser_history_restores_selected_workspace(self):
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        self.assertIn('window.addEventListener("hashchange"', js)
+        self.assertIn("setView(nextView, false)", js)
+
     def test_preview_boundary_is_visible(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         js = (WEB / "app.js").read_text(encoding="utf-8")
