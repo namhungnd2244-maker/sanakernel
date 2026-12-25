@@ -2,7 +2,7 @@ name: SANA Kernel tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
     branches: ["**"]
   workflow_dispatch:
@@ -54,6 +54,9 @@ jobs:
         id: unit_tests
         run: python -m unittest discover -s tests -v
 
+      - name: Check charter v1 technical acceptance
+        run: python scripts/acceptance_v1.py --output artifacts/acceptance-v1.json
+
       - name: Verify CLI entry points
         id: cli_help
         run: |
@@ -89,6 +92,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ci-evidence-${{ matrix.os }}-py${{ matrix.python-version }}
-          path: artifacts/ci-evidence.json
+          path: |
+            artifacts/ci-evidence.json
+            artifacts/acceptance-v1.json
           if-no-files-found: error
           retention-days: 14

@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from sana_kernel.provenance import _crossref_record, _norm, _pubmed_record
+from sana_kernel.provenance import (
+    _crossref_record, _norm, _pubmed_record, linked_issns, normalize_title,
+)
 
 
 DEFAULT_DOI = "10.1007/s00247-023-05604-x"
@@ -126,8 +128,9 @@ def main() -> int:
             "pubmed_pmid_matches_request": _norm(pubmed_record.get("pmid")) == _norm(args.pmid),
             "pubmed_doi_matches_request": _norm(pubmed_record.get("doi")) == _norm(args.doi),
             "cross_provider_doi_match": _norm(crossref_record.get("doi")) == _norm(pubmed_record.get("doi")),
-            "cross_provider_title_match": _norm(crossref_record.get("title")) == _norm(pubmed_record.get("title")),
-            "cross_provider_journal_match": _norm(crossref_record.get("journal")) == _norm(pubmed_record.get("journal")),
+            "cross_provider_title_match": normalize_title(crossref_record.get("title")) == normalize_title(pubmed_record.get("title")),
+            "cross_provider_journal_match": bool(linked_issns(crossref_record, pubmed_record))
+            or normalize_title(crossref_record.get("journal")) == normalize_title(pubmed_record.get("journal")),
             "cross_provider_canonical_year_match": crossref_record.get("publication_year") == pubmed_record.get("publication_year"),
         }
         evidence["comparison"] = {
