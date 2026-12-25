@@ -120,6 +120,44 @@ class BookExtractionTests(unittest.TestCase):
                                 for item in figure["caption_candidates"]))
             self.assertTrue((assets / figure["asset_file"]).is_file())
 
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_extracts_vector_only_diagram_as_page_region_candidate(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "vector.pdf"
+            document = book_extraction.fitz.open()
+            page = document.new_page(width=500, height=400)
+            shape = page.new_shape()
+            shape.draw_rect(book_extraction.fitz.Rect(60, 70, 140, 125))
+            shape.draw_rect(book_extraction.fitz.Rect(190, 70, 270, 125))
+            shape.draw_rect(book_extraction.fitz.Rect(320, 70, 400, 125))
+            shape.draw_line((140, 98), (190, 98))
+            shape.draw_line((270, 98), (320, 98))
+            shape.finish(color=(0, 0, 0), width=1.5)
+            shape.commit()
+            page.insert_text((65, 160), "Figure 3. Vector pathway diagram")
+            document.save(source)
+            document.close()
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [
+                {"sha256": digest, "rights_status": "authorized_internal"}
+            ]}), encoding="utf-8")
+            result = book_extraction.extract_pdf_figures(
+                source, rights_manifest=manifest, assets_dir=root / "assets")
+            vector = [item for item in result["figures"]
+                      if item.get("figure_kind") == "vector_region_candidate"]
+            self.assertGreaterEqual(len(vector), 1)
+            candidate = vector[0]
+            self.assertEqual(candidate["page_number"], 1)
+            self.assertEqual(candidate["caption_status"],
+                             "candidate_only_requires_human_verification")
+            self.assertTrue(any("Figure 3" in item["text"]
+                                for item in candidate["caption_candidates"]))
+            self.assertTrue((root / "assets" / candidate["asset_file"]).is_file())
+
     def test_extracts_pages_with_source_hash_and_page_numbers(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
