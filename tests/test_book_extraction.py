@@ -77,7 +77,7 @@ class BookExtractionTests(unittest.TestCase):
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             manifest = root / "rights.json"
             manifest.write_text(json.dumps({"books": [
-                {"sha256": digest, "rights_status": "authorized_internal"}
+                rights_row(digest)
             ]}), encoding="utf-8")
             output = root / "derived.json"
             mocked_ocr = {
@@ -119,7 +119,7 @@ class BookExtractionTests(unittest.TestCase):
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             manifest = root / "rights.json"
             manifest.write_text(json.dumps({"books": [
-                {"sha256": digest, "rights_status": "authorized_internal"}
+                rights_row(digest)
             ]}), encoding="utf-8")
             assets = root / "assets"
             result = book_extraction.extract_pdf_figures(
@@ -157,7 +157,7 @@ class BookExtractionTests(unittest.TestCase):
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             manifest = root / "rights.json"
             manifest.write_text(json.dumps({"books": [
-                {"sha256": digest, "rights_status": "authorized_internal"}
+                rights_row(digest)
             ]}), encoding="utf-8")
             result = book_extraction.extract_pdf_figures(
                 source, rights_manifest=manifest, assets_dir=root / "assets")
@@ -184,7 +184,7 @@ class BookExtractionTests(unittest.TestCase):
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             manifest = root / "rights.json"
             manifest.write_text(json.dumps({"books": [
-                {"sha256": digest, "rights_status": "authorized_internal"}
+                rights_row(digest)
             ]}), encoding="utf-8")
             output = root / "derived.json"
             result = book_extraction.extract_pdf_pages(
