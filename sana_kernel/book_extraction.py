@@ -38,22 +38,6 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_rights_manifest(path: Path) -> Dict[str, str]:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or not isinstance(data.get("books"), list):
-        raise ValueError("rights manifest must contain a books array")
-    rights: Dict[str, str] = {}
-    for row in data["books"]:
-        if not isinstance(row, dict):
-            continue
-        digest = row.get("sha256")
-        status = row.get("rights_status")
-        if isinstance(digest, str) and len(digest) == 64 and status in ALLOWED_RIGHTS:
-            rights[digest.lower()] = status
-    return rights
-
-
-
 def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
     """Load one unambiguous, auditable rights decision for an exact source hash."""
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -73,7 +57,7 @@ def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
     actions = row.get("permitted_actions")
     required = ("rights_evidence_id", "rights_basis", "evidence_uri",
                 "verified_at", "verified_by")
-    if status not in ALLOWED_RIGHTS:
+    if not isinstance(status, str) or status not in ALLOWED_RIGHTS:
         raise PermissionError("rights status is not authorized for internal extraction")
     if any(not isinstance(row.get(key), str) or not row[key].strip()
            for key in required):
