@@ -132,7 +132,7 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
             raise RuntimeError("Tesseract OCR failed: " +
                                (detail[-1][:300] if detail else "non-zero exit")) from None
 
-    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\\t")
+    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\t")
     words: List[str] = []
     confidences: List[float] = []
     word_boxes: List[Dict[str, Any]] = []
@@ -183,8 +183,8 @@ def _caption_candidates(page: Any, image_rect: Any,
     """Rank native-text and OCR-line caption candidates; associations remain unverified."""
     candidates: List[Dict[str, Any]] = []
     label_re = re.compile(
-        r"(?:^|\\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\\s*"
-        r"(?:[.:#-]\\s*)?(?:[0-9ivxlcdm]+)?\\b",
+        r"(?:^|\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\s*"
+        r"(?:[.:#-]\s*)?(?:[0-9ivxlcdm]+)?\b",
         re.IGNORECASE,
     )
     image_center_x = (image_rect.x0 + image_rect.x1) / 2.0
