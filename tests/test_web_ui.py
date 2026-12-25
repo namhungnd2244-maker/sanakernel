@@ -1,6 +1,5 @@
 from html.parser import HTMLParser
 from pathlib import Path
-import re
 import unittest
 
 
@@ -57,7 +56,7 @@ class WebPreviewTests(unittest.TestCase):
         readme = (WEB / "README.md").read_text(encoding="utf-8")
         self.assertIn("Prototype environment", html)
         self.assertIn("PREVIEW", html)
-        self.assertIn("No live providers", html)
+        self.assertIn("no live providers", html)
         self.assertIn("no network request", js)
         self.assertIn("PREVIEW ONLY", readme)
         self.assertNotIn("localStorage", js)
