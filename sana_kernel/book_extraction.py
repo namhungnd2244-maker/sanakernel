@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import csv
 import shutil
 import subprocess
@@ -153,8 +154,17 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
 
 
 def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
-    """Return nearby text blocks as caption candidates; semantic match remains unverified."""
+    """Rank geometric caption candidates; never claim semantic verification."""
     candidates: List[Dict[str, Any]] = []
+    label_re = re.compile(
+        r"(?:^|\\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\\s*"
+        r"(?:[.:#-]\\s*)?(?:[0-9ivxlcdm]+)?\\b",
+        re.IGNORECASE,
+    )
+    image_center_x = (image_rect.x0 + image_rect.x1) / 2.0
+    image_center_y = (image_rect.y0 + image_rect.y1) / 2.0
+    image_width = max(1.0, image_rect.width)
+
     for block in page.get_text("dict").get("blocks", []):
         if block.get("type") != 0:
             continue
@@ -165,31 +175,66 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
         if not value:
             continue
         rect = fitz.Rect(block.get("bbox", (0, 0, 0, 0)))
-        gap = max(0.0, rect.y0 - image_rect.y1, image_rect.y0 - rect.y1)
-        overlap = max(0.0, min(rect.x1, image_rect.x1) - max(rect.x0, image_rect.x0))
-        if gap <= 72 and overlap > 0:
-            marker = value[:120].lower()
-            pattern = marker.startswith(("fig", "figure", "image", "plate", "hình", "ảnh"))
-            candidates.append({
-                "text": value[:2000],
-                "bbox": [round(v, 2) for v in rect],
-                "relation": "below" if rect.y0 >= image_rect.y1 else "above",
-                "vertical_gap_points": round(gap, 2),
-                "caption_pattern_match": pattern,
-                "association": "heuristic_candidate_not_verified",
-            })
+        if rect.is_empty or rect.intersects(image_rect):
+            continue
+
+        vertical_gap = max(0.0, rect.y0 - image_rect.y1,
+                           image_rect.y0 - rect.y1)
+        horizontal_gap = max(0.0, rect.x0 - image_rect.x1,
+                             image_rect.x0 - rect.x1)
+        overlap = max(0.0, min(rect.x1, image_rect.x1) -
+                      max(rect.x0, image_rect.x0))
+        overlap_ratio = overlap / max(1.0, min(rect.width, image_rect.width))
+        center_delta = abs((rect.x0 + rect.x1) / 2.0 - image_center_x)
+        label_match = bool(label_re.search(value[:240]))
+        # Captions may be narrower or slightly offset from the figure. Labelled
+        # blocks get a wider horizontal allowance, but proximity is still required.
+        near_below_or_above = vertical_gap <= 90.0 and (
+            overlap_ratio >= 0.12 or
+            (label_match and center_delta <= image_width * 0.65)
+        )
+        side_caption = (
+            horizontal_gap <= 54.0 and
+            abs((rect.y0 + rect.y1) / 2.0 - image_center_y)
+            <= max(24.0, image_rect.height * 0.35) and
+            (label_match or overlap_ratio >= 0.35)
+        )
+        if not (near_below_or_above or side_caption):
+            continue
+
+        relation = (
+            "below" if rect.y0 >= image_rect.y1 else
+            "above" if rect.y1 <= image_rect.y0 else "side"
+        )
+        candidates.append({
+            "text": value[:2000],
+            "bbox": [round(v, 2) for v in rect],
+            "relation": relation,
+            "vertical_gap_points": round(vertical_gap, 2),
+            "horizontal_gap_points": round(horizontal_gap, 2),
+            "horizontal_overlap_ratio": round(overlap_ratio, 3),
+            "center_delta_points": round(center_delta, 2),
+            "caption_pattern_match": label_match,
+            "association": "ranked_heuristic_candidate_not_verified",
+        })
+
     for candidate in candidates:
-        overlap = max(0.0, min(candidate["bbox"][2], image_rect.x1) -
-                      max(candidate["bbox"][0], image_rect.x0))
-        width = max(1.0, min(candidate["bbox"][2] - candidate["bbox"][0], image_rect.width))
-        candidate["horizontal_overlap_ratio"] = round(overlap / width, 3)
+        proximity = max(
+            candidate["vertical_gap_points"] / 90.0,
+            candidate["horizontal_gap_points"] / 54.0,
+        )
         candidate["caption_score"] = round(
-            (5.0 if candidate["caption_pattern_match"] else 0.0) +
-            (2.0 if candidate["relation"] == "below" else 0.0) +
-            candidate["horizontal_overlap_ratio"] * 2.0 -
-            candidate["vertical_gap_points"] / 72.0, 3)
-        candidate["association"] = "ranked_heuristic_candidate_not_verified"
-    candidates.sort(key=lambda x: (-x["caption_score"], x["vertical_gap_points"]))
+            (6.0 if candidate["caption_pattern_match"] else 0.0)
+            + (1.5 if candidate["relation"] == "below" else 0.5)
+            + candidate["horizontal_overlap_ratio"] * 2.0
+            - proximity
+            - candidate["center_delta_points"] / max(1.0, image_width) * 0.5,
+            3,
+        )
+    candidates.sort(key=lambda item: (
+        -item["caption_score"],
+        item["vertical_gap_points"] + item["horizontal_gap_points"],
+    ))
     return candidates[:5]
 
 
@@ -211,7 +256,7 @@ def _vector_region_candidates(page: Any) -> List[Any]:
     if not entries:
         return []
 
-    # Connected components of drawing bounds with a small spatial tolerance.
+    # Connected components of drawing bounds with a small spatial tolerance.\n    # The page-area ceiling below rejects full-page borders/background decoration.
     remaining = set(range(len(entries)))
     components = []
     while remaining:
@@ -239,7 +284,7 @@ def _vector_region_candidates(page: Any) -> List[Any]:
     candidates = []
     for count, bounds in components:
         area = bounds.width * bounds.height
-        if area < 1600 or area > page_area * 0.70:
+        if area < 1600 or area > page_area * 0.45:
             continue
         if count < 3 and area < 6000:
             continue
