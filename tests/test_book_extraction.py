@@ -1067,5 +1067,128 @@ class AuditLowFixTests(unittest.TestCase):
             self.assertEqual([p.name for p in root.iterdir() if "staging" in p.name], [])
 
 
+@unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+class ReReviewFixTests(unittest.TestCase):
+    """Regression tests for re-review findings N-01 and N-02 (PR #17 at 407b87f)."""
+
+    fitz = book_extraction.fitz
+
+    # N-01: Tesseract writes UTF-8. Without an explicit encoding, Windows Python
+    # decodes it with the ANSI code page and Vietnamese text is corrupted.
+    def _windows_like_run(self, calls, tsv_bytes):
+        outputs = [b"tesseract 5.3.4\n", b"", tsv_bytes]
+
+        def run(args, **kwargs):
+            calls.append(kwargs)
+            payload = outputs[len(calls) - 1]
+            encoding = kwargs.get("encoding") or "cp1252"  # Windows default without UTF-8 mode
+            text = payload.decode(encoding) if kwargs.get("text") or kwargs.get("encoding") else payload
+            code = 1 if len(calls) == 2 else 0  # OSD: too few characters
+            return book_extraction.subprocess.CompletedProcess(args, code, stdout=text, stderr="")
+        return run
+
+    def test_n01_vietnamese_ocr_text_survives_windows_default_decoding(self):
+        words = ["Hình", "3.2.", "Viêm", "ruột", "thừa", "ở", "trẻ", "em."]
+        tsv = TSV_HEADER + "".join(tsv_row(i, w) for i, w in enumerate(words, start=1))
+        calls = []
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+                with patch.object(book_extraction.subprocess, "run",
+                                  side_effect=self._windows_like_run(calls, tsv.encode("utf-8"))):
+                    result = book_extraction._ocr_page(page, language="vie+eng", max_chars=10000)
+        finally:
+            document.close()
+        self.assertEqual(result["text"], " ".join(words))
+        self.assertTrue(book_extraction._is_caption_label(result["text"]))
+        self.assertEqual(len(calls), 3)
+        self.assertTrue(all(call.get("encoding") == "utf-8" for call in calls), calls)
+
+    def test_n01_invalid_utf8_from_tesseract_is_an_ocr_error(self):
+        def run(args, **kwargs):
+            if "--version" in args:
+                return book_extraction.subprocess.CompletedProcess(args, 0, stdout="tesseract 5.3.4\n", stderr="")
+            if "--psm" in args:
+                return OSD_NOT_DETERMINED
+            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+        document = self.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+                with patch.object(book_extraction.subprocess, "run", side_effect=run):
+                    with self.assertRaises(book_extraction.OcrError) as caught:
+                        book_extraction._ocr_page(page, language="vie", max_chars=100)
+        finally:
+            document.close()
+        self.assertIn("UTF-8", str(caught.exception))
+
+    # N-02: a page-sized image is a scan only when the page looks like a scan.
+    def _page_image_pdf(self, root, build):
+        document = self.fitz.open()
+        page = document.new_page(width=595, height=842)
+        pix = self.fitz.Pixmap(self.fitz.csRGB, self.fitz.IRect(0, 0, 30, 40), False)
+        pix.clear_with(120)
+        build(page, pix.tobytes("png"))
+        source = root / "book.pdf"
+        document.save(source)
+        document.close()
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        manifest = root / "rights.json"
+        manifest.write_text(json.dumps({"books": [rights_row(digest)]}), encoding="utf-8")
+        return book_extraction.extract_pdf_figures(source, rights_manifest=manifest,
+                                                   assets_dir=root / "assets")
+
+    def test_n02_born_digital_plate_with_labelled_caption_is_a_figure(self):
+        def build(page, png):
+            page.insert_image(self.fitz.Rect(5, 5, 590, 800), stream=png, keep_proportion=False)
+            page.insert_text((40, 815), "Plate 12. Normal neonatal cranial ultrasound, coronal views.",
+                             fontsize=11)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = self._page_image_pdf(root, build)
+            self.assertEqual(result["full_page_scan_count"], 0)
+            self.assertEqual(result["figure_count"], 1)
+            figure = result["figures"][0]
+            self.assertTrue(figure["large_page_image"])
+            self.assertEqual(figure["page_image_classification"]["decision"], "born_digital_page_figure")
+            self.assertEqual(figure["page_image_classification"]["status"],
+                             "provisional_heuristic_not_calibrated")
+            self.assertIn("Plate 12", figure["caption_candidates"][0]["text"])
+            self.assertEqual(figure["caption_status"], "candidate_only_requires_human_verification")
+            self.assertTrue((root / "assets" / figure["asset_file"]).is_file())
+            self.assertTrue((root / "assets" / (figure["asset_file"] + ".provenance.json")).is_file())
+
+    def test_n02_searchable_scan_text_layer_inside_image_stays_page_scan(self):
+        def build(page, png):
+            page.insert_image(self.fitz.Rect(5, 5, 590, 800), stream=png, keep_proportion=False)
+            # Invisible OCR text layer over the page image, as in searchable scans.
+            page.insert_text((60, 300), "Figure 2.4. Chest radiograph of a child with pneumonia.",
+                             fontsize=11, render_mode=3)
+            page.insert_text((60, 320), "The right lower lobe shows a dense consolidation.",
+                             fontsize=11, render_mode=3)
+            page.insert_text((290, 825), "12", fontsize=10)
+        with tempfile.TemporaryDirectory() as temporary:
+            result = self._page_image_pdf(Path(temporary), build)
+            self.assertEqual(result["figure_count"], 0)
+            self.assertEqual(result["full_page_scan_count"], 1)
+            scan = result["full_page_scans"][0]
+            self.assertEqual(scan["page_image_classification"]["decision"], "full_page_scan")
+            self.assertGreater(scan["page_image_classification"]["native_chars_inside_image"],
+                               scan["page_image_classification"]["native_chars_outside_image"])
+
+    def test_n02_unlabelled_text_outside_page_image_stays_page_scan(self):
+        def build(page, png):
+            page.insert_image(self.fitz.Rect(5, 5, 590, 800), stream=png, keep_proportion=False)
+            page.insert_text((40, 815), "Digitized by an example library for internal study.", fontsize=9)
+        with tempfile.TemporaryDirectory() as temporary:
+            result = self._page_image_pdf(Path(temporary), build)
+            self.assertEqual(result["figure_count"], 0)
+            self.assertEqual(result["full_page_scan_count"], 1)
+            classification = result["full_page_scans"][0]["page_image_classification"]
+            self.assertFalse(classification["labelled_caption_outside_image"])
+            self.assertEqual(classification["full_page_coverage_threshold"], 0.9)
+
+
 if __name__ == "__main__":
     unittest.main()
