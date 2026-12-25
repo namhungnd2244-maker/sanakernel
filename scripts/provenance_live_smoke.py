@@ -46,6 +46,7 @@ def provider_evidence(snapshot: dict, record: dict) -> dict:
         "final_url": snapshot.get("final_url"),
         "source_response_sha256": snapshot.get("source_response_sha256"),
         "normalized_snapshot_sha256": snapshot.get("payload_sha256"),
+        "transport": snapshot.get("transport", {}),
         "metadata": {
             key: record.get(key)
             for key in (
