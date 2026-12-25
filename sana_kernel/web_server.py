@@ -75,6 +75,7 @@ class Workbench(ThreadingHTTPServer):
         # Another site cannot reach this server under its own name (DNS rebinding).
         self.allowed_hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
         self.keep_pdfs = True
+        self.translator = ""
         self._syncing: Optional[threading.Thread] = None
 
     def fill_shelf(self) -> None:
@@ -196,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/status":
             try:
                 _provider_contact_email()
-                return self._json(200, {"ready": True})
+                return self._json(200, {"ready": True, "translator": self.server.translator})
             except ProvenanceError as exc:
                 return self._json(200, {"ready": False, "problem": str(exc)})
         if url.path == "/api/library":
@@ -367,6 +368,8 @@ def main(argv: Optional[list] = None) -> int:
                         help="contact address that Crossref and PubMed ask for; sent only to them")
     parser.add_argument("--issuer", default=os.environ.get("SANA_IAM_ISSUER", "").strip(),
                         help="address of the Keycloak realm for the knowledge desk, e.g. http://127.0.0.1:8180/realms/sana")
+    parser.add_argument("--translator", default="",
+                        help="address of your medical translation page on claude.ai; articles then link to it")
     parser.add_argument("--remember", action="store_true",
                         help="save the library, folders and address given here for the next start, then exit")
     parser.add_argument("--library", type=Path, help="library file or PRKI-NETWORK SQLite registry for the community station; only read")
@@ -386,6 +389,10 @@ def main(argv: Optional[list] = None) -> int:
     args.shelf = given(args.shelf, "shelf", Path(DEFAULT_SHELF))
     args.email = args.email or saved.get("email", "")
     args.issuer = args.issuer or saved.get("issuer", "")
+    args.translator = args.translator or saved.get("translator", "")
+    if args.translator and not re.fullmatch(r"https://claude\.ai/(?:artifact|code/artifact|public/artifacts)/[\w-]+", args.translator):
+        print("error: --translator must be the address of a page on claude.ai", file=sys.stderr)
+        return 2
     if args.email:
         os.environ["SANA_PROVENANCE_CONTACT_EMAIL"] = args.email
     if args.remember:
@@ -429,6 +436,7 @@ def main(argv: Optional[list] = None) -> int:
     address = f"http://127.0.0.1:{server.server_port}/#{'community' if library else 'evidence'}"
     print(f"SANA Kernel workbench: {address}\nKeep this window open. Close it to stop.")
     server.keep_pdfs = not args.no_pdf_download
+    server.translator = args.translator
     if not args.email:
         print("Article analysis is off until a contact address is given with --email.")
     if library:
@@ -459,7 +467,7 @@ def remember(args) -> int:
     # folder that does not exist yet relative on Windows before Python 3.10.
     value = {name: os.path.abspath(getattr(args, name).expanduser())
              for name in ("library", "store", "inbox", "shelf") if getattr(args, name)}
-    path = save_settings({**value, "email": args.email, "issuer": args.issuer})
+    path = save_settings({**value, "email": args.email, "issuer": args.issuer, "translator": args.translator})
     print(f"Saved in {path}. Next time, sana-web is enough.")
     return 0
 

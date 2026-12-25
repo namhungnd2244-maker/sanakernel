@@ -507,6 +507,13 @@ class SettingsTests(unittest.TestCase):
         saved = web_server.saved_settings()
         self.assertEqual((saved["email"], web_server.load_library(saved["library"])), ("ops@example.org", library))
 
+    def test_only_a_claude_page_is_accepted_as_the_translator(self):
+        for address in ("http://claude.ai/artifact/abc", "https://claude.ai.evil.example/artifact/abc", "https://claude.ai/artifact/a#b", "javascript:alert(1)"):
+            self.assertEqual(self.run_main("--remember", "--translator", address)[0], 2, address)
+        self.assertEqual(self.run_main("--remember", "--translator", "https://claude.ai/artifact/AbC-1")[0], 0)
+        self.assertEqual(self.run_main("--remember", "--email", "ops@example.org")[0], 0)
+        self.assertEqual(web_server.saved_settings()["translator"], "https://claude.ai/artifact/AbC-1")
+
     def test_a_remembered_library_that_was_moved_does_not_stop_the_start(self):
         (self.home / "index.html").write_text("page", encoding="utf-8")
         web_server.save_settings({"library": str(self.home / "gone.json")})

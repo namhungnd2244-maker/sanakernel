@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>SANA Dịch y khoa</title>
+  <meta name="claude:search" content="Medical translator between English and Vietnamese for radiologists. Paste a PMC, PubMed or DOI link, open a PDF or paste text, and read the original and the translation side by side. Standard terms are enforced, every number and citation is checked, a second reading looks for errors, and a blind test compares the result with another translator.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="band">
+    <div class="wrap">
+      <h1><b>SANA</b> Dịch y khoa</h1>
+      <form id="open-form">
+        <label for="source">Dán đường dẫn bài báo, DOI, mã PubMed hoặc đoạn văn bản</label>
+        <div class="ask">
+          <textarea id="source" name="source" rows="1" autocomplete="off" spellcheck="false" placeholder="https://pmc.ncbi.nlm.nih.gov/articles/PMC…"></textarea>
+          <button class="solid" type="submit">Mở bài</button>
+          <label class="button" for="pdf">Chọn PDF<input id="pdf" type="file" accept="application/pdf,.pdf"></label>
+        </div>
+      </form>
+      <p class="note">PDF tối đa 20 MB, 40 trang, có lớp chữ. Nội dung được gửi đến Claude bằng tài khoản của bạn. <b>Không đưa hồ sơ người bệnh vào đây.</b></p>
+      <div id="notice" role="status"></div>
+      <div id="library"></div>
+    </div>
+  </header>
+  <main class="wrap" id="main"></main>
+  <script src="./terms.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

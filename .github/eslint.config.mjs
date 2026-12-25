@@ -10,17 +10,25 @@ const escaped = {
   ]
 };
 
-export default [{
-  files: ["web/**/*.js"],
-  languageOptions: { sourceType: "script" },
-  linterOptions: { reportUnusedDisableDirectives: "error" },
-  plugins: { "no-unsanitized": noUnsanitized },
-  rules: {
+const rules = (allowed) => ({
     "no-eval": "error",
     "no-implied-eval": "error",
     "no-new-func": "error",
     "no-script-url": "error",
     "no-unsanitized/method": "error",
-    "no-unsanitized/property": ["error", { escape: escaped }]
-  }
-}];
+    "no-unsanitized/property": ["error", { escape: allowed }]
+});
+
+// The translator's page: the same promise, for its own functions.
+const translator = { methods: ["esc", "pair", "tabs", "page", "recent", "message", "meter"] };
+
+const shared = {
+  languageOptions: { sourceType: "script" },
+  linterOptions: { reportUnusedDisableDirectives: "error" },
+  plugins: { "no-unsanitized": noUnsanitized }
+};
+
+export default [
+  { ...shared, files: ["web/**/*.js"], rules: rules(escaped) },
+  { ...shared, files: ["translator/**/*.js"], languageOptions: { sourceType: "script", ecmaVersion: 2024 }, rules: rules(translator) }
+];

@@ -220,6 +220,7 @@
 
   let connected = false;
   let local = false;
+  let translator = "";
   let analysis = window.SANA_EXAMPLE || null;
   let request = 0;
 
@@ -289,6 +290,7 @@
         return;
       }
       connected = true;
+      translator = /^https:\/\/claude\.ai\//.test(status.translator) ? status.translator : "";
       if (analysis === window.SANA_EXAMPLE) analysis = null;
       byId("preview").innerHTML = bi(["*Running on this computer.* Article analysis is on, and proposals you send are kept here. Never enter patient data.", "*Đang chạy trên máy này.* Đã bật phân tích bài báo, và đề xuất bạn gửi được lưu tại đây. Không nhập dữ liệu người bệnh."], "p");
       if (currentView === "evidence") setView("evidence", false);
@@ -378,7 +380,7 @@
     return `
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
-      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
+      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}${translator && (article.pmcid || article.pmid) ? safeLink(`${translator}#${article.pmcid || `PMID${article.pmid}`}`, bi(["Translate side by side", "Dịch song ngữ"], "span", "inline")) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
       ${(result.problems || []).map((entry) => problemNote(entry, result.full_text.available)).join("")}
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}

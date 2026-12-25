@@ -40,7 +40,7 @@ jobs:
       - name: Scan web pages, failing on unescaped HTML or dynamic code
         run: |
           npm install --no-save --no-audit --no-fund --ignore-scripts eslint@10.17.0 eslint-plugin-no-unsanitized@4.1.5
-          npx eslint --config .github/eslint.config.mjs web
+          npx eslint --config .github/eslint.config.mjs web translator
 
   # CodeQL's terms allow automated analysis of open-source code hosted on GitHub.com. The
   # code is under Apache-2.0, so the job runs while the repository is public. On private
