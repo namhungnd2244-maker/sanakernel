@@ -55,6 +55,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Check charter v1 technical acceptance
+        id: charter_acceptance
         run: python scripts/acceptance_v1.py --output artifacts/acceptance-v1.json
 
       - name: Verify CLI entry points
@@ -84,6 +85,7 @@ jobs:
           CHECK_SMOKE_COMPILE: ${{ steps.smoke_compile.outcome }}
           CHECK_SMOKE_HELP: ${{ steps.smoke_help.outcome }}
           CHECK_UNIT_TESTS: ${{ steps.unit_tests.outcome }}
+          CHECK_CHARTER_ACCEPTANCE: ${{ steps.charter_acceptance.outcome }}
           CHECK_CLI_HELP: ${{ steps.cli_help.outcome }}
         run: python scripts/write_ci_evidence.py
 
