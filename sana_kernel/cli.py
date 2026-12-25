@@ -7,11 +7,11 @@ import sqlite3
 import sys
 
 from .engine import KnowledgeEngine, verify_bundle
-from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
+from .iam import MAX_REVIEW_LOGIN_AGE_SECONDS, IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .models import STATUSES, KnowledgeRecord, ValidationError
 from .oidc_login import access_token_from_env_or_login
 from .rights_governance import RightsGovernanceStore
-from .store import SQLiteStore
+from .store import RegistryUpgradeRequired, SQLiteStore
 from .visual_models import VisualValidationError
 from .visual_store import VisualSQLiteStore
 
@@ -71,13 +71,19 @@ def build_parser():
 
 
 def _needs_login(args, store_path):
+    """Decide from a read-only view: nothing may change the registry before the login."""
+    if args.command not in {"search", "get"}:
+        return True
+    if args.command == "search" and (args.include_unapproved or args.include_restricted):
+        return True
+    try:
+        engine = KnowledgeEngine(SQLiteStore(store_path, read_only=True))
+    except RegistryUpgradeRequired:
+        return True
     if args.command == "search":
-        return args.include_unapproved or args.include_restricted
-    if args.command == "get":
-        engine = KnowledgeEngine(SQLiteStore(store_path))
-        record = engine.store.get(args.record_id)
-        return record is None or not engine._is_public(record)
-    return True
+        return False
+    record = engine.store.get(args.record_id)
+    return record is None or not engine._is_public(record)
 
 
 def _run(args):
@@ -104,10 +110,11 @@ def _run(args):
     if _needs_login(args, path):
         settings = IAMSettings.from_env()
         authenticator = OIDCAuthenticator(settings)
-        token = access_token_from_env_or_login(settings, authenticator)
+        max_age = MAX_REVIEW_LOGIN_AGE_SECONDS if args.command == "transition" else None
+        token = access_token_from_env_or_login(settings, authenticator, max_age=max_age)
         # Prove the identity before the registry is opened for writing.
         authenticator.verify_access_token(token)
-    engine = KnowledgeEngine(SQLiteStore(path), authenticator)
+    engine = KnowledgeEngine(SQLiteStore(path, read_only=token is None), authenticator)
 
     if args.command == "add":
         record = engine.ingest(_read_json(args.json_file), access_token=token)

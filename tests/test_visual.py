@@ -2,6 +2,7 @@ import json
 import hashlib
 import sqlite3
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,7 @@ class FakeAuthenticator:
     def __init__(self):
         self.tokens = {}
 
-    def issue(self, subject, roles):
+    def issue(self, subject, roles, *, human=True, signed_in_seconds_ago=0):
         token = "test-token-" + str(len(self.tokens) + 1)
         self.tokens[token] = AuthenticatedPrincipal(
             issuer="https://iam.example.test/realms/sana",
@@ -31,7 +32,7 @@ class FakeAuthenticator:
             token_id="jti-" + str(len(self.tokens) + 1),
             issued_at=1800000000,
             expires_at=1800003600,
-            auth_time=1800000000,
+            auth_time=int(time.time()) - signed_in_seconds_ago if human else None,
             acr="1",
             amr=("pwd", "otp"),
         )
@@ -555,6 +556,14 @@ class VisualEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
             self.ingest(raw)
 
+    def test_figure_review_needs_a_person_who_signed_in_recently(self):
+        self.ingest(sample_asset())
+        for options, message in (({"human": False}, "human login"), ({"signed_in_seconds_ago": 3700}, "last hour")):
+            token = self.auth.issue("source-1", ["journal_verifier"], **options)
+            with self.assertRaisesRegex(VisualValidationError, message):
+                self.engine.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED", access_token=token, reason="r")
+        self.assertEqual(self.get("SANA-VIS-D01-000001").status, "DRAFT")
+
     def test_rights_filter_requires_governed_rights_clearance_not_license_metadata_alone(self):
         self.ingest(sample_asset(rights_status="open_license", status="DRAFT"))
         self.assertEqual(self.search(rights_cleared=True), [])
@@ -733,7 +742,6 @@ class VisualEngineTests(unittest.TestCase):
                  quartile_system, quartile, rights_status, status, sha256, payload, created_at, updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, rows)
-        import time
         started = time.perf_counter()
         results = self.search("pediatric anatomy", limit=50, approved_only=False)
         elapsed = time.perf_counter() - started

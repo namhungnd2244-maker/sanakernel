@@ -43,9 +43,11 @@ def _b64url(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
 
 
-def access_token_from_env_or_login(settings: IAMSettings, authenticator: OIDCAuthenticator) -> str:
+def access_token_from_env_or_login(settings: IAMSettings, authenticator: OIDCAuthenticator, *,
+                                   max_age: Optional[int] = None) -> str:
     """Use SANA_IAM_ACCESS_TOKEN when supplied, otherwise a browser login. Never stored."""
-    return os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip() or login_with_pkce(settings, authenticator)
+    return os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip() or login_with_pkce(
+        settings, authenticator, max_age=max_age)
 
 
 def login_with_pkce(
@@ -56,11 +58,13 @@ def login_with_pkce(
     redirect_port: int = 8765,
     timeout_seconds: int = 300,
     open_browser=webbrowser.open,
+    max_age: Optional[int] = None,
 ) -> str:
     """Perform a loopback OIDC Authorization Code flow with PKCE S256.
 
     The callback binds only to IPv4 loopback. State, nonce and PKCE verifier are
     one-time random values. The resulting access token is returned in memory only.
+    max_age asks the provider to sign the person in again if their session is older.
     """
     if redirect_host != "127.0.0.1" or redirect_port != 8765:
         raise IAMAuthenticationError("SANA PKCE callback must use the approved 127.0.0.1:8765 loopback URI")
@@ -128,6 +132,7 @@ def login_with_pkce(
         "nonce": nonce,
         "code_challenge": challenge,
         "code_challenge_method": "S256",
+        **({"max_age": str(max_age)} if max_age is not None else {}),
     })
     try:
         if not open_browser(authorization_url):

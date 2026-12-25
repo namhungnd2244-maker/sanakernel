@@ -311,6 +311,9 @@ class FigureRightsGovernance:
     def grant(self, asset: VisualAsset, decisions: Iterable[Dict[str, Any]], *,
               access_token: str, reason: str) -> Dict[str, int]:
         actor = self._principal(access_token, "rights_officer")
+        problem = actor.human_presence_problem()
+        if problem:
+            raise RightsGovernanceError(problem)
         if not isinstance(reason, str) or not reason.strip():
             raise RightsGovernanceError("rights review reason is required")
         if asset.status not in {"SCIENTIFICALLY_REVIEWED", "RIGHTS_CLEARED", "APPROVED_REFERENCE"}:

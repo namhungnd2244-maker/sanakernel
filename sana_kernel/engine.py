@@ -69,9 +69,9 @@ class KnowledgeEngine:
 
     @staticmethod
     def _require_human(principal: AuthenticatedPrincipal) -> None:
-        # Service accounts and other client-credential tokens carry no auth_time.
-        if principal.auth_time is None:
-            raise ValidationError("review and approval require an interactive human login (auth_time claim)")
+        problem = principal.human_presence_problem()
+        if problem:
+            raise ValidationError(problem)
 
     # -- contribution ---------------------------------------------------------------
 

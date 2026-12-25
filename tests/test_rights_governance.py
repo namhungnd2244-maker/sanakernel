@@ -1,5 +1,6 @@
 import hashlib
 import tempfile
+import time
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,7 +20,7 @@ class TestAuthenticator:
     def __init__(self):
         self.tokens = {}
 
-    def issue(self, subject, roles):
+    def issue(self, subject, roles, *, human=True):
         token = f"token-{len(self.tokens) + 1}"
         self.tokens[token] = AuthenticatedPrincipal(
             issuer="https://iam.example.test/realms/sana",
@@ -30,7 +31,7 @@ class TestAuthenticator:
             token_id=f"jti-{len(self.tokens) + 1}",
             issued_at=1800000000,
             expires_at=1800003600,
-            auth_time=1800000000,
+            auth_time=int(time.time()) if human else None,
             acr="1",
             amr=("pwd", "otp"),
         )
@@ -93,6 +94,11 @@ class FigureRightsGovernanceTests(unittest.TestCase):
             self.service.authorize_action(
                 self.asset, "display", territory="VN", access_token=self.reader_token
             )
+
+    def test_a_service_account_cannot_grant_rights(self):
+        self.rights_token = self.auth.issue("robot", ["rights_officer"], human=False)
+        with self.assertRaisesRegex(RightsGovernanceError, "human login"):
+            self.grant(self.decision("display"))
 
     def test_each_action_requires_its_own_grant(self):
         self.grant(self.decision("display"))

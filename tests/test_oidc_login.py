@@ -102,7 +102,8 @@ class PKCELoginTests(unittest.TestCase):
             }).encode("utf-8"))
 
         with patch("sana_kernel.oidc_login._post_token_endpoint", side_effect=token_endpoint):
-            token = login_with_pkce(self.settings, self.auth, open_browser=browser)
+            token = login_with_pkce(self.settings, self.auth, open_browser=browser, max_age=3600)
+        self.assertEqual(captured["max_age"], "3600")
         self.assertTrue(token)
         self.assertEqual(self.auth.verify_access_token(token).subject, "synthetic-user")
 

@@ -275,6 +275,10 @@ class VisualKnowledgeEngine:
             required_role = expected[1]
         if required_role not in principal.roles:
             raise VisualValidationError(f"{target_status} requires IAM role {required_role}")
+        # Retiring stays possible for any steward login: withdrawing content must not be delayed.
+        problem = "" if target_status == "RETIRED" else principal.human_presence_problem()
+        if problem:
+            raise VisualValidationError(problem)
         if target_status == "RIGHTS_CLEARED":
             if self.rights_governance is None:
                 raise VisualValidationError("RIGHTS_CLEARED requires the independent figure rights governance service")

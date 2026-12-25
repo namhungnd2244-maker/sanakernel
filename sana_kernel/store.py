@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote
 
 from .models import KnowledgeRecord, ValidationError, utc_now
 
@@ -118,6 +119,10 @@ def verify_history(records: List[Dict[str, Any]], versions: List[Dict[str, Any]]
     return problems
 
 
+class RegistryUpgradeRequired(ValidationError):
+    """The registry has an older schema, and read-only access must not change it."""
+
+
 class SQLiteStore:
     """Versioned knowledge store. Shares one database file with the VKI registry.
 
@@ -127,14 +132,22 @@ class SQLiteStore:
 
     SCHEMA_VERSION = 2
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, read_only: bool = False):
         self.path = Path(path).expanduser()
+        self.read_only = read_only
+        if read_only:
+            self._require_current_schema()
+            return
         secure_database_file(self.path)
         self._initialize()
 
     @contextmanager
     def _connect(self):
-        connection = sqlite3.connect(str(self.path), timeout=10)
+        if self.read_only:
+            uri = "file:" + quote(str(self.path.resolve())) + "?mode=ro"
+            connection = sqlite3.connect(uri, uri=True, timeout=10)
+        else:
+            connection = sqlite3.connect(str(self.path), timeout=10)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 10000")
@@ -143,6 +156,15 @@ class SQLiteStore:
                 yield connection
         finally:
             connection.close()
+
+    def _require_current_schema(self):
+        """Read-only access never upgrades: that would change the registry before any login."""
+        with self._connect() as db:
+            tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            row = (db.execute("SELECT version FROM knowledge_schema WHERE singleton = 1").fetchone()
+                   if "knowledge_schema" in tables else None)
+        if row is None or row[0] != self.SCHEMA_VERSION:
+            raise RegistryUpgradeRequired("this registry must be upgraded by a signed-in user before it can be read")
 
     def _initialize(self):
         with self._connect() as db:

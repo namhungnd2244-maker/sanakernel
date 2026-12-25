@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import sys
 
-from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
+from .iam import MAX_REVIEW_LOGIN_AGE_SECONDS, IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .oidc_login import login_with_pkce
 from .visual_engine import VisualKnowledgeEngine
 from .visual_models import VisualAsset, VisualValidationError
@@ -83,7 +83,9 @@ def main(argv=None):
             if not access_token:
                 # Browser login uses Authorization Code + PKCE on the fixed loopback
                 # callback. Tokens remain in memory and are never written to disk.
-                access_token = login_with_pkce(settings, authenticator)
+                access_token = login_with_pkce(
+                    settings, authenticator,
+                    max_age=MAX_REVIEW_LOGIN_AGE_SECONDS if args.command == "transition" else None)
             # Do not create or initialize a registry database until the caller has
             # presented a verified identity. Store construction creates/migrates schema.
             authenticator.verify_access_token(access_token)

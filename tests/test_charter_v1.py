@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -38,12 +39,12 @@ class Tokens:
     def __init__(self):
         self.principals = {}
 
-    def __call__(self, subject, *roles, human=True):
+    def __call__(self, subject, *roles, human=True, signed_in_seconds_ago=0):
         token = f"token-{len(self.principals)}"
         self.principals[token] = AuthenticatedPrincipal(
             issuer="https://iam.example.test/realms/sana", subject=subject, audience=("sana",),
             client_id="sana-kernel", roles=frozenset(roles or {ROLES[subject]}), token_id=f"jti-{token}",
-            issued_at=1800000000, expires_at=1800003600, auth_time=1800000000 if human else None,
+            issued_at=1800000000, expires_at=1800003600, auth_time=int(time.time()) - signed_in_seconds_ago if human else None,
             acr=None, amr=())
         return token
 
@@ -200,6 +201,15 @@ class AccountabilityTests(CharterCase):
         with self.denied("human login"):
             self.engine.transition(RID, "APPROVED_REFERENCE", reason="r", access_token=robot,
                                    approval_authority="Board")
+
+    def test_review_and_approval_need_a_recent_sign_in(self):
+        self.ingest()
+        for role, target in (("reviewer", "EVIDENCE_REVIEWED"), ("approver", "APPROVED_REFERENCE")):
+            with self.denied("last hour"):
+                self.engine.transition(RID, target, reason="r", approval_authority="Board",
+                                       access_token=self.token(role, signed_in_seconds_ago=3700))
+            if target == "EVIDENCE_REVIEWED":
+                self.move(target, role)
 
     def test_ai_assistance_is_disclosed(self):
         self.approve(ai_assisted=True)
@@ -403,6 +413,20 @@ class SustainabilityTests(CharterCase):
         self.assertEqual(inspect_database(self.path)["missing_immutable_triggers"], ["knowledge_audit_no_update"])
 
 
+def write_v1_registry(path):
+    """A registry as the unauthenticated v1 release left it, holding one approved record."""
+    payload = {**sample_record(), "status": "APPROVED_REFERENCE", "reviewer": "typed name",
+               "reviewed_at": "2026-12-24", "approval_authority": "typed name"}
+    db = sqlite3.connect(str(path))
+    with db:
+        db.execute("""CREATE TABLE knowledge_records (id TEXT PRIMARY KEY, domain TEXT NOT NULL,
+            record_type TEXT NOT NULL, status TEXT NOT NULL, payload TEXT NOT NULL, updated_at TEXT NOT NULL)""")
+        db.execute("INSERT INTO knowledge_records VALUES(?,?,?,?,?,?)",
+                   (RID, "D01", "CONCEPT", "APPROVED_REFERENCE", json.dumps(payload), "2026-12-24"))
+        db.execute("PRAGMA user_version = 1")
+    db.close()
+
+
 class RegistryCompatibilityTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -417,16 +441,7 @@ class RegistryCompatibilityTests(unittest.TestCase):
                     store(path)
 
     def test_v1_registry_keeps_content_but_not_unauthenticated_approval(self):
-        payload = {**sample_record(), "status": "APPROVED_REFERENCE", "reviewer": "typed name",
-                   "reviewed_at": "2026-12-24", "approval_authority": "typed name"}
-        db = sqlite3.connect(str(self.path))
-        with db:
-            db.execute("""CREATE TABLE knowledge_records (id TEXT PRIMARY KEY, domain TEXT NOT NULL,
-                record_type TEXT NOT NULL, status TEXT NOT NULL, payload TEXT NOT NULL, updated_at TEXT NOT NULL)""")
-            db.execute("INSERT INTO knowledge_records VALUES(?,?,?,?,?,?)",
-                       (RID, "D01", "CONCEPT", "APPROVED_REFERENCE", json.dumps(payload), "2026-12-24"))
-            db.execute("PRAGMA user_version = 1")
-        db.close()
+        write_v1_registry(self.path)
         SQLiteStore(self.path)
         store = SQLiteStore(self.path)
         record = store.get(RID)
@@ -483,6 +498,35 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("SANA_IAM_ISSUER", err)
         self.assertEqual(SQLiteStore(self.path).list(), [])
+
+    def test_reading_without_login_never_upgrades_or_changes_the_registry(self):
+        write_v1_registry(self.path)
+        before = self.path.read_bytes()
+        for command in (("get", RID), ("get", "missing"), ("search", "anatomy")):
+            with self.subTest(command):
+                code, out, err = self.run_cli(*command)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("SANA_IAM_ISSUER", err)
+                self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.run_cli("get", RID, token=self.tokens("reader"))[0], 0)
+        self.assertNotEqual(self.path.read_bytes(), before)
+
+    def test_public_reads_open_the_registry_read_only(self):
+        self.run_cli("init")
+        opened = []
+        real = cli.SQLiteStore
+
+        def spy(path, **options):
+            opened.append(options.get("read_only", False))
+            return real(path, **options)
+
+        with patch.object(cli, "SQLiteStore", spy):
+            self.assertEqual(self.run_cli("search", "anatomy")[0], 0)
+            self.assertEqual(self.run_cli("get", RID)[0], 2)
+        self.assertEqual(opened, [True, True, True])
+        store = SQLiteStore(self.path, read_only=True)
+        with self.assertRaises(sqlite3.OperationalError), store._connect() as db:
+            db.execute("DELETE FROM knowledge_records")
 
     def test_validate_lists_what_approval_needs(self):
         self.file.write_text(json.dumps(sample_record()), encoding="utf-8")
