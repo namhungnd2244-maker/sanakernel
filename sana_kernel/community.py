@@ -10,24 +10,28 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import html
 import json
 import os
 from pathlib import Path
 import re
 import sqlite3
 import sys
-from typing import Any, Dict, List, Optional
-from urllib.parse import quote
+from typing import Any, Dict, Iterable, List, Optional
+from urllib.parse import quote, urlencode
 import uuid
 
-from .article_intake import IntakeError, parse_doi
+from .article_intake import EUTILS, IntakeError, _json, parse_doi
 from .iam import MAX_REVIEW_LOGIN_AGE_SECONDS, IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .oidc_login import access_token_from_env_or_login
+from .provenance import _http_get, _provider_params
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf
 from .store import secure_database_file
 
 DEFAULT_INBOX = ".sana-kernel/community.sqlite3"
-TOPIC_NAMES = json.loads(Path(__file__).with_name("community_topics.json").read_text(encoding="utf-8"))
+_TOPICS = json.loads(Path(__file__).with_name("community_topics.json").read_text(encoding="utf-8"))
+TOPIC_NAMES = {code: names[:2] for code, names in _TOPICS.items()}
+TOPIC_QUERIES = {code: names[2] for code, names in _TOPICS.items()}
 
 
 class CommunityError(ValueError):
@@ -158,6 +162,49 @@ def _read_library(db: sqlite3.Connection) -> Dict[str, Any]:
         "labels": {row["code"]: [row["label_en"] or row["label_vi"], row["label_vi"]]
                    for row in concepts.values() if row["axis"] in {"MODALITY", "AGE", "ORGAN"}},
     }
+
+
+# -- What the library may be missing --------------------------------------------------
+
+CHILDREN = ("(child[MeSH] OR infant[MeSH] OR adolescent[MeSH] OR pediatric*[tiab] OR paediatric*[tiab] "
+            "OR children[tiab] OR neonat*[tiab] OR fetal[tiab])")
+IMAGING = ('("diagnostic imaging"[MeSH] OR imaging[ti] OR radiolog*[tiab] OR radiograph*[tiab] OR ultraso*[tiab] '
+           'OR MRI[tiab] OR "magnetic resonance"[tiab] OR "computed tomography"[tiab])')
+STRONG = ('("practice guideline"[pt] OR guideline[pt] OR "consensus development conference"[pt] OR "systematic review"[pt] '
+          'OR "meta-analysis"[pt] OR guideline*[ti] OR consensus[ti])')
+
+
+def find_new(topic: str, known: Iterable[str], *, fetch=None, years: int = 3, limit: int = 25) -> List[Dict[str, Any]]:
+    """Recent guidelines and systematic reviews in PubMed that the library does not hold.
+
+    These are search hits for a person to look at, not recommendations.
+    """
+    if topic not in TOPIC_QUERIES:
+        raise CommunityError("there is no PubMed search for this topic")
+    fetch = fetch or _http_get
+    term = f"({TOPIC_QUERIES[topic]}) AND {CHILDREN} AND {IMAGING}" + ("" if topic == "VN" else f" AND {STRONG}")
+    query = _provider_params("PUBMED", {"db": "pubmed", "term": term, "retmode": "json", "retmax": "200",
+                                        "sort": "pub_date", "datetype": "edat", "reldate": str(365 * years)})
+    found = (_json(fetch(EUTILS + "esearch.fcgi?" + urlencode(query))[0], "PubMed").get("esearchresult") or {}).get("idlist") or []
+    known = set(known)
+    wanted = [str(pmid) for pmid in found if str(pmid) not in known][:limit]
+    if not wanted:
+        return []
+    query = _provider_params("PUBMED", {"db": "pubmed", "id": ",".join(wanted), "retmode": "json"})
+    records = _json(fetch(EUTILS + "esummary.fcgi?" + urlencode(query))[0], "PubMed").get("result") or {}
+    articles = []
+    for pmid in wanted:
+        record = records.get(pmid)
+        if not isinstance(record, dict) or "Retracted Publication" in (record.get("pubtype") or []):
+            continue
+        types, title = " ".join(record.get("pubtype") or []).lower(), html.unescape(record.get("title") or "").rstrip(".")
+        year = re.match(r"(?:19|20)\d{2}", record.get("pubdate") or "")
+        articles.append({
+            "pmid": pmid, "title": title, "in": record.get("source") or "", "year": int(year.group(0)) if year else None,
+            "doi": next((i.get("value", "").lower() for i in record.get("articleids") or [] if i.get("idtype") == "doi"), ""),
+            "kind": "guideline" if "guideline" in types or "consensus" in types or re.search(r"guideline|consensus", title, re.I)
+                    else "synthesis" if "systematic review" in types or "meta-analysis" in types else "other"})
+    return articles
 
 
 # -- Proposals -----------------------------------------------------------------------

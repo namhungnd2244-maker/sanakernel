@@ -188,6 +188,14 @@ class BilingualTests(unittest.TestCase):
             [term[1] for term in terms["domains"]["terms"]], [domain["name"] for domain in core["domains"]],
         )
 
+    def test_clinical_terms_are_unique_in_both_languages(self):
+        script = (WEB / "terms.js").read_text(encoding="utf-8")
+        terms = json.loads(script.split("window.SANA_TERMS = ", 1)[1].rstrip().removesuffix(";"))["clinical"]["terms"]
+        self.assertGreater(len(terms), 150)
+        for column in (1, 2):
+            values = [term[column].casefold() for term in terms]
+            self.assertEqual(len(values), len(set(values)))
+
     def test_vietnamese_terms_are_marked_as_unreviewed(self):
         js = (WEB / "app.js").read_text(encoding="utf-8")
         self.assertIn("This wording still needs a radiologist", js)

@@ -463,6 +463,38 @@
   let termQuery = "";
   let termGroup = "";
 
+  // Vietnamese terms, longest first, so that "viêm ruột thừa" is read before "ruột".
+  const split = (text) => text.normalize("NFC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const dictionary = Object.entries(TERMS).filter(([key]) => key !== "domains").flatMap(([, group]) => group.terms)
+    .flatMap(([, en, vi]) => vi.split(/[()]/).flatMap((form) => [split(form), split(form.replace(/^Bệnh /, ""))])
+      .map((form) => [form, en.replace(/\s*\(.*?\)/g, "")]))
+    .filter(([form]) => form.length).sort((a, b) => b[0].length - a[0].length);
+  const fillers = new Set(["o", "cua", "va", "trong", "cho", "voi", "tre", "nhi", "khoa", "benh", "hinh", "anh", "tren", "bang", "la", "co", "khi", "nao"]);
+
+  // The articles are in English. Known Vietnamese terms are replaced; the rest is kept as typed.
+  function toEnglish(query) {
+    const typed = split(query);
+    const accented = typed.some((word) => fold(word) !== word);
+    // A word typed with accents must match exactly: "bằng" (by) is not "bảng" (table).
+    const same = (word, wanted) => word !== undefined && (word === wanted || (fold(word) === word && word === fold(wanted)));
+    const out = [];
+    let translated = false;
+    for (let i = 0; i < typed.length;) {
+      // One short word without accents may be English: "gan" is liver, and also an AI method.
+      const known = dictionary.find(([form]) => (form.length > 1 || accented) && form.every((word, k) => same(typed[i + k], word)));
+      if (known) {
+        out.push(known[1]);
+        translated = true;
+        i += known[0].length;
+      } else {
+        // A left-over word with accents is Vietnamese that the glossary does not know.
+        if (fold(typed[i]) === typed[i] && !fillers.has(typed[i])) out.push(typed[i]);
+        i += 1;
+      }
+    }
+    return translated ? out.join(" ") : "";
+  }
+
   function termHits() {
     const words = fold(termQuery).split(/\s+/).filter(Boolean);
     return Object.entries(TERMS).filter(([key]) => !termGroup || key === termGroup)
@@ -472,7 +504,7 @@
 
   function termList() {
     const groups = termHits().map(([group, hits]) => `<section class="block">${bi([group.en, group.vi], "h2", "pair")}<dl class="terms">${hits.map(([code, en, vi]) =>
-        `<div><dt lang="en">${esc(en)}</dt><dd lang="vi">${esc(vi)}</dd><dd><code>${esc(code)}</code></dd></div>`).join("")}</dl></section>`).join("");
+        `<div><dt lang="en">${esc(en)}</dt><dd lang="vi">${esc(vi)}</dd><dd>${code ? `<code>${esc(code)}</code>` : ""}</dd></div>`).join("")}</dl></section>`).join("");
     return groups || bi([`No term matches “${termQuery}”.`, `Không có thuật ngữ nào khớp với “${termQuery}”.`], "p", "columns none");
   }
 
@@ -492,7 +524,7 @@
   // -- Community station ------------------------------------------------------
 
   const station = window.SANA_COMMUNITY({
-    bi, notice, esc, fold, section, rule, heading, ask,
+    bi, notice, esc, fold, toEnglish, section, rule, heading, ask,
     isLocal: () => local,
     connected: () => connection,
     refresh: (top) => {

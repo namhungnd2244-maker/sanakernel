@@ -4,7 +4,7 @@
 window.SANA_COMMUNITY = (ui) => {
   "use strict";
 
-  const { bi, notice, esc, fold, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
+  const { bi, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
 
   const state = { topic: "", part: "", kind: "", words: "", pdf: false, shown: 25, form: "source" };
   let library = null, problem = "", loading = false, tried = false, proposals = [], shelf = null, timer = 0;
@@ -76,9 +76,10 @@ window.SANA_COMMUNITY = (ui) => {
     const mine = ++asked;
     const show = (found) => {
       const node = document.getElementById("inside-results");
-      if (node && mine === asked) node.innerHTML = insideResults(found);
+      if (node && mine === asked) node.innerHTML = insideResults(found, english);
     };
-    const words = state.words.trim();
+    const english = toEnglish(state.words);
+    const words = english || state.words.trim();
     if (!isLocal() || words.length < 3) {
       show([]);
       return;
@@ -91,13 +92,14 @@ window.SANA_COMMUNITY = (ui) => {
     }, 350);
   }
 
-  function insideResults(found) {
+  function insideResults(found, english) {
     const byKey = new Map(library.items.map((item) => [item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`, item]));
     const hits = found.map((hit) => [byKey.get(hit.key), hit.quote]).filter(([item]) => item);
     if (!hits.length) return "";
     const marked = (quote) => esc(quote).replace(/\u0002/g, "<mark>").replace(/\u0003/g, "</mark>");
     return `${bi(["Found inside open articles", "Tìm thấy trong nội dung bài mở"], "h2", "pair")}
-      ${bi(["Best match first. Search with *English words* here, because the articles are in English.", "Khớp nhất xếp trước. Ở phần này hãy tìm bằng *từ tiếng Anh*, vì bài viết bằng tiếng Anh."], "p", "columns quiet")}
+      ${bi(english ? [`Best match first. Searched in English for *${english}*.`, `Khớp nhất xếp trước. Đã tìm bằng tiếng Anh: *${english}*.`]
+        : ["Best match first. The articles are in *English*.", "Khớp nhất xếp trước. Bài viết bằng *tiếng Anh*."], "p", "columns quiet")}
       <ul class="refs">${hits.map(([item, quote]) => reference(item, `<blockquote lang="en">${marked(quote)}</blockquote>`)).join("")}</ul>`;
   }
 
@@ -248,11 +250,40 @@ window.SANA_COMMUNITY = (ui) => {
     const most = Math.max(...Object.keys(kinds).map(topic.count));
     const missing = gaps(topic);
     return `<button class="back" type="button" data-topic="">${bi(["All topics", "Tất cả chủ đề"], "span", "inline")}</button>
-      ${bi(topic.name, "h2", "pair topic-name")}
+      ${bi(topic.name, "h1", "pair topic-name")}
       <div class="evidence">${Object.entries(kinds).filter(([kind]) => topic.count(kind)).map(([kind, name]) =>
         `<button type="button" data-kind="${kind}" aria-pressed="${state.kind === kind}">${bi(name, "span", "stack")}${bar(topic.count(kind), most)}<b>${topic.count(kind)}</b></button>`).join("")}</div>
       ${missing.length ? `<aside class="gaps">${bi(["What this list still lacks", "Danh sách này còn thiếu"], "h3", "pair")}${missing.map((pair) => bi(pair, "p", "pair")).join("")}
-        <button class="button" type="button" data-form="source">${bi(["Suggest an article", "Đề xuất bài báo"], "span", "inline")}</button></aside>` : ""}`;
+        <button class="button" type="button" data-form="source">${bi(["Suggest an article", "Đề xuất bài báo"], "span", "inline")}</button></aside>` : ""}
+      ${isLocal() ? `<div class="newer"><button class="button" type="button" data-new="${esc(topic.code)}">${bi(["Search PubMed for what is missing", "Tìm trên PubMed những bài còn thiếu"], "span", "inline")}</button><div id="new-results" aria-live="polite"></div></div>` : ""}`;
+  }
+
+  // Recent guidelines and systematic reviews that the library does not hold.
+  async function searchNewer(code) {
+    const say = (pair, detail) => {
+      const node = document.getElementById("new-results");
+      if (node && state.topic === code) node.innerHTML = notice(pair, { detail });
+    };
+    say(["Asking PubMed. This takes a few seconds.", "Đang hỏi PubMed, mất vài giây."]);
+    try {
+      const response = await ask(`new?topic=${encodeURIComponent(code)}`);
+      const result = await response.json();
+      if (!response.ok) say(["PubMed *could not be asked*.", "*Chưa hỏi được* PubMed."], result.error);
+      else if (!result.found.length) say(["Nothing new in the last three years. The library holds *everything this search finds*.", "Không có bài mới trong ba năm gần đây. Thư viện đã có *mọi bài mà lần tìm này thấy*."]);
+      else {
+        const node = document.getElementById("new-results");
+        if (node && state.topic === code) node.innerHTML = newerList(result.found);
+      }
+    } catch {
+      say(["The local server *did not answer*.", "Máy chủ trên máy *không trả lời*."]);
+    }
+  }
+
+  function newerList(found) {
+    return `${bi(["Guidelines and systematic reviews from the last three years that are *not in this library*. Found automatically, *not reviewed*.", "Khuyến cáo và tổng quan hệ thống trong ba năm gần đây *chưa có trong thư viện*. Tìm tự động, *chưa thẩm định*."], "p", "columns")}
+      <ul class="refs">${found.map((item) => `<li class="ref"><h3 lang="und"><a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(item.pmid)}/" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a></h3>
+        <p class="ref-foot">${bi(kinds[item.kind] || kinds.other, "b", "inline")}<span>${esc([item.in, item.year].filter(Boolean).join(" · "))}</span>
+        ${item.doi ? `<button type="button" data-suggest="${esc(item.doi)}">${bi(["Suggest for the library", "Đề xuất vào thư viện"], "span", "inline")}</button><button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}</p></li>`).join("")}</ul>`;
   }
 
   function searchBox(topic) {
@@ -361,6 +392,14 @@ window.SANA_COMMUNITY = (ui) => {
 
   const update = () => { document.getElementById("library-results").innerHTML = results(); };
 
+  function choose(kind) {
+    state.form = kind;
+    document.querySelector(`[name=proposal-kind][value=${kind}]`).checked = true;
+    const labels = document.querySelectorAll("#proposal-form > label");
+    labels[0].innerHTML = bi(forms[kind].subject, "span", "inline");
+    labels[1].innerHTML = bi(forms[kind].detail, "span", "inline");
+  }
+
   function show(topic, words = "") {
     Object.assign(state, { topic, words, part: "", kind: "", shown: 25 });
     refresh(true);
@@ -389,7 +428,15 @@ window.SANA_COMMUNITY = (ui) => {
       } else if (target.closest("[data-more]")) {
         state.shown += 25;
         update();
+      } else if (target.closest("[data-new]")) {
+        searchNewer(target.closest("[data-new]").dataset.new);
+      } else if (target.closest("[data-suggest]")) {
+        choose("source");
+        document.getElementById("contribute").scrollIntoView();
+        document.getElementById("proposal-subject").value = target.closest("[data-suggest]").dataset.suggest;
+        document.getElementById("proposal-detail").focus({ preventScroll: true });
       } else if (form) {
+        choose(form.dataset.form);
         document.getElementById("contribute").scrollIntoView();
         document.getElementById("proposal-subject").focus({ preventScroll: true });
       } else if (article) analyse(article.dataset.analyse);
@@ -402,12 +449,7 @@ window.SANA_COMMUNITY = (ui) => {
       else if (id === "library-pdf") Object.assign(state, { pdf: checked, shown: 25 });
       else if (id === "library-part") Object.assign(state, { part: value, shown: 25 });
       else {
-        if (name === "proposal-kind") {
-          state.form = value;
-          const labels = document.querySelectorAll("#proposal-form > label");
-          labels[0].innerHTML = bi(forms[value].subject, "span", "inline");
-          labels[1].innerHTML = bi(forms[value].detail, "span", "inline");
-        }
+        if (name === "proposal-kind") choose(value);
         return;
       }
       update();

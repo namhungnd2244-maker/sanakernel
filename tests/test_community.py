@@ -107,6 +107,40 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(len(json.loads(text[len("window.SANA_LIBRARY = "):].rstrip().rstrip(";"))["items"]), 3)
 
 
+class NewerTests(unittest.TestCase):
+    def setUp(self):
+        environment = patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "ops@example.org"})
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def search(self, records, known=(), topic="DOM.B1"):
+        self.asked = []
+
+        def fetch(url, **_):
+            self.asked.append(url)
+            body = ({"esearchresult": {"idlist": list(records)}} if "esearch" in url else {"result": records})
+            return json.dumps(body).encode(), url, ""
+        return community.find_new(topic, known, fetch=fetch)
+
+    def test_only_articles_missing_from_the_library_are_listed(self):
+        record = {"title": "Imaging of appendicitis: a guideline.", "pubtype": ["Practice Guideline"], "source": "J",
+                  "pubdate": "2026 Mar", "articleids": [{"idtype": "doi", "value": "10.1/A"}]}
+        found = self.search({"1": record, "2": record}, known=["1"])
+        self.assertEqual(found, [{"pmid": "2", "title": "Imaging of appendicitis: a guideline", "in": "J", "year": 2026,
+                                  "doi": "10.1/a", "kind": "guideline"}])
+        self.assertEqual(self.search({"1": record}, known=["1"]), [])
+        self.assertEqual(len(self.asked), 1)
+
+    def test_retracted_articles_are_never_suggested(self):
+        self.assertEqual(self.search({"1": {"title": "T", "pubtype": ["Meta-Analysis", "Retracted Publication"]}}), [])
+
+    def test_every_topic_has_a_search_and_unknown_ones_are_refused(self):
+        self.assertEqual(set(community.TOPIC_QUERIES), set(community.TOPIC_NAMES))
+        self.assertTrue(all(query.count('"') % 2 == 0 for query in community.TOPIC_QUERIES.values()))
+        with self.assertRaises(CommunityError):
+            self.search({}, topic="x) OR (y")
+
+
 def proposal(**changes):
     return {"kind": "question", "topic": "DOM.B1", "subject": "Ultrasound first?", "detail": "Two lists differ.",
             "name": "", **changes}

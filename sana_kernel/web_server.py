@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from .article_intake import PMC_BUCKET, IntakeError, analyze_article, find_by_title
-from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, load_library
+from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, find_new, load_library
 from .provenance import ProvenanceError, _provider_contact_email
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, item_key
 
@@ -45,6 +45,7 @@ class Workbench(ThreadingHTTPServer):
         self.web_root = Path(web_root).resolve()
         self.analyze = analyze
         self.find = find
+        self.find_new = find_new
         self.library = library
         self.inbox = Path(inbox)
         self.shelf = shelf
@@ -120,16 +121,19 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/search":
             query = parse_qs(url.query).get("q", [""])[0][:200]
             return self._json(200, {"found": self.server.shelf.search(query) if self.server.shelf else []})
-        if url.path not in {"/api/article", "/api/find"}:
+        if url.path not in {"/api/article", "/api/find", "/api/new"}:
             return self._json(404, {"error": "not found"})
         try:
+            if url.path == "/api/new":
+                known = [item["pmid"] for item in (self.server.library or {"items": []})["items"]]
+                return self._json(200, {"found": self.server.find_new(parse_qs(url.query).get("topic", [""])[0], known)})
             if url.path == "/api/find":
                 return self._json(200, {"found": self.server.find(parse_qs(url.query).get("title", [""])[0])})
             result = self.server.analyze(parse_qs(url.query).get("doi", [""])[0])
             if self.server.shelf and result.get("pdf"):
                 self.server.shelf.record(item_key(result["article"]), result["pdf"]["pmcid"], result["pdf"])
             return self._json(200, result)
-        except (IntakeError, ProvenanceError) as exc:
+        except (IntakeError, ProvenanceError, CommunityError) as exc:
             return self._json(422, {"error": str(exc)})
         except Exception as exc:  # The page needs an answer; the details stay on this computer.
             print(f"article analysis failed: {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -271,8 +275,9 @@ def remember(args) -> int:
         return 2
     path = settings_file()
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Folders are stored in full, so that a shortcut finds them from anywhere.
-    value = {name: str(getattr(args, name).expanduser().resolve())
+    # Stored in full, so that a shortcut finds them from anywhere. Path.resolve() leaves a
+    # folder that does not exist yet relative on Windows before Python 3.10.
+    value = {name: os.path.abspath(getattr(args, name).expanduser())
              for name in ("library", "inbox", "shelf") if getattr(args, name)}
     path.write_text(json.dumps({**value, "email": args.email}, ensure_ascii=False, indent=2), encoding="utf-8")
     os.chmod(path, 0o600)
