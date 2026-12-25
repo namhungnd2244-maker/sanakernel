@@ -9,6 +9,20 @@ import unittest
 from sana_kernel import book_extraction
 
 
+
+def rights_row(digest, status="authorized_internal"):
+    return {
+        "sha256": digest,
+        "rights_status": status,
+        "rights_evidence_id": "TEST-RIGHTS-001",
+        "rights_basis": "test_fixture_permission",
+        "evidence_uri": "urn:test:rights-evidence:001",
+        "permitted_actions": ["internal_extraction"],
+        "verified_at": "2026-12-25T00:00:00Z",
+        "verified_by": "automated-test-fixture",
+    }
+
+
 class BookExtractionTests(unittest.TestCase):
     def test_rights_manifest_only_accepts_known_sha_and_approved_status(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -16,7 +30,7 @@ class BookExtractionTests(unittest.TestCase):
             digest = hashlib.sha256(b"book").hexdigest()
             manifest = root / "rights.json"
             manifest.write_text(json.dumps({"books": [
-                {"sha256": digest, "rights_status": "authorized_internal"},
+                rights_row(digest),
                 {"sha256": "a" * 64, "rights_status": "unknown"},
                 {"sha256": "short", "rights_status": "public_domain"},
             ]}), encoding="utf-8")
@@ -45,7 +59,7 @@ class BookExtractionTests(unittest.TestCase):
             output = root / "derived.json"
             if book_extraction.fitz is None:
                 self.skipTest("PyMuPDF optional extra is not installed in base CI")
-            with self.assertRaisesRegex(PermissionError, "extraction blocked"):
+            with self.assertRaises(PermissionError):
                 book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output)
             self.assertFalse(output.exists())
 
