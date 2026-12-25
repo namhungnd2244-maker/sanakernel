@@ -106,13 +106,16 @@ def _atomic_json(data: Dict[str, Any], destination: Path) -> None:
 
 
 def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
-    """OCR one rendered page using the locally installed Tesseract executable."""
+    """OCR a page and retain word-level geometry in PDF points (top-left origin)."""
     executable = shutil.which("tesseract")
     if not executable:
         raise RuntimeError("OCR requested but Tesseract is not installed or not on PATH")
     with tempfile.TemporaryDirectory(prefix="sana-ocr-") as temporary:
         image_path = Path(temporary) / "page.png"
-        page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).save(str(image_path))
+        pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+        pixmap.save(str(image_path))
+        scale_x = pixmap.width / max(1.0, float(page.rect.width))
+        scale_y = pixmap.height / max(1.0, float(page.rect.height))
         try:
             version = subprocess.run(
                 [executable, "--version"], check=True, capture_output=True,
@@ -128,18 +131,37 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
             detail = (exc.stderr or "").strip().splitlines()
             raise RuntimeError("Tesseract OCR failed: " +
                                (detail[-1][:300] if detail else "non-zero exit")) from None
-    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\t")
+
+    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\\t")
     words: List[str] = []
     confidences: List[float] = []
+    word_boxes: List[Dict[str, Any]] = []
     for row in reader:
         token = (row.get("text") or "").strip()
         try:
             confidence = float(row.get("conf", "-1"))
+            left, top = float(row.get("left", 0)), float(row.get("top", 0))
+            width, height = float(row.get("width", 0)), float(row.get("height", 0))
         except (TypeError, ValueError):
-            confidence = -1
-        if token and confidence >= 0:
-            words.append(token)
-            confidences.append(confidence)
+            continue
+        if not token or confidence < 0 or width <= 0 or height <= 0:
+            continue
+        words.append(token)
+        confidences.append(confidence)
+        word_boxes.append({
+            "text": token,
+            "bbox_points": [
+                round(left / scale_x, 3), round(top / scale_y, 3),
+                round((left + width) / scale_x, 3),
+                round((top + height) / scale_y, 3),
+            ],
+            "confidence": round(confidence, 2),
+            "block_num": int(row.get("block_num") or 0),
+            "paragraph_num": int(row.get("par_num") or 0),
+            "line_num": int(row.get("line_num") or 0),
+            "word_num": int(row.get("word_num") or 0),
+            "coordinate_space": "pdf_points_top_left_origin",
+        })
     text = " ".join(words)
     return {
         "text": text[:max_chars],
@@ -151,22 +173,24 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
         "ocr_mean_confidence": round(sum(confidences) / len(confidences), 2) if confidences else None,
         "ocr_engine": version,
         "ocr_language": language,
+        "ocr_word_boxes": word_boxes,
+        "ocr_coordinate_space": "pdf_points_top_left_origin",
     }
 
 
-
-def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
-    """Rank geometric caption candidates; never claim semantic verification."""
+def _caption_candidates(page: Any, image_rect: Any,
+                        ocr_word_boxes: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """Rank native-text and OCR-line caption candidates; associations remain unverified."""
     candidates: List[Dict[str, Any]] = []
     label_re = re.compile(
-        r"(?:^|\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\s*"
-        r"(?:[.:#-]\s*)?(?:[0-9ivxlcdm]+)?\b",
+        r"(?:^|\\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\\s*"
+        r"(?:[.:#-]\\s*)?(?:[0-9ivxlcdm]+)?\\b",
         re.IGNORECASE,
     )
     image_center_x = (image_rect.x0 + image_rect.x1) / 2.0
     image_center_y = (image_rect.y0 + image_rect.y1) / 2.0
     image_width = max(1.0, image_rect.width)
-
+    candidate_blocks: List[Dict[str, Any]] = []
     for block in page.get_text("dict").get("blocks", []):
         if block.get("type") != 0:
             continue
@@ -174,12 +198,40 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
         for line in block.get("lines", []):
             parts.extend(span.get("text", "") for span in line.get("spans", []))
         value = " ".join(x.strip() for x in parts if x.strip()).strip()
+        if value:
+            candidate_blocks.append({
+                "text": value, "bbox": block.get("bbox", (0, 0, 0, 0)),
+                "source": "native_text", "ocr_mean_confidence": None,
+            })
+
+    # Tesseract word boxes are grouped by its page/block/paragraph/line identity.
+    ocr_lines: Dict[tuple[int, int, int], List[Dict[str, Any]]] = {}
+    for word in ocr_word_boxes or []:
+        key = (int(word.get("block_num", 0)), int(word.get("paragraph_num", 0)),
+               int(word.get("line_num", 0)))
+        ocr_lines.setdefault(key, []).append(word)
+    for line_words in ocr_lines.values():
+        line_words.sort(key=lambda item: int(item.get("word_num", 0)))
+        boxes = [item.get("bbox_points", []) for item in line_words]
+        boxes = [box for box in boxes if len(box) == 4]
+        if not boxes:
+            continue
+        candidate_blocks.append({
+            "text": " ".join(str(item.get("text", "")) for item in line_words).strip(),
+            "bbox": [min(box[0] for box in boxes), min(box[1] for box in boxes),
+                     max(box[2] for box in boxes), max(box[3] for box in boxes)],
+            "source": "tesseract_ocr_line",
+            "ocr_mean_confidence": round(
+                sum(float(item.get("confidence", 0)) for item in line_words) / len(line_words), 2),
+        })
+
+    for block in candidate_blocks:
+        value = block["text"]
         if not value:
             continue
-        rect = fitz.Rect(block.get("bbox", (0, 0, 0, 0)))
+        rect = fitz.Rect(block["bbox"])
         if rect.is_empty or rect.intersects(image_rect):
             continue
-
         vertical_gap = max(0.0, rect.y0 - image_rect.y1,
                            image_rect.y0 - rect.y1)
         horizontal_gap = max(0.0, rect.x0 - image_rect.x1,
@@ -189,8 +241,6 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
         overlap_ratio = overlap / max(1.0, min(rect.width, image_rect.width))
         center_delta = abs((rect.x0 + rect.x1) / 2.0 - image_center_x)
         label_match = bool(label_re.search(value[:240]))
-        # Captions may be narrower or slightly offset from the figure. Labelled
-        # blocks get a wider horizontal allowance, but proximity is still required.
         near_below_or_above = vertical_gap <= 90.0 and (
             overlap_ratio >= 0.12 or
             (label_match and center_delta <= image_width * 0.65)
@@ -203,7 +253,6 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
         )
         if not (near_below_or_above or side_caption):
             continue
-
         relation = (
             "below" if rect.y0 >= image_rect.y1 else
             "above" if rect.y1 <= image_rect.y0 else "side"
@@ -217,14 +266,13 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
             "horizontal_overlap_ratio": round(overlap_ratio, 3),
             "center_delta_points": round(center_delta, 2),
             "caption_pattern_match": label_match,
+            "candidate_source": block["source"],
+            "ocr_mean_confidence": block["ocr_mean_confidence"],
             "association": "ranked_heuristic_candidate_not_verified",
         })
-
     for candidate in candidates:
-        proximity = max(
-            candidate["vertical_gap_points"] / 90.0,
-            candidate["horizontal_gap_points"] / 54.0,
-        )
+        proximity = max(candidate["vertical_gap_points"] / 90.0,
+                        candidate["horizontal_gap_points"] / 54.0)
         candidate["caption_score"] = round(
             (6.0 if candidate["caption_pattern_match"] else 0.0)
             + (1.5 if candidate["relation"] == "below" else 0.5)
@@ -238,7 +286,6 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
         item["vertical_gap_points"] + item["horizontal_gap_points"],
     ))
     return candidates[:5]
-
 
 
 def _vector_region_candidates(page: Any) -> List[Any]:
@@ -316,7 +363,8 @@ def _vector_region_candidates(page: Any) -> List[Any]:
 
 
 def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
-                        assets_dir: str | Path) -> Dict[str, Any]:
+                        assets_dir: str | Path,
+                        ocr_word_boxes_by_page: Optional[Dict[int, List[Dict[str, Any]]]] = None) -> Dict[str, Any]:
     """Extract embedded raster images with original page numbers and caption candidates."""
     if fitz is None:
         raise RuntimeError("PyMuPDF is required; install with pip install -e '.[pdf]'")
@@ -369,7 +417,7 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                             "image_width": extracted.get("width"),
                             "image_height": extracted.get("height"),
                             "bbox_points": [round(v, 2) for v in rect],
-                            "caption_candidates": _caption_candidates(page, rect),
+                            "caption_candidates": _caption_candidates(page, rect, (ocr_word_boxes_by_page or {}).get(page_number)),
                             "caption_status": "candidate_only_requires_human_verification",
                             "rights_status": status,
                             "rights_evidence_id": rights_record["rights_evidence_id"],
@@ -402,7 +450,7 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                         "image_width": pixmap.width,
                         "image_height": pixmap.height,
                         "bbox_points": [round(v, 2) for v in rect],
-                        "caption_candidates": _caption_candidates(page, rect),
+                        "caption_candidates": _caption_candidates(page, rect, (ocr_word_boxes_by_page or {}).get(page_number)),
                         "caption_status": "candidate_only_requires_human_verification",
                         "rights_status": status,
                         "rights_evidence_id": rights_record["rights_evidence_id"],
@@ -478,6 +526,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
     status = rights_record["rights_status"]
 
     pages: List[Dict[str, Any]] = []
+    ocr_word_boxes_by_page: Dict[int, List[Dict[str, Any]]] = {}
     try:
         with fitz.open(source) as document:
             if document.is_encrypted:
@@ -501,6 +550,8 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                     page_record.update(_ocr_page(
                         page, language=ocr_language, max_chars=max_chars_per_page))
                     page_record["content_method"] = "tesseract_ocr" if page_record["text"] else "none"
+                    if page_record.get("ocr_word_boxes"):
+                        ocr_word_boxes_by_page[index + 1] = page_record["ocr_word_boxes"]
                 pages.append(page_record)
     except (PermissionError, ValueError):
         raise
@@ -520,7 +571,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
     if extract_figures:
         if assets_dir is None:
             raise ValueError("assets_dir is required when extract_figures is enabled")
-        figure_result = extract_pdf_figures(source, rights_manifest=rights_path, assets_dir=assets_dir)
+        figure_result = extract_pdf_figures(source, rights_manifest=rights_path, assets_dir=assets_dir,\n                                            ocr_word_boxes_by_page=ocr_word_boxes_by_page)
         if figure_result["rights_manifest_sha256"] != rights_manifest_digest:
             raise RuntimeError("rights manifest changed between text and figure extraction; output was not written")
 
@@ -542,7 +593,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
             "requested": ocr,
             "engine": "Tesseract" if ocr else None,
             "language": ocr_language if ocr else None,
-            "scope": "pages_without_native_text" if ocr else "disabled",
+            "scope": "pages_without_native_text" if ocr else "disabled",\n            "word_boxes": "pdf_points_top_left_origin" if ocr else None,\n            "caption_linking": "ocr_line_geometry_candidates" if ocr and extract_figures else "not_run",
         },
         "page_count": len(pages),
         "text_page_count": sum(1 for page in pages if page["text"].strip()),
