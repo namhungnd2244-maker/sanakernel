@@ -14,6 +14,11 @@ The licence does not cover:
   https://doi.org/10.1007/s00247-023-05604-x, under CC BY 4.0,
   https://creativecommons.org/licenses/by/4.0/. The draft labels were added by
   SANA Kernel; the quoted text is unchanged.
+- PyMuPDF, an optional dependency that is not part of this repository. It is
+  installed only with the "pdf" extra, for sana-books and sana-extract-book,
+  and is licensed under the GNU AGPL 3.0 or a commercial licence from Artifex.
+  It is accepted here for the internal pilot only. Before a release to the
+  community it is to be replaced by a library under a permissive licence.
 - The name SANA Kernel, and any article, image or registry read by the software.
 
 SANA Kernel is for education and research by imaging professionals. It is not a

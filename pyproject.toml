@@ -11,12 +11,18 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = ["PyJWT[crypto]>=2.8,<3"]
 
+[project.optional-dependencies]
+# AGPL-3.0 or commercial: internal pilot only, to be replaced before a community release. See NOTICE.
+pdf = ["PyMuPDF>=1.24,<2"]
+
 [project.scripts]
 sana-kernel = "sana_kernel.cli:main"
 sana-visual = "sana_kernel.visual_cli:main"
 sana-security = "sana_kernel.security_cli:main"
 sana-web = "sana_kernel.web_server:main"
 sana-community = "sana_kernel.community:main"
+sana-books = "sana_kernel.book_intake:main"
+sana-extract-book = "sana_kernel.book_extraction:main"
 
 [tool.setuptools]
 packages = ["sana_kernel"]
