@@ -288,7 +288,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         match = re.search(r"(19|20)\d{2}", medline_date)
         if match:
             date_fields["medline_date"] = {"year": int(match.group(0)), "precision": "year_or_range"}
-        canonical_date = date_fields.get("article_date_electronic") or date_fields.get("journal_issue_date") or date_fields.get("article_date_unspecified") or date_fields.get("medline_date")
+        canonical_date = date_fields.get("article_date_electronic") or date_fields.get("journal_issue_date") or date_fields.get("article_date_print") or date_fields.get("article_date_unspecified") or date_fields.get("medline_date")
         year_match = canonical_date["year"] if canonical_date else None
         doi_value = ""
         for node in article.findall(".//ELocationID"):
