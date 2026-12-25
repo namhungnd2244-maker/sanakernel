@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import http.client
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -32,6 +33,8 @@ CONTENT_TYPES = {
     ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 }
 MAX_POST_BYTES = 100_000
+DESK_COOKIE = "sana_desk"
+OPEN_DESK_ACTIONS = {"/api/desk/sign-in", "/api/desk/check"}
 SECURITY_HEADERS = {
     "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
                                f"connect-src 'self'; img-src 'self' {PMC_BUCKET}; base-uri 'none'; "
@@ -86,7 +89,7 @@ POST_ACTIONS = {
     "/api/desk/save": lambda server, value: server.desk.save(value.get("form"), _text(value, "reason") or "Edited in the workbench"),
     "/api/desk/move": lambda server, value: server.desk.move(
         read_identifier(value.get("id")), _text(value, "target"), _text(value, "reason"),
-        authority=_text(value, "authority"), reference=_text(value, "reference")),
+        revision=value.get("revision"), authority=_text(value, "authority"), reference=_text(value, "reference")),
 }
 
 
@@ -100,6 +103,14 @@ class Handler(BaseHTTPRequestHandler):
         if "/api/" in self.path and self.headers.get("X-SANA-Request") != "1":
             return "missing request header"
         return ""
+
+    def _holds_desk(self):
+        """Whether this is the browser that signed in, and not another program on this computer."""
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", "")).get(DESK_COOKIE)
+        except CookieError:
+            return False
+        return cookie is not None and self.server.desk.holds(cookie.value)
 
     def do_POST(self):
         refused = self._refused()
@@ -118,7 +129,13 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self._json(422, {"error": "the request is not readable"})
         try:
-            return self._json(201 if self.path == "/api/proposals" else 200, action(self.server, value))
+            if self.path.startswith("/api/desk/") and self.path not in OPEN_DESK_ACTIONS and not self._holds_desk():
+                raise SignInNeeded("sign in first")
+            result = action(self.server, value)
+            headers = {}
+            if self.path == "/api/desk/sign-in":
+                headers["Set-Cookie"] = f"{DESK_COOKIE}={self.server.desk.key()}; Path=/api/desk; HttpOnly; SameSite=Strict"
+            return self._json(201 if self.path == "/api/proposals" else 200, result, headers)
         except SignInNeeded as exc:
             return self._json(401, {"error": str(exc)})
         except (CommunityError, DeskError, ValidationError) as exc:
@@ -153,9 +170,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in {"/api/desk", "/api/desk/record"}:
             desk = self.server.desk
             try:
+                held = self._holds_desk()
                 if url.path == "/api/desk/record":
+                    if not held:
+                        raise SignInNeeded("sign in first")
                     return self._json(200, desk.form_of(read_identifier(parse_qs(url.query).get("id", [""])[0])))
                 session = desk.session()
+                if not held:
+                    session = {**session, "signed_in": False, "roles": []}
                 return self._json(200, {**session, "records": desk.records() if session["signed_in"] else []})
             except SignInNeeded as exc:
                 return self._json(401, {"error": str(exc)})
@@ -233,12 +255,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": "not found"})
         self._send(200, target.read_bytes(), content_type)
 
-    def _json(self, status, value):
-        self._send(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+    def _json(self, status, value, headers=None):
+        self._send(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", headers)
 
-    def _send(self, status, body, content_type):
+    def _send(self, status, body, content_type, headers=None):
         self.send_response(status)
-        for name, value in {**SECURITY_HEADERS, "Content-Type": content_type, "Content-Length": str(len(body))}.items():
+        for name, value in {**SECURITY_HEADERS, "Content-Type": content_type, "Content-Length": str(len(body)),
+                            **(headers or {})}.items():
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)

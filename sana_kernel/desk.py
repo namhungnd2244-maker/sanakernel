@@ -6,7 +6,9 @@ command line. The token stays in memory and is never sent to the page.
 """
 from __future__ import annotations
 
+import hmac
 import re
+import secrets
 import threading
 import time
 from pathlib import Path
@@ -15,7 +17,7 @@ from typing import Any, Callable, Dict, List, Optional
 from .community import personal_details
 from .engine import READER_ROLES, TRANSITION_ROLES, KnowledgeEngine
 from .iam import MAX_REVIEW_LOGIN_AGE_SECONDS, IAMAuthenticationError, IAMSettings, OIDCAuthenticator
-from .models import KnowledgeRecord, ValidationError
+from .models import SERVER_FIELDS, KnowledgeRecord, ValidationError
 from .oidc_login import login_with_pkce
 from .store import SQLiteStore
 
@@ -39,7 +41,7 @@ def build_record(form: Any, record_id: str = "", version: str = "1.0.0") -> Dict
     """Turn the page's form into a record. Whatever the form may not state is refused."""
     if not isinstance(form, dict):
         raise DeskError("the form is not readable")
-    unknown = set(form) - {*TEXT, *OPTIONAL, *LISTS, "id", "kind", "claims", "sources", "ai_assisted"}
+    unknown = set(form) - {*TEXT, *OPTIONAL, *LISTS, "id", "revision", "kind", "claims", "sources", "ai_assisted"}
     if unknown:
         raise DeskError(f"the form has unexpected fields: {', '.join(sorted(unknown))}")
     kind = form.get("kind")
@@ -69,6 +71,36 @@ def build_record(form: Any, record_id: str = "", version: str = "1.0.0") -> Dict
     return record
 
 
+def form_from(record: KnowledgeRecord) -> Dict[str, Any]:
+    """A stored record, as the form that made it."""
+    number = {source["id"]: index for index, source in enumerate(record.sources, 1)}
+    return {
+        **{name: getattr(record, name) or "" for name in (*TEXT, *OPTIONAL)},
+        **{name: getattr(record, name) for name in LISTS},
+        "id": record.id, "revision": record.revision, "kind": record.record_type, "ai_assisted": record.ai_assisted,
+        "sources": [{name: source.get(name, "") for name in ("title", "doi", "pmid", "year")} for source in record.sources],
+        "claims": [{"text": claim["text"], "sources": [number[s] for s in claim.get("source_ids", [])]} for claim in record.claims],
+    }
+
+
+def fits_form(record: KnowledgeRecord) -> bool:
+    """Whether the form can hold the whole record. Saving anything else would drop content unseen."""
+    try:
+        rebuilt = KnowledgeRecord.from_dict(build_record(form_from(record), record.id, record.version)).to_dict()
+    except (DeskError, ValidationError):
+        return False
+    governed = {*SERVER_FIELDS, "status", "created_at", "updated_at"}
+    return all(rebuilt[name] == (value or None if name in OPTIONAL else value)
+               for name, value in record.to_dict().items() if name not in governed)
+
+
+def read_revision(value: Any) -> int:
+    """The revision the page showed. Without it, a decision could cover content nobody read."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise DeskError("reload the page and open the record again")
+    return value
+
+
 class Desk:
     def __init__(self, store: str | Path, settings: Optional[IAMSettings] = None, *,
                  authenticator: Any = None, login: Callable = login_with_pkce):
@@ -78,9 +110,17 @@ class Desk:
         self.login = login
         self._token: Optional[str] = None
         self._principal: Any = None
+        self._key = ""
         self._signing_in = threading.Lock()
 
     # -- Who is here -----------------------------------------------------------------
+
+    def key(self) -> str:
+        """Given only to the browser that signed in, so no other program or user here can act as that person."""
+        return self._key
+
+    def holds(self, key: str) -> bool:
+        return bool(self._key) and hmac.compare_digest(self._key.encode("utf-8"), key.encode("utf-8", "replace"))
 
     def session(self) -> Dict[str, Any]:
         signed_in = bool(self._principal and self._principal.expires_at > time.time())
@@ -96,7 +136,8 @@ class Desk:
             # Always recent enough for a review, so nobody is stopped halfway through one.
             token = self.login(self.settings, self.authenticator, max_age=MAX_REVIEW_LOGIN_AGE_SECONDS,
                                timeout_seconds=SIGN_IN_SECONDS)
-            self._principal, self._token = self.authenticator.verify_access_token(token), token
+            principal = self.authenticator.verify_access_token(token)
+            self._principal, self._token, self._key = principal, token, secrets.token_urlsafe(32)
         except IAMAuthenticationError as exc:
             raise DeskError(str(exc)) from exc
         finally:
@@ -106,6 +147,7 @@ class Desk:
     def sign_out(self) -> Dict[str, Any]:
         """Forget the person here. The login server's own session ends in the browser."""
         self._token = self._principal = None
+        self._key = ""
         return self.session()
 
     def _engine(self) -> KnowledgeEngine:
@@ -132,28 +174,25 @@ class Desk:
             except ValidationError:
                 return False
 
+        revisable = "metadata_ingestor" in roles and record.status in {"DRAFT", "EVIDENCE_REVIEWED"}
+        fits = fits_form(record)
         return {
-            **{name: getattr(record, name) for name in ("id", "title", "summary", "status", "version", "claims", "sources",
-                                                        "limitations", "certainty", "review_due", "ai_assisted")},
+            **{name: getattr(record, name) for name in (
+                "id", "revision", "title", "summary", "status", "version", "claims", "sources", "ai_assisted",
+                # A reviewer decides on these too, so the page shows them.
+                "age_groups", "modalities", "evidence_population", "pediatric_appraisal", "certainty", "limitations",
+                "conflicting_evidence", "owner", "deputy_owner", "review_due", "rights", "license")},
             "gaps": [message for messages in record.official_gaps().values() for message in messages],
             "actions": [target for target, role in TRANSITION_ROLES.items()
                         if role in roles and target != "SUPERSEDED" and possible(target)],
-            "editable": "metadata_ingestor" in roles and record.status in {"DRAFT", "EVIDENCE_REVIEWED"},
+            "editable": revisable and fits, "partial": not fits,
             "history": [{"action": event["action"], "to": event["to_status"], "role": event["actor_role"],
                          "at": event["occurred_at"], "reason": event["reason"]} for event in engine.store.audit(record.id)],
         }
 
     def form_of(self, record_id: str) -> Dict[str, Any]:
         """A stored record, as the form that made it."""
-        record = self._engine().get(record_id, access_token=self._token)
-        number = {source["id"]: index for index, source in enumerate(record.sources, 1)}
-        return {
-            **{name: getattr(record, name) or "" for name in (*TEXT, *OPTIONAL)},
-            **{name: getattr(record, name) for name in LISTS},
-            "id": record.id, "kind": record.record_type, "ai_assisted": record.ai_assisted,
-            "sources": [{name: source.get(name, "") for name in ("title", "doi", "pmid", "year")} for source in record.sources],
-            "claims": [{"text": claim["text"], "sources": [number[s] for s in claim.get("source_ids", [])]} for claim in record.claims],
-        }
+        return form_from(self._engine().get(record_id, access_token=self._token))
 
     @staticmethod
     def check(form: Any) -> Dict[str, Any]:
@@ -169,18 +208,22 @@ class Desk:
         record_id = str(form.get("id") or "") if isinstance(form, dict) else ""
         if record_id:
             current = engine.get(record_id, access_token=self._token)
+            if not fits_form(current):
+                raise DeskError("this record holds details the form cannot show; edit it with sana-kernel revise")
             major, minor, _patch = current.version.split(".")
             record = engine.revise(record_id, build_record(form, record_id, f"{major}.{int(minor) + 1}.0"),
-                                   reason=reason, access_token=self._token)
+                                   reason=reason, access_token=self._token,
+                                   expected_revision=read_revision(form.get("revision")))
         else:
             first = build_record(form)["id"]
             used = [int(record.id[-4:]) for record in engine.store.list() if record.id[:-4] == first[:-4]]
             record = engine.ingest(build_record(form, f"{first[:-4]}{max(used, default=0) + 1:04d}"), access_token=self._token)
         return {"id": record.id, "status": record.status, "version": record.version}
 
-    def move(self, record_id: str, target: str, reason: str, *, authority: str = "", reference: str = "") -> Dict[str, Any]:
+    def move(self, record_id: str, target: str, reason: str, *, revision: Any, authority: str = "", reference: str = "") -> Dict[str, Any]:
         record = self._engine().transition(record_id, target, reason=reason, access_token=self._token,
-                                           approval_authority=authority or None, clinical_approval_ref=reference or None)
+                                           approval_authority=authority or None, clinical_approval_ref=reference or None,
+                                           expected_revision=read_revision(revision))
         return {"id": record.id, "status": record.status, "version": record.version}
 
 

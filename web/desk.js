@@ -7,7 +7,7 @@ window.SANA_DESK = (ui) => {
   const { bi, biHtml, notice, esc, section, heading, rule, ask, isLocal, connected, refresh, TERMS } = ui;
 
   const empty = () => ({
-    id: "", kind: "CONCEPT", domain: "D02", title: "", summary: "", sources: [], claims: [{ text: "", sources: [] }],
+    id: "", revision: 0, kind: "CONCEPT", domain: "D02", title: "", summary: "", sources: [], claims: [{ text: "", sources: [] }],
     age_groups: [], modalities: [], evidence_population: "pediatric", pediatric_appraisal: "", certainty: "not_assessed",
     limitations: [], owner: "", deputy_owner: "", review_due: "", rights: "open", license: "CC BY 4.0", ai_assisted: false, supersedes: ""
   });
@@ -47,6 +47,8 @@ window.SANA_DESK = (ui) => {
     [/each source must be an object with a title/, "Có nguồn chưa có tên."], [/requires DOI, PMID/, "Mỗi nguồn cần có DOI hoặc PMID."], [/seems to contain/, "Nội dung có vẻ chứa thông tin cá nhân. Hãy xóa đi."],
     [/independent of the/, "Người thẩm định và phê duyệt không được là người đã soạn hoặc đã thẩm định bản ghi này."], [/reason/, "Cần ghi lý do."],
     [/IAM role required/, "Vai trò của bạn không cho phép thao tác này."], [/requires approval_authority/, "Cần ghi đơn vị phê duyệt."], [/clinical_approval_ref/, "Cần ghi số quyết định của bệnh viện."],
+    [/changed since you opened/, "Bản ghi đã thay đổi sau khi bạn mở. Hãy hủy và đọc lại trước khi quyết định."], [/reload the page/, "Hãy tải lại trang và mở lại bản ghi."],
+    [/details the form cannot show/, "Bản ghi có chi tiết mà biểu mẫu không hiển thị được. Hãy sửa bằng lệnh sana-kernel revise."],
     [/already open in another tab/, "Đang có một cửa sổ đăng nhập khác."], [/timed out/, "Hết thời gian chờ đăng nhập."], [/not a DOI/, "Đây không phải là DOI."]
   ];
   const answer = (text) => [text, (answers.find(([pattern]) => pattern.test(text)) || [0, text])[1]];
@@ -124,6 +126,21 @@ window.SANA_DESK = (ui) => {
       <div id="move-note" role="status"></div></form>`;
   }
 
+  // What a reviewer decides on besides the statements and their sources.
+  function basis(record) {
+    const named = (list, codes) => [1, 2].map((side) => codes.map((code) => (list.find((term) => term[0] === code) || [code, code, code])[side]).join(", "));
+    const chosen = (name) => choices[name][record[name]] || [record[name], record[name]];
+    const same = (value) => [value, value];
+    const rows = [
+      [["Age groups", "Nhóm tuổi"], named(TERMS.age_groups.terms, record.age_groups)], [["Imaging technique", "Kỹ thuật hình ảnh"], named(TERMS.modalities.terms, record.modalities)],
+      [["Evidence comes from", "Bằng chứng đến từ"], chosen("evidence_population")], [["Why it may apply to children", "Vì sao có thể áp dụng cho trẻ em"], same(record.pediatric_appraisal)],
+      [["Certainty", "Độ chắc chắn"], chosen("certainty")], [["Limits", "Hạn chế"], same(record.limitations.join("; "))], [["Conflicting evidence", "Bằng chứng trái chiều"], same(record.conflicting_evidence.join("; "))],
+      [["Responsible person", "Người chịu trách nhiệm"], same([record.owner, record.deputy_owner].filter(Boolean).join(", "))], [["Review again on", "Ngày xem lại"], same(record.review_due)],
+      [["Who may read it", "Ai được đọc"], chosen("rights")], [["Licence", "Giấy phép"], same(record.license)]
+    ];
+    return `<ul class="claims">${rows.filter(([, value]) => value[0]).map(([label, value]) => `<li>${bi(label, "b", "inline")}: ${value[0] === value[1] ? esc(value[0]) : bi(value, "span", "inline")}</li>`).join("")}</ul>`;
+  }
+
   function recordList() {
     if (!session || !session.signed_in) return "";
     if (!records.length) return bi(["No records yet. Your first draft will appear here.", "Chưa có bản ghi. Bản nháp đầu tiên của bạn sẽ hiện ở đây."], "p", "columns quiet");
@@ -131,9 +148,11 @@ window.SANA_DESK = (ui) => {
       <ol class="claims">${record.claims.map((claim) => `<li>${esc(claim.text)} <span class="quiet">[${esc((claim.source_ids || []).map((id) => id.replace("SRC-", "")).join(", "))}]</span></li>`).join("")}</ol>
       <p class="quiet">${record.sources.map((source, i) => `[${i + 1}] ${source.doi ? `<a href="https://doi.org/${encodeURI(source.doi)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a>` : esc(source.title)}`).join(" · ")}</p>
       <p class="ref-foot">${bi(statuses[record.status], "b", "inline")}<code>${esc(record.id)}</code><span>v${esc(record.version)}</span>${record.ai_assisted ? bi(["written with AI", "có AI hỗ trợ"], "span", "inline") : ""}</p>
+      ${basis(record)}
+      ${record.partial ? notice([`This record holds *more than this page shows*. Read or edit it with the command line: sana-kernel get ${record.id}`, `Bản ghi này có *nhiều chi tiết hơn phần hiển thị ở đây*. Hãy đọc hoặc sửa bằng dòng lệnh: sana-kernel get ${record.id}`]) : ""}
       ${record.gaps.length ? `<div class="missing">${bi(["Still needed before approval:", "Còn thiếu trước khi phê duyệt:"], "b", "columns")}<ul class="claims">${record.gaps.map((gap) => `<li>${bi(answer(gap), "span", "columns")}</li>`).join("")}</ul></div>` : ""}
       <div class="ask">${record.editable ? `<button class="button" type="button" data-edit="${esc(record.id)}">${bi(["Edit", "Sửa"], "span", "inline")}</button>` : ""}
-      ${record.actions.map((target) => `<button class="button" type="button" data-move="${esc(target)}" data-id="${esc(record.id)}">${bi(moves[target], "span", "inline")}</button>`).join("")}</div>
+      ${record.actions.map((target) => `<button class="button" type="button" data-move="${esc(target)}" data-id="${esc(record.id)}" data-revision="${esc(record.revision)}">${bi(moves[target], "span", "inline")}</button>`).join("")}</div>
       ${moving && moving.id === record.id ? moveForm(record) : ""}
       <details><summary>${bi(["History", "Lịch sử"], "span", "inline")}</summary><ul class="claims">${record.history.map((event) =>
         `<li>${esc(event.at.slice(0, 16).replace("T", " "))} · ${bi(statuses[event.to] || [event.to, event.to], "b", "inline")} · ${bi(roleNames[event.role] || [event.role, event.role], "span", "inline")} · ${esc(event.reason)}</li>`).join("")}</ul></details></li>`).join("")}</ul>`;
@@ -207,7 +226,7 @@ window.SANA_DESK = (ui) => {
 
   async function move(id) {
     const value = (name) => (document.getElementById(name) ? document.getElementById(name).value : "");
-    const request = { id, target: moving.target, reason: value("move-reason"), authority: value("move-authority"), reference: value("move-reference") };
+    const request = { id, revision: moving.revision, target: moving.target, reason: value("move-reason"), authority: value("move-authority"), reference: value("move-reference") };
     try {
       await signedIn(() => send("desk/move", request));
       moving = null;
@@ -285,12 +304,14 @@ window.SANA_DESK = (ui) => {
           document.getElementById("desk-form-holder").scrollIntoView();
         }).catch((error) => put("desk-session", notice(answer(error.message))));
       } else if (at("move")) {
-        moving = { id: at("move").dataset.id, target: at("move").dataset.move };
+        moving = { id: at("move").dataset.id, target: at("move").dataset.move, revision: Number(at("move").dataset.revision) };
         put("desk-records", recordList());
         document.getElementById("move-reason").focus();
       } else if (at("cancel")) {
+        // Read again: someone may have changed the record meanwhile.
         moving = null;
         put("desk-records", recordList());
+        reload();
       }
     },
     input(target) {
