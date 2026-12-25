@@ -272,10 +272,12 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
         raise ValueError("a rights manifest is required")
     before = source.stat()
     digest = sha256_file(source)
+    rights_before = rights_path.stat()
+    rights_manifest_digest = sha256_file(rights_path)
     rights_record = load_rights_record(rights_path, digest)
     status = rights_record["rights_status"]
 
-    figures: List[Dict[str, Any]] = []
+    figures: List[Dict[str, Any]] =
     pending: List[tuple[str, bytes]] = []
     try:
         with fitz.open(source) as document:
@@ -361,6 +363,10 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
     if (before.st_size, before.st_mtime_ns, before.st_ino) != (
             after.st_size, after.st_mtime_ns, after.st_ino) or sha256_file(source) != digest:
         raise RuntimeError("source PDF changed during figure extraction; assets were not written")
+    rights_after = rights_path.stat()
+    if (rights_before.st_size, rights_before.st_mtime_ns, rights_before.st_ino) != (
+            rights_after.st_size, rights_after.st_mtime_ns, rights_after.st_ino) or sha256_file(rights_path) != rights_manifest_digest:
+        raise RuntimeError("rights manifest changed during figure extraction; assets were not written")
     destination.mkdir(parents=True, exist_ok=True)
     for filename, payload in pending:
         target = destination / filename
@@ -382,7 +388,7 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
         "source_sha256": digest,
         "source_file_name": source.name,
         "rights_status": status,
-        "rights_manifest_sha256": sha256_file(rights_path),
+        "rights_manifest_sha256": rights_manifest_digest,
         "rights_evidence": rights_record,
         "assets_dir": str(destination),
         "figure_count": len(figures),
@@ -409,7 +415,8 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
 
     before = source.stat()
     digest = sha256_file(source)
-    rights = load_rights_manifest(rights_path)
+    rights_before = rights_path.stat()
+    rights_manifest_digest = sha256_file(rights_path)
     rights_record = load_rights_record(rights_path, digest)
     status = rights_record["rights_status"]
 
@@ -447,6 +454,10 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
     if (before.st_size, before.st_mtime_ns, before.st_ino) != (
             after.st_size, after.st_mtime_ns, after.st_ino) or sha256_file(source) != digest:
         raise RuntimeError("source PDF changed during extraction; output was not written")
+    rights_after = rights_path.stat()
+    if (rights_before.st_size, rights_before.st_mtime_ns, rights_before.st_ino) != (
+            rights_after.st_size, rights_after.st_mtime_ns, rights_after.st_ino) or sha256_file(rights_path) != rights_manifest_digest:
+        raise RuntimeError("rights manifest changed during extraction; output was not written")
 
     figure_result = None
     if extract_figures:
@@ -463,7 +474,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
             "file_size_bytes": after.st_size,
             "rights_status": status,
             "rights_manifest_name": rights_path.name,
-            "rights_manifest_sha256": sha256_file(rights_path),
+            "rights_manifest_sha256": rights_manifest_digest,
             "rights_evidence": rights_record,
         },
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
