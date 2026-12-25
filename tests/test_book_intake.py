@@ -1,0 +1,56 @@
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from sana_kernel.book_intake import inventory_library, write_manifest
+
+
+class BookIntakeTests(unittest.TestCase):
+    def test_inventory_is_read_only_and_hashes_valid_pdf_candidates(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "drive-export"
+            root.mkdir()
+            payload = b"%PDF-1.4\n% synthetic fixture, not a real clinical book\n"
+            (root / "book-a.pdf").write_bytes(payload)
+            (root / "nested").mkdir()
+            (root / "nested" / "book-b.PDF").write_bytes(payload)
+            (root / "notes.txt").write_text("ignored", encoding="utf-8")
+            before = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+            result = inventory_library(root, inspect_pdfs=False)
+            after = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+            self.assertEqual(before, after)
+            self.assertEqual(result["counts"]["total_pdf_candidates"], 2)
+            self.assertEqual(result["books"][0]["sha256"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(result["books"][1]["duplicate_of"], result["books"][0]["id"])
+            self.assertEqual({item["rights_status"] for item in result["books"]}, {"unknown"})
+            self.assertTrue(all(not Path(item["relative_path"]).is_absolute() for item in result["books"]))
+
+    def test_invalid_pdf_header_is_quarantined_not_parsed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "fake.pdf").write_bytes(b"not a pdf")
+            result = inventory_library(root)
+            self.assertEqual(result["books"][0]["inventory_status"], "invalid_pdf_header")
+            self.assertIsNone(result["books"][0]["sha256"])
+
+    def test_manifest_is_valid_json_and_written_atomically(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "book.pdf").write_bytes(b"%PDF-1.4\n")
+            result = inventory_library(root, inspect_pdfs=False)
+            destination = root / "out" / "inventory.json"
+            write_manifest(result, destination)
+            loaded = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(loaded["schema_version"], "1.0")
+            self.assertFalse(list(destination.parent.glob("*.tmp")))
+
+    def test_missing_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(ValueError, "existing directory"):
+                inventory_library(Path(temporary) / "missing")
+
+
+if __name__ == "__main__":
+    unittest.main()
