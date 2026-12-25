@@ -358,5 +358,229 @@ class BookExtractionTests(unittest.TestCase):
             document.close()
 
 
+TSV_HEADER = ("level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\t"
+              "left\ttop\twidth\theight\tconf\ttext\n")
+
+
+def tsv_row(index, text, conf="90", line=1, block="1"):
+    return "5\t1\t%s\t1\t%s\t%s\t%d\t10\t30\t12\t%s\t%s\n" % (
+        block, line, index, 10 + index * 40, conf, text)
+
+
+@unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+class AuditFixRegressionTests(unittest.TestCase):
+    """Regression tests for audit findings F-01..F-06, F-13, F-14 (PR #17 audit)."""
+
+    def _ocr(self, tsv, max_chars=10000):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=600, height=300)
+            completed = [
+                book_extraction.subprocess.CompletedProcess([], 0, stdout="tesseract 5.3.4\n", stderr=""),
+                book_extraction.subprocess.CompletedProcess([], 0, stdout=tsv, stderr=""),
+            ]
+            with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+                with patch.object(book_extraction.subprocess, "run", side_effect=completed):
+                    return book_extraction._ocr_page(page, language="eng", max_chars=max_chars)
+        finally:
+            document.close()
+
+    def _write_pdf(self, root, name, build):
+        source = root / name
+        document = book_extraction.fitz.open()
+        build(document)
+        document.save(source)
+        document.close()
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        return source, digest
+
+    # F-01: a double quote must not switch the TSV reader into CSV quoting mode.
+    def test_f01_tsv_words_with_double_quotes_are_kept(self):
+        tsv = TSV_HEADER + tsv_row(1, "The") + tsv_row(2, '"sail') + tsv_row(3, 'sign"')
+        tsv += "".join(tsv_row(i, "w%d" % i, line=2) for i in range(4, 12))
+        result = self._ocr(tsv)
+        self.assertEqual(result["ocr_word_count"], 11)
+        self.assertEqual(len(result["ocr_word_boxes"]), 11)
+        self.assertNotIn("\t", result["text"])
+        self.assertTrue(result["text"].startswith('The "sail sign" w4'))
+
+    def test_f01_tsv_rows_with_wrong_column_count_are_rejected(self):
+        tsv = TSV_HEADER + tsv_row(1, "good") + "5\t1\t1\t1\t1\t2\t50\t10\t30\t12\t90\textra\tcolumn\n"
+        tsv += "5\t1\t1\t1\t1\t3\t90\t10\n"
+        result = self._ocr(tsv)
+        self.assertEqual(result["text"], "good")
+        self.assertEqual(result["ocr_word_count"], 1)
+
+    # F-14: one malformed identifier rejects that row, not the whole document.
+    def test_f14_malformed_tsv_ids_reject_row_only(self):
+        tsv = TSV_HEADER + tsv_row(1, "bad", block="B") + tsv_row(2, "kept")
+        result = self._ocr(tsv)
+        self.assertEqual(result["text"], "kept")
+
+    # F-13: confidences must be finite and within 0..100.
+    def test_f13_non_finite_and_out_of_range_confidence_rejected(self):
+        tsv = TSV_HEADER + tsv_row(1, "nan", conf="nan") + tsv_row(2, "inf", conf="inf")
+        tsv += tsv_row(3, "big", conf="250") + tsv_row(4, "ok", conf="80")
+        result = self._ocr(tsv)
+        self.assertEqual(result["text"], "ok")
+        self.assertEqual(result["ocr_mean_confidence"], 80.0)
+
+    def test_f13_derived_json_refuses_nan(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaises(ValueError):
+                book_extraction._atomic_json({"x": float("nan")}, Path(temporary) / "out.json")
+            self.assertFalse((Path(temporary) / "out.json").exists())
+
+    # F-06: stored OCR text, stored word boxes and counts must agree.
+    def test_f06_truncation_keeps_boxes_for_stored_words_only(self):
+        tsv = TSV_HEADER + "".join(tsv_row(i, "word%02d" % i) for i in range(1, 21))
+        result = self._ocr(tsv, max_chars=30)
+        self.assertTrue(result["truncated"])
+        self.assertEqual(result["text"], "word01 word02 word03 word04")
+        self.assertEqual([box["text"] for box in result["ocr_word_boxes"]],
+                         ["word01", "word02", "word03", "word04"])
+        self.assertEqual(result["ocr_word_count"], 20)
+        self.assertEqual(result["ocr_stored_word_count"], 4)
+        self.assertEqual(result["stored_character_count"], len(result["text"]))
+
+    # F-04: the caption label must open the block and carry a figure number.
+    def test_f04_running_text_with_image_words_is_not_a_caption_label(self):
+        for text in ("Chẩn đoán hình ảnh giúp phát hiện sớm bệnh lý.",
+                     "The image quality depends on patient motion.",
+                     "Body paragraph that continues after the figure.",
+                     "As shown in Figure 3, the thymus is normal.",
+                     "Image mild artefact from motion."):
+            self.assertFalse(book_extraction._is_caption_label(text), text)
+        for text in ("Figure 3.1. Frontal chest radiograph", "Fig. 9", "FIG 2 Axial CT",
+                     "Hình 3.2. Viêm ruột thừa", "Ảnh 4: siêu âm", "Plate IV. Skull",
+                     "Figures 3 and 4", "Image 12a"):
+            self.assertTrue(book_extraction._is_caption_label(text), text)
+
+    def test_f04_caption_above_outranks_body_text_below(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=595, height=842)
+            page.insert_text((150, 92), "Figure 8. Caption above (belongs to this figure).")
+            page.insert_text((150, 348), "Body paragraph that continues after the figure.")
+            candidates = book_extraction._caption_candidates(page, book_extraction.fitz.Rect(150, 100, 445, 330))
+            self.assertIn("Figure 8", candidates[0]["text"])
+            self.assertFalse([c for c in candidates if c["text"].startswith("Body")][0]["caption_pattern_match"])
+        finally:
+            document.close()
+
+    # F-02: a page-sized scan image is not a figure and gets no caption association.
+    def test_f02_full_page_scan_is_reported_as_page_scan_not_figure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+
+            def build(document):
+                page = document.new_page(width=300, height=400)
+                pix = book_extraction.fitz.Pixmap(book_extraction.fitz.csRGB,
+                                                  book_extraction.fitz.IRect(0, 0, 30, 40), False)
+                pix.clear_with(200)
+                page.insert_image(page.rect, stream=pix.tobytes("png"))
+                small = book_extraction.fitz.Pixmap(book_extraction.fitz.csRGB,
+                                                    book_extraction.fitz.IRect(0, 0, 20, 20), False)
+                small.clear_with(50)
+                second = document.new_page(width=300, height=400)
+                second.insert_image(book_extraction.fitz.Rect(50, 50, 150, 150), stream=small.tobytes("png"))
+            source, digest = self._write_pdf(root, "scan.pdf", build)
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [rights_row(digest)]}), encoding="utf-8")
+            result = book_extraction.extract_pdf_figures(source, rights_manifest=manifest,
+                                                         assets_dir=root / "assets")
+            self.assertEqual(result["figure_count"], 1)
+            self.assertEqual(result["figures"][0]["page_number"], 2)
+            scans = result["full_page_scans"]
+            self.assertEqual(len(scans), 1)
+            self.assertEqual(scans[0]["page_number"], 1)
+            self.assertEqual(scans[0]["figure_kind"], "full_page_scan")
+            self.assertEqual(scans[0]["caption_association"],
+                             "not_applicable_requires_layout_segmentation")
+            self.assertEqual(scans[0]["source_sha256"], digest)
+            self.assertNotIn("asset_file", scans[0])
+            self.assertEqual(len(list((root / "assets").iterdir())), 1)
+
+    # F-03: text and figure passes must describe the same source bytes.
+    def test_f03_source_swapped_between_text_and_figure_pass_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, digest = self._write_pdf(
+                root, "book.pdf", lambda d: d.new_page().insert_text((72, 72), "Original book"))
+            other, other_digest = self._write_pdf(
+                root, "other.pdf", lambda d: d.new_page().insert_text((72, 72), "Different book"))
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [rights_row(digest), rights_row(other_digest)]}),
+                                encoding="utf-8")
+            real = book_extraction.extract_pdf_figures
+
+            def swapping(path, **kwargs):
+                Path(path).write_bytes(other.read_bytes())
+                return real(path, **kwargs)
+            output = root / "derived.json"
+            with patch.object(book_extraction, "extract_pdf_figures", side_effect=swapping):
+                with self.assertRaisesRegex(RuntimeError, "source PDF changed between text and figure"):
+                    book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output,
+                                                      extract_figures=True, assets_dir=root / "assets")
+            self.assertFalse(output.exists())
+
+    # F-05: page status fields must agree after OCR, and native text must not be lost.
+    def _sparse_scan_pdf(self, root):
+        def build(document):
+            page = document.new_page(width=300, height=400)
+            pix = book_extraction.fitz.Pixmap(book_extraction.fitz.csRGB,
+                                              book_extraction.fitz.IRect(0, 0, 30, 40), False)
+            pix.clear_with(255)
+            page.insert_image(page.rect, stream=pix.tobytes("png"))
+            page.insert_text((20, 25), "Plate 12. Neonatal skull")
+        source, digest = self._write_pdf(root, "sparse.pdf", build)
+        manifest = root / "rights.json"
+        manifest.write_text(json.dumps({"books": [rights_row(digest)]}), encoding="utf-8")
+        return source, manifest
+
+    def _ocr_result(self, text):
+        words = text.split()
+        return {"text": text, "character_count": len(text), "stored_character_count": len(text),
+                "truncated": False, "ocr_status": "ocr_text_found" if text else "ocr_no_text",
+                "ocr_word_count": len(words), "ocr_stored_word_count": len(words),
+                "ocr_mean_confidence": 90.0 if words else None, "ocr_engine": "tesseract test",
+                "ocr_language": "eng", "ocr_word_boxes": [], "ocr_coordinate_space": "x"}
+
+    def test_f05_native_text_kept_when_ocr_finds_nothing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = self._sparse_scan_pdf(root)
+            output = root / "derived.json"
+            with patch.object(book_extraction, "_ocr_page", return_value=self._ocr_result("")):
+                book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output, ocr=True)
+            data = json.loads(output.read_text(encoding="utf-8"))
+            page = data["pages"][0]
+            self.assertIn("Plate 12", page["text"])
+            self.assertEqual(page["content_method"], "native_text")
+            self.assertEqual(page["extraction_status"], "text_found")
+            self.assertEqual(page["ocr_status"], "ocr_no_text")
+            self.assertEqual(page["character_count"], len(page["native_text"]))
+            self.assertEqual(data["text_page_count"], 1)
+
+    def test_f05_status_fields_reflect_ocr_text(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "blank.pdf"
+            document = book_extraction.fitz.open()
+            document.new_page()
+            document.save(source)
+            document.close()
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [rights_row(digest)]}), encoding="utf-8")
+            output = root / "derived.json"
+            with patch.object(book_extraction, "_ocr_page", return_value=self._ocr_result("scanned words")):
+                book_extraction.extract_pdf_pages(source, rights_manifest=manifest, output=output, ocr=True)
+            page = json.loads(output.read_text(encoding="utf-8"))["pages"][0]
+            self.assertEqual(page["text"], "scanned words")
+            self.assertEqual(page["content_method"], "tesseract_ocr")
+            self.assertEqual(page["extraction_status"], "text_found")
+
+
 if __name__ == "__main__":
     unittest.main()

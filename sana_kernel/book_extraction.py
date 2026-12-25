@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import csv
@@ -92,7 +93,8 @@ def _atomic_json(data: Dict[str, Any], destination: Path) -> None:
                                      dir=str(destination.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
-            json.dump(data, stream, ensure_ascii=False, indent=2, sort_keys=True)
+            json.dump(data, stream, ensure_ascii=False, indent=2, sort_keys=True,
+                      allow_nan=False)
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
@@ -132,23 +134,37 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
             raise RuntimeError("Tesseract OCR failed: " +
                                (detail[-1][:300] if detail else "non-zero exit")) from None
 
-    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\t")
-    words: List[str] = []
-    confidences: List[float] = []
-    word_boxes: List[Dict[str, Any]] = []
+    # Tesseract TSV is plain tab-separated text with no quoting: a word that starts
+    # with '"' must not switch the reader into CSV quote mode (audit F-01).
+    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\t",
+                            quoting=csv.QUOTE_NONE)
+    recognized: List[Dict[str, Any]] = []
     for row in reader:
+        # Rows with missing or extra columns are rejected, never repaired.
+        if None in row or any(value is None for value in row.values()):
+            continue
         token = (row.get("text") or "").strip()
         try:
             confidence = float(row.get("conf", "-1"))
             left, top = float(row.get("left", 0)), float(row.get("top", 0))
             width, height = float(row.get("width", 0)), float(row.get("height", 0))
+            identity = {
+                "block_num": int(row.get("block_num") or 0),
+                "paragraph_num": int(row.get("par_num") or 0),
+                "line_num": int(row.get("line_num") or 0),
+                "word_num": int(row.get("word_num") or 0),
+            }
         except (TypeError, ValueError):
             continue
-        if not token or confidence < 0 or width <= 0 or height <= 0:
+        if not token or width <= 0 or height <= 0:
             continue
-        words.append(token)
-        confidences.append(confidence)
-        word_boxes.append({
+        # Tesseract reports -1 for non-word rows; anything outside 0..100 or
+        # non-finite is malformed (audit F-13).
+        if not all(math.isfinite(v) for v in (confidence, left, top, width, height)):
+            continue
+        if confidence < 0 or confidence > 100:
+            continue
+        recognized.append({
             "text": token,
             "bbox_points": [
                 round(value, 3) for value in (
@@ -159,24 +175,36 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
             ],
             "page_rotation_degrees": int(page.rotation),
             "confidence": round(confidence, 2),
-            "block_num": int(row.get("block_num") or 0),
-            "paragraph_num": int(row.get("par_num") or 0),
-            "line_num": int(row.get("line_num") or 0),
-            "word_num": int(row.get("word_num") or 0),
+            **identity,
             "coordinate_space": "pdf_page_unrotated_points_top_left_origin",
         })
-    text = " ".join(words)
+    full_text = " ".join(item["text"] for item in recognized)
+    # Store whole words only, and only the boxes of stored words, so that the
+    # stored text and the stored geometry always agree (audit F-06).
+    stored: List[Dict[str, Any]] = []
+    length = 0
+    for item in recognized:
+        extra = len(item["text"]) + (1 if stored else 0)
+        if length + extra > max_chars:
+            break
+        stored.append(item)
+        length += extra
+    text = " ".join(item["text"] for item in stored)
+    confidences = [item["confidence"] for item in recognized]
     return {
-        "text": text[:max_chars],
-        "character_count": len(text),
-        "stored_character_count": min(len(text), max_chars),
-        "truncated": len(text) > max_chars,
-        "ocr_status": "ocr_text_found" if text else "ocr_no_text",
-        "ocr_word_count": len(words),
+        "text": text,
+        "character_count": len(full_text),
+        "stored_character_count": len(text),
+        "truncated": len(stored) < len(recognized),
+        "ocr_status": "ocr_text_found" if full_text else "ocr_no_text",
+        "ocr_word_count": len(recognized),
+        "ocr_stored_word_count": len(stored),
         "ocr_mean_confidence": round(sum(confidences) / len(confidences), 2) if confidences else None,
+        "ocr_confidence_scope": "all_recognized_words",
         "ocr_engine": version,
         "ocr_language": language,
-        "ocr_word_boxes": word_boxes,
+        "ocr_word_boxes": stored,
+        "ocr_word_boxes_scope": "stored_words_only",
         "ocr_coordinate_space": "pdf_page_unrotated_points_top_left_origin",
     }
 
@@ -196,15 +224,24 @@ def _page_needs_ocr(page: Any, native_text: str) -> bool:
     return False
 
 
+# A caption label must open the text block and carry a figure number, e.g.
+# "Figure 3.1.", "Fig. 9", "Hình 3.2", "Plate IV". Words such as "hình ảnh",
+# "image" or "the figure" inside running text are not labels (audit F-04).
+CAPTION_LABEL_RE = re.compile(
+    r"^\s*(?:fig(?:ure)?s?\.?|hình|ảnh|plate|image)\s*[.:#-]?\s*"
+    r"(?:[0-9]+(?:[.\-][0-9]+)*[a-z]?|(?-i:[IVXLCDM]+))\b",
+    re.IGNORECASE,
+)
+
+
+def _is_caption_label(value: str) -> bool:
+    return bool(CAPTION_LABEL_RE.match(value or ""))
+
+
 def _caption_candidates(page: Any, image_rect: Any,
                         ocr_word_boxes: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """Rank native-text and OCR-line caption candidates; associations remain unverified."""
     candidates: List[Dict[str, Any]] = []
-    label_re = re.compile(
-        r"(?:^|\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\s*"
-        r"(?:[.:#-]\s*)?(?:[0-9ivxlcdm]+)?\b",
-        re.IGNORECASE,
-    )
     image_center_x = (image_rect.x0 + image_rect.x1) / 2.0
     image_center_y = (image_rect.y0 + image_rect.y1) / 2.0
     image_width = max(1.0, image_rect.width)
@@ -258,7 +295,7 @@ def _caption_candidates(page: Any, image_rect: Any,
                       max(rect.x0, image_rect.x0))
         overlap_ratio = overlap / max(1.0, min(rect.width, image_rect.width))
         center_delta = abs((rect.x0 + rect.x1) / 2.0 - image_center_x)
-        label_match = bool(label_re.search(value[:240]))
+        label_match = _is_caption_label(value)
         near_below_or_above = vertical_gap <= 90.0 and (
             overlap_ratio >= 0.12 or
             (label_match and center_delta <= image_width * 0.65)
@@ -380,6 +417,19 @@ def _vector_region_candidates(page: Any) -> List[Any]:
     return selected[:20]
 
 
+FULL_PAGE_SCAN_COVERAGE = 0.90
+
+
+def _page_coverage(page: Any, rect: Any) -> float:
+    """Share of the visible page (CropBox, unrotated frame) covered by an image rect."""
+    visible = fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
+    area = max(1.0, visible.width * visible.height)
+    inside = fitz.Rect(rect) & visible
+    if inside.is_empty:
+        return 0.0
+    return min(1.0, (inside.width * inside.height) / area)
+
+
 def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                         assets_dir: str | Path,
                         ocr_word_boxes_by_page: Optional[Dict[int, List[Dict[str, Any]]]] = None) -> Dict[str, Any]:
@@ -401,6 +451,7 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
     status = rights_record["rights_status"]
 
     figures: List[Dict[str, Any]] = []
+    full_page_scans: List[Dict[str, Any]] = []
     pending: List[tuple[str, bytes]] = []
     try:
         with fitz.open(source) as document:
@@ -418,6 +469,27 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
                     image_hash = hashlib.sha256(payload).hexdigest()
                     extension = str(extracted.get("ext") or "bin").lower()
                     for rect in page.get_image_rects(xref):
+                        coverage = _page_coverage(page, rect)
+                        if coverage >= FULL_PAGE_SCAN_COVERAGE:
+                            # A page-sized image is the scanned page itself, not a
+                            # figure. No asset is written and no caption is linked:
+                            # finding figures inside a scan needs layout segmentation
+                            # (audit F-02).
+                            full_page_scans.append({
+                                "figure_kind": "full_page_scan",
+                                "source_sha256": digest,
+                                "source_file_name": source.name,
+                                "page_number": page_number,
+                                "page_index_zero_based": page_index,
+                                "image_sha256": image_hash,
+                                "image_width": extracted.get("width"),
+                                "image_height": extracted.get("height"),
+                                "bbox_points": [round(v, 2) for v in rect],
+                                "page_coverage_ratio": round(coverage, 4),
+                                "caption_association": "not_applicable_requires_layout_segmentation",
+                                "publication_status": "local_derived_record_not_published",
+                            })
+                            continue
                         figure_index += 1
                         filename = "page-%04d-figure-%03d-%s.%s" % (
                             page_number, figure_index, image_hash[:12], extension)
@@ -516,6 +588,8 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
         "assets_dir": str(destination),
         "figure_count": len(figures),
         "figures": figures,
+        "full_page_scan_count": len(full_page_scans),
+        "full_page_scans": full_page_scans,
         "publication_status": "local_derived_assets_not_published",
     }
 
@@ -567,9 +641,22 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                 if ocr and _page_needs_ocr(page, raw_text):
                     page_record["native_text"] = raw_text[:max_chars_per_page]
                     page_record["native_text_character_count"] = len(raw_text)
-                    page_record.update(_ocr_page(
-                        page, language=ocr_language, max_chars=max_chars_per_page))
-                    page_record["content_method"] = "tesseract_ocr" if page_record["text"] else "none"
+                    ocr_result = dict(_ocr_page(page, language=ocr_language,
+                                                max_chars=max_chars_per_page))
+                    ocr_text_fields = {key: ocr_result.pop(key) for key in (
+                        "text", "character_count", "stored_character_count", "truncated")}
+                    page_record.update(ocr_result)
+                    # OCR text becomes the page text only when OCR found text; the
+                    # native layer is never replaced by an empty OCR result, and the
+                    # status fields are recomputed from what is stored (audit F-05).
+                    if ocr_text_fields["text"].strip():
+                        page_record.update(ocr_text_fields)
+                        page_record["content_method"] = "tesseract_ocr"
+                    page_record["extraction_status"] = (
+                        "text_found" if page_record["text"].strip() else "no_text")
+                    if page_record["content_method"] != "tesseract_ocr":
+                        page_record["content_method"] = (
+                            "native_text" if page_record["text"].strip() else "none")
                     if page_record.get("ocr_word_boxes"):
                         ocr_word_boxes_by_page[index + 1] = page_record["ocr_word_boxes"]
                 pages.append(page_record)
@@ -595,6 +682,8 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                                             ocr_word_boxes_by_page=ocr_word_boxes_by_page)
         if figure_result["rights_manifest_sha256"] != rights_manifest_digest:
             raise RuntimeError("rights manifest changed between text and figure extraction; output was not written")
+        if figure_result["source_sha256"] != digest:
+            raise RuntimeError("source PDF changed between text and figure extraction; output was not written")
 
     result = {
         "schema_version": SCHEMA_VERSION,
