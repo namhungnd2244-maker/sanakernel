@@ -31,13 +31,70 @@ class IntakeError(ValueError):
     """The article cannot be read automatically."""
 
 
+DOI_PATTERN = r"10\.\d{4,9}/[^\s\"<>]+"
+# What publishers add after the DOI in the address of an article page.
+PAGE_PARTS = re.compile(r"/(?:full|abstract|abs|pdf|epdf|pdfft|html|fulltext|full-text|figures?|tables?|references|metrics|"
+                        r"suppl_file|supplementary-material|meta|xml|summary)(?:/.*)?$|\.(?:pdf|html?|full|abstract|long|short)$",
+                        re.IGNORECASE)
+
+
+def _doi_in_link(link: str) -> str:
+    """The DOI written in the address of a publisher's page, or nothing. The page is not opened."""
+    parts = urllib.parse.urlsplit(link)
+    path = urllib.parse.unquote(parts.path)
+    for text in (path, *(value for _, value in urllib.parse.parse_qsl(parts.query))):
+        found = re.search(DOI_PATTERN, text)
+        if found:
+            doi = found.group(0).rstrip("/")
+            while PAGE_PARTS.search(doi) and re.fullmatch(DOI_PATTERN, PAGE_PARTS.sub("", doi)):
+                doi = PAGE_PARTS.sub("", doi)
+            return re.sub(r"^(10\.1101/[\d.]+)v\d+$", r"\1", doi)
+    nature = re.fullmatch(r"/articles/([a-z]*\d[\w.-]+?)(?:\.pdf)?/?", path)
+    if nature and (parts.hostname or "").endswith("nature.com"):
+        return "10.1038/" + nature.group(1)
+    return ""
+
+
 def parse_doi(value: Any) -> str:
-    text = urllib.parse.unquote(str(value or "").strip())
-    text = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", text, flags=re.IGNORECASE)
+    text = str(value or "").strip()
+    if re.match(r"https?://(?!(?:dx\.)?doi\.org/)", text, flags=re.IGNORECASE):
+        text = _doi_in_link(text)
+    text = re.sub(r"^(?:(?:https?://)?(?:dx\.)?doi\.org/|doi:\s*)", "", urllib.parse.unquote(text), flags=re.IGNORECASE)
     text = text.split("?")[0].split("#")[0].rstrip(".,;")
-    if len(text) > 300 or not re.fullmatch(r"10\.\d{4,9}/[^\s\"<>]+", text):
+    if len(text) > 300 or not re.fullmatch(DOI_PATTERN, text):
         raise IntakeError("not a DOI; expected something like 10.1007/s00247-023-05604-x")
     return text.lower()
+
+
+def parse_reference(value: Any) -> Tuple[str, str]:
+    """What a reader pasted: a DOI, PMID, PMCID or publisher item number (PII), alone or in a link."""
+    text = str(value or "").strip()
+    link = bool(re.match(r"https?://|(?:www\.|pmc\.|pubmed\.)", text, flags=re.IGNORECASE))
+    if link and not text.lower().startswith("http"):
+        text = "https://" + text
+    pmcid = re.fullmatch(r"(?:pmcid:?\s*)?(PMC\d{1,10})(?:\.\d+)?", text, flags=re.IGNORECASE)
+    pmid = re.fullmatch(r"(?:pmid:?\s*)?([1-9]\d{0,8})", text, flags=re.IGNORECASE)
+    if link:
+        try:
+            parts = urllib.parse.urlsplit(text)
+        except ValueError as exc:
+            raise IntakeError("this link cannot be read") from exc
+        if re.search(r"(?:^|\.)(?:ncbi\.nlm\.nih\.gov|europepmc\.org)$", parts.hostname or ""):
+            pmcid = re.search(r"/(PMC\d{1,10})(?![\d])", parts.path, flags=re.IGNORECASE)
+            pmid = re.search(r"^/(?:pubmed/|article/MED/|abstract/MED/|m/pubmed/)?([1-9]\d{0,8})(?:/|$)", parts.path, flags=re.IGNORECASE)
+    if pmcid:
+        return "pmcid", pmcid.group(1).upper()
+    if pmid:
+        return "pmid", pmid.group(1)
+    try:
+        return "doi", parse_doi(text)
+    except IntakeError:
+        pii = re.search(r"/(?:PII)?(S\d{4}-?\d{3}[\dX]\(?\d{2}\)?\d{5}-?[\dX])(?![\w])", urllib.parse.unquote(text), flags=re.IGNORECASE)
+        if link and pii:
+            return "pii", re.sub(r"\W", "", pii.group(1)).upper()
+        if link:
+            raise IntakeError("no DOI in this link") from None
+        raise
 
 
 # -- Caption rules ------------------------------------------------------------------
@@ -199,7 +256,7 @@ def _source(provider: str, body: bytes) -> Dict[str, str]:
 
 def _crossref(doi: str, fetch: Fetch):
     url = "https://api.crossref.org/works/" + urllib.parse.quote(doi, safe="")
-    body = fetch(url + "?" + urllib.parse.urlencode(_provider_params("CROSSREF", {})))[0]
+    body, final_url = fetch(url + "?" + urllib.parse.urlencode(_provider_params("CROSSREF", {})))[:2]
     payload = _json(body, "Crossref")
     message = payload.get("message") if isinstance(payload, dict) else None
     if not isinstance(message, dict):
@@ -219,6 +276,8 @@ def _crossref(doi: str, fetch: Fetch):
         "authors": [" ".join(filter(None, (a.get("given"), a.get("family")))) or a.get("name", "")
                     for a in message.get("author") or [] if isinstance(a, dict)],
         "publisher": message.get("publisher") or "", "abstract": abstract,
+        # Crossref sends a merged DOI on to the one that replaced it.
+        "moved": urllib.parse.urlsplit(final_url).path != urllib.parse.urlsplit(url).path,
     }, _source("Crossref", body)
 
 
@@ -244,7 +303,10 @@ def _pubmed(doi: str, fetch: Fetch):
         "pmid": article.findtext("./MedlineCitation/PMID") or str(ids[0]),
         "pmcid": own.get("pmc", ""), "doi": own.get("doi", "").lower(),
         "title": _text(article.find(".//ArticleTitle")), "journal": _text(article.find(".//Journal/Title")),
-        "issn": [_text(node) for node in article.findall(".//Journal/ISSN")], "years": years, "abstract": sections,
+        # The linking ISSN joins the print and online editions, of which Crossref may know only one.
+        "issn": [_text(node) for path in (".//Journal/ISSN", ".//MedlineJournalInfo/ISSNLinking") for node in article.findall(path)], "years": years, "abstract": sections,
+        "authors": [" ".join(filter(None, (_text(node.find("ForeName")), _text(node.find("LastName"))))) or _text(node.find("CollectiveName"))
+                    for node in article.findall(".//Article/AuthorList/Author")],
         "mesh": [_text(node) for node in article.findall(".//MeshHeading/DescriptorName")],
         "retracted": any(_text(node) == "Retracted Publication" for node in article.findall(".//PublicationType")),
     }, _source("PubMed", body)
@@ -271,6 +333,20 @@ def _open_full_text(pmcid: str, doi: str, fetch: Fetch):
     body = fetch(f"{PMC_BUCKET}/{base}/{base}.xml")[0]
     return {"base": base, "info": info, "root": _parse_xml(body, "PMC"),
             "files": {key.split("/", 1)[1]: size for key, size in sizes.items() if key.startswith(base + "/")}}, _source("PMC", body)
+
+
+def _pmc_article(full: Dict[str, Any]) -> Dict[str, Any]:
+    """The article as its own full text describes it."""
+    front = full["root"].find("./front")
+    if front is None:
+        raise IntakeError("PMC returned an article without its description")
+    years = [int(text) for text in (node.text or "" for node in front.findall("./article-meta/pub-date/year")) if re.fullmatch(r"\d{4}", text)]
+    return {
+        "title": _text(front.find("./article-meta/title-group/article-title")), "journal": _text(front.find("./journal-meta//journal-title")),
+        "year": min(years, default=None), "publisher": _text(front.find("./journal-meta/publisher/publisher-name")),
+        "authors": [" ".join(filter(None, (_text(node.find("given-names")), _text(node.find("surname")))))
+                    for node in front.findall("./article-meta/contrib-group/contrib[@contrib-type='author']/name")],
+    }
 
 
 def _pmc_abstract(root: ET.Element) -> List[Dict[str, str]]:
@@ -388,19 +464,46 @@ def _draft(figure, article, licence) -> Tuple[Dict[str, Any], str]:
         return draft, str(exc)
 
 
-def _doi_of(pmid: str, fetch: Fetch) -> str:
-    query = _provider_params("PUBMED", {"db": "pubmed", "id": pmid, "retmode": "json"})
+def _doi_of(pmid: str, fetch: Fetch, database: str = "pubmed") -> str:
+    query = _provider_params("PUBMED", {"db": database, "id": pmid, "retmode": "json"})
     answer = _json(fetch(EUTILS + "esummary.fcgi?" + urllib.parse.urlencode(query))[0], "PubMed")
     record = (answer.get("result") or {}).get(pmid) or {}
     doi = next((i.get("value") for i in record.get("articleids") or [] if i.get("idtype") == "doi"), None)
     if not doi:
-        raise IntakeError("PubMed gives no DOI for this PMID, so Crossref cannot confirm the article")
+        raise IntakeError("PubMed gives no DOI for this article, so Crossref cannot confirm it")
     return parse_doi(doi)
+
+
+def _doi_of_item(pii: str, fetch: Fetch) -> str:
+    query = _provider_params("CROSSREF", {"filter": "alternative-id:" + pii, "rows": "2", "select": "DOI"})
+    items = (_json(fetch("https://api.crossref.org/works?" + urllib.parse.urlencode(query))[0], "Crossref").get("message") or {}).get("items") or []
+    if len(items) != 1:
+        raise IntakeError("no DOI in this link")
+    return parse_doi(items[0].get("DOI"))
+
+
+def _find_doi(reference: Any, fetch: Fetch):
+    """The DOI behind whatever the reader pasted, with the full text if that is where it was found."""
+    kind, name = parse_reference(reference)
+    if kind == "pmid":
+        return _doi_of(name, fetch), (None, None)
+    if kind == "pii":
+        return _doi_of_item(name, fetch), (None, None)
+    if kind == "pmcid":
+        try:
+            full = _open_full_text(name, "", fetch)
+        except (IntakeError, ProvenanceError):
+            full = None, None
+        if full[0] and full[0]["info"].get("doi"):
+            return parse_doi(full[0]["info"]["doi"]), full
+        return _doi_of(name[3:], fetch, "pmc"), (None, None)
+    return name, (None, None)
 
 
 def describe_source(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any]:
     """Title and year of one article, for citing it as a source."""
-    article = _crossref(parse_doi(doi), fetch or _http_get)[0]
+    fetch = fetch or _http_get
+    article = _crossref(_find_doi(doi, fetch)[0], fetch)[0]
     return {name: article[name] for name in ("doi", "title", "journal", "year")}
 
 
@@ -437,34 +540,56 @@ def _identity_differences(first: Dict[str, Any], second: Dict[str, Any]) -> List
 
 
 def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any]:
-    """Read one article, given its DOI or PMID, from Crossref, PubMed and the PMC open-access dataset."""
+    """Read one article from Crossref, PubMed and the PMC open-access dataset, given its DOI, PMID, PMCID or a link.
+
+    A source that cannot be reached is named in the result; the others are still read.
+    """
     fetch = fetch or _http_get
-    pmid = re.fullmatch(r"\s*(?:pmid:?\s*)?([1-9]\d{0,8})\s*", str(doi or ""), flags=re.IGNORECASE)
-    doi = _doi_of(pmid.group(1), fetch) if pmid else parse_doi(doi)
-    crossref, crossref_source = _crossref(doi, fetch)
-    if crossref["doi"] != doi:
-        raise IntakeError("Crossref returned a different DOI")
-    pubmed, pubmed_source = _pubmed(doi, fetch)
+    doi, (full, full_source) = _find_doi(doi, fetch)
+    problems: List[Dict[str, str]] = []
+
+    def attempt(provider, read):
+        try:
+            return read(doi, fetch)
+        except ProvenanceError as exc:
+            if "status=404" in str(exc):
+                raise
+            problems.append({"provider": provider, "problem": str(exc)})
+            return None, None
+
+    crossref, crossref_source = attempt("Crossref", _crossref)
+    if crossref and crossref["doi"] != doi:
+        if not crossref["moved"]:
+            raise IntakeError("Crossref returned a different DOI")
+        doi, full, full_source = parse_doi(crossref["doi"]), None, None
+    pubmed, pubmed_source = attempt("PubMed", _pubmed)
+    full_problem = ""
+    if full is None:
+        try:
+            full, full_source = _open_full_text(pubmed["pmcid"] if pubmed else "", doi, fetch)
+        except (IntakeError, ProvenanceError) as exc:
+            full_problem = str(exc)
+    if crossref is None and pubmed is None and full is None:
+        raise ProvenanceError("; ".join(f"{entry['provider']}: {entry['problem']}" for entry in problems)
+                              or "no source describes this article")
+    described = crossref or ({**pubmed, "year": pubmed["years"][0] if pubmed["years"] else None, "publisher": ""} if pubmed else _pmc_article(full))
     article = {
-        "doi": doi, "pmid": pubmed["pmid"] if pubmed else "", "pmcid": pubmed["pmcid"] if pubmed else "",
-        **{name: crossref[name] for name in ("title", "journal", "year", "authors", "publisher")},
+        "doi": doi, "pmid": pubmed["pmid"] if pubmed else "",
+        "pmcid": pubmed["pmcid"] if pubmed else full["base"].split(".")[0] if full else "",
+        **{name: described[name] for name in ("title", "journal", "year", "authors", "publisher")},
     }
-    full, full_source, full_problem = None, None, ""
-    try:
-        full, full_source = _open_full_text(article["pmcid"], doi, fetch)
-    except (IntakeError, ProvenanceError) as exc:
-        full_problem = str(exc)
     licence = _licence(full)
 
     abstract, abstract_source = (pubmed["abstract"], "PubMed") if pubmed else ([], "")
     if not abstract and full is not None:
         abstract, abstract_source = _pmc_abstract(full["root"]), "PMC"
-    if not abstract and crossref["abstract"]:
+    if not abstract and crossref and crossref["abstract"]:
         abstract, abstract_source = [{"heading": "", "text": crossref["abstract"]}], "Crossref"
 
     subject = " ".join([article["title"], *(s["text"] for s in abstract), *(pubmed["mesh"] if pubmed else [])])
     pediatric = _matches(PEDIATRIC, subject)
-    differences = _identity_differences(crossref, pubmed) if pubmed else []
+    compared = crossref is not None and pubmed is not None
+    differences = _identity_differences(crossref, pubmed) if compared else []
     # Some publishers give Crossref only the print date. That is the same article with an
     # unsettled first-publication year: the formal verification still needs a person's decision.
     dates_only = differences == ["year"] and crossref["year"] in pubmed["years"]
@@ -475,8 +600,8 @@ def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any
         "abstract": {"sections": abstract, "source": abstract_source if abstract else ""},
         "licence": licence,
         "checks": {
-            "identity": {"state": "unknown" if pubmed is None else "person" if dates_only else "fail" if differences else "pass",
-                         "details": [str(crossref["year"]), str(pubmed["years"][0])] if dates_only else differences},
+            "identity": {"state": "unknown" if not compared else "person" if dates_only else "fail" if differences else "pass",
+                         "details": [str(crossref["year"]), str(pubmed["years"][0])] if dates_only else differences or [entry["provider"] for entry in problems]},
             "retraction": {"state": "fail" if retracted else "unknown" if pubmed is None and full is None else "pass", "details": []},
             "pediatric": {"state": "pass" if pediatric else "unknown", "details": pediatric[:5]},
             "licence": {"state": "pass" if licence["open"] else "unknown", "details": [licence["name"]] if licence["open"] else []},
@@ -486,5 +611,6 @@ def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any
         "pdf": open_pdf(full, licence),
         "full_text": {"available": full is not None, "problem": full_problem},
         "figures": _figures(full, article, licence) if full is not None else [],
+        "problems": problems,
         "sources": [source for source in (crossref_source, pubmed_source, full_source) if source],
     }

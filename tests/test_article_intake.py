@@ -13,7 +13,8 @@ from unittest.mock import patch
 import urllib.parse
 
 from sana_kernel import web_server
-from sana_kernel.article_intake import IntakeError, analyze_article, classify_caption, find_by_title, parse_doi
+from sana_kernel.article_intake import IntakeError, analyze_article, classify_caption, find_by_title, parse_doi, parse_reference
+from sana_kernel.provenance import ProvenanceError
 from sana_kernel.visual_models import VisualAsset
 
 DOI = "10.1234/synthetic.1"
@@ -35,6 +36,7 @@ class Providers:
         self.pmcid = "PMC1"
         self.crossref_year = self.print_year = 2024
         self.in_pubmed = True
+        self.pubmed_issn, self.linking_issn = "1234-5679", ""
         self.publication_type = "Journal Article"
         self.pmc_doi = DOI
         self.licence_url = CC_BY
@@ -45,6 +47,7 @@ class Providers:
             + figure(2, "Flow diagram of patient selection.")
             + '<table-wrap id="T1"><label>Table 1</label><caption><p>Doses by age.</p></caption></table-wrap>')
         self.files = ["fig1.jpg", "fig2.jpg"]
+        self.front = "<article-meta>"
 
     def __call__(self, url, **_kwargs):
         self.calls.append(url)
@@ -57,10 +60,10 @@ class Providers:
             body = {"esearchresult": {"idlist": ["99"] if self.in_pubmed else []}}
         elif parts.path.endswith("efetch.fcgi"):
             return (f"""<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>99</PMID><Article>
-                <Journal><ISSN>1234-5679</ISSN><JournalIssue><PubDate><Year>{self.print_year}</Year></PubDate></JournalIssue><Title>Synthetic journal (print)</Title></Journal>
-                <ArticleTitle>{self.pubmed_title}</ArticleTitle><Abstract>{self.abstract}</Abstract>
+                <Journal><ISSN>{self.pubmed_issn}</ISSN><JournalIssue><PubDate><Year>{self.print_year}</Year></PubDate></JournalIssue><Title>Synthetic journal (print)</Title></Journal>
+                <ArticleTitle>{self.pubmed_title}</ArticleTitle><AuthorList><Author><LastName>Tester</LastName><ForeName>A.</ForeName></Author></AuthorList><Abstract>{self.abstract}</Abstract>
                 <PublicationTypeList><PublicationType>{self.publication_type}</PublicationType></PublicationTypeList>
-                <ArticleDate><Year>2024</Year></ArticleDate></Article></MedlineCitation>
+                <ArticleDate><Year>2024</Year></ArticleDate></Article><MedlineJournalInfo><ISSNLinking>{self.linking_issn}</ISSNLinking></MedlineJournalInfo></MedlineCitation>
                 <PubmedData><ArticleIdList><ArticleId IdType="doi">{DOI}</ArticleId>
                 <ArticleId IdType="pmc">{self.pmcid}</ArticleId></ArticleIdList><ReferenceList><Reference><ArticleIdList>
                 <ArticleId IdType="doi">10.9999/cited</ArticleId></ArticleIdList></Reference></ReferenceList></PubmedData>
@@ -72,7 +75,7 @@ class Providers:
         elif parts.path.endswith(".json"):
             body = {"doi": self.pmc_doi, "license_code": self.licence_code, "is_retracted": False}
         else:
-            return (f"""<!DOCTYPE article><article><front><article-meta><permissions><license>
+            return (f"""<!DOCTYPE article><article><front>{self.front}<permissions><license>
                 <license-p>{self.licence_url}</license-p></license></permissions>
                 <abstract><p>From PMC</p></abstract></article-meta></front><body>{self.body}</body></article>""".encode(), url, "")
         return json.dumps(body).encode(), url, "application/json"
@@ -93,9 +96,88 @@ class ReadingTests(IntakeCase):
     def test_doi_links_are_accepted_and_other_text_is_not(self):
         for text in (DOI, f"https://doi.org/{DOI.upper()}", f"doi: {DOI}", f" https://dx.doi.org/{DOI}?x=1 "):
             self.assertEqual(parse_doi(text), DOI)
-        for text in ("", "12345", "a title", "https://evil.example/10.1234/x", '10.1234/"><script>', None):
+        for text in ("", "12345", "a title", "https://publisher.example/articles/5", '10.1234/"><script>', None):
             with self.subTest(text), self.assertRaises(IntakeError):
                 parse_doi(text)
+
+    def test_a_link_to_the_article_gives_its_identifier(self):
+        for link, expected in {
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC13008210/": ("pmcid", "PMC13008210"),
+            "pmc.ncbi.nlm.nih.gov/articles/PMC13008210/#F1": ("pmcid", "PMC13008210"),
+            "https://www.ncbi.nlm.nih.gov/pmc/articles/pmc123/pdf/main.pdf": ("pmcid", "PMC123"),
+            "https://europepmc.org/article/MED/41861187": ("pmid", "41861187"),
+            "https://pubmed.ncbi.nlm.nih.gov/41861187/?term=x": ("pmid", "41861187"),
+            "PMCID: PMC123.1": ("pmcid", "PMC123"), "PMID: 99": ("pmid", "99"),
+            "https://link.springer.com/article/10.1007/s00247-023-05604-x": ("doi", "10.1007/s00247-023-05604-x"),
+            "https://link.springer.com/content/pdf/10.1007/s00247-023-05604-x.pdf": ("doi", "10.1007/s00247-023-05604-x"),
+            "https://pubs.rsna.org/doi/full/10.1148/radiol.220680": ("doi", "10.1148/radiol.220680"),
+            "https://onlinelibrary.wiley.com/doi/10.1002/jmri.28000/full#sec-2": ("doi", "10.1002/jmri.28000"),
+            "https://www.frontiersin.org/journals/pediatrics/articles/10.3389/fped.2023.1/full": ("doi", "10.3389/fped.2023.1"),
+            "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0000001&type=printable": ("doi", "10.1371/journal.pone.0000001"),
+            "https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(20)30183-5/fulltext": ("pii", "S0140673620301835"),
+            "https://www.sciencedirect.com/science/article/abs/pii/S0140673620301835": ("pii", "S0140673620301835"),
+            "https://www.nature.com/articles/s41598-020-12345-6.pdf": ("doi", "10.1038/s41598-020-12345-6"),
+            "https://www.medrxiv.org/content/10.1101/2020.01.02.20000001v2.full": ("doi", "10.1101/2020.01.02.20000001"),
+        }.items():
+            with self.subTest(link):
+                self.assertEqual(parse_reference(link), expected)
+        for text in ("https://publisher.example/articles/5", "https://ncbi.nlm.nih.gov.evil.example/articles/PMC1/", "https://["):
+            with self.subTest(text), self.assertRaises(IntakeError):
+                parse_reference(text)
+
+    def test_a_pmc_link_is_read_even_when_the_other_sources_are_blocked(self):
+        def blocked(url, **options):
+            if "pmc-oa-opendata" not in url:
+                raise ProvenanceError("provider redirects are not permitted: elsewhere")
+            return self.providers(url, **options)
+        self.providers.front = """<journal-meta><journal-title-group><journal-title>Synthetic Journal</journal-title></journal-title-group></journal-meta>
+            <article-meta><title-group><article-title>From the full text</article-title></title-group>
+            <contrib-group><contrib contrib-type="author"><name><surname>Tester</surname><given-names>A.</given-names></name></contrib></contrib-group>
+            <pub-date><year>2024</year></pub-date>"""
+        result = analyze_article("https://pmc.ncbi.nlm.nih.gov/articles/PMC1/", fetch=blocked)
+        self.assertEqual({name: result["article"][name] for name in ("doi", "pmcid", "title", "journal", "year", "authors")}, {
+            "doi": DOI, "pmcid": "PMC1", "title": "From the full text", "journal": "Synthetic Journal", "year": 2024, "authors": ["A. Tester"]})
+        self.assertEqual((result["abstract"]["source"], len(result["figures"])), ("PMC", 3))
+        self.assertEqual([entry["provider"] for entry in result["problems"]], ["Crossref", "PubMed"])
+        self.assertEqual(result["checks"]["identity"], {"state": "unknown", "details": ["Crossref", "PubMed"]})
+        with self.assertRaisesRegex(ProvenanceError, "Crossref: .*PubMed: "):
+            analyze_article(DOI, fetch=blocked)
+
+    def test_one_blocked_source_does_not_stop_the_reading(self):
+        for host, name, source in (("api.crossref.org", "Crossref", "PubMed"), ("eutils.ncbi.nlm.nih.gov", "PubMed", "Crossref")):
+            def fetch(url, **options):
+                if host in url:
+                    raise ProvenanceError("provider transport failure after 3 attempts: timeout")
+                return self.providers(url, **options)
+            with self.subTest(name):
+                result = analyze_article(DOI, fetch=fetch)
+                self.assertEqual(([p["provider"] for p in result["problems"]], result["checks"]["identity"]["state"]), ([name], "unknown"))
+                self.assertEqual((result["abstract"]["source"], result["article"]["authors"]), (source, ["A. Tester"]))
+
+    def test_an_unknown_doi_is_still_an_error(self):
+        def fetch(url, **options):
+            if "crossref" in url:
+                raise ProvenanceError("provider HTTP failure: status=404; retryable=False")
+            return self.providers(url, **options)
+        with self.assertRaisesRegex(ProvenanceError, "status=404"):
+            analyze_article(DOI, fetch=fetch)
+
+    def test_a_merged_doi_leads_to_the_one_that_replaced_it(self):
+        def fetch(url, **options):
+            body, final, kind = self.providers(url, **options)
+            return body, final.replace("old", "synthetic.1"), kind
+        self.assertEqual(analyze_article("10.1234/old", fetch=fetch)["article"]["doi"], DOI)
+        with self.assertRaisesRegex(IntakeError, "different DOI"):
+            analyze_article("10.1234/old", fetch=self.providers)
+
+    def test_a_publisher_item_number_is_looked_up_in_crossref(self):
+        items = [{"DOI": DOI.upper()}]
+        fetch = lambda url, **k: ((json.dumps({"message": {"items": items}}).encode(), url, "") if "alternative-id" in url else self.providers(url, **k))
+        link = "https://www.sciencedirect.com/science/article/pii/S0140673620301835"
+        self.assertEqual(analyze_article(link, fetch=fetch)["article"]["doi"], DOI)
+        items.clear()
+        with self.assertRaisesRegex(IntakeError, "no DOI in this link"):
+            analyze_article(link, fetch=fetch)
 
     def test_one_doi_gives_identity_abstract_licence_and_figures(self):
         result = self.analyze()
@@ -133,6 +215,12 @@ class ReadingTests(IntakeCase):
         checks = self.analyze()["checks"]
         self.assertEqual(checks["identity"], {"state": "fail", "details": ["title"]})
         self.assertEqual(checks["retraction"]["state"], "fail")
+
+    def test_print_and_online_editions_of_a_journal_are_the_same_journal(self):
+        self.providers.pubmed_issn = "2049-3630"
+        self.assertEqual(self.analyze()["checks"]["identity"], {"state": "fail", "details": ["journal"]})
+        self.providers.linking_issn = "1234-5679"
+        self.assertEqual(self.analyze()["checks"]["identity"]["state"], "pass")
 
     def test_print_and_online_years_are_left_to_a_person(self):
         self.providers.crossref_year = 2025

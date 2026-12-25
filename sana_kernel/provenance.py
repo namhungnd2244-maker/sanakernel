@@ -169,10 +169,19 @@ def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
 
 
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Refuse redirects so provider query credentials cannot be forwarded elsewhere."""
+    """Refuse redirects to another address, so query credentials cannot be forwarded elsewhere.
+
+    Within the same HTTPS origin they are followed: Crossref answers that way for a DOI that
+    was merged into another one.
+    """
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise ProvenanceError("provider redirects are not permitted")
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if (new.scheme, new.netloc) != ("https", old.netloc):
+            # The host alone: the query may hold the contact address.
+            raise ProvenanceError(f"provider redirects are not permitted: {old.hostname} sent the request to "
+                                  f"{new.scheme}://{new.hostname}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def parse_xml(body: bytes) -> ET.Element:
@@ -420,7 +429,8 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             "doi": doi_value.lower(),
             "title": title,
             "journal": journal,
-            "issn": [node.text.strip() for node in article.findall(".//Journal/ISSN") if node.text],
+            "issn": [node.text.strip() for path in (".//Journal/ISSN", ".//MedlineJournalInfo/ISSNLinking")
+                     for node in article.findall(path) if node.text and node.text.strip()],
             "publication_year": int(year_match) if year_match else None,
             "publication_date_policy": "first_publication_article_date_then_journal_issue_then_medline",
             "publication_dates": date_fields,

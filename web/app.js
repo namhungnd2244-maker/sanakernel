@@ -171,9 +171,9 @@
 
   function evidencePage() {
     return `
-      ${heading(names.evidence, ["Paste a *DOI* to read an article's abstract, figures, diagrams and charts, and check them against the *charter*.", "Dán *DOI* để đọc tóm tắt, hình ảnh, sơ đồ, biểu đồ của bài báo và đối chiếu với *hiến chương*."])}
+      ${heading(names.evidence, ["Paste a *link* or *DOI* to read an article's abstract, figures, diagrams and charts, and check them against the *charter*.", "Dán *đường dẫn* hoặc *DOI* để đọc tóm tắt, hình ảnh, sơ đồ, biểu đồ của bài báo và đối chiếu với *hiến chương*."])}
       <form class="tool" id="evidence-form">
-        <label for="evidence-query">${bi(["DOI, PMID or article title", "DOI, PMID hoặc tên bài báo"], "span", "inline")}</label>
+        <label for="evidence-query">${bi(["Article link, DOI, PMID or title", "Đường dẫn bài báo, DOI, PMID hoặc tên bài"], "span", "inline")}</label>
         <div class="ask"><input id="evidence-query" name="query" type="search" autocomplete="off" placeholder="10.1007/s00247-023-05604-x"><button class="button primary" type="submit">${bi(["Analyse", "Phân tích"], "span", "inline")}</button></div>
         <div id="evidence-feedback" role="status">${bi(connected
           ? ["The DOI goes to *Crossref*, *PubMed* and the *PMC* open-access collection. No *record* is changed.", "DOI được gửi đến *Crossref*, *PubMed* và kho truy cập mở *PMC*. Không thay đổi *hồ sơ* nào."]
@@ -189,15 +189,20 @@
     const doi = query.replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i, "");
     const pmid = query.replace(/^pmid:?\s*/i, "");
     if (!query) return { kind: "empty" };
+    if (/^(pmcid:?\s*)?PMC\d{1,10}(\.\d+)?$/i.test(query)) return { kind: "pmcid", value: query };
     if (/^10\.\d{4,9}\/\S+$/.test(doi)) return { kind: "doi", value: doi };
     if (/^[1-9]\d{0,7}$/.test(pmid)) return { kind: "pmid", value: pmid };
+    // The local server finds the DOI in a link; the page behind the link is not opened.
+    if (/^(https?:\/\/|www\.|pmc\.|pubmed\.)\S+$/i.test(query)) return { kind: "link", value: query };
     return { kind: "title", value: query };
   }
 
   function showRecognition() {
     const found = recognize(byId("evidence-query").value);
     const messages = {
-      empty: ["Enter a DOI, a PMID or a title.", "Hãy nhập DOI, PMID hoặc tên bài báo."],
+      empty: ["Enter a DOI, a link, a PMID or a title.", "Hãy nhập DOI, đường dẫn, PMID hoặc tên bài báo."],
+      link: ["This is a *link*. The article's DOI is looked up from it.", "Đây là *đường dẫn*. DOI của bài sẽ được tìm từ đường dẫn này."],
+      pmcid: ["This has the form of a *PMC number*.", "Đây là chuỗi có dạng *mã PMC*."],
       doi: ["This has the form of a *DOI*.", "Đây là chuỗi có dạng *DOI*."],
       pmid: ["This has the form of a *PMID*.", "Đây là chuỗi có dạng *PMID*."],
       title: ["Read as a *title*. A title alone cannot be verified: find the article's *DOI*.", "Được hiểu là *tên bài báo*. Chỉ có tên thì chưa thể xác minh: hãy tìm *DOI* của bài."]
@@ -234,7 +239,11 @@
       const result = await response.json();
       if (mine !== request) return;
       if (!response.ok) {
-        status(/retryable=True/.test(result.error)
+        status(/no DOI in this link/.test(result.error)
+          ? ["There is *no DOI in this link*. Copy the DOI printed near the article's title, or paste the title itself.", "*Không có DOI trong đường dẫn này*. Hãy chép DOI in gần tên bài, hoặc dán chính tên bài."]
+          : /redirects are not permitted/.test(result.error)
+          ? ["Your *network* sent the request to another address, so nothing was read. This is common on hospital or public Wi-Fi: try another network, or paste the article's *PMC link*.", "*Mạng của bạn* chuyển yêu cầu sang địa chỉ khác nên chưa đọc được gì. Điều này hay gặp ở Wi-Fi bệnh viện hoặc nơi công cộng: hãy thử mạng khác, hoặc dán *đường dẫn PMC* của bài."]
+          : /retryable=True|transport failure/.test(result.error)
           ? ["A source is *busy or unreachable*. Try again in a minute.", "Một nguồn đang *bận hoặc không kết nối được*. Hãy thử lại sau một phút."]
           : /status=404/.test(result.error)
           ? ["Crossref has *no article with this DOI*. Check it for a missing character.", "Crossref *không có bài báo nào mang DOI này*. Hãy kiểm tra xem có thiếu ký tự không."]
@@ -242,6 +251,8 @@
         return;
       }
       analysis = result;
+      doi = result.article.doi;
+      if (byId("evidence-query")) byId("evidence-query").value = doi;
       status(["Done. Everything below is a *draft* for a person to check.", "Đã xong. Toàn bộ nội dung dưới đây là *bản nháp* cần người kiểm tra."]);
       if (byId("article-result")) byId("article-result").innerHTML = analysisView(result);
     } catch {
@@ -302,7 +313,7 @@
     const found = list(check.details);
     const differ = (side) => esc(check.details.map((field) => (fieldNames[field] || [field, field])[side]).join(", "));
     const text = {
-      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
+      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: check.details.length ? [`Not compared: ${found} could not be read.`, `Chưa đối chiếu: không đọc được ${found}.`] : ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
       retraction: { pass: ["No retraction notice was found.", "Không thấy thông báo rút bài."], fail: ["<b>This article was retracted.</b> Do not use it as evidence.", "<b>Bài báo này đã bị rút.</b> Không dùng làm bằng chứng."], unknown: ["Could not be checked.", "Chưa kiểm tra được."] },
       pediatric: { pass: [`Words found: ${found}.`, `Từ tìm thấy: ${found}.`], unknown: ["No pediatric wording found. Adult findings need a pediatric appraisal first.", "Không thấy nội dung về trẻ em. Kết luận ở người lớn phải được đánh giá nhi khoa trước."] },
       licence: { pass: [`${safeLink(licence.url, esc(licence.name))}. Attribution is required for reuse, and each figure still needs its own rights decision.`, `${safeLink(licence.url, esc(licence.name))}. Khi dùng lại phải ghi công tác giả, và mỗi hình vẫn cần quyết định riêng về quyền sử dụng.`], unknown: ["No open licence was confirmed, so no images are shown.", "Chưa xác nhận được giấy phép mở nên không hiển thị hình."] },
@@ -344,6 +355,14 @@
     </div></article>`;
   }
 
+  // One source that cannot be reached does not stop the others, but the reader is told.
+  function problemNote({ provider, problem }, fullText) {
+    const name = esc(provider), hint = provider === "PubMed" && !fullText;
+    return `<div class="missing">${biHtml(
+      `<b>${name} could not be read</b>, so the article's identity was not compared.${hint ? " To see the figures, paste the article's <b>PMC link</b>." : ""}`,
+      `<b>Không đọc được ${name}</b> nên chưa đối chiếu được định danh bài báo.${hint ? " Để xem hình, hãy dán <b>đường dẫn PMC</b> của bài." : ""}`, "p", "columns")}<p class="quiet">${esc(problem)}</p></div>`;
+  }
+
   function analysisView(result) {
     const { article, abstract, checks, licence, figures } = result;
     const tables = figures.filter((figure) => figure.is_table).length;
@@ -360,6 +379,7 @@
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
       <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
+      ${(result.problems || []).map((entry) => problemNote(entry, result.full_text.available)).join("")}
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
       ${section(["Abstract", "Tóm tắt"], abstract.sections.length
