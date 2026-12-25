@@ -39,6 +39,17 @@ class CiEvidenceTests(unittest.TestCase):
         self.assertEqual(report["checks"]["install"], "unknown")
         self.assertEqual(report["result"], "failed_or_incomplete")
 
+    def test_skipped_charter_acceptance_is_not_reported_as_passed(self):
+        env = {"JOB_STATUS": "success"}
+        for name in CHECK_NAMES:
+            env["CHECK_" + name.upper()] = "success"
+        env["CHECK_CHARTER_ACCEPTANCE"] = "skipped"
+
+        report = build_evidence(env)
+
+        self.assertEqual(report["checks"]["charter_acceptance"], "skipped")
+        self.assertEqual(report["result"], "failed_or_incomplete")
+
     def test_failed_job_is_not_reported_as_passed(self):
         env = {"JOB_STATUS": "failure"}
         for name in CHECK_NAMES:
