@@ -11,6 +11,7 @@ from sana_kernel.provenance import (
     _http_get,
     _NoRedirectHandler,
     _provider_params,
+    _provider_transport_metadata,
     _pubmed_record,
     _retry_delay,
     _safe_provider_url,
@@ -72,6 +73,8 @@ class ProviderTransportPolicyTests(unittest.TestCase):
         self.assertEqual(final_url, "https://api.crossref.org/works/10.1%2Ftest")
         self.assertEqual(content_type, "application/json")
         self.assertEqual(opener.open.call_count, 2)
+        self.assertEqual(_provider_transport_metadata()["attempt_count"], 2)
+        self.assertEqual(_provider_transport_metadata()["retry_statuses"], [503])
 
     def test_provider_redirects_are_rejected_before_credentials_can_be_forwarded(self):
         import urllib.request
