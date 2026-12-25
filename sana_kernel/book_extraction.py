@@ -151,16 +151,19 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
         word_boxes.append({
             "text": token,
             "bbox_points": [
-                round(left / scale_x, 3), round(top / scale_y, 3),
-                round((left + width) / scale_x, 3),
-                round((top + height) / scale_y, 3),
+                round(value, 3) for value in (
+                    fitz.Rect(left / scale_x, top / scale_y,
+                              (left + width) / scale_x,
+                              (top + height) / scale_y) * page.derotation_matrix
+                )
             ],
+            "page_rotation_degrees": int(page.rotation),
             "confidence": round(confidence, 2),
             "block_num": int(row.get("block_num") or 0),
             "paragraph_num": int(row.get("par_num") or 0),
             "line_num": int(row.get("line_num") or 0),
             "word_num": int(row.get("word_num") or 0),
-            "coordinate_space": "pdf_points_top_left_origin",
+            "coordinate_space": "pdf_page_unrotated_points_top_left_origin",
         })
     text = " ".join(words)
     return {
@@ -174,7 +177,7 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
         "ocr_engine": version,
         "ocr_language": language,
         "ocr_word_boxes": word_boxes,
-        "ocr_coordinate_space": "pdf_points_top_left_origin",
+        "ocr_coordinate_space": "pdf_page_unrotated_points_top_left_origin",
     }
 
 
