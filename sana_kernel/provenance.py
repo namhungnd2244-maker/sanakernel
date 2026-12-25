@@ -32,7 +32,7 @@ _PROVIDER_MAX_RETRIES = 2
 
 def _provider_contact_email() -> str:
     email = os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip()
-    if (len(email) > 254 or not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email)):
+    if (len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)):
         raise ProvenanceError(
             "SANA_PROVENANCE_CONTACT_EMAIL must be configured with a valid operational contact email"
         )
@@ -239,11 +239,39 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         journal_node = article.find(".//Journal/Title")
         title = "".join(title_node.itertext()) if title_node is not None else ""
         journal = "".join(journal_node.itertext()) if journal_node is not None else ""
-        year_node = article.find(".//PubDate/Year")
-        if year_node is None:
-            year_node = article.find(".//PubDate/MedlineDate")
-        year_text = year_node.text if year_node is not None else ""
-        year_match = re.search(r"(19|20)\d{2}", year_text or "")
+        date_fields = {}
+        article_date = article.find(".//Article/ArticleDate")
+        if article_date is not None:
+            y = article_date.findtext("Year")
+            m = article_date.findtext("Month")
+            d = article_date.findtext("Day")
+            if y and y.isdigit():
+                date_fields["article_date"] = {
+                    "year": int(y), "month": int(m) if m and m.isdigit() else None,
+                    "day": int(d) if d and d.isdigit() else None,
+                    "precision": "day" if d and d.isdigit() else "month" if m and m.isdigit() else "year",
+                }
+        issue_date = article.find(".//Journal/JournalIssue/PubDate")
+        if issue_date is not None:
+            y = issue_date.findtext("Year")
+            if not y:
+                medline = issue_date.findtext("MedlineDate") or ""
+                match = re.search(r"(19|20)\\d{2}", medline)
+                y = match.group(0) if match else None
+            m = issue_date.findtext("Month")
+            d = issue_date.findtext("Day")
+            if y and str(y).isdigit():
+                date_fields["journal_issue_date"] = {
+                    "year": int(y), "month": int(m) if m and m.isdigit() else None,
+                    "day": int(d) if d and d.isdigit() else None,
+                    "precision": "day" if d and d.isdigit() else "month" if m and m.isdigit() else "year",
+                }
+        medline_date = article.findtext(".//PubDate/MedlineDate") or ""
+        match = re.search(r"(19|20)\\d{2}", medline_date)
+        if match:
+            date_fields["medline_date"] = {"year": int(match.group(0)), "precision": "year_or_range"}
+        canonical_date = date_fields.get("article_date") or date_fields.get("journal_issue_date") or date_fields.get("medline_date")
+        year_match = canonical_date["year"] if canonical_date else None
         doi_value = ""
         for node in article.findall(".//ELocationID"):
             if node.attrib.get("EIdType", "").lower() == "doi":
