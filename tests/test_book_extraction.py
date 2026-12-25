@@ -292,7 +292,8 @@ class BookExtractionTests(unittest.TestCase):
     def test_ocr_tsv_retains_word_boxes_in_pdf_point_coordinates(self):
         document = book_extraction.fitz.open()
         try:
-            page = document.new_page(width=200, height=200)
+            page = document.new_page(width=200, height=100)
+            page.set_rotation(90)
             tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
             tsv += "5\t1\t2\t3\t4\t1\t20\t40\t60\t24\t90\tFigure\n"
             completed = [
@@ -304,12 +305,13 @@ class BookExtractionTests(unittest.TestCase):
             with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
                 with patch.object(book_extraction.subprocess, "run", side_effect=completed):
                     result = book_extraction._ocr_page(page, language="eng", max_chars=1000)
-            self.assertEqual(result["ocr_word_boxes"][0]["bbox_points"], [10.0, 20.0, 40.0, 32.0])
+            self.assertEqual(result["ocr_word_boxes"][0]["bbox_points"], [20.0, 60.0, 32.0, 90.0])
+            self.assertEqual(result["ocr_word_boxes"][0]["page_rotation_degrees"], 90)
             self.assertEqual(result["ocr_word_boxes"][0]["block_num"], 2)
             self.assertEqual(result["ocr_word_boxes"][0]["paragraph_num"], 3)
             self.assertEqual(result["ocr_word_boxes"][0]["line_num"], 4)
             self.assertEqual(result["ocr_word_boxes"][0]["coordinate_space"],
-                             "pdf_points_top_left_origin")
+                             "pdf_page_unrotated_points_top_left_origin")
         finally:
             document.close()
 
