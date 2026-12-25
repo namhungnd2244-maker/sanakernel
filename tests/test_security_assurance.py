@@ -469,6 +469,57 @@ class VerifiedBackupTests(unittest.TestCase):
         with self.assertRaisesRegex(SecurityAssuranceError, "reparse point"):
             module._open_regular_readonly(alias)
 
+    def test_backup_aborts_if_source_path_is_replaced_after_pinning(self):
+        import sana_kernel.security_assurance as assurance
+        backup = self.root / "source-race-backup.sqlite3"
+        original_report = assurance._database_report
+        displaced = self.root / "live-original.sqlite3"
+        replaced = {"done": False}
+
+        def replace_after_pin(path):
+            if path.name == "source.sqlite3" and not replaced["done"]:
+                replaced["done"] = True
+                self.db_path.rename(displaced)
+                self.db_path.write_bytes(b"attacker replacement")
+            return original_report(path)
+
+        try:
+            with patch("sana_kernel.security_assurance._database_report", side_effect=replace_after_pin):
+                with self.assertRaisesRegex(SecurityAssuranceError, "source or SQLite sidecar identity changed"):
+                    create_verified_backup(self.db_path, backup, key=self.key)
+            self.assertFalse(backup.exists())
+            self.assertFalse(Path(str(backup) + ".manifest.json").exists())
+        finally:
+            if self.db_path.exists():
+                self.db_path.unlink()
+            if displaced.exists():
+                displaced.rename(self.db_path)
+
+    def test_backup_detects_source_swap_between_open_and_hardlink(self):
+        import sana_kernel.security_assurance as assurance
+        backup = self.root / "source-pin-race.sqlite3"
+        original_link = os.link
+        displaced = self.root / "live-original-before-link.sqlite3"
+        raced = {"done": False}
+
+        def replace_before_link(source, destination, **kwargs):
+            if Path(source) == self.db_path and not raced["done"]:
+                raced["done"] = True
+                self.db_path.rename(displaced)
+                self.db_path.write_bytes(b"attacker replacement")
+            return original_link(source, destination, **kwargs)
+
+        try:
+            with patch("sana_kernel.security_assurance.os.link", side_effect=replace_before_link):
+                with self.assertRaisesRegex(SecurityAssuranceError, "identity changed while it was being pinned"):
+                    create_verified_backup(self.db_path, backup, key=self.key)
+            self.assertFalse(backup.exists())
+        finally:
+            if self.db_path.exists():
+                self.db_path.unlink()
+            if displaced.exists():
+                displaced.rename(self.db_path)
+
     def test_signed_backup_restores_and_matches_row_counts(self):
         backup = self.root / "nightly.sqlite3"
         created = create_verified_backup(self.store, backup, key=self.key)
