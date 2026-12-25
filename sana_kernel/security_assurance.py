@@ -482,10 +482,11 @@ def _publish_exclusive(temp: Path, target: Path) -> None:
 
 
 def _stat_fingerprint(value) -> tuple:
+    # ctime changes when the verified hard link is created (link count update),
+    # so compare stable content metadata plus inode identity, not ctime.
     return (
         value.st_dev, value.st_ino, value.st_size,
         getattr(value, "st_mtime_ns", int(value.st_mtime * 1_000_000_000)),
-        getattr(value, "st_ctime_ns", int(value.st_ctime * 1_000_000_000)),
     )
 
 
