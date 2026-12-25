@@ -123,6 +123,9 @@ class OcrError(RuntimeError):
     """An OCR failure whose message is safe to show to the caller."""
 
 
+# Tesseract writes UTF-8. Python would otherwise decode it with the locale's
+# code page (the ANSI code page on Windows), corrupting Vietnamese (re-review N-01).
+TESSERACT_OUTPUT_ENCODING = "utf-8"
 OCR_RENDER_ZOOM = 2  # 72 dpi * 2 = 144 dpi rendering for Tesseract
 OCR_OSD_MIN_CONFIDENCE = 2.0  # provisional; calibrate on the pilot books
 OCR_QUALITY_MIN_MEAN_CONFIDENCE = 60.0  # provisional; calibrate on the pilot books
@@ -134,9 +137,12 @@ def _detect_orientation(executable: str, image_path: Path) -> Dict[str, Any]:
         completed = subprocess.run(
             [executable, str(image_path), "stdout", "--psm", "0"],
             check=False, capture_output=True, text=True, timeout=60,
+            encoding=TESSERACT_OUTPUT_ENCODING,
         )
     except subprocess.TimeoutExpired:
         return {"osd_status": "timed_out"}
+    except UnicodeDecodeError:
+        return {"osd_status": "not_determined"}
     values: Dict[str, str] = {}
     for line in (completed.stdout or "").splitlines():
         key, _, value = line.partition(":")
@@ -173,7 +179,7 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
         try:
             version = subprocess.run(
                 [executable, "--version"], check=True, capture_output=True,
-                text=True, timeout=15,
+                text=True, timeout=15, encoding=TESSERACT_OUTPUT_ENCODING,
             ).stdout.splitlines()[0].strip()
             orientation = _detect_orientation(executable, image_path)
             applied = 0
@@ -189,9 +195,12 @@ def _ocr_page(page: Any, *, language: str, max_chars: int,
             completed = subprocess.run(
                 [executable, str(image_path), "stdout"] + engine_args,
                 check=True, capture_output=True, text=True, timeout=180,
+                encoding=TESSERACT_OUTPUT_ENCODING,
             )
         except subprocess.TimeoutExpired:
             raise OcrError("Tesseract OCR timed out") from None
+        except UnicodeDecodeError:
+            raise OcrError("Tesseract output was not valid UTF-8") from None
         except subprocess.CalledProcessError as exc:
             # Keep the reason but never the local temporary path (audit F-16).
             detail = (exc.stderr or "").replace(str(image_path), "<page-image>")
@@ -613,6 +622,43 @@ def _page_coverage(page: Any, rect: Any) -> float:
     return min(1.0, (inside.width * inside.height) / area)
 
 
+def _classify_page_image(page: Any, rect: Any) -> Dict[str, Any]:
+    """Decide whether a page-sized image is a scanned page or a born-digital plate.
+
+    Area alone cannot tell them apart (re-review N-02). A scan carries its text,
+    if any, as a text layer over the image; a born-digital full-page plate has
+    its caption as native text outside the image. A page-sized image is treated
+    as a figure only when a labelled caption ("Plate 12.", "Figure 3.1") lies
+    outside it and there is less native text over the image than outside it.
+    Every other case stays a full-page scan, which is the cautious default.
+    """
+    image = fitz.Rect(rect)
+    inside = outside = 0
+    for block in page.get_text("dict").get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                chars = len(span.get("text", "").strip())
+                if not chars:
+                    continue
+                if fitz.Rect(span["bbox"]).intersects(image):
+                    inside += chars
+                else:
+                    outside += chars
+    labelled = any(_is_caption_label(unit["text"]) for unit in _native_caption_units(page)
+                   if not fitz.Rect(unit["bbox"]).intersects(image))
+    is_figure = labelled and inside < outside
+    return {
+        "decision": "born_digital_page_figure" if is_figure else "full_page_scan",
+        "native_chars_inside_image": inside,
+        "native_chars_outside_image": outside,
+        "labelled_caption_outside_image": labelled,
+        "full_page_coverage_threshold": FULL_PAGE_SCAN_COVERAGE,
+        "status": "provisional_heuristic_not_calibrated",
+    }
+
+
 def _mark_shared_captions(figures: List[Dict[str, Any]]) -> None:
     """Mark candidates offered to several figures on one page (audit F-12).
 
@@ -753,7 +799,9 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                     extension = str(extracted.get("ext") or "bin").lower()
                     for rect in page.get_image_rects(xref):
                         coverage = _page_coverage(page, rect)
-                        if coverage >= FULL_PAGE_SCAN_COVERAGE:
+                        classification = (_classify_page_image(page, rect)
+                                          if coverage >= FULL_PAGE_SCAN_COVERAGE else None)
+                        if classification and classification["decision"] == "full_page_scan":
                             # A page-sized image is the scanned page itself, not a
                             # figure. No asset is written and no caption is linked:
                             # finding figures inside a scan needs layout segmentation
@@ -770,6 +818,7 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                                 "bbox_points": [round(v, 2) for v in rect],
                                 "page_coverage_ratio": round(coverage, 4),
                                 "caption_association": "not_applicable_requires_layout_segmentation",
+                                "page_image_classification": classification,
                                 "publication_status": "local_derived_record_not_published",
                             })
                             continue
@@ -791,6 +840,9 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                             "image_width": extracted.get("width"),
                             "image_height": extracted.get("height"),
                             "bbox_points": [round(v, 2) for v in rect],
+                            "large_page_image": classification is not None,
+                            "page_coverage_ratio": round(coverage, 4),
+                            "page_image_classification": classification,
                             "caption_candidates": _caption_candidates(page, rect, (ocr_word_boxes_by_page or {}).get(page_number)),
                             "caption_status": "candidate_only_requires_human_verification",
                             "rights_status": status,

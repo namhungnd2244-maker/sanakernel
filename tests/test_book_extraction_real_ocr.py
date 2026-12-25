@@ -183,7 +183,8 @@ class RealTesseractEndToEndTests(unittest.TestCase):
                     target = reopened[0]
                     result = book_extraction._ocr_page(target, language="eng", max_chars=10000)
                     # insert_text(rotate=r) turns text by r; OSD asks for the same turn back.
-                    self.assertEqual(result["ocr_orientation"]["applied_rotation_degrees"], rotation)
+                    self.assertEqual(result["ocr_orientation"]["applied_rotation_degrees"], rotation,
+                                     result["ocr_orientation"])
                     self.assertIn("thymus", result["text"])
                     self.assertEqual(result["ocr_quality"], "ok")
                     truth = target.search_for("thymus")[0]
