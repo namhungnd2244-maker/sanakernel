@@ -161,6 +161,18 @@ class FullTextTests(ShelfCase):
         self.shelf.sync([ITEM])
         self.assertEqual(self.found("children"), [])
 
+    def test_an_article_opened_before_the_check_is_still_indexed(self):
+        self.shelf.check(ITEM, "PMC1")
+        entry = {**self.shelf.entries()[DOI], "source": "PMC1.2/PMC1.2.pdf", "md5": hashlib.md5(PDF).hexdigest()}
+        other = Shelf(self.root.parent / "second", fetch=self.dataset, download=self.dataset.download)
+        other.record(DOI, "PMC1", entry)
+        self.assertEqual(other.search("children"), [])
+        other.sync([ITEM])
+        self.assertEqual([hit["key"] for hit in other.search("children")], [DOI])
+        other.record(DOI, "PMC1", entry)
+        self.assertTrue(other.entries()[DOI]["saved"])
+        self.assertEqual(len(other.search("children")), 1)
+
     def test_text_goes_when_the_licence_is_no_longer_confirmed(self):
         self.shelf.sync([ITEM])
         self.dataset.licence_code = ""

@@ -191,16 +191,18 @@ class Shelf:
         text = re.split(r"\nLicense: [^\n]*\n", text, maxsplit=1)[-1]
         return re.sub(r"\s+", " ", text).strip()
 
-    def record(self, key: str, pmcid: str, pdf: Optional[Dict[str, Any]], text: str = "") -> None:
+    def record(self, key: str, pmcid: str, pdf: Optional[Dict[str, Any]], text: Optional[str] = None) -> None:
+        """Note an article. Without its text, the background check still visits it."""
         pdf = pdf or {"licence": ["", ""], "source": "", "md5": "", "bytes": 0}
         with self._connect() as db:
-            before = db.execute("SELECT md5, saved_at FROM articles WHERE key = ?", (key,)).fetchone()
+            before = db.execute("SELECT md5, checked_at, saved_at FROM articles WHERE key = ?", (key,)).fetchone()
             # A new version has a new checksum and is fetched again.
             kept = bool(pdf["source"] and before and before["saved_at"] and before["md5"] == pdf["md5"]
                         and self._file(pdf["source"]).is_file())
             db.execute("INSERT OR REPLACE INTO articles VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                 key, pmcid, "saved" if kept else "open" if pdf["source"] else "closed", *pdf["licence"],
-                pdf["source"], pdf["md5"], pdf["bytes"], _now(), before["saved_at"] if kept else ""))
+                pdf["source"], pdf["md5"], pdf["bytes"],
+                _now() if text is not None else before["checked_at"] if before else "", before["saved_at"] if kept else ""))
             if text or not pdf["source"]:
                 db.execute("DELETE FROM texts WHERE key = ?", (key,))
             if text:

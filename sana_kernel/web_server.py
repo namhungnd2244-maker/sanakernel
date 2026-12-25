@@ -48,8 +48,8 @@ class Workbench(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
 
     def __init__(self, port: int, web_root: Path, analyze: Callable = analyze_article, *,
-                 find: Callable = find_by_title, library: Optional[dict] = None, inbox: str | Path = DEFAULT_INBOX, shelf: Optional[Shelf] = None,
-                 store: str | Path = DEFAULT_STORE):
+                 find: Callable = find_by_title, library: Optional[dict] = None, shelf: Optional[Shelf] = None,
+                 inbox: str | Path = DEFAULT_INBOX, store: str | Path = DEFAULT_STORE):
         self.web_root = Path(web_root).resolve()
         self.analyze = analyze
         self.find = find
