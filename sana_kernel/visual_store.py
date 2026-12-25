@@ -11,7 +11,7 @@ import tempfile
 from typing import Callable, List, Optional
 from urllib.parse import urlsplit
 
-from .provenance import journal_matches, linked_issns, normalize_title
+from .provenance import journal_matches, linked_issns, normalize_title, print_year_only
 from .store import secure_database_file
 from .visual_models import VisualAsset, VisualValidationError
 
@@ -419,7 +419,8 @@ class VisualSQLiteStore:
 
     def persist_provenance(self, asset: VisualAsset, snapshots: List[dict], *,
                            verification_type: str, actor, actor_role: str, reason: str,
-                           expected_payload: Optional[str] = None) -> List[str]:
+                           expected_payload: Optional[str] = None,
+                           print_year_confirmed: bool = False) -> List[str]:
         if verification_type not in {"ARTICLE_SOURCE", "JOURNAL_RANKING"} or not snapshots:
             raise VisualValidationError("a supported provenance type and at least one provider snapshot are required")
         if not actor or not actor.subject or not actor.issuer or not actor.client_id:
@@ -434,8 +435,10 @@ class VisualSQLiteStore:
         if verification_type == "JOURNAL_RANKING" and len(snapshots) != 1:
             raise VisualValidationError("each journal ranking verification must persist exactly one provider snapshot")
         records = {snapshot["provider"]: snapshot.get("normalized_payload") for snapshot in snapshots}
-        issns = (linked_issns(records["CROSSREF"], records["PUBMED"])
-                 if all(isinstance(records.get(name), dict) for name in ("CROSSREF", "PUBMED")) else set())
+        paired = all(isinstance(records.get(name), dict) for name in ("CROSSREF", "PUBMED"))
+        issns = linked_issns(records["CROSSREF"], records["PUBMED"]) if paired else set()
+        # The statement of the verifier counts only where the records show this one difference.
+        print_year = print_year_confirmed and paired and print_year_only(records["CROSSREF"], records["PUBMED"])
         snapshot_ids = []
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -465,7 +468,8 @@ class VisualSQLiteStore:
                         if (normalize_title(normalized.get("title")) != normalize_title(asset.article_title)
                                 or not journal_matches(normalized, asset.journal_title, asset.journal_issn,
                                                        issns if provider == "PUBMED" else set())
-                                or normalized.get("publication_year") != asset.publication_year):
+                                or (normalized.get("publication_year") != asset.publication_year
+                                    and not (print_year and provider == "CROSSREF"))):
                             raise VisualValidationError("article provider snapshot does not match declared title, journal and year")
                         if asset.article_doi and str(normalized.get("doi", "")).casefold() != asset.article_doi.casefold():
                             raise VisualValidationError("article provider snapshot DOI does not match the declared DOI")

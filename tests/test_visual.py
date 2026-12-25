@@ -12,6 +12,7 @@ from pathlib import Path
 from sana_kernel.iam import AuthenticatedPrincipal
 from sana_kernel.visual_engine import VisualKnowledgeEngine
 from sana_kernel.visual_models import VisualAsset, VisualValidationError
+from sana_kernel.provenance import ProvenanceError
 from sana_kernel.visual_store import VisualSQLiteStore
 
 
@@ -380,7 +381,8 @@ class VisualEngineTests(unittest.TestCase):
         self.auth = FakeAuthenticator()
         self.engine = VisualKnowledgeEngine(self.store, authenticator=self.auth)
 
-    def ingest(self, raw):
+    def ingest_unverified(self, raw):
+        """Only what a contributor may state; every verification field is empty."""
         clean = dict(raw)
         clean.update({
             "article_source_verification": "unverified", "article_source_verifier": None,
@@ -398,6 +400,10 @@ class VisualEngineTests(unittest.TestCase):
         })
         token = self.auth.issue("metadata-ingestor-1", ["metadata_ingestor"])
         self.engine.ingest(clean, access_token=token)
+        return clean
+
+    def ingest(self, raw):
+        clean = self.ingest_unverified(raw)
         article_record = {"doi": clean.get("article_doi"), "title": clean["article_title"],
                           "journal": clean["journal_title"], "publication_year": clean["publication_year"]}
         article_raw = json.dumps(article_record, sort_keys=True)
@@ -555,6 +561,35 @@ class VisualEngineTests(unittest.TestCase):
         raw = sample_asset(id="SANA-VIS-D01-000002", sha256=digest)
         with self.assertRaisesRegex(VisualValidationError, "duplicate content hash"):
             self.ingest(raw)
+
+    def test_a_confirmed_print_year_is_recorded_and_nothing_else_is_excused(self):
+        def snapshot(provider, record):
+            raw = json.dumps(record, sort_keys=True)
+            return {"provider": provider, "request_url": "https://example.org/a", "final_url": "https://example.org/a",
+                    "retrieved_at": "2026-12-24T00:00:00+00:00", "http_status": 200, "content_type": "application/json",
+                    "payload_sha256": hashlib.sha256(raw.encode()).hexdigest(), "snapshot_payload": raw,
+                    "source_response_sha256": hashlib.sha256(raw.encode()).hexdigest(), "normalized_payload": record}
+
+        raw = sample_asset(article_pmid="25256565")
+        year = raw["publication_year"]
+        article = {"doi": raw["article_doi"], "title": raw["article_title"], "journal": raw["journal_title"], "issn": []}
+        crossref = {**article, "publication_year": year + 1, "publication_dates": {"published-print": {"year": year + 1}}}
+        pubmed = {**article, "pmid": "25256565", "publication_year": year, "publication_dates": {
+            "article_date_electronic": {"year": year}, "journal_issue_date": {"year": year + 1}}}
+        figure = {"original_caption": raw["original_caption"], "figure_number": raw["figure_number"],
+                  "figure_source_url": raw["figure_source_url"], "article_title": raw["article_title"]}
+        self.ingest_unverified(raw)
+        verify = lambda **options: self.engine.verify_article_source(
+            raw["id"], access_token=self.auth.issue("source-1", ["article_source_verifier"]),
+            confirm_figure_caption=True, **options)
+        with patch("sana_kernel.provenance._crossref_record", return_value=(crossref, snapshot("CROSSREF", crossref))), \
+                patch("sana_kernel.provenance._pubmed_record", return_value=(pubmed, snapshot("PUBMED", pubmed))), \
+                patch("sana_kernel.visual_engine.capture_figure_caption", return_value=snapshot("PUBLISHER_FIGURE", figure)):
+            with self.assertRaisesRegex(ProvenanceError, "print year"):
+                verify()
+            asset = verify(confirm_print_year=True)
+        self.assertEqual((asset.article_source_verification, asset.article_source_record_year), ("verified", year))
+        self.assertIn("print year", self.store.audit_history(raw["id"])[-1]["reason"])
 
     def test_figure_review_needs_a_person_who_signed_in_recently(self):
         self.ingest(sample_asset())

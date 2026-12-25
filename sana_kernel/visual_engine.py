@@ -92,7 +92,8 @@ class VisualKnowledgeEngine:
         return asset
 
     def verify_article_source(self, asset_id: str, *, access_token: str,
-                              confirm_figure_caption: bool = False) -> VisualAsset:
+                              confirm_figure_caption: bool = False,
+                              confirm_print_year: bool = False) -> VisualAsset:
         principal = self.authorize(access_token, {"article_source_verifier"})
         asset = self._get(asset_id)
         if asset.status != "DRAFT":
@@ -102,7 +103,8 @@ class VisualKnowledgeEngine:
         if not confirm_figure_caption or not asset.figure_source_url or not asset.original_caption.strip():
             raise VisualValidationError("human verifier must explicitly confirm the figure source and original publisher caption")
         read_payload = self._payload(asset)
-        result, snapshots = verify_article(asset)
+        result, snapshots = verify_article(asset, confirm_print_year=confirm_print_year)
+        print_year = bool(result.get("print_year_confirmed"))
         figure_snapshot = capture_figure_caption(asset)
         snapshots.append(figure_snapshot)
         preferred = next((r for r in result["records"] if r.get("doi")), result["records"][0])
@@ -113,7 +115,7 @@ class VisualKnowledgeEngine:
         asset.article_source_evidence_url = snapshots[0]["final_url"]
         asset.article_source_record_title = preferred["title"]
         asset.article_source_record_journal = preferred["journal"]
-        asset.article_source_record_year = preferred["publication_year"]
+        asset.article_source_record_year = asset.publication_year if print_year else preferred["publication_year"]
         asset.article_source_record_doi = preferred.get("doi") or None
         pubmed_record = next((r for r in result["records"] if r.get("pmid")), {})
         asset.article_source_record_pmid = pubmed_record.get("pmid") or preferred.get("pmid") or None
@@ -124,7 +126,9 @@ class VisualKnowledgeEngine:
         self.store.persist_provenance(
             asset, snapshots, verification_type="ARTICLE_SOURCE", actor=principal,
             actor_role="article_source_verifier",
-            reason="Live Crossref/PubMed metadata matched; human confirmed figure source and original caption",
+            reason="Live Crossref/PubMed metadata matched; human confirmed figure source and original caption"
+                   + ("; human confirmed the first online year over Crossref's print year" if print_year else ""),
+            print_year_confirmed=print_year,
             expected_payload=read_payload,
         )
         return self._get(asset_id)

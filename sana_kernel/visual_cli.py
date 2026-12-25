@@ -58,6 +58,8 @@ def build_parser():
     verify_article.add_argument("asset_id")
     verify_article.add_argument("--confirm-figure-caption", action="store_true", required=True,
                                 help="human confirmation that the publisher figure source and original caption were checked")
+    verify_article.add_argument("--confirm-print-year", action="store_true",
+                                help="human confirmation that the online year is the first one, when Crossref has only the print year")
     verify_ranking = sub.add_parser("verify-ranking", help="verify ranking from live official JCR or SCImago provider response")
     verify_ranking.add_argument("asset_id")
     verify_ranking.add_argument("--system", choices=["JCR_JIF", "JCR_JCI", "SCIMAGO_SJR"], required=True)
@@ -137,7 +139,8 @@ def main(argv=None):
                 access_token=access_token)})
         elif args.command == "verify-article":
             asset = engine.verify_article_source(args.asset_id, access_token=access_token,
-                                                 confirm_figure_caption=args.confirm_figure_caption)
+                                                 confirm_figure_caption=args.confirm_figure_caption,
+                                                 confirm_print_year=args.confirm_print_year)
             emit({"status": "ARTICLE_SOURCE_VERIFIED", "id": asset.id,
                   "providers": sorted({s["provider"] for s in store.provenance_snapshots(asset.id, "ARTICLE_SOURCE")}),
                   "snapshot_ids": asset.article_source_snapshot_ids})
