@@ -1,5 +1,7 @@
 from html.parser import HTMLParser
+import json
 from pathlib import Path
+import re
 import unittest
 
 
@@ -33,6 +35,7 @@ class WebPreviewTests(unittest.TestCase):
         parser.feed(html)
         self.assertIn("./styles.css", parser.assets)
         self.assertIn("./app.js", parser.assets)
+        self.assertIn("./terms.js", parser.assets)
         self.assertTrue(all(not asset.startswith(("http:", "https:")) for asset in parser.assets))
         for asset in parser.assets:
             self.assertTrue((WEB / asset.removeprefix("./")).is_file(), asset)
@@ -47,18 +50,19 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "evidence", "figures", "rights", "review", "audit"},
+            {"overview", "evidence", "figures", "rights", "review", "audit", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
         js = (WEB / "app.js").read_text(encoding="utf-8")
-        self.assertEqual(js.count('<div class="chain-item">'), 6)
-        self.assertEqual(js.count('<div class="gate-row">'), 6)
+        gates = js.split("const gates = [", 1)[1].split("];\n", 1)[0]
+        self.assertEqual(gates.count("{ title:"), 6)
+        self.assertEqual(gates.count("meta:"), 6)
         for gate in (
             "Article identity", "Journal ranking", "Figure provenance",
             "Rights decision", "Scientific review", "Final approval",
         ):
-            self.assertIn(gate, js)
+            self.assertIn(f'title: ["{gate}"', gates)
 
     def test_navigation_controls_expose_accessible_state(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
@@ -86,10 +90,10 @@ class WebPreviewTests(unittest.TestCase):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         js = (WEB / "app.js").read_text(encoding="utf-8")
         self.assertIn("Prototype environment", html)
-        self.assertIn("PREVIEW", html)
+        self.assertIn("Bản xem trước", html)
         self.assertIn("no live providers", html.lower())
         self.assertIn("no network request", js.lower())
-        self.assertNotIn("localStorage", js)
+        self.assertNotRegex(js, r"localStorage|sessionStorage|indexedDB")
         self.assertNotIn("fetch(", js)
 
     def test_no_external_runtime_dependencies(self):
@@ -98,6 +102,48 @@ class WebPreviewTests(unittest.TestCase):
         self.assertNotRegex(html, r'<link[^>]+href=["\']https?://')
         css = (WEB / "styles.css").read_text(encoding="utf-8")
         self.assertNotIn("@import", css)
+        fonts = re.findall(r"url\((\./[^)]+)\)", css)
+        self.assertEqual(len(fonts), 6)
+        for font in fonts:
+            self.assertTrue((WEB / font.removeprefix("./")).is_file(), font)
+
+
+class BilingualTests(unittest.TestCase):
+    def test_three_display_modes_are_offered(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'data-set-lang="(\w+)"', html), ["vi", "en", "split"])
+
+    def test_key_terms_are_paired_across_languages(self):
+        # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        text = r'"((?:[^"\\]|\\.)*)"'
+        pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
+        self.assertGreater(len(pairs), 100)
+        for english, vietnamese in pairs:
+            self.assertEqual(english.count("*"), vietnamese.count("*"), english)
+            self.assertEqual(english.count("*") % 2, 0, english)
+
+    def test_every_taxonomy_value_has_a_vietnamese_term(self):
+        script = (WEB / "terms.js").read_text(encoding="utf-8")
+        terms = json.loads(script.split("window.SANA_TERMS = ", 1)[1].rstrip().removesuffix(";"))
+        package = ROOT / "sana_kernel"
+        core = json.loads((package / "taxonomy.json").read_text(encoding="utf-8"))
+        visual = json.loads((package / "visual_taxonomy.json").read_text(encoding="utf-8"))
+        expected = {name: values for name, values in visual.items() if name != "version"}
+        expected["age_groups"] = core["age_groups"]
+        expected["domains"] = [domain["id"] for domain in core["domains"]]
+        for name, values in expected.items():
+            self.assertEqual([term[0] for term in terms[name]["terms"]], values, name)
+        for group in terms.values():
+            for _, english, vietnamese in group["terms"]:
+                self.assertTrue(english.strip() and vietnamese.strip())
+        self.assertEqual(
+            [term[1] for term in terms["domains"]["terms"]], [domain["name"] for domain in core["domains"]],
+        )
+
+    def test_vietnamese_terms_are_marked_as_unreviewed(self):
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        self.assertIn("This wording still needs a radiologist", js)
 
 
 if __name__ == "__main__":
