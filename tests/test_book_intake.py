@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from sana_kernel.book_intake import inventory_library, main, write_manifest
 
@@ -62,6 +62,27 @@ class BookIntakeTests(unittest.TestCase):
             self.assertEqual(report["status"], "INVENTORIED")
             self.assertEqual(report["counts"]["total_pdf_candidates"], 1)
             self.assertTrue(destination.is_file())
+
+    # N-11: an output path must never replace a book.
+    def test_n11_output_cannot_replace_a_library_pdf(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            book = root / "book.pdf"
+            book.write_bytes(b"%PDF-1.4\n% synthetic\n")
+            renamed = root / "book.backup"
+            renamed.write_bytes(book.read_bytes())
+            before = book.read_bytes()
+            for output in (book, root / "new.PDF", renamed):
+                with self.subTest(output=output.name), redirect_stdout(io.StringIO()), \
+                        redirect_stderr(io.StringIO()) as errors:
+                    code = main([str(root), "--output", str(output), "--no-pdf-inspection"])
+                    self.assertEqual(code, 2)
+                    self.assertIn("PDF", errors.getvalue())
+            self.assertEqual((book.read_bytes(), renamed.read_bytes()), (before, before))
+            self.assertFalse((root / "new.PDF").exists())
+            with self.assertRaises(ValueError):
+                write_manifest({}, book)
+            self.assertEqual(book.read_bytes(), before)
 
     def test_missing_root_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:

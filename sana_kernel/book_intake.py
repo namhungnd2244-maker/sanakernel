@@ -153,8 +153,24 @@ def inventory_library(root: str | Path, *, inspect_pdfs: bool = True) -> Dict[st
     }
 
 
-def write_manifest(result: Dict[str, Any], destination: str | Path) -> Path:
+def require_safe_output(destination: str | Path, *protected: Path) -> Path:
+    """Refuse an output path that would replace a book or another input (re-review N-11)."""
     target = Path(destination).expanduser()
+    if target.suffix.rstrip(" .").lower() == ".pdf":
+        raise ValueError("output must be a JSON file, not a PDF")
+    if target.exists():
+        # The same file under another name, case or link.
+        if any(target.samefile(path) for path in protected):
+            raise ValueError("output must not replace the source PDF or the rights manifest")
+        if target.is_file():
+            with target.open("rb") as stream:
+                if b"%PDF-" in stream.read(1024):
+                    raise ValueError("output must not replace an existing PDF")
+    return target
+
+
+def write_manifest(result: Dict[str, Any], destination: str | Path) -> Path:
+    target = require_safe_output(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     fd, temporary = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
@@ -185,6 +201,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        require_safe_output(args.output)  # Before the library is read, which can take long.
         result = inventory_library(args.library, inspect_pdfs=not args.no_pdf_inspection)
         destination = write_manifest(result, args.output)
         print(json.dumps({"status": "INVENTORIED", "manifest": str(destination),

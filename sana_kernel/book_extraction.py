@@ -32,6 +32,7 @@ except ImportError:
     fitz = None
 
 # The kernel's own rule for rights evidence URLs (HTTPS, host, no credentials).
+from .book_intake import require_safe_output
 from .rights_governance import _https as _is_https_evidence_url
 
 
@@ -674,6 +675,39 @@ def _classify_page_image(page: Any, rect: Any) -> Dict[str, Any]:
     }
 
 
+ORIENTATION_TOLERANCE_DEGREES = 0.5
+
+
+def _image_placement(page: Any, matrix: Any, soft_mask: Any) -> Dict[str, Any]:
+    """How the page shows an image whose stored pixels are exported unchanged (N-12).
+
+    The displayed image is the stored one, mirrored left to right if mirrored_as_displayed,
+    and then turned clockwise by clockwise_rotation_as_displayed.
+    """
+    shown = matrix * page.rotation_matrix
+    mirrored = shown.a * shown.d - shown.b * shown.c < 0
+    sign = -1 if mirrored else 1
+    # Points on the page run downwards, so a growing angle turns clockwise.
+    turn = math.degrees(math.atan2(sign * shown.b, sign * shown.a))
+    down = math.degrees(math.atan2(-shown.c, shown.d))
+    nearest = round(turn / 90) * 90
+    turned = abs(turn) > ORIENTATION_TOLERANCE_DEGREES
+    skewed = abs((down - turn + 180) % 360 - 180) > ORIENTATION_TOLERANCE_DEGREES
+    if abs(turn - nearest) <= ORIENTATION_TOLERANCE_DEGREES:
+        turn = nearest
+    return {
+        "image_to_page_matrix": [round(value, 4) for value in matrix],
+        "matrix_frame": COORDINATE_FRAME,
+        "page_rotation_degrees": int(page.rotation),
+        "mirrored_as_displayed": mirrored,
+        "clockwise_rotation_as_displayed": round(turn % 360, 1) % 360,
+        "skewed_as_displayed": skewed,
+        "has_soft_mask": bool(soft_mask),
+        "asset_orientation": "stored_pixels_not_reoriented",
+        "orientation_review_required": mirrored or turned or skewed,
+    }
+
+
 def _mark_shared_captions(figures: List[Dict[str, Any]]) -> None:
     """Mark candidates offered to several figures on one page (audit F-12).
 
@@ -812,7 +846,7 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                         continue
                     image_hash = hashlib.sha256(payload).hexdigest()
                     extension = str(extracted.get("ext") or "bin").lower()
-                    for rect in page.get_image_rects(xref):
+                    for rect, matrix in page.get_image_rects(xref, transform=True):
                         coverage = _page_coverage(page, rect)
                         classification = (_classify_page_image(page, rect)
                                           if coverage >= FULL_PAGE_SCAN_COVERAGE else None)
@@ -855,6 +889,7 @@ def _extract_figures_into(source: Path, digest: str, status: str, rights_record:
                             "image_width": extracted.get("width"),
                             "image_height": extracted.get("height"),
                             "bbox_points": [round(v, 2) for v in rect],
+                            "placement": _image_placement(page, matrix, extracted.get("smask")),
                             "large_page_image": classification is not None,
                             "page_coverage_ratio": round(coverage, 4),
                             "page_image_classification": classification,
@@ -996,6 +1031,7 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
         raise ValueError("source must be an existing PDF file")
     if not rights_path.is_file():
         raise ValueError("a rights manifest is required")
+    require_safe_output(destination, source, rights_path)
     if max_chars_per_page < 1:
         raise ValueError("max_chars_per_page must be positive")
     if ocr_pages not in OCR_PAGE_SELECTIONS:

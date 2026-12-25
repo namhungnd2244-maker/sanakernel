@@ -1,5 +1,7 @@
+import contextlib
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import io
@@ -863,6 +865,95 @@ class AuditMediumFixTests(unittest.TestCase):
     def test_f11_rights_actions_must_be_strings(self):
         self.assertIn("permitted_actions",
                       self._rights_error(permitted_actions=["internal_extraction", 7]))
+
+    # N-11: an output path must never replace the book or its rights record.
+    def test_n11_output_cannot_replace_the_source_or_the_rights_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, manifest = root / "book.pdf", root / "rights.json"
+            document = self.fitz.open()
+            document.new_page().insert_text((50, 50), "Synthetic page")
+            document.save(source)
+            document.close()
+            manifest.write_text(json.dumps({"books": [rights_row(book_extraction.sha256_file(source))]}), encoding="utf-8")
+            before = source.read_bytes(), manifest.read_bytes()
+            outputs = [source, manifest, root / "new.pdf"]
+            for name, original in (("source-link.json", source), ("rights-link.json", manifest)):
+                os.link(original, root / name)
+                outputs.append(root / name)
+            for output in outputs:
+                with self.subTest(output=output.name), contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(book_extraction.main(
+                        [str(source), "--rights-manifest", str(manifest), "--output", str(output)]), 2)
+                self.assertEqual((source.read_bytes(), manifest.read_bytes()), before)
+            self.assertFalse((root / "new.pdf").exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                for _ in range(2):  # An earlier result may be replaced.
+                    self.assertEqual(book_extraction.main(
+                        [str(source), "--rights-manifest", str(manifest), "--output", str(root / "out.json")]), 0)
+
+    # N-12: the asset keeps the stored pixels, so the record says how the page shows them.
+    def _placed_figure(self, turn, mirrored, page_rotation, soft_mask=False):
+        """A dark mark in the image's top left corner, placed with a known turn."""
+        image = self.fitz.Pixmap(self.fitz.csRGB, self.fitz.IRect(0, 0, 40, 40), soft_mask)
+        image.clear_with(200)
+        if soft_mask:
+            image.set_alpha(bytes([255]) * 1600)
+        image.set_rect(self.fitz.IRect(0, 0, 12, 12), (0, 0, 0) + ((255,) if soft_mask else ()))
+        document = self.fitz.open()
+        page = document.new_page(width=400, height=400)
+        page.insert_image(self.fitz.Rect(100, 100, 300, 300), stream=image.tobytes("png"))
+        # PDF space points up: (cos, -sin) turns clockwise on the page.
+        cos, sin = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[turn]
+        flip = -1 if mirrored else 1
+        a, b, c, d = flip * cos, -flip * sin, sin, cos
+        # Turn about the page centre, which is also the centre of the image.
+        shift = 200 - 200 * a - 200 * c, 200 - 200 * b - 200 * d
+        content = page.get_contents()[0]
+        document.update_stream(content, b"q %d %d %d %d %d %d cm\n" % (a, b, c, d, *shift)
+                               + document.xref_stream(content) + b"\nQ")
+        page.set_rotation(page_rotation)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "placed.pdf"
+            document.save(source)
+            document.close()
+            manifest = self._rights(root, book_extraction.sha256_file(source))
+            figure = book_extraction.extract_pdf_figures(
+                source, rights_manifest=manifest, assets_dir=root / "assets")["figures"][0]
+            asset = root / "assets" / figure["asset_file"]
+            sidecar = json.loads((root / "assets" / (figure["asset_file"] + ".provenance.json")).read_text(encoding="utf-8"))
+            self.assertEqual(sidecar["placement"], figure["placement"])
+            stored = self.fitz.Pixmap(str(asset))
+            with self.fitz.open(source) as reopened:
+                shown = reopened[0].get_pixmap()
+        dark = lambda pixmap, x, y: pixmap.pixel(x, y)[0] < 100
+        self.assertTrue(dark(stored, 5, 5))  # The asset itself is never turned.
+        corners = [name for name, xy in {"top_left": (115, 115), "top_right": (285, 115),
+                                         "bottom_right": (285, 285), "bottom_left": (115, 285)}.items() if dark(shown, *xy)]
+        return figure["placement"], corners
+
+    def test_n12_mirrored_and_turned_images_are_flagged(self):
+        order = ["top_left", "top_right", "bottom_right", "bottom_left"]  # clockwise
+        for page_rotation in (0, 90, 180, 270):
+            for turn in (0, 90, 180, 270):
+                for mirrored in (False, True):
+                    with self.subTest(page=page_rotation, turn=turn, mirrored=mirrored):
+                        placement, corners = self._placed_figure(turn, mirrored, page_rotation)
+                        shown_turn = (turn + page_rotation) % 360
+                        self.assertEqual((placement["mirrored_as_displayed"], placement["clockwise_rotation_as_displayed"],
+                                          placement["page_rotation_degrees"]), (mirrored, shown_turn, page_rotation))
+                        # The rendered page agrees with the record: mirror first, then turn.
+                        start = 1 if mirrored else 0
+                        self.assertEqual(corners, [order[(start + shown_turn // 90) % 4]])
+                        self.assertEqual(placement["orientation_review_required"], mirrored or shown_turn != 0)
+
+    def test_n12_soft_mask_is_recorded(self):
+        self.assertFalse(self._placed_figure(0, False, 0)[0]["has_soft_mask"])
+        placement = self._placed_figure(0, False, 0, soft_mask=True)[0]
+        self.assertTrue(placement["has_soft_mask"])
+        self.assertFalse(placement["orientation_review_required"])
 
     # F-12: columns, shared captions and page margins.
     def test_f12_same_baseline_captions_in_two_columns_are_split(self):
