@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 from urllib.parse import urlsplit
 
+from .store import secure_database_file
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 
 
@@ -67,7 +68,7 @@ class RightsGovernanceStore:
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        secure_database_file(self.path)
         self._initialize()
 
     @contextmanager
@@ -136,6 +137,15 @@ class RightsGovernanceStore:
             db.execute("""
                 CREATE TRIGGER IF NOT EXISTS figure_rights_no_delete
                 BEFORE DELETE ON figure_rights_events BEGIN
+                    SELECT RAISE(ABORT, 'figure rights events are immutable');
+                END
+            """)
+            # INSERT OR REPLACE deletes the old row without firing a DELETE trigger, which
+            # would let a REVOKE be swapped for a GRANT.
+            db.execute("""
+                CREATE TRIGGER IF NOT EXISTS figure_rights_no_replace
+                BEFORE INSERT ON figure_rights_events
+                WHEN EXISTS (SELECT 1 FROM figure_rights_events WHERE event_id = NEW.event_id) BEGIN
                     SELECT RAISE(ABORT, 'figure rights events are immutable');
                 END
             """)

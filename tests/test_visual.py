@@ -3,7 +3,7 @@ import hashlib
 import sqlite3
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from pathlib import Path
@@ -611,6 +611,69 @@ class VisualEngineTests(unittest.TestCase):
                 access_token=self.auth.issue("reader", ["vki_reader"]),
             )
 
+
+    def test_expired_grant_is_not_reported_as_cleared(self):
+        self.ingest(sample_asset(permitted_uses=["display"]))
+        self.transition("SANA-VIS-D01-000001", "SOURCE_VERIFIED",
+                        actor_id="s", actor_role="journal_verifier", reason="r")
+        self.transition("SANA-VIS-D01-000001", "SCIENTIFICALLY_REVIEWED",
+                        actor_id="r", actor_role="scientific_reviewer", reason="r")
+        now = datetime.now(timezone.utc)
+        self.engine.grant_figure_rights("SANA-VIS-D01-000001", [{
+            "action": "display", "evidence_url": "https://example.org/permission", "evidence_sha256": "d" * 64,
+            "terms": {"rights_holder": "Publisher", "basis": "PUBLISHER_PERMISSION", "permission_reference": "P-1",
+                      "territories": ["VN"], "valid_from": now.isoformat(),
+                      "valid_until": (now + timedelta(days=30)).isoformat(), "derivatives_allowed": False,
+                      "sublicensing_allowed": False, "attribution_required": False},
+        }], access_token=self.auth.issue("rights-1", ["rights_officer"]), reason="r")
+        self.transition("SANA-VIS-D01-000001", "RIGHTS_CLEARED",
+                        actor_id="rights-1", actor_role="rights_officer", reason="r")
+        reader = self.auth.issue("reader", ["vki_reader"])
+        self.assertEqual(self.engine.stats(access_token=reader)["rights_cleared_current"], 1)
+
+        class Later(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.now(tz) + timedelta(days=31)
+
+        with patch("sana_kernel.rights_governance.datetime", Later):
+            self.assertEqual(self.search(rights_cleared=True, approved_only=False), [])
+            self.assertEqual(self.search(permitted_use="display", approved_only=False), [])
+            self.assertFalse(self.search(approved_only=False)[0]["rights_current"])
+            self.assertEqual(self.engine.stats(access_token=reader)["rights_cleared_current"], 0)
+
+    def test_stale_writer_cannot_overwrite_newer_evidence(self):
+        asset = self.ingest(sample_asset())
+        stale = self.engine._payload(asset)
+        actor = self.auth.verify_access_token(self.auth.issue("source-9", ["journal_verifier"]))
+        asset.title = "Changed by someone else"
+        self.store.transition(asset, "DRAFT", actor, "journal_verifier", "r", asset.updated_at)
+        asset.title = "Stale"
+        with self.assertRaisesRegex(VisualValidationError, "changed concurrently"):
+            self.store.transition(asset, "DRAFT", actor, "journal_verifier", "r", asset.updated_at,
+                                  expected_payload=stale)
+
+    def test_insert_or_replace_cannot_rewrite_append_only_ledgers(self):
+        self.ingest(sample_asset())
+        with self.engine.rights_governance.store._connect() as db:
+            db.execute("INSERT INTO figure_rights_events VALUES"
+                       "(1,'A','f','display','REVOKE','{}','u','h','i','s','c',NULL,'rights_officer','r','t')")
+        for table, column in (("visual_audit", "actor_id"), ("figure_rights_events", "actor_subject"),
+                              ("provenance_snapshots", "actor_subject")):
+            with self.subTest(table):
+                db = sqlite3.connect(str(self.store.path))
+                try:
+                    before = db.execute(f"SELECT * FROM {table}").fetchall()
+                    names = [row[1] for row in db.execute(f"PRAGMA table_info({table})")]
+                    forged = list(before[0])
+                    forged[names.index(column)] = "attacker"
+                    try:
+                        db.execute(f"INSERT OR REPLACE INTO {table} VALUES({','.join('?' * len(forged))})", forged)
+                    except sqlite3.IntegrityError:
+                        pass
+                    self.assertEqual(db.execute(f"SELECT * FROM {table}").fetchall(), before)
+                finally:
+                    db.close()
 
     def test_duplicate_hash_is_rejected_atomically_by_store(self):
         digest = "b" * 64

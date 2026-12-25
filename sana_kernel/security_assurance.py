@@ -18,6 +18,7 @@ from urllib.parse import quote
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
+from .store import KNOWLEDGE_TRIGGERS
 from .visual_models import VisualValidationError
 from .visual_store import VisualSQLiteStore
 
@@ -32,14 +33,13 @@ REQUIRED_TABLES = {
     "visual_assets", "visual_audit", "provenance_snapshots",
     "figure_rights_events", "figure_rights_schema",
 }
-REQUIRED_TRIGGERS = {
-    "visual_audit_no_update", "visual_audit_no_delete",
-    "provenance_snapshots_no_update", "provenance_snapshots_no_delete",
-    "figure_rights_no_update", "figure_rights_no_delete",
-}
+# Required together as soon as any one of them exists: a registry may hold visual
+# assets only, but a knowledge core is never accepted in part.
+KNOWLEDGE_TABLES = {"knowledge_records", "knowledge_versions", "knowledge_audit", "knowledge_schema"}
 COUNTED_TABLES = (
     "visual_assets", "visual_audit", "provenance_snapshots",
     "figure_rights_events",
+    "knowledge_records", "knowledge_versions", "knowledge_audit",
 )
 CHUNK_SIZE = 1024 * 1024
 
@@ -230,27 +230,44 @@ def _database_report(path: Path) -> Dict[str, Any]:
             "SELECT name, tbl_name, sql FROM sqlite_master WHERE type='trigger'"
         ).fetchall()
         trigger_definitions = {row[0]: {"table": row[1], "sql": row[2] or ""} for row in trigger_rows}
-        expected_triggers = {
-            "visual_audit_no_update": ("visual_audit", "UPDATE", "visual audit events are immutable"),
-            "visual_audit_no_delete": ("visual_audit", "DELETE", "visual audit events are immutable"),
-            "provenance_snapshots_no_update": ("provenance_snapshots", "UPDATE", "provenance snapshots are immutable"),
-            "provenance_snapshots_no_delete": ("provenance_snapshots", "DELETE", "provenance snapshots are immutable"),
-            "figure_rights_no_update": ("figure_rights_events", "UPDATE", "figure rights events are immutable"),
-            "figure_rights_no_delete": ("figure_rights_events", "DELETE", "figure rights events are immutable"),
-        }
-        missing_tables = sorted(REQUIRED_TABLES - tables)
+        def abort(message):
+            return f"BEGIN SELECT RAISE(ABORT, '{message}'); END"
+
+        expected_triggers = {}
+        for prefix, table, message in (
+            ("visual_audit", "visual_audit", "visual audit events are immutable"),
+            ("provenance_snapshots", "provenance_snapshots", "provenance snapshots are immutable"),
+            ("figure_rights", "figure_rights_events", "figure rights events are immutable"),
+        ):
+            for event in ("UPDATE", "DELETE"):
+                expected_triggers[f"{prefix}_no_{event.lower()}"] = (
+                    table, f"BEFORE {event} ON {table} {abort(message)}")
+        for prefix, table, message in (
+            ("visual_audit", "visual_audit", "visual audit events are immutable"),
+            ("figure_rights", "figure_rights_events", "figure rights events are immutable"),
+        ):
+            expected_triggers[f"{prefix}_no_replace"] = (table, (
+                f"BEFORE INSERT ON {table} WHEN EXISTS "
+                f"(SELECT 1 FROM {table} WHERE event_id = NEW.event_id) {abort(message)}"))
+        expected_triggers["provenance_snapshots_no_replace"] = ("provenance_snapshots", (
+            "BEFORE INSERT ON provenance_snapshots WHEN EXISTS "
+            "(SELECT 1 FROM provenance_snapshots WHERE snapshot_id = NEW.snapshot_id "
+            "OR (asset_id = NEW.asset_id AND verification_type = NEW.verification_type "
+            "AND provider = NEW.provider AND payload_sha256 = NEW.payload_sha256)) "
+            "BEGIN SELECT RAISE(IGNORE); END"))
+        required_tables = set(REQUIRED_TABLES)
+        if tables & KNOWLEDGE_TABLES:
+            required_tables |= KNOWLEDGE_TABLES
+            expected_triggers.update(KNOWLEDGE_TRIGGERS)
+        missing_tables = sorted(required_tables - tables)
         missing_triggers = []
-        for name, (table, event, message) in expected_triggers.items():
+        for name, (table, body) in expected_triggers.items():
             definition = trigger_definitions.get(name)
-            expected_sql = (
-                f"CREATE TRIGGER {name} BEFORE {event} ON {table} "
-                f"BEGIN SELECT RAISE(ABORT, '{message}'); END"
-            )
             normalize_sql = lambda value: re.sub(r"\s+", " ", value).strip().upper()
             if (
                 definition is None
                 or definition["table"] != table
-                or normalize_sql(definition["sql"]) != normalize_sql(expected_sql)
+                or normalize_sql(definition["sql"]) != normalize_sql(f"CREATE TRIGGER {name} {body}")
             ):
                 missing_triggers.append(name)
         missing_triggers.sort()

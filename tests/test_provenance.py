@@ -7,6 +7,7 @@ from sana_kernel.provenance import (
     ProvenanceError,
     capture_journal_ranking,
     capture_figure_caption,
+    normalize_title,
     verify_article,
     _crossref_record,
     _pubmed_record,
@@ -198,6 +199,41 @@ class ArticleProvenanceTests(unittest.TestCase):
                    return_value=(good_pubmed, snapshot("PUBMED", good_pubmed))):
             with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
                 verify_article(asset)
+
+    def verify_real_shapes(self, *, crossref=None, pubmed=None, **asset_changes):
+        """Provider records shaped as the live services return them for one article."""
+        title = "Low-field 0.55 T MRI evaluation of the fetus"
+        asset = type("Asset", (), sample_asset(**{
+            "article_doi": "10.1007/s00247-023-05604-x", "article_pmid": "36882594", "article_title": title,
+            "journal_title": "Pediatric Radiology", "journal_issn": "0301-0449", "publication_year": 2023,
+            **asset_changes}))()
+        one = {"doi": asset.article_doi, "title": title, "journal": "Pediatric Radiology",
+               "issn": ["1432-1998", "0301-0449"], "publication_year": 2023, **(crossref or {})}
+        two = {"doi": asset.article_doi, "pmid": "36882594", "title": title + ".", "journal": "Pediatric radiology",
+               "issn": ["1432-1998"], "publication_year": 2023, **(pubmed or {})}
+        with patch("sana_kernel.provenance._crossref_record", return_value=(one, snapshot("CROSSREF", one))), \
+             patch("sana_kernel.provenance._pubmed_record", return_value=(two, snapshot("PUBMED", two))):
+            return verify_article(asset)[0]["verified"]
+
+    def test_real_provider_formatting_differences_are_not_mismatches(self):
+        # PubMed adds a full stop and may list only the electronic ISSN.
+        self.assertTrue(self.verify_real_shapes())
+        self.assertTrue(self.verify_real_shapes(
+            pubmed={"journal": "Pediatric radiology : official journal of a society"}))
+
+    def test_formatting_tolerance_does_not_accept_different_articles_or_journals(self):
+        for change, message in (
+            ({"pubmed": {"title": "Low-field 0.55 T MRI evaluation of the neonate."}}, "title mismatch"),
+            ({"pubmed": {"journal": "Another journal", "issn": ["9999-9994"]}}, "journal"),
+            ({"crossref": {"journal": "Another journal"}}, "Crossref: journal mismatch"),
+            ({"journal_issn": "1234-5679"}, "ISSN mismatch"),
+        ):
+            with self.subTest(change), self.assertRaisesRegex(ProvenanceError, message):
+                self.verify_real_shapes(**change)
+
+    def test_title_normalization_keeps_the_words(self):
+        self.assertEqual(normalize_title("<i>In utero</i> MRI \u2013 a review."), "in utero mri - a review")
+        self.assertNotEqual(normalize_title("Lesions <5 mm in infants"), normalize_title("Lesions >5 mm in infants"))
 
     def test_journal_issn_mismatch_fails_closed(self):
         asset = type("Asset", (), sample_asset(article_pmid=None))()

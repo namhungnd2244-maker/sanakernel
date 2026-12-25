@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 from html.parser import HTMLParser
 import io
 import json
@@ -16,6 +17,7 @@ from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
+import unicodedata
 
 
 class ProvenanceError(ValueError):
@@ -104,6 +106,47 @@ def _norm(value: Any) -> str:
     if value is None:
         return ""
     return re.sub(r"\s+", " ", str(value)).strip().casefold()
+
+
+def normalize_title(value: Any) -> str:
+    """Compare article titles across providers without loosening what they say.
+
+    PubMed closes titles with a full stop and Crossref embeds markup such as <i>;
+    dash and quote glyphs differ too. The words themselves must still match exactly.
+    """
+    text = unicodedata.normalize("NFKC", html.unescape(str(value or "")))
+    text = re.sub(r"</?(?:i|b|em|strong|sub|sup|scp|jats:[a-z-]+)\b[^<>]*>", "", text, flags=re.IGNORECASE)
+    text = re.sub("[\u2010-\u2015\u2212]", "-", text)
+    text = re.sub("[\u2018\u2019]", "'", text)
+    text = re.sub("[\u201c\u201d]", '"', text)
+    return _norm(text).rstrip(". ")
+
+
+def _issn(value: Any) -> str:
+    return re.sub(r"[^0-9X]", "", str(value or "").upper())
+
+
+def _issn_set(record: Dict[str, Any]) -> set:
+    values = record.get("issn") or []
+    return {_issn(value) for value in (values if isinstance(values, list) else [values])} - {""}
+
+
+def linked_issns(first: Dict[str, Any], second: Dict[str, Any]) -> set:
+    """All ISSNs of one journal, when two providers share at least one of them.
+
+    Print and electronic ISSNs name the same journal and a provider may list only one.
+    """
+    one, other = _issn_set(first), _issn_set(second)
+    return one | other if one & other else set()
+
+
+def journal_matches(record: Dict[str, Any], journal_title: str, journal_issn: Optional[str],
+                    issns: set) -> bool:
+    """Same journal by title or, where PubMed styles the title differently, by linked ISSN."""
+    if not record.get("journal"):
+        return False
+    return (normalize_title(record["journal"]) == normalize_title(journal_title)
+            or bool(journal_issn) and _issn(journal_issn) in issns)
 
 
 def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
@@ -535,20 +578,21 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
         crossref, crossref_snapshot = _crossref_record(doi, timeout)
 
     records = [("Crossref", crossref), ("PubMed", pubmed)]
+    issns = linked_issns(crossref, pubmed)
     mismatches: List[str] = []
     for provider, record in records:
         if not record.get("title") or not record.get("journal") or not record.get("publication_year"):
             mismatches.append(provider + ": incomplete bibliographic metadata")
-        if record.get("title") and _norm(record["title"]) != _norm(asset.article_title):
+        if record.get("title") and normalize_title(record["title"]) != normalize_title(asset.article_title):
             mismatches.append(provider + ": title mismatch")
-        if record.get("journal") and _norm(record["journal"]) != _norm(asset.journal_title):
+        # Crossref carries the publisher's own journal title, so it must match as written.
+        if record.get("journal") and not journal_matches(
+                record, asset.journal_title, asset.journal_issn, issns if provider == "PubMed" else set()):
             mismatches.append(provider + ": journal mismatch")
         if record.get("publication_year") and int(record["publication_year"]) != asset.publication_year:
             mismatches.append(provider + ": publication year mismatch")
         if asset.journal_issn and record.get("issn"):
-            expected_issn = re.sub(r"[^0-9Xx]", "", asset.journal_issn)
-            source_issns = [re.sub(r"[^0-9Xx]", "", str(value)) for value in record["issn"]]
-            if expected_issn not in source_issns:
+            if _issn(asset.journal_issn) not in _issn_set(record) | issns:
                 mismatches.append(provider + ": journal ISSN mismatch")
     resolved_doi = asset.article_doi or pubmed.get("doi")
     if not pubmed.get("pmid") or not re.fullmatch(r"\d+", str(pubmed["pmid"])):
@@ -561,9 +605,9 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
         mismatches.append("resolved DOI does not match the declared article_doi")
     if _norm(crossref.get("doi")) != _norm(pubmed.get("doi")):
         mismatches.append("Crossref and PubMed disagree on DOI")
-    if _norm(crossref.get("title")) != _norm(pubmed.get("title")):
+    if normalize_title(crossref.get("title")) != normalize_title(pubmed.get("title")):
         mismatches.append("Crossref and PubMed disagree on article title")
-    if _norm(crossref.get("journal")) != _norm(pubmed.get("journal")):
+    if not issns and normalize_title(crossref.get("journal")) != normalize_title(pubmed.get("journal")):
         mismatches.append("Crossref and PubMed disagree on journal title")
     if crossref.get("publication_year") != pubmed.get("publication_year"):
         mismatches.append("Crossref and PubMed disagree on canonical first-publication year")

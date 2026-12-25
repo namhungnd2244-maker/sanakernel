@@ -3,74 +3,154 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sqlite3
 import sys
 
-from .engine import KnowledgeEngine
-from .models import KnowledgeRecord, ValidationError
+from .engine import KnowledgeEngine, verify_bundle
+from .iam import IAMAuthenticationError, IAMSettings, OIDCAuthenticator
+from .models import STATUSES, KnowledgeRecord, ValidationError
+from .oidc_login import access_token_from_env_or_login
+from .rights_governance import RightsGovernanceStore
 from .store import SQLiteStore
+from .visual_models import VisualValidationError
+from .visual_store import VisualSQLiteStore
+
+DEFAULT_STORE = ".sana-kernel/knowledge.sqlite3"
 
 
 def _emit(value):
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 
 
+def _read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
 def build_parser():
-    parser = argparse.ArgumentParser(prog="sana-kernel", description="SANA Kernel pediatric radiology knowledge registry")
-    parser.add_argument("--store", default=".sana-kernel/knowledge.sqlite3", help="local SQLite knowledge store path")
+    parser = argparse.ArgumentParser(
+        prog="sana-kernel", description="SANA Kernel pediatric radiology knowledge registry",
+        epilog="Writes, reviews, audits and unapproved content need an IAM login. "
+               "Approved open knowledge can be read without one.")
+    parser.add_argument("--store", default=DEFAULT_STORE, help="local SQLite registry path")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("init", help="initialize an empty local knowledge store")
-    add = sub.add_parser("add", help="ingest one knowledge record from a JSON file")
-    add.add_argument("json_file")
-    validate = sub.add_parser("validate", help="validate one knowledge record JSON file")
+    sub.add_parser("init", help="initialize the registry (knowledge, visual assets and figure rights)")
+    validate = sub.add_parser("validate", help="validate a record file and list what approval still needs")
     validate.add_argument("json_file")
+    add = sub.add_parser("add", help="contribute one knowledge record as DRAFT")
+    add.add_argument("json_file")
+    revise = sub.add_parser("revise", help="replace the content of a record that is not yet approved")
+    revise.add_argument("json_file")
+    revise.add_argument("--reason", required=True)
     search = sub.add_parser("search", help="retrieve approved knowledge records")
     search.add_argument("query")
     search.add_argument("--domain")
     search.add_argument("--age-group")
     search.add_argument("--modality")
-    search.add_argument("--include-unapproved", action="store_true")
+    search.add_argument("--include-unapproved", action="store_true", help="needs an IAM reader role")
+    search.add_argument("--include-restricted", action="store_true",
+                        help="also search approved records with restricted rights; needs an IAM reader role")
     search.add_argument("--limit", type=int, default=20)
     get = sub.add_parser("get", help="retrieve a record by stable ID")
     get.add_argument("record_id")
-    transition = sub.add_parser("transition", help="change a record lifecycle state")
+    transition = sub.add_parser("transition", help="change a record's lifecycle state")
     transition.add_argument("record_id")
-    transition.add_argument("target")
-    transition.add_argument("--actor", required=True)
-    transition.add_argument("--note", required=True)
-    transition.add_argument("--reviewer")
-    transition.add_argument("--approval-authority")
+    transition.add_argument("target", choices=sorted(STATUSES))
+    transition.add_argument("--reason", required=True)
+    transition.add_argument("--approval-authority", help="body under whose authority the approval is given")
     transition.add_argument("--clinical-approval-ref")
+    transition.add_argument("--superseded-by", help="ID of the approved record that replaces this one")
+    history = sub.add_parser("history", help="show the audit events of a record")
+    history.add_argument("record_id")
+    sub.add_parser("verify", help="check the audit chain and every stored version")
+    sub.add_parser("indicators", help="measure the charter sustainability indicators")
+    export = sub.add_parser("export", help="export all records, versions and audit events as portable JSON")
+    export.add_argument("destination")
+    verify_export = sub.add_parser("verify-export", help="check an export file; needs no registry or login")
+    verify_export.add_argument("json_file")
     return parser
+
+
+def _needs_login(args, store_path):
+    if args.command == "search":
+        return args.include_unapproved or args.include_restricted
+    if args.command == "get":
+        engine = KnowledgeEngine(SQLiteStore(store_path))
+        record = engine.store.get(args.record_id)
+        return record is None or not engine._is_public(record)
+    return True
+
+
+def _run(args):
+    if args.command == "validate":
+        record = KnowledgeRecord.from_dict(_read_json(args.json_file))
+        _emit({"status": "VALID", "id": record.id, "record_status": record.status,
+               "needed_for_approval": record.official_gaps()})
+        return 0
+    if args.command == "verify-export":
+        result = verify_bundle(args.json_file)
+        _emit(result)
+        return 0 if result["status"] == "VALID" else 3
+    path = Path(args.store).expanduser()
+    if args.command == "init":
+        store = SQLiteStore(path)
+        VisualSQLiteStore(path)
+        RightsGovernanceStore(path)
+        _emit({"status": "OK", "store": str(store.path), "records": len(store.list()), "database": "SQLite"})
+        return 0
+    if not path.is_file():
+        raise ValidationError(f"no registry at {path}; run 'sana-kernel --store {path} init' first")
+
+    authenticator = token = None
+    if _needs_login(args, path):
+        settings = IAMSettings.from_env()
+        authenticator = OIDCAuthenticator(settings)
+        token = access_token_from_env_or_login(settings, authenticator)
+        # Prove the identity before the registry is opened for writing.
+        authenticator.verify_access_token(token)
+    engine = KnowledgeEngine(SQLiteStore(path), authenticator)
+
+    if args.command == "add":
+        record = engine.ingest(_read_json(args.json_file), access_token=token)
+        _emit({"status": "INGESTED", "id": record.id, "record_status": record.status,
+               "needed_for_approval": record.official_gaps()})
+    elif args.command == "revise":
+        raw = _read_json(args.json_file)
+        record = engine.revise(raw.get("id") if isinstance(raw, dict) else None, raw,
+                               reason=args.reason, access_token=token)
+        _emit({"status": "REVISED", "id": record.id, "record_status": record.status,
+               "version": record.version, "revision": record.revision})
+    elif args.command == "search":
+        _emit({"results": engine.search(
+            args.query, domain=args.domain, age_group=args.age_group, modality=args.modality,
+            include_unapproved=args.include_unapproved, limit=args.limit, access_token=token)})
+    elif args.command == "get":
+        record = engine.get(args.record_id, access_token=token)
+        _emit({**record.to_dict(), "revision": record.revision, "official": record.is_official})
+    elif args.command == "transition":
+        record = engine.transition(
+            args.record_id, args.target, reason=args.reason, access_token=token,
+            approval_authority=args.approval_authority, clinical_approval_ref=args.clinical_approval_ref,
+            superseded_by=args.superseded_by)
+        _emit({"status": "UPDATED", "id": record.id, "record_status": record.status, "revision": record.revision})
+    elif args.command == "history":
+        _emit({"events": engine.history(args.record_id, access_token=token)})
+    elif args.command == "verify":
+        problems = engine.verify(access_token=token)
+        _emit({"status": "INVALID" if problems else "VALID", "problems": problems})
+        return 3 if problems else 0
+    elif args.command == "indicators":
+        _emit(engine.indicators(access_token=token))
+    elif args.command == "export":
+        _emit({"status": "EXPORTED", "path": str(engine.export_bundle(args.destination, access_token=token))})
+    return 0
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
-    store = SQLiteStore(args.store)
-    engine = KnowledgeEngine(store)
     try:
-        if args.command == "init":
-            _emit({"status": "OK", "store": str(store.path), "records": len(store.list()), "database": "SQLite"})
-        elif args.command == "validate":
-            raw = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
-            record = KnowledgeRecord.from_dict(raw)
-            _emit({"status": "VALID", "id": record.id, "record_status": record.status})
-        elif args.command == "add":
-            raw = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
-            record = engine.ingest(raw)
-            _emit({"status": "INGESTED", "id": record.id, "record_status": record.status})
-        elif args.command == "search":
-            _emit({"results": engine.search(args.query, domain=args.domain, age_group=args.age_group,
-                                             modality=args.modality, include_unapproved=args.include_unapproved,
-                                             limit=args.limit)})
-        elif args.command == "get":
-            _emit(engine.get(args.record_id).to_dict())
-        elif args.command == "transition":
-            record = engine.transition(args.record_id, args.target, actor=args.actor, note=args.note,
-                                        reviewer=args.reviewer, approval_authority=args.approval_authority,
-                                        clinical_approval_ref=args.clinical_approval_ref)
-            _emit({"status": "UPDATED", "id": record.id, "record_status": record.status})
-        return 0
-    except (OSError, json.JSONDecodeError, ValidationError) as exc:
+        return _run(args)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, sqlite3.Error, ValidationError,
+            VisualValidationError, IAMAuthenticationError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 

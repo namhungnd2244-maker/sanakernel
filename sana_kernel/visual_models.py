@@ -8,6 +8,8 @@ import re
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
+from .provenance import normalize_title
+
 _TAXONOMY = json.loads(Path(__file__).with_name("taxonomy.json").read_text(encoding="utf-8"))
 _VISUAL_TAXONOMY = json.loads(Path(__file__).with_name("visual_taxonomy.json").read_text(encoding="utf-8"))
 DOMAINS = {item["id"] for item in _TAXONOMY["domains"]}
@@ -285,9 +287,9 @@ class VisualAsset:
             if self.article_source_record_pmid is not None and (not isinstance(self.article_source_record_pmid, str)
                     or not re.fullmatch(r"\d+", self.article_source_record_pmid)):
                 raise VisualValidationError("article_source_record_pmid must contain digits only")
-            if self.article_source_record_title.strip().casefold() != self.article_title.strip().casefold():
+            if normalize_title(self.article_source_record_title) != normalize_title(self.article_title):
                 raise VisualValidationError("article source record title does not match the declared article title")
-            if self.article_source_record_journal.strip().casefold() != self.journal_title.strip().casefold():
+            if normalize_title(self.article_source_record_journal) != normalize_title(self.journal_title):
                 raise VisualValidationError("article source record journal does not match the declared journal")
             if self.article_source_record_year != self.publication_year:
                 raise VisualValidationError("article source record year does not match publication_year")

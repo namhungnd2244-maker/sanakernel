@@ -9,6 +9,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import urllib.parse
 import urllib.request
@@ -40,6 +41,11 @@ class _CallbackServer(HTTPServer):
 
 def _b64url(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def access_token_from_env_or_login(settings: IAMSettings, authenticator: OIDCAuthenticator) -> str:
+    """Use SANA_IAM_ACCESS_TOKEN when supplied, otherwise a browser login. Never stored."""
+    return os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip() or login_with_pkce(settings, authenticator)
 
 
 def login_with_pkce(

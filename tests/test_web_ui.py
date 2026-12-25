@@ -75,6 +75,13 @@ class WebPreviewTests(unittest.TestCase):
         self.assertIn('window.addEventListener("hashchange"', js)
         self.assertIn("setView(nextView, false)", js)
 
+    def test_evidence_form_is_intercepted_wherever_it_is_rendered(self):
+        # The form does not exist when the script runs; a direct listener would never
+        # attach and the browser would send the query to the server.
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        self.assertIn('pageContent.addEventListener("submit"', js)
+        self.assertNotIn('getElementById("evidence-form")', js)
+
     def test_preview_boundary_is_visible(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         js = (WEB / "app.js").read_text(encoding="utf-8")

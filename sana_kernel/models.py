@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 _TAXONOMY = json.loads(Path(__file__).with_name("taxonomy.json").read_text(encoding="utf-8"))
 RECORD_TYPES = set(_TAXONOMY["record_types"])
@@ -15,17 +16,48 @@ STATUSES = {
     "DRAFT", "EVIDENCE_REVIEWED", "APPROVED_REFERENCE",
     "LOCAL_VALIDATION_REQUIRED", "CLINICALLY_APPROVED", "SUPERSEDED", "RETIRED",
 }
+OFFICIAL_STATUSES = {"APPROVED_REFERENCE", "CLINICALLY_APPROVED"}
+# Charter article 9.2 names five minimum states; the registry refines two of them.
+CHARTER_STATES = {
+    "DRAFT": "PROPOSED", "EVIDENCE_REVIEWED": "UNDER_REVIEW",
+    "LOCAL_VALIDATION_REQUIRED": "UNDER_REVIEW", "APPROVED_REFERENCE": "APPROVED",
+    "CLINICALLY_APPROVED": "APPROVED", "SUPERSEDED": "SUPERSEDED", "RETIRED": "RETIRED",
+}
+CLAIM_KINDS = {"fact", "evidence", "interpretation", "definition", "hypothesis", "expert_consensus"}
+UNSOURCED_CLAIM_KINDS = {"definition", "hypothesis", "expert_consensus"}
+EVIDENCE_POPULATIONS = {"pediatric", "adult", "mixed", "not_applicable", "not_assessed"}
 CERTAINTY = {"high", "moderate", "low", "very_low", "not_assessed"}
 RIGHTS_STATES = {"open", "restricted", "permission_pending", "unknown"}
 
 # These fields indicate patient-level or imaging payloads, which are outside this
 # metadata-only knowledge registry. This is a guardrail, not a PHI detector.
 FORBIDDEN_KEYS = {
-    "patient_name", "patient_id", "mrn", "medical_record_number",
-    "accession_number", "date_of_birth", "dob", "dicom", "dicom_path",
-    "image_data", "pixel_data", "clinical_note", "patient_address",
-    "patient_phone", "guardian_name", "national_id",
+    "patientname", "patientid", "patientidentifier", "patientaddress", "patientphone",
+    "patientemail", "patientcontact", "patientfile", "patientimagepath", "mrn",
+    "medicalrecordnumber", "accessionnumber", "dateofbirth", "dob", "imagedata",
+    "clinicalnote", "guardianname", "nationalid",
 }
+FORBIDDEN_KEY_PREFIXES = ("dicom", "pixeldata")
+
+# Set only by the registry from an authenticated identity or a governed transition.
+SERVER_FIELDS = (
+    "contributor", "reviewer", "reviewed_at", "approval_authority", "approved_by",
+    "approved_at", "clinical_approval_ref", "superseded_by", "change_history",
+)
+STRING_FIELDS = (
+    "id", "title", "record_type", "domain", "summary", "certainty", "local_applicability",
+    "status", "rights", "version", "created_at", "updated_at", "evidence_population",
+)
+OPTIONAL_STRING_FIELDS = (
+    "age_scope_note", "owner", "deputy_owner", "contributor", "reviewer", "reviewed_at",
+    "approval_authority", "approved_by", "approved_at", "clinical_approval_ref", "review_due",
+    "license", "pediatric_appraisal", "supersedes", "superseded_by",
+)
+STRING_LIST_FIELDS = (
+    "age_groups", "settings", "modalities", "indications", "limitations",
+    "validation_needs", "conflicting_evidence",
+)
+OBJECT_LIST_FIELDS = ("claims", "sources", "change_history")
 
 
 class ValidationError(ValueError):
@@ -39,8 +71,8 @@ def utc_now() -> str:
 def _contains_forbidden_key(value: Any, path: str = "record") -> Optional[str]:
     if isinstance(value, dict):
         for key, child in value.items():
-            normalized = re.sub(r"[^a-z0-9_]", "", str(key).lower())
-            if normalized in FORBIDDEN_KEYS:
+            normalized = re.sub(r"[^a-z0-9]", "", str(key).lower())
+            if normalized in FORBIDDEN_KEYS or normalized.startswith(FORBIDDEN_KEY_PREFIXES):
                 return f"{path}.{key} is patient-level or imaging-payload data and is not accepted"
             found = _contains_forbidden_key(child, f"{path}.{key}")
             if found:
@@ -51,6 +83,27 @@ def _contains_forbidden_key(value: Any, path: str = "record") -> Optional[str]:
             if found:
                 return found
     return None
+
+
+def _valid_url(value: Any) -> bool:
+    try:
+        parsed = urlsplit(value)
+        return (parsed.scheme in {"http", "https"} and bool(parsed.hostname)
+                and not parsed.username and not parsed.password)
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+def _valid_date(value: Any) -> bool:
+    try:
+        date.fromisoformat(value)
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
+def _version_key(value: str) -> tuple:
+    return tuple(int(part) for part in value.split("."))
 
 
 @dataclass
@@ -69,21 +122,55 @@ class KnowledgeRecord:
     sources: List[Dict[str, Any]] = field(default_factory=list)
     certainty: str = "not_assessed"
     limitations: List[str] = field(default_factory=list)
+    conflicting_evidence: List[str] = field(default_factory=list)
+    evidence_population: str = "not_assessed"
+    pediatric_appraisal: Optional[str] = None
+    ai_assisted: bool = False
+    critical: bool = False
     local_applicability: str = "not_assessed"
     validation_needs: List[str] = field(default_factory=list)
     owner: Optional[str] = None
+    deputy_owner: Optional[str] = None
+    contributor: Optional[str] = None
     reviewer: Optional[str] = None
     reviewed_at: Optional[str] = None
     approval_authority: Optional[str] = None
+    approved_by: Optional[str] = None
+    approved_at: Optional[str] = None
     clinical_approval_ref: Optional[str] = None
     status: str = "DRAFT"
     review_due: Optional[str] = None
     rights: str = "unknown"
     license: Optional[str] = None
+    supersedes: Optional[str] = None
+    superseded_by: Optional[str] = None
     version: str = "1.0.0"
     created_at: str = field(default_factory=utc_now)
     updated_at: str = field(default_factory=utc_now)
     change_history: List[Dict[str, Any]] = field(default_factory=list)
+
+    def __post_init__(self):
+        # Registry revision this object was read at; bookkeeping, not record content.
+        self.revision = 0
+
+    @property
+    def is_critical(self) -> bool:
+        return self.critical or self.record_type == "SAFETY_ALERT"
+
+    @property
+    def is_official(self) -> bool:
+        return self.status in OFFICIAL_STATUSES
+
+    def clear_review(self) -> None:
+        """Withdraw review and approval; content must earn them again."""
+        self.reviewer = self.reviewed_at = None
+        self.clear_approval()
+
+    def clear_approval(self) -> None:
+        self.approval_authority = self.approved_by = self.approved_at = None
+        self.clinical_approval_ref = None
+        if self.local_applicability == "approved":
+            self.local_applicability = "not_assessed"
 
     @classmethod
     def from_dict(cls, raw: Dict[str, Any]) -> "KnowledgeRecord":
@@ -106,7 +193,39 @@ class KnowledgeRecord:
     def to_dict(self) -> Dict[str, Any]:
         return {name: getattr(self, name) for name in self.__dataclass_fields__}
 
+    def _validate_types(self) -> None:
+        for name in STRING_FIELDS:
+            if not isinstance(getattr(self, name), str):
+                raise ValidationError(f"{name} must be a string")
+        for name in OPTIONAL_STRING_FIELDS:
+            if not isinstance(getattr(self, name), (str, type(None))):
+                raise ValidationError(f"{name} must be a string or null")
+        for name in STRING_LIST_FIELDS:
+            value = getattr(self, name)
+            if not isinstance(value, list) or any(not isinstance(x, str) or not x.strip() for x in value):
+                raise ValidationError(f"{name} must be an array of non-empty strings")
+        for name in OBJECT_LIST_FIELDS:
+            value = getattr(self, name)
+            if not isinstance(value, list) or any(not isinstance(x, dict) for x in value):
+                raise ValidationError(f"{name} must be arrays of objects")
+        for name in ("critical", "ai_assisted"):
+            if not isinstance(getattr(self, name), bool):
+                raise ValidationError(f"{name} must be true or false")
+
+    @staticmethod
+    def _validate_source(source: Dict[str, Any]) -> None:
+        sid = source["id"]
+        if not any(source.get(k) for k in ("doi", "pmid", "url")):
+            raise ValidationError(f"source {sid} requires DOI, PMID, or URL")
+        if source.get("doi") and not re.fullmatch(r"10\.\d{4,9}/\S+", str(source["doi"])):
+            raise ValidationError(f"source {sid} has an invalid DOI")
+        if source.get("pmid") and not re.fullmatch(r"[1-9]\d{0,8}", str(source["pmid"])):
+            raise ValidationError(f"source {sid} has an invalid PMID")
+        if source.get("url") and not _valid_url(source["url"]):
+            raise ValidationError(f"source {sid} URL must be http(s) without embedded credentials")
+
     def validate(self) -> None:
+        self._validate_types()
         forbidden = _contains_forbidden_key(self.to_dict())
         if forbidden:
             raise ValidationError(forbidden)
@@ -140,30 +259,33 @@ class KnowledgeRecord:
         unknown_ages = set(self.age_groups) - AGE_GROUPS
         if unknown_ages:
             raise ValidationError(f"unsupported age groups: {', '.join(sorted(unknown_ages))}")
-        if not isinstance(self.sources, list) or not isinstance(self.claims, list):
-            raise ValidationError("sources and claims must be arrays")
+        if self.evidence_population not in EVIDENCE_POPULATIONS:
+            raise ValidationError(f"unsupported evidence_population: {self.evidence_population}")
+        if not re.fullmatch(r"\d{1,6}\.\d{1,6}\.\d{1,6}", self.version):
+            raise ValidationError("version must be MAJOR.MINOR.PATCH")
         source_ids = set()
         for source in self.sources:
-            if not isinstance(source, dict) or not source.get("title"):
+            if not source.get("title"):
                 raise ValidationError("each source must be an object with a title")
             sid = source.get("id")
-            if not sid or sid in source_ids:
+            if not isinstance(sid, str) or not sid.strip() or sid in source_ids:
                 raise ValidationError("each source requires a unique id")
             source_ids.add(sid)
-            if not any(source.get(k) for k in ("doi", "pmid", "url")):
-                raise ValidationError(f"source {sid} requires DOI, PMID, or URL")
+            self._validate_source(source)
         for claim in self.claims:
-            if not isinstance(claim, dict) or not str(claim.get("text", "")).strip():
+            if not isinstance(claim.get("text"), str) or not claim["text"].strip():
                 raise ValidationError("each claim must be an object with non-empty text")
             source_refs = claim.get("source_ids", [])
-            if not isinstance(source_refs, list):
-                raise ValidationError("claim source_ids must be an array")
+            if not isinstance(source_refs, list) or any(not isinstance(x, str) for x in source_refs):
+                raise ValidationError("claim source_ids must be an array of source IDs")
             linked = set(source_refs)
             if linked - source_ids:
                 raise ValidationError(f"claim references unknown source IDs: {', '.join(sorted(linked - source_ids))}")
             kind = claim.get("kind", "evidence")
-            if not linked and kind not in {"expert_consensus", "hypothesis", "definition"}:
-                raise ValidationError("an evidence claim must link to at least one source")
+            if kind not in CLAIM_KINDS:
+                raise ValidationError(f"claim kind must be one of: {', '.join(sorted(CLAIM_KINDS))}")
+            if not linked and kind not in UNSOURCED_CLAIM_KINDS:
+                raise ValidationError(f"a claim of kind {kind} must link to at least one source")
             if not linked and kind in {"expert_consensus", "hypothesis"} and not claim.get("rationale"):
                 raise ValidationError("unreferenced expert consensus or hypothesis requires rationale")
         if self.rights == "permission_pending" and self.status in {"EVIDENCE_REVIEWED", "APPROVED_REFERENCE", "CLINICALLY_APPROVED"}:
@@ -182,18 +304,56 @@ class KnowledgeRecord:
                 raise ValidationError("CLINICALLY_APPROVED requires approval_authority and external clinical_approval_ref")
             if self.local_applicability != "approved":
                 raise ValidationError("CLINICALLY_APPROVED requires local_applicability=approved")
-        if self.review_due:
-            try:
-                date.fromisoformat(self.review_due)
-            except ValueError as exc:
-                raise ValidationError("review_due must be YYYY-MM-DD") from exc
+        if self.review_due and not _valid_date(self.review_due):
+            raise ValidationError("review_due must be YYYY-MM-DD")
+        if self.supersedes == self.id or self.superseded_by == self.id:
+            raise ValidationError("a record cannot supersede itself")
+
+    def official_gaps(self) -> Dict[str, List[str]]:
+        """What the charter still requires before this content may be official, by indicator.
+
+        Kept apart from validate(): an incomplete record is a legitimate draft.
+        """
+        gaps: Dict[str, List[str]] = {}
+
+        def need(condition: Any, indicator: str, message: str) -> None:
+            if not condition:
+                gaps.setdefault(indicator, []).append(message)
+
+        need(self.claims, "traceable_sources", "at least one claim is required")
+        need(self.sources, "traceable_sources", "at least one source is required")
+        need(all(c.get("source_ids") or c.get("kind") in {"hypothesis", "expert_consensus"} for c in self.claims),
+             "traceable_sources", "every claim needs a source, except a labelled hypothesis or expert consensus")
+        for source in self.sources:
+            need(source.get("year") or source.get("publication_date"), "traceable_sources",
+                 f"source {source['id']} needs year or publication_date")
+            need(source.get("doi") or source.get("pmid") or source.get("retrieved_at"), "traceable_sources",
+                 f"web source {source['id']} needs retrieved_at")
+        need((self.owner or "").strip(), "accountable_steward", "owner (accountable steward) is required")
+        need(self.evidence_population != "not_assessed", "age_stratification",
+             "evidence_population must be assessed")
+        need(self.evidence_population not in {"adult", "mixed"} or (self.pediatric_appraisal or "").strip(),
+             "age_stratification", "adult-derived evidence needs a pediatric_appraisal")
+        need(self.certainty != "not_assessed", "evidence_appraisal", "certainty must be assessed")
+        need(self.limitations, "evidence_appraisal", "limitations must be stated")
+        need(self.review_due, "review_schedule", "review_due is required")
+        need(self.rights in {"open", "restricted"} and (self.license or "").strip(), "rights_defined",
+             "a determined rights state and its license or terms are required")
+        need(not self.is_critical or ((self.deputy_owner or "").strip()
+                                      and self.deputy_owner.strip() != (self.owner or "").strip()),
+             "succession_coverage", "critical knowledge needs a deputy_owner other than the owner")
+        return gaps
+
+    def review_overdue(self, today: Optional[date] = None) -> bool:
+        today = today or datetime.now(timezone.utc).date()
+        return bool(self.review_due) and date.fromisoformat(self.review_due) <= today
 
     def can_transition(self, target: str) -> None:
         transitions = {
             "DRAFT": {"EVIDENCE_REVIEWED", "LOCAL_VALIDATION_REQUIRED", "RETIRED"},
-            "EVIDENCE_REVIEWED": {"APPROVED_REFERENCE", "LOCAL_VALIDATION_REQUIRED", "RETIRED"},
+            "EVIDENCE_REVIEWED": {"APPROVED_REFERENCE", "LOCAL_VALIDATION_REQUIRED", "DRAFT", "RETIRED"},
             "APPROVED_REFERENCE": {"CLINICALLY_APPROVED", "SUPERSEDED", "RETIRED", "LOCAL_VALIDATION_REQUIRED"},
-            "LOCAL_VALIDATION_REQUIRED": {"APPROVED_REFERENCE", "RETIRED"},
+            "LOCAL_VALIDATION_REQUIRED": {"APPROVED_REFERENCE", "EVIDENCE_REVIEWED", "DRAFT", "RETIRED"},
             "CLINICALLY_APPROVED": {"SUPERSEDED", "RETIRED", "LOCAL_VALIDATION_REQUIRED"},
             "SUPERSEDED": {"RETIRED"},
             "RETIRED": set(),

@@ -239,7 +239,9 @@
     }
   });
 
-  document.getElementById("evidence-form")?.addEventListener("submit", (event) => {
+  // Delegated: the form is rendered with its page, after this script has run.
+  pageContent.addEventListener("submit", (event) => {
+    if (event.target.id !== "evidence-form") return;
     event.preventDefault();
     const query = document.getElementById("evidence-query").value.trim();
     const feedback = document.getElementById("evidence-feedback");
@@ -248,7 +250,12 @@
       : "Enter a DOI, PMID, or article title. No network request will be sent in preview.";
   });
 
-  document.getElementById("command-trigger")?.addEventListener("click", () => commandDialog.showModal());
+  function openCommands() {
+    // showModal() throws when the dialog is already open.
+    if (!commandDialog.open) commandDialog.showModal();
+  }
+
+  document.getElementById("command-trigger")?.addEventListener("click", openCommands);
   document.getElementById("close-command").addEventListener("click", () => commandDialog.close());
   commandDialog.addEventListener("click", (event) => {
     if (event.target === commandDialog) commandDialog.close();
@@ -257,7 +264,7 @@
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
-      commandDialog.showModal();
+      openCommands();
     }
     if (event.key === "Escape") {
       sidebar.classList.remove("open");

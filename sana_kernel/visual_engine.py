@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 from typing import Any, Dict, List, Optional
 
 from .iam import AuthenticatedPrincipal, OIDCAuthenticator
 from .visual_models import RIGHTS_ACTIONS, VisualAsset, VisualValidationError
 from .visual_store import VisualSQLiteStore
 from .provenance import capture_figure_caption, capture_journal_ranking, verify_article
-from .rights_governance import FigureRightsGovernance, RightsGovernanceStore
+from .rights_governance import FigureRightsGovernance, RightsGovernanceError, RightsGovernanceStore
 
 
 class VisualKnowledgeEngine:
@@ -100,6 +101,7 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("article source already verified; use an explicit re-verification workflow")
         if not confirm_figure_caption or not asset.figure_source_url or not asset.original_caption.strip():
             raise VisualValidationError("human verifier must explicitly confirm the figure source and original publisher caption")
+        read_payload = self._payload(asset)
         result, snapshots = verify_article(asset)
         figure_snapshot = capture_figure_caption(asset)
         snapshots.append(figure_snapshot)
@@ -123,6 +125,7 @@ class VisualKnowledgeEngine:
             asset, snapshots, verification_type="ARTICLE_SOURCE", actor=principal,
             actor_role="article_source_verifier",
             reason="Live Crossref/PubMed metadata matched; human confirmed figure source and original caption",
+            expected_payload=read_payload,
         )
         return self._get(asset_id)
 
@@ -137,6 +140,7 @@ class VisualKnowledgeEngine:
             raise VisualValidationError("verify article DOI/PMID first using Crossref/PubMed")
         if asset.article_source_verifier == principal.subject:
             raise VisualValidationError("journal ranking verifier must be independent from article source verifier")
+        read_payload = self._payload(asset)
         record_key = (system, ranking_year, " ".join(subject_category.casefold().split()))
         if any((record.get("provider"), record.get("ranking_year"),
                 " ".join(str(record.get("subject_category", "")).casefold().split())) == record_key
@@ -182,6 +186,7 @@ class VisualKnowledgeEngine:
             asset, [snapshot], verification_type="JOURNAL_RANKING", actor=principal,
             actor_role="journal_verifier",
             reason=f"Live {system} ranking snapshot matched ISSN, year and category",
+            expected_payload=read_payload,
         )
         return self._get(asset_id)
 
@@ -259,6 +264,7 @@ class VisualKnowledgeEngine:
             "RIGHTS_CLEARED": ("APPROVED_REFERENCE", "knowledge_approver"),
         }
         asset = self._get(asset_id)
+        read_payload = self._payload(asset)
         old_status = asset.status
         if target_status == "RETIRED":
             required_role = "steward"
@@ -306,9 +312,25 @@ class VisualKnowledgeEngine:
         asset.status = target_status
         asset.updated_at = now
         self.store.transition(
-            asset, old_status, principal, required_role, reason, asset.updated_at
+            asset, old_status, principal, required_role, reason, asset.updated_at,
+            expected_payload=read_payload,
         )
         return asset
+
+    @staticmethod
+    def _payload(asset: VisualAsset) -> str:
+        """The stored form of an asset, used to detect a concurrent change."""
+        return json.dumps(asset.to_dict(), ensure_ascii=False, sort_keys=True)
+
+    def _rights_current(self, asset: VisualAsset, actions) -> bool:
+        """Ask the rights ledger, because a grant can expire after the asset was cleared."""
+        if asset.status not in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"} or self.rights_governance is None:
+            return False
+        try:
+            self.rights_governance.assert_cleared(asset, actions)
+            return True
+        except RightsGovernanceError:
+            return False
 
     def audit_history(self, asset_id: str, *, access_token: str):
         self.authorize(access_token, {"vki_auditor", "steward"})
@@ -327,7 +349,11 @@ class VisualKnowledgeEngine:
 
     def stats(self, *, access_token: str):
         self.authorize(access_token, {"vki_reader", "vki_auditor", "steward"})
-        return self.store.stats()
+        result = self.store.stats()
+        # The stored counts reflect clearance decisions; grants may have expired since.
+        result["rights_cleared_current"] = sum(
+            1 for asset in self.store.list() if self._rights_current(asset, asset.permitted_uses))
+        return result
 
     def search(self, query: str = "", *, domain: Optional[str] = None,
                modality: Optional[str] = None, age_group: Optional[str] = None,
@@ -363,10 +389,11 @@ class VisualKnowledgeEngine:
             if rights_cleared and not (
                 asset.status in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}
                 and asset.rights_status in {"open_license", "permission_granted"}
+                and self._rights_current(asset, asset.permitted_uses)
             ):
                 continue
-            if permitted_use and (asset.status not in {"RIGHTS_CLEARED", "APPROVED_REFERENCE"}
-                                  or permitted_use not in asset.permitted_uses):
+            if permitted_use and (permitted_use not in asset.permitted_uses
+                                  or not self._rights_current(asset, [permitted_use])):
                 continue
             if approved_only and asset.status != "APPROVED_REFERENCE":
                 continue
@@ -411,6 +438,7 @@ class VisualKnowledgeEngine:
                 "scientific_reviewer": asset.scientific_reviewer,
                 "scientific_reviewed_at": asset.scientific_reviewed_at,
                 "rights_status": asset.rights_status, "permitted_uses": asset.permitted_uses,
+                "rights_current": self._rights_current(asset, asset.permitted_uses),
                 "rights_evidence_url": asset.rights_evidence_url, "rights_scope": asset.rights_scope,
                 "rights_restrictions": asset.rights_restrictions, "license_name": asset.license_name,
                 "license_url": asset.license_url, "permission_reference": asset.permission_reference,
