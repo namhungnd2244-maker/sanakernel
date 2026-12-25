@@ -132,7 +132,7 @@ def main() -> int:
         evidence["comparison"] = {
             "checks": checks,
             "all_checks_pass": all(checks.values()),
-            "publication_date_policy": "first publication year: Crossref online > print > issued; PubMed electronic ArticleDate > journal issue PubDate > MedlineDate",
+            "publication_date_policy": "first publication year: Crossref online > print > issued; PubMed electronic ArticleDate > journal issue PubDate > print ArticleDate fallback > MedlineDate",
             "crossref_publication_dates": crossref_record.get("publication_dates", {}),
             "pubmed_publication_dates": pubmed_record.get("publication_dates", {}),
         }
