@@ -181,6 +181,21 @@ def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
     }
 
 
+def _page_needs_ocr(page: Any, native_text: str) -> bool:
+    """Detect empty pages and scan-backed pages with only a sparse text layer."""
+    if not native_text.strip():
+        return True
+    if len(native_text.strip()) >= 40:
+        return False
+    page_area = max(1.0, float(page.rect.width * page.rect.height))
+    for image_info in page.get_images(full=True):
+        xref = image_info[0]
+        for rect in page.get_image_rects(xref):
+            if (rect.width * rect.height) / page_area >= 0.25:
+                return True
+    return False
+
+
 def _caption_candidates(page: Any, image_rect: Any,
                         ocr_word_boxes: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """Rank native-text and OCR-line caption candidates; associations remain unverified."""
@@ -549,7 +564,9 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                     "extraction_status": "text_found" if text.strip() else "no_text",
                     "content_method": "native_text" if text.strip() else "none",
                 }
-                if ocr and not text.strip():
+                if ocr and _page_needs_ocr(page, raw_text):
+                    page_record["native_text"] = raw_text[:max_chars_per_page]
+                    page_record["native_text_character_count"] = len(raw_text)
                     page_record.update(_ocr_page(
                         page, language=ocr_language, max_chars=max_chars_per_page))
                     page_record["content_method"] = "tesseract_ocr" if page_record["text"] else "none"
