@@ -150,7 +150,7 @@ class ReadingTests(IntakeCase):
 
     def test_a_pubmed_block_leaves_crossref_readable_and_nothing_verified(self):
         def fetch(url, **kwargs):
-            if "eutils.ncbi.nlm.nih.gov" in url:
+            if urllib.parse.urlsplit(url).hostname == "eutils.ncbi.nlm.nih.gov":
                 raise ProviderBlocked("PubMed (NCBI) is temporarily blocking this network address")
             return self.providers(url, **kwargs)
         result = analyze_article(DOI, fetch=fetch)
