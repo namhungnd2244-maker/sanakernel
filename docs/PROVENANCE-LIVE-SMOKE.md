@@ -24,7 +24,7 @@ This governor is process-local, not distributed. A multi-process or multi-host d
 The canonical comparison year means **first publication year**, not issue/print year and not PubMed indexing date.
 
 - Crossref precedence: `published-online` → `published-print` → `issued`.
-- PubMed precedence: electronic `ArticleDate` → `JournalIssue/PubDate` → `MedlineDate`. Print/unspecified `ArticleDate` values are retained as separate source fields and do not override the canonical issue date.
+- PubMed precedence: electronic `ArticleDate` → `JournalIssue/PubDate` → print `ArticleDate` (fallback only) → `MedlineDate`. Unspecified `ArticleDate` values are retained separately and do not override a known canonical date.
 - Preserve all available source date fields, including month/day and precision.
 - Compare canonical years across the supplied asset, Crossref and PubMed. A year mismatch remains a verification failure; it is not silently waived.
 - If source date fields differ but canonical years agree, return a structured `PUBLICATION_DATE_VARIANCE` warning with the source date values. Review the source record rather than rewriting dates.
