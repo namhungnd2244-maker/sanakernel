@@ -287,7 +287,7 @@ def extract_pdf_figures(pdf_path: str | Path, *, rights_manifest: str | Path,
     rights_record = load_rights_record(rights_path, digest)
     status = rights_record["rights_status"]
 
-    figures: List[Dict[str, Any]] =
+    figures: List[Dict[str, Any]] = []
     pending: List[tuple[str, bytes]] = []
     try:
         with fitz.open(source) as document:
