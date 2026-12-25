@@ -288,5 +288,58 @@ class BookExtractionTests(unittest.TestCase):
             document.close()
 
 
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_ocr_tsv_retains_word_boxes_in_pdf_point_coordinates(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=200, height=200)
+            tsv = "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
+            tsv += "5\\t1\\t2\\t3\\t4\\t1\\t20\\t40\\t60\\t24\\t90\\tFigure\\n"
+            completed = [
+                book_extraction.subprocess.CompletedProcess(["tesseract", "--version"], 0,
+                    stdout="tesseract 5.4.0\\n", stderr=""),
+                book_extraction.subprocess.CompletedProcess(["tesseract", "page.png"], 0,
+                    stdout=tsv, stderr=""),
+            ]
+            with patch.object(book_extraction.shutil, "which", return_value="tesseract"):
+                with patch.object(book_extraction.subprocess, "run", side_effect=completed):
+                    result = book_extraction._ocr_page(page, language="eng", max_chars=1000)
+            self.assertEqual(result["ocr_word_boxes"][0]["bbox_points"], [10.0, 20.0, 40.0, 32.0])
+            self.assertEqual(result["ocr_word_boxes"][0]["block_num"], 2)
+            self.assertEqual(result["ocr_word_boxes"][0]["paragraph_num"], 3)
+            self.assertEqual(result["ocr_word_boxes"][0]["line_num"], 4)
+            self.assertEqual(result["ocr_word_boxes"][0]["coordinate_space"],
+                             "pdf_points_top_left_origin")
+        finally:
+            document.close()
+
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_scanned_ocr_line_can_be_linked_as_unverified_caption_candidate(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=500, height=500)
+            image_rect = book_extraction.fitz.Rect(100, 100, 400, 300)
+            words = [
+                {"text": "Figure", "bbox_points": [205, 310, 240, 322],
+                 "confidence": 94.0, "block_num": 1, "paragraph_num": 1,
+                 "line_num": 2, "word_num": 1},
+                {"text": "7.", "bbox_points": [243, 310, 255, 322],
+                 "confidence": 90.0, "block_num": 1, "paragraph_num": 1,
+                 "line_num": 2, "word_num": 2},
+                {"text": "Pediatric", "bbox_points": [260, 310, 315, 322],
+                 "confidence": 88.0, "block_num": 1, "paragraph_num": 1,
+                 "line_num": 2, "word_num": 3},
+            ]
+            candidates = book_extraction._caption_candidates(page, image_rect, words)
+            self.assertTrue(candidates)
+            self.assertEqual(candidates[0]["text"], "Figure 7. Pediatric")
+            self.assertEqual(candidates[0]["candidate_source"], "tesseract_ocr_line")
+            self.assertEqual(candidates[0]["ocr_mean_confidence"], 90.67)
+            self.assertEqual(candidates[0]["association"],
+                             "ranked_heuristic_candidate_not_verified")
+        finally:
+            document.close()
+
+
 if __name__ == "__main__":
     unittest.main()
