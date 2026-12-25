@@ -119,6 +119,13 @@ def _json_snapshot(provider: str, request_url: str, final_url: str, body: bytes,
     }
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects so provider query credentials cannot be forwarded elsewhere."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ProvenanceError("provider redirects are not permitted")
+
+
 def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
               timeout: int = 15) -> Tuple[bytes, str, str]:
     parsed = urllib.parse.urlsplit(url)
@@ -130,11 +137,12 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
         url, headers={"Accept": "application/json, application/xml, text/csv;q=0.9, */*;q=0.1",
                       "User-Agent": USER_AGENT, **(headers or {})}
     )
+    opener = urllib.request.build_opener(_NoRedirectHandler())
     last_error = None
     for attempt in range(_PROVIDER_MAX_RETRIES + 1):
         _pace_provider(parsed.hostname)
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 final_url = response.geturl()
                 final = urllib.parse.urlsplit(final_url)
                 if (final.scheme != "https" or final.hostname != parsed.hostname
