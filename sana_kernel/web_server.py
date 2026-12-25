@@ -24,6 +24,7 @@ from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_prop
 from .desk import Desk, DeskError, SignInNeeded, read_identifier
 from .engine import KnowledgeEngine
 from .iam import IAMAuthenticationError, IAMSettings
+from .inventory import take_inventory
 from .models import ValidationError
 from .provenance import ProvenanceError, _provider_contact_email
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, item_key
@@ -164,6 +165,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(401, {"error": str(exc)})
             except (DeskError, ValidationError, sqlite3.Error) as exc:
                 return self._json(422, {"error": str(exc)})
+        if url.path == "/api/overview":
+            return self._json(200, take_inventory(self.server.store, self.server.inbox, self.server.shelf))
         if url.path == "/api/knowledge":
             return self._json(200, {"records": self._approved()})
         if url.path == "/api/proposals":

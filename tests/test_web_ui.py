@@ -140,6 +140,22 @@ class GovernanceStandardTests(unittest.TestCase):
         self.assertIn("It takes effect only when *Owner_A* approves it", (WEB / "app.js").read_text(encoding="utf-8"))
 
 
+class DashboardTests(unittest.TestCase):
+    def test_no_number_is_written_into_the_page(self):
+        js = (WEB / "dashboard.js").read_text(encoding="utf-8")
+        self.assertNotRegex(js, r"\b(4[.,]?44[01]|924|169|310)\b")
+        self.assertIn('value === null ? "—"', js)
+
+    def test_a_year_opens_that_year_and_not_a_text_search(self):
+        self.assertIn('data-filter-year="${year}"', (WEB / "dashboard.js").read_text(encoding="utf-8"))
+        self.assertIn("(!state.year || item.year === state.year)", (WEB / "community.js").read_text(encoding="utf-8"))
+
+    def test_the_reading_list_is_never_counted_as_approved_knowledge(self):
+        js = (WEB / "dashboard.js").read_text(encoding="utf-8")
+        self.assertIn("(knowledge.APPROVED_REFERENCE || 0) + (knowledge.CLINICALLY_APPROVED || 0)", js)
+        self.assertIn("not reviewed knowledge", js)
+
+
 class CommunityStationTests(unittest.TestCase):
     def setUp(self):
         self.js = (WEB / "community.js").read_text(encoding="utf-8")
@@ -172,7 +188,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js"))
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)

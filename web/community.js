@@ -6,8 +6,8 @@ window.SANA_COMMUNITY = (ui) => {
 
   const { bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
 
-  const state = { topic: "", part: "", kind: "", words: "", pdf: false, shown: 25, form: "source" };
-  let library = null, problem = "", loading = false, tried = false, proposals = [], approved = [], shelf = null, timer = 0;
+  const state = { topic: "", part: "", kind: "", words: "", label: "", year: 0, pdf: false, shown: 25, form: "source" };
+  let library = null, problem = "", loading = null, done = false, proposals = [], approved = [], shelf = null, timer = 0;
 
   const kinds = {
     guideline: ["Guidelines and consensus", "Khuyến cáo và đồng thuận"],
@@ -119,9 +119,16 @@ window.SANA_COMMUNITY = (ui) => {
   }
 
   // Served locally, the library comes from the registry. As a file, from library.js if present.
-  async function load() {
-    if (tried) return;
-    tried = loading = true;
+  function load() {
+    loading = loading || read().then(() => {
+      done = true;
+      refresh();
+      return { library, shelf };
+    });
+    return loading;
+  }
+
+  async function read() {
     try {
       await connected();
       if (isLocal()) {
@@ -147,8 +154,6 @@ window.SANA_COMMUNITY = (ui) => {
     } catch {
       problem = "sana-web";
     }
-    loading = false;
-    refresh();
   }
 
   const topicOf = (code) => library.topics.find((topic) => topic.code === code);
@@ -159,6 +164,8 @@ window.SANA_COMMUNITY = (ui) => {
     return (topic ? topic.items : library.items).filter((item) =>
       (!state.kind || item.kind === state.kind) &&
       (!state.pdf || pdfOf(item)) &&
+      (!state.year || item.year === state.year) &&
+      (!state.label || [...item.mod, ...item.age, ...item.org].includes(state.label)) &&
       (!topic || state.part === "" || item.at.some((place) => place[0] === topic.index && place[1] === Number(state.part))) &&
       words.every((word) => item.text.includes(word)));
   }
@@ -179,11 +186,12 @@ window.SANA_COMMUNITY = (ui) => {
 
   // The full list appears only inside a topic or for a search.
   function results() {
-    if (!state.topic && !state.words && !state.pdf) return "";
+    if (!state.topic && !state.words && !state.pdf && !state.kind && !state.label && !state.year) return "";
     const found = matching();
     if (!found.length) return bi(["No title, author or journal here matches. That does *not* mean no evidence exists.", "Không có tên bài, tác giả hay tạp chí nào khớp. Điều đó *không* có nghĩa là không có bằng chứng."], "p", "columns none");
     const more = found.length - state.shown;
-    return `<div class="list-head">${bi([`${found.length} sources, by study type and then newest first.`, `${found.length} nguồn, xếp theo loại nghiên cứu, mới nhất trước.`], "p", "columns quiet")}
+    const chosen = [state.year && [String(state.year), String(state.year)], state.label && library.labels[state.label], !state.topic && state.kind && kinds[state.kind]].filter(Boolean);
+    return `${chosen.length ? `<p class="chosen">${chosen.map((pair) => bi(pair, "b", "inline")).join(" · ")} <button type="button" class="plain" data-topic="">${bi(["Show everything", "Xem tất cả"], "span", "inline")}</button></p>` : ""}<div class="list-head">${bi([`${found.length} sources, by study type and then newest first.`, `${found.length} nguồn, xếp theo loại nghiên cứu, mới nhất trước.`], "p", "columns quiet")}
       <button class="button" type="button" data-export>${bi(["Export to Zotero or EndNote", "Xuất sang Zotero hoặc EndNote"], "span", "inline")}</button></div>
       <ul class="refs">${found.slice(0, state.shown).map(reference).join("")}</ul>
       ${more > 0 ? `<button class="button" type="button" data-more>${bi([`Show ${Math.min(more, 25)} more`, `Xem thêm ${Math.min(more, 25)}`], "span", "inline")}</button>` : ""}`;
@@ -386,7 +394,7 @@ window.SANA_COMMUNITY = (ui) => {
     const head = heading(["Community knowledge station", "Trạm tri thức cộng đồng"], ["Find pediatric imaging literature *by topic*, see what is *missing*, and help fill the gaps.", "Tìm tài liệu chẩn đoán hình ảnh nhi khoa *theo chủ đề*, thấy chỗ *còn thiếu* và cùng bổ sung."]);
     if (!library) {
       load();
-      if (loading) return head + bi(["Opening the library.", "Đang mở thư viện."], "p", "columns none");
+      if (!done) return head + bi(["Opening the library.", "Đang mở thư viện."], "p", "columns none");
       return `${head}${section(["The library is not connected", "Chưa kết nối thư viện"], problem ? `<p class="quiet">${esc(problem)}</p>` : "", ["The station reads your *PRKI-NETWORK* registry. Start sana-web with --library and the path to its database.", "Trạm đọc sổ đăng ký *PRKI-NETWORK* của bạn. Hãy chạy sana-web với --library và đường dẫn đến cơ sở dữ liệu."])}
         ${section(["Contribute", "Đóng góp"], proposalForm())}`;
     }
@@ -417,8 +425,9 @@ window.SANA_COMMUNITY = (ui) => {
     labels[1].innerHTML = bi(forms[kind].detail, "span", "inline");
   }
 
-  function show(topic, words = "") {
-    Object.assign(state, { topic, words, part: "", kind: "", shown: 25 });
+  // Opens the library on a topic, a search or one of the dashboard's figures.
+  function show({ topic = "", words = "", kind = "", label = "", year = 0, pdf = false }) {
+    Object.assign(state, { topic, words, kind, label, year, pdf, part: "", shown: 25 });
     refresh(true);
     if (words) searchInside();
   }
@@ -426,16 +435,16 @@ window.SANA_COMMUNITY = (ui) => {
   // The browser's Back button leaves a topic before it leaves the page.
   window.addEventListener("popstate", (event) => {
     const topic = (event.state && event.state.topic) || "";
-    if (library && topic !== state.topic) show(topic);
+    if (library && topic !== state.topic) show({ topic });
   });
 
   return {
-    page, draw, pdfLink, show,
+    page, draw, pdfLink, show, load, kinds,
     click(target) {
       const topic = target.closest("[data-topic]"), kind = target.closest("[data-kind]"), form = target.closest("[data-form]"), article = target.closest("[data-analyse]");
       if (topic) {
         window.history.pushState({ ...window.history.state, topic: topic.dataset.topic }, "");
-        show(topic.dataset.topic);
+        show({ topic: topic.dataset.topic });
       } else if (kind) {
         Object.assign(state, { kind: state.kind === kind.dataset.kind ? "" : kind.dataset.kind, shown: 25 });
         document.querySelectorAll("[data-kind]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.kind === state.kind)));

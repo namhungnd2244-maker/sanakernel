@@ -68,6 +68,9 @@ class LibraryTests(unittest.TestCase):
         topic = library["topics"][0]
         self.assertEqual((topic["name"], topic["parts"]), (["Acute abdomen", "Cấp cứu bụng cấp"], ["Viêm ruột thừa"]))
         self.assertEqual(library["branches"], {"REG.B": ["Pathways", "Lộ trình"]})
+        self.assertEqual(library["excerpts"], 0)
+        self.change("INSERT INTO source_rights VALUES ('guide', 'EXCERPT', 'ALL', 'CONDITIONAL', NULL)")
+        self.assertEqual(load_library(self.path)["excerpts"], 1)
 
     def test_registry_is_only_read(self):
         before = hashlib.sha256(self.path.read_bytes()).hexdigest()

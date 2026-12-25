@@ -158,6 +158,9 @@ def _read_library(db: sqlite3.Connection) -> Dict[str, Any]:
     return {
         "format": "SANA-COMMUNITY-LIBRARY", "version": 1,
         "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        # How far the owner's rights review has come: sources whose text may be quoted.
+        "excerpts": db.execute("""SELECT COUNT(DISTINCT source_id) FROM source_rights
+            WHERE purpose = 'EXCERPT' AND decision IN ('ALLOWED', 'CONDITIONAL')""").fetchone()[0],
         "branches": branches, "topics": [topics[code] for code in order], "items": items,
         "labels": {row["code"]: [row["label_en"] or row["label_vi"], row["label_vi"]]
                    for row in concepts.values() if row["axis"] in {"MODALITY", "AGE", "ORGAN"}},

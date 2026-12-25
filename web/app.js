@@ -147,12 +147,14 @@
     const actions = (lang, library, evidence) =>
       `<span lang="${lang}"><button class="button primary" type="button" data-go="community">${library}</button><button class="button" type="button" data-go="evidence">${evidence}</button></span>`;
     return `
-      <section class="hero">
+      <section class="hero with-numbers">
         ${bi(["Knowledge for children. Wisdom for humanity.", "Tri thức vì trẻ em. Trí tuệ vì nhân loại."], "h1")}
         ${bi(["*Children are not small adults.* SANA Kernel keeps pediatric radiology knowledge together with its *source*, its *usage rights* and the *people accountable* for it.", "*Trẻ em không phải là người lớn thu nhỏ.* SANA Kernel lưu giữ tri thức chẩn đoán hình ảnh nhi khoa cùng với *nguồn gốc*, *quyền sử dụng* và *người chịu trách nhiệm*."], "p", "lead")}
         <div class="bi actions">${actions("en", "Open the library", "Analyse an article")}${actions("vi", "Mở thư viện", "Phân tích bài báo")}</div>
         <figure>${handDrawing()}${bi(["Schematic drawing, not a patient image", "Hình vẽ sơ đồ, không phải ảnh người bệnh"], "figcaption", "stack")}</figure>
+        <div class="numbers" id="dashboard-head" aria-live="polite">${bi(["Counting what is here.", "Đang kiểm đếm."], "p", "stack")}</div>
       </section>
+      <div id="dashboard-body"></div>
       ${section(["How a record becomes official", "Một bản ghi trở thành chính thức như thế nào"], rows(lifecycle, "ol", true).replace("rows", "rows track"), ["Contributor, reviewer and approver must be *three different people*.", "Người đóng góp, người thẩm định và người phê duyệt phải là *ba người khác nhau*."])}
       ${section(["Six rules that cannot be waived", "Sáu quy tắc không được miễn trừ"], rows(charterRules), ["From article 8.1 of the SANA Kernel charter.", "Theo điều 8.1 của Hiến chương SANA Kernel."])}`;
   }
@@ -562,6 +564,20 @@
     refresh: () => { if (currentView === "desk") setView("desk", false); }
   });
 
+  // -- Dashboard --------------------------------------------------------------
+
+  const dashboard = window.SANA_DASHBOARD({ bi, biHtml, esc, section, ask, station, TERMS, isLocal: () => local });
+
+  // A figure on the dashboard opens the articles it counted.
+  function openFilter(target) {
+    const at = (name) => target.closest(`[data-${name}]`);
+    const filter = at("filter-kind") ? { kind: at("filter-kind").dataset.filterKind } : at("filter-label") ? { label: at("filter-label").dataset.filterLabel }
+      : at("filter-pdf") ? { pdf: true } : at("filter-year") ? { year: Number(at("filter-year").dataset.filterYear) } : at("open-topic") ? { topic: at("open-topic").dataset.openTopic } : null;
+    if (!filter) return;
+    setView("community");
+    station.show(filter);
+  }
+
   // -- Shell ------------------------------------------------------------------
 
   const renderers = { overview: overviewPage, community: station.page, desk: desk.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
@@ -581,6 +597,7 @@
     pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
+    if (key === "overview") dashboard.fill();
     byId("breadcrumb-current").innerHTML = bi(names[key], "span", "inline");
     navButtons.forEach((button) => {
       if (button.dataset.view === key) button.setAttribute("aria-current", "page");
@@ -631,7 +648,8 @@
       showRecognition();
     }
     if (currentView === "community") station.click(event.target);
-    if (currentView === "desk") desk.click(event.target);
+    else if (currentView === "desk") desk.click(event.target);
+    else if (currentView === "overview") openFilter(event.target);
     if (event.target.closest("[data-cite]") && analysis) {
       desk.use(analysis.article);
       setView("desk");
@@ -668,7 +686,7 @@
       if (termHits().length) setView("terms");
       else {
         setView("community");
-        station.show("", termQuery);
+        station.show({ words: termQuery });
       }
     } else {
       setView("evidence");
