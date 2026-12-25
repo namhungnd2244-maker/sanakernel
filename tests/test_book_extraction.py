@@ -61,6 +61,27 @@ class BookExtractionTests(unittest.TestCase):
         finally:
             document.close()
 
+    def test_rights_record_rejects_duplicate_source_hash_records(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            digest = hashlib.sha256(b"same source").hexdigest()
+            row = rights_row(digest)
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [row, dict(row)]}), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "exactly one record"):
+                book_extraction.load_rights_record(manifest, digest)
+
+    def test_rights_record_rejects_non_iso_timestamp(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            digest = hashlib.sha256(b"source").hexdigest()
+            row = rights_row(digest)
+            row["verified_at"] = "yesterday"
+            manifest = root / "rights.json"
+            manifest.write_text(json.dumps({"books": [row]}), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "ISO-8601"):
+                book_extraction.load_rights_record(manifest, digest)
+
     def test_ocr_fails_closed_when_tesseract_is_missing(self):
         if book_extraction.fitz is None:
             self.skipTest("PyMuPDF optional extra is not installed")
