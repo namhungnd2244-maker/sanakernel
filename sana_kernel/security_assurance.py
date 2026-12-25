@@ -405,7 +405,7 @@ def _open_regular_readonly(path: Path) -> int:
             if handle not in (None, invalid_handle):
                 close_handle(handle)
     else:
-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
         try:
             fd = os.open(str(path), flags)
         except OSError as exc:
