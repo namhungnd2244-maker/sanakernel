@@ -20,7 +20,7 @@ A1 is a deterministic assurance layer. It is not an autonomous software engineer
 | CodeQL | Pull requests, pushes to branches, weekly schedule, manual dispatch | Code scanning for Python and JavaScript |
 | Python dependency audit | Pull requests, pushes to `main`, weekly schedule, manual dispatch | `pip-audit .` against dependencies declared in `pyproject.toml` |
 | Dependency review | Pull requests only when `SANA_DEPENDENCY_REVIEW_ENABLED=true` is configured | Fail on newly introduced high/critical vulnerability findings; intentionally skipped by default until repository Dependency Graph is enabled |
-| Dependency update monitoring | Weekly | Dependabot PRs for Python and GitHub Actions |
+| Dependency update monitoring | Weekly after this configuration reaches the default branch | Dependabot PRs for Python and GitHub Actions; staged in this Draft PR and not yet active |
 
 ## 3. Trust and permission boundaries
 
@@ -49,7 +49,7 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 - CodeQL analyzes Python and JavaScript using the official CodeQL Action v4.
 - Python dependency audit uses `pip-audit` against the root project metadata.
 - Dependency review is opt-in: it runs only when repository variable `SANA_DEPENDENCY_REVIEW_ENABLED` is explicitly set to `true`. The first PR run returned HTTP 403 from the Dependency Review API. GitHub documents that the dependency graph is not enabled by default, including for public repositories. This PR does not change repository settings. Until the Owner_A enables the dependency graph and sets the opt-in variable, the job is expected to be skipped; `pip-audit .` remains the active dependency vulnerability gate.
-- Dependabot checks `pip` and `github-actions` weekly. It proposes pull requests; it does not auto-merge them.
+- Dependabot is configured to check `pip` and `github-actions` weekly. GitHub activates Dependabot configuration from the repository's default branch; because this configuration is currently in a stacked Draft PR, scheduled updates are not yet active. Once merged through the PR stack to the default branch, it proposes pull requests and does not auto-merge them.
 - Action references use maintained major-version channels. Dependabot monitors them, but A1 does not yet pin every action to a full commit SHA.
 
 ## 6. Out of scope
@@ -69,7 +69,7 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 4. CodeQL completes for both Python and JavaScript and publishes results.
 5. Python dependency audit completes; any known vulnerability produces a visible failure.
 6. Dependency Review is skipped by default; after repository Dependency Graph is enabled and `SANA_DEPENDENCY_REVIEW_ENABLED=true` is explicitly configured, a PR run must report its dependency snapshot status.
-7. Dependabot recognizes both `pip` and `github-actions` ecosystems.
+7. Dependabot configuration parses successfully after it reaches the default branch and produces update PRs for the `pip` and `github-actions` ecosystems; no auto-merge occurs.
 8. Claude Duet independently reviews the changes; Owner_A retains the merge/acceptance decision.
 
 ## 8. Residual risk register
@@ -81,8 +81,8 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 | A1-R03 | CodeQL publication depends on code-scanning availability for the repository. | Verify the first CodeQL run and repository Security tab. |
 | A1-R04 | Major-version action references are mutable channels. | Dependabot monitors them; consider SHA pinning with a controlled update policy later. |
 | A1-R05 | CI manifests have 14-day artifact retention and are not signed/immutable. | Design a governed long-term evidence archive separately; do not overstate these artifacts. |
-| A1-R06 | Automated tests do not replace manual browser, accessibility, screen-reader, or clinical workflow validation. | Keep these as prototype acceptance gates, outside A1. |
+| A1-R06 | Automated tests do not replace manual browser, accessibility, screen-reader, or clinical workflow validation. | Keep these as prototype acceptance gates, outside A1. |\n| A1-R07 | Dependabot configuration is in a stacked Draft PR and is not active until it is merged to the repository default branch. | Keep it Draft/unmerged pending Duet and Owner_A approval; verify the first scheduled update cycle only after the approved merge reaches the default branch. |
 
 ## 9. Completion statement
 
-A1 is complete only after its workflows have actually run and the acceptance evidence is reviewed. Creating these files or opening a PR is not evidence that CodeQL, dependency review, or Dependabot is operational. Dependency Review remains intentionally inactive until its repository-level prerequisite and opt-in variable are configured by Owner_A. No GO or production-readiness claim is made by this document.
+A1 is complete only after its workflows have actually run and the acceptance evidence is reviewed. Creating these files or opening a PR is not evidence that CodeQL, dependency review, or Dependabot is operational. Dependency Review remains intentionally inactive until its repository-level prerequisite and opt-in variable are configured by Owner_A. Dependabot is configured but remains inactive until the approved PR stack reaches the default branch. No GO or production-readiness claim is made by this document.
