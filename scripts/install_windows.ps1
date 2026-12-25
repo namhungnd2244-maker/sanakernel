@@ -5,7 +5,8 @@
   Creates a private Python environment in this folder, remembers the library and the contact
   address, and puts a shortcut on the desktop. Run it again at any time to update.
 .PARAMETER Registry
-  The PRKI-NETWORK database, or a folder that contains it. It is only read.
+  A library file, the PRKI-NETWORK database, or a folder that contains it. It is only read.
+  Without it, a SANA-library.json in Downloads is used. The library can also be chosen later in the page.
 .PARAMETER Email
   Contact address that Crossref and PubMed ask for. It is stored on this computer only.
 #>
@@ -18,6 +19,10 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
+
+# An open workbench would keep the old version running, and its files locked.
+Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.CommandLine -like "*sana-web*" -and $_.CommandLine -like "*$root*" } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 $python = $null
 foreach ($name in @("python", "py")) {
@@ -43,13 +48,31 @@ if ($LASTEXITCODE -ne 0) { throw "The installation failed; see the messages abov
 Write-Host "3/4  Saving the settings / Dang luu cai dat"
 $web = Join-Path $scripts "sana-web.exe"
 $options = @("--remember")
-if ($Registry) {
-  if (Test-Path -LiteralPath $Registry -PathType Container) {
-    $found = Get-ChildItem -LiteralPath $Registry -Recurse -File -Filter "prki-dev.sqlite" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $found) { throw "No prki-dev.sqlite in $Registry" }
-    $Registry = $found.FullName
+$library = $null
+if ($Registry -and (Test-Path -LiteralPath $Registry -PathType Container)) {
+  $library = Get-ChildItem -LiteralPath $Registry -Recurse -File -Filter "prki-dev.sqlite" -ErrorAction SilentlyContinue | Select-Object -First 1
+} elseif ($Registry -and (Test-Path -LiteralPath $Registry)) {
+  $library = Get-Item -LiteralPath $Registry
+}
+if ($Registry -and -not $library) { Write-Host "No library at $Registry; looking in Downloads / Khong thay thu vien, dang tim trong Downloads" }
+if (-not $library) {
+  $downloads = (New-Object -ComObject Shell.Application).NameSpace("shell:Downloads")
+  if ($downloads) {
+    $library = Get-ChildItem -LiteralPath $downloads.Self.Path -File -Filter "SANA-library*.json" -ErrorAction SilentlyContinue |
+      Sort-Object LastWriteTime | Select-Object -Last 1
   }
-  $options += @("--library", $Registry)
+}
+if ($library) {
+  # Kept beside the settings, so that tidying Downloads does not disconnect it.
+  $file = $library.FullName
+  if ($library.Extension -eq ".json") {
+    $file = Join-Path $HOME ".sana-kernel\library.json"
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $file) | Out-Null
+    if ($library.FullName -ne $file) { Copy-Item -LiteralPath $library.FullName -Destination $file -Force }
+  }
+  $options += @("--library", $file)
+} else {
+  Write-Host "No library yet: choose the file later in the page / Chua co thu vien: chon tep sau trong trang"
 }
 if ($Email) { $options += @("--email", $Email) }
 & $web @options
