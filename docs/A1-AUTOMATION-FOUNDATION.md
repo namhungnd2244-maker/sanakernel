@@ -15,11 +15,11 @@ A1 is a deterministic assurance layer. It is not an autonomous software engineer
 
 | Capability | Trigger | Output / enforcement |
 |---|---|---|
-| Regression CI | Pull requests to any base branch; pushes to `main`; manual dispatch | Existing 2-OS × 3-Python test matrix |
+| Regression CI | Pull requests to any base branch; pushes to feature/default branches; manual dispatch | Existing 2-OS × 3-Python test matrix |
 | CI evidence manifest | Always-run post-check step in each matrix job | Sanitized JSON manifest uploaded for 14 days |
-| CodeQL | Pull requests, pushes to `main`, weekly schedule, manual dispatch | Code scanning for Python and JavaScript |
+| CodeQL | Pull requests, pushes to branches, weekly schedule, manual dispatch | Code scanning for Python and JavaScript |
 | Python dependency audit | Pull requests, pushes to `main`, weekly schedule, manual dispatch | `pip-audit .` against dependencies declared in `pyproject.toml` |
-| Dependency review | Pull requests | Fail on newly introduced high/critical vulnerability findings |
+| Dependency review | Pull requests only when `SANA_DEPENDENCY_REVIEW_ENABLED=true` is configured | Fail on newly introduced high/critical vulnerability findings; intentionally skipped by default until repository Dependency Graph is enabled |
 | Dependency update monitoring | Weekly | Dependabot PRs for Python and GitHub Actions |
 
 ## 3. Trust and permission boundaries
@@ -48,7 +48,7 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 
 - CodeQL analyzes Python and JavaScript using the official CodeQL Action v4.
 - Python dependency audit uses `pip-audit` against the root project metadata.
-- Dependency review runs for pull requests and fails on high-severity or critical vulnerability findings.
+- Dependency review is opt-in: it runs only when repository variable `SANA_DEPENDENCY_REVIEW_ENABLED` is explicitly set to `true`. The first PR run returned HTTP 403 from the Dependency Review API. GitHub documents that the dependency graph is not enabled by default, including for public repositories. This PR does not change repository settings. Until the Owner_A enables the dependency graph and sets the opt-in variable, the job is expected to be skipped; `pip-audit .` remains the active dependency vulnerability gate.
 - Dependabot checks `pip` and `github-actions` weekly. It proposes pull requests; it does not auto-merge them.
 - Action references use maintained major-version channels. Dependabot monitors them, but A1 does not yet pin every action to a full commit SHA.
 
@@ -68,7 +68,7 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 3. A deliberately failing test causes the job manifest to report `failed_or_incomplete` and causes CI to fail.
 4. CodeQL completes for both Python and JavaScript and publishes results.
 5. Python dependency audit completes; any known vulnerability produces a visible failure.
-6. Dependency review runs on PRs and reports its dependency snapshot status.
+6. Dependency Review is skipped by default; after repository Dependency Graph is enabled and `SANA_DEPENDENCY_REVIEW_ENABLED=true` is explicitly configured, a PR run must report its dependency snapshot status.
 7. Dependabot recognizes both `pip` and `github-actions` ecosystems.
 8. Claude Duet independently reviews the changes; Owner_A retains the merge/acceptance decision.
 
@@ -76,7 +76,7 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 
 | ID | Residual | Handling / closure |
 |---|---|---|
-| A1-R01 | Dependency Review requires the repository dependency graph/API capability to be available. | Confirm on the first PR run; enable repository dependency graph if needed. |
+| A1-R01 | Dependency Review API returned HTTP 403. GitHub states Dependency Graph is not enabled by default, even for public repositories; the exact setting must be confirmed by Owner_A. | Job is safely opt-in via `SANA_DEPENDENCY_REVIEW_ENABLED`; Owner_A may enable Dependency Graph in repository settings and then set the variable. Do not widen token permissions or change repository settings inside this PR. |
 | A1-R02 | The project has no committed Python lockfile; `pip-audit .` evaluates the dependency graph resolved at run time. | Adopt and review a lockfile in a later, separately scoped change. |
 | A1-R03 | CodeQL publication depends on code-scanning availability for the repository. | Verify the first CodeQL run and repository Security tab. |
 | A1-R04 | Major-version action references are mutable channels. | Dependabot monitors them; consider SHA pinning with a controlled update policy later. |
@@ -85,4 +85,4 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 
 ## 9. Completion statement
 
-A1 is complete only after its workflows have actually run and the acceptance evidence is reviewed. Creating these files or opening a PR is not evidence that CodeQL, dependency review, or Dependabot is operational. No GO or production-readiness claim is made by this document.
+A1 is complete only after its workflows have actually run and the acceptance evidence is reviewed. Creating these files or opening a PR is not evidence that CodeQL, dependency review, or Dependabot is operational. Dependency Review remains intentionally inactive until its repository-level prerequisite and opt-in variable are configured by Owner_A. No GO or production-readiness claim is made by this document.
