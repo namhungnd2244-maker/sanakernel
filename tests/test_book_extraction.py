@@ -343,5 +343,20 @@ class BookExtractionTests(unittest.TestCase):
             document.close()
 
 
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_sparse_native_text_over_full_page_scan_still_requests_ocr(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=300, height=400)
+            pix = book_extraction.fitz.Pixmap(
+                book_extraction.fitz.csRGB, book_extraction.fitz.IRect(0, 0, 300, 400), False)
+            pix.clear_with(255)
+            page.insert_image(page.rect, stream=pix.tobytes("png"))
+            page.insert_text((20, 25), "Scanned book")
+            self.assertTrue(book_extraction._page_needs_ocr(page, page.get_text("text")))
+        finally:
+            document.close()
+
+
 if __name__ == "__main__":
     unittest.main()
