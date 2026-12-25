@@ -10,6 +10,9 @@ import argparse
 import hashlib
 import json
 import os
+import csv
+import shutil
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 import sys
@@ -68,8 +71,58 @@ def _atomic_json(data: Dict[str, Any], destination: Path) -> None:
         raise
 
 
+def _ocr_page(page: Any, *, language: str, max_chars: int) -> Dict[str, Any]:
+    """OCR one rendered page using the locally installed Tesseract executable."""
+    executable = shutil.which("tesseract")
+    if not executable:
+        raise RuntimeError("OCR requested but Tesseract is not installed or not on PATH")
+    with tempfile.TemporaryDirectory(prefix="sana-ocr-") as temporary:
+        image_path = Path(temporary) / "page.png"
+        page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).save(str(image_path))
+        try:
+            version = subprocess.run(
+                [executable, "--version"], check=True, capture_output=True,
+                text=True, timeout=15,
+            ).stdout.splitlines()[0].strip()
+            completed = subprocess.run(
+                [executable, str(image_path), "stdout", "-l", language, "tsv"],
+                check=True, capture_output=True, text=True, timeout=180,
+            )
+        except subprocess.TimeoutExpired:
+            raise RuntimeError("Tesseract OCR timed out") from None
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or "").strip().splitlines()
+            raise RuntimeError("Tesseract OCR failed: " +
+                               (detail[-1][:300] if detail else "non-zero exit")) from None
+    reader = csv.DictReader(completed.stdout.splitlines(), delimiter="\\t")
+    words: List[str] = []
+    confidences: List[float] = []
+    for row in reader:
+        token = (row.get("text") or "").strip()
+        try:
+            confidence = float(row.get("conf", "-1"))
+        except (TypeError, ValueError):
+            confidence = -1
+        if token and confidence >= 0:
+            words.append(token)
+            confidences.append(confidence)
+    text = " ".join(words)
+    return {
+        "text": text[:max_chars],
+        "character_count": len(text),
+        "stored_character_count": min(len(text), max_chars),
+        "truncated": len(text) > max_chars,
+        "ocr_status": "ocr_text_found" if text else "ocr_no_text",
+        "ocr_word_count": len(words),
+        "ocr_mean_confidence": round(sum(confidences) / len(confidences), 2) if confidences else None,
+        "ocr_engine": version,
+        "ocr_language": language,
+    }
+
+
 def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
-                      output: str | Path, max_chars_per_page: int = 200000) -> Dict[str, Any]:
+                      output: str | Path, max_chars_per_page: int = 200000,
+                      ocr: bool = False, ocr_language: str = "eng") -> Dict[str, Any]:
     if fitz is None:
         raise RuntimeError("PyMuPDF is required; install with pip install -e '.[pdf]'")
     source = Path(pdf_path).expanduser()
@@ -100,14 +153,20 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
                 raw_text = page.get_text("text", sort=True)
                 truncated = len(raw_text) > max_chars_per_page
                 text = raw_text[:max_chars_per_page]
-                pages.append({
+                page_record = {
                     "page_number": index + 1,
                     "text": text,
                     "character_count": len(raw_text),
                     "stored_character_count": len(text),
                     "truncated": truncated,
                     "extraction_status": "text_found" if text.strip() else "no_text",
-                })
+                    "content_method": "native_text" if text.strip() else "none",
+                }
+                if ocr and not text.strip():
+                    page_record.update(_ocr_page(
+                        page, language=ocr_language, max_chars=max_chars_per_page))
+                    page_record["content_method"] = "tesseract_ocr" if page_record["text"] else "none"
+                pages.append(page_record)
     except (PermissionError, ValueError):
         raise
     except Exception as exc:
@@ -130,6 +189,12 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
         },
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "extractor": "PyMuPDF",
+        "ocr": {
+            "requested": ocr,
+            "engine": "Tesseract" if ocr else None,
+            "language": ocr_language if ocr else None,
+            "scope": "pages_without_native_text" if ocr else "disabled",
+        },
         "page_count": len(pages),
         "text_page_count": sum(1 for page in pages if page["text"].strip()),
         "pages": pages,
@@ -148,6 +213,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--rights-manifest", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--max-chars-per-page", type=int, default=200000)
+    parser.add_argument("--ocr", action="store_true",
+                        help="OCR pages without native text using local Tesseract")
+    parser.add_argument("--ocr-language", default="eng",
+                        help="Tesseract language code(s), e.g. eng or vie+eng")
     return parser
 
 
@@ -155,7 +224,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         result = extract_pdf_pages(args.pdf, rights_manifest=args.rights_manifest,
-                                   output=args.output, max_chars_per_page=args.max_chars_per_page)
+                                   output=args.output, max_chars_per_page=args.max_chars_per_page,
+                                   ocr=args.ocr, ocr_language=args.ocr_language)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, PermissionError, RuntimeError) as exc:
