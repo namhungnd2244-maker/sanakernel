@@ -223,5 +223,37 @@ class BookExtractionTests(unittest.TestCase):
             self.assertEqual(data["publication_status"], "local_derived_artifact_not_published")
 
 
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_caption_ranking_accepts_narrow_centered_caption_below_figure(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=500, height=500)
+            image_rect = book_extraction.fitz.Rect(100, 100, 400, 300)
+            page.insert_text((205, 322), "Figure 4. Narrow centered caption")
+            page.insert_text((20, 80), "Running header unrelated to figure")
+            candidates = book_extraction._caption_candidates(page, image_rect)
+            self.assertTrue(candidates)
+            self.assertIn("Figure 4", candidates[0]["text"])
+            self.assertTrue(candidates[0]["caption_pattern_match"])
+            self.assertEqual(candidates[0]["relation"], "below")
+            self.assertEqual(candidates[0]["association"],
+                             "ranked_heuristic_candidate_not_verified")
+        finally:
+            document.close()
+
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
+    def test_vector_candidate_filter_rejects_page_border_decoration(self):
+        document = book_extraction.fitz.open()
+        try:
+            page = document.new_page(width=500, height=500)
+            shape = page.new_shape()
+            shape.draw_rect(book_extraction.fitz.Rect(5, 5, 495, 495))
+            shape.finish(color=(0, 0, 0), width=1)
+            shape.commit()
+            self.assertEqual(book_extraction._vector_region_candidates(page), [])
+        finally:
+            document.close()
+
+
 if __name__ == "__main__":
     unittest.main()
