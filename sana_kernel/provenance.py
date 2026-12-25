@@ -5,10 +5,14 @@ import hashlib
 from html.parser import HTMLParser
 import io
 import json
+import os
 import re
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -19,7 +23,59 @@ class ProvenanceError(ValueError):
 
 
 MAX_SNAPSHOT_BYTES = 2_000_000
-USER_AGENT = "SANA-VKI-Provenance/1.0 (metadata verification; contact: vki-admin)"
+USER_AGENT = "SANA-VKI-Provenance/1.1"
+_PROVIDER_LOCK = threading.Lock()
+_PROVIDER_NEXT_ALLOWED: Dict[str, float] = {}
+_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0}
+_PROVIDER_MAX_RETRIES = 2
+
+
+def _provider_contact_email() -> str:
+    email = os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip()
+    if (len(email) > 254 or not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email)):
+        raise ProvenanceError(
+            "SANA_PROVENANCE_CONTACT_EMAIL must be configured with a valid operational contact email"
+        )
+    return email
+
+
+def _provider_params(provider: str, params: Dict[str, str]) -> Dict[str, str]:
+    contact = _provider_contact_email()
+    result = dict(params)
+    if provider == "PUBMED":
+        result.update({"tool": "SANA-VKI", "email": contact})
+        api_key = os.environ.get("NCBI_API_KEY", "").strip()
+        if api_key:
+            if not re.fullmatch(r"[A-Za-z0-9_-]{20,64}", api_key):
+                raise ProvenanceError("NCBI_API_KEY has an invalid format")
+            result["api_key"] = api_key
+    elif provider == "CROSSREF":
+        result["mailto"] = contact
+    return result
+
+
+def _pace_provider(host: str) -> None:
+    interval = _PROVIDER_INTERVALS.get(host, 1.0)
+    with _PROVIDER_LOCK:
+        now = time.monotonic()
+        wait = max(0.0, _PROVIDER_NEXT_ALLOWED.get(host, 0.0) - now)
+        if wait:
+            time.sleep(wait)
+        _PROVIDER_NEXT_ALLOWED[host] = time.monotonic() + interval
+
+
+def _retry_delay(headers: Any, attempt: int) -> float:
+    value = headers.get("Retry-After") if headers is not None else None
+    if value:
+        try:
+            return min(30.0, max(0.0, float(value)))
+        except (TypeError, ValueError):
+            try:
+                when = parsedate_to_datetime(value)
+                return min(30.0, max(0.0, (when - datetime.now(timezone.utc)).total_seconds()))
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return min(8.0, 0.5 * (2 ** attempt))
 
 
 def _now() -> str:
@@ -55,30 +111,48 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         raise ProvenanceError("provenance source must use HTTPS without embedded credentials")
+    if parsed.hostname in {"api.crossref.org", "eutils.ncbi.nlm.nih.gov"}:
+        _provider_contact_email()
     request = urllib.request.Request(
         url, headers={"Accept": "application/json, application/xml, text/csv;q=0.9, */*;q=0.1",
                       "User-Agent": USER_AGENT, **(headers or {})}
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            final_url = response.geturl()
-            final = urllib.parse.urlsplit(final_url)
-            if (final.scheme != "https" or final.hostname != parsed.hostname
-                    or final.port != parsed.port):
-                raise ProvenanceError("provider redirected outside its verified HTTPS origin")
-            body = response.read(MAX_SNAPSHOT_BYTES + 1)
-            if len(body) > MAX_SNAPSHOT_BYTES:
-                raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
-            return body, final_url, response.headers.get("Content-Type", "")
-    except ProvenanceError:
-        raise
-    except Exception as exc:
-        raise ProvenanceError("independent provider request failed") from exc
+    last_error = None
+    for attempt in range(_PROVIDER_MAX_RETRIES + 1):
+        _pace_provider(parsed.hostname)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                final_url = response.geturl()
+                final = urllib.parse.urlsplit(final_url)
+                if (final.scheme != "https" or final.hostname != parsed.hostname
+                        or final.port != parsed.port):
+                    raise ProvenanceError("provider redirected outside its verified HTTPS origin")
+                body = response.read(MAX_SNAPSHOT_BYTES + 1)
+                if len(body) > MAX_SNAPSHOT_BYTES:
+                    raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
+                return body, final_url, response.headers.get("Content-Type", "")
+        except urllib.error.HTTPError as exc:
+            status = int(exc.code)
+            if status not in {429, 500, 502, 503, 504} or attempt >= _PROVIDER_MAX_RETRIES:
+                raise ProvenanceError(f"provider HTTP failure: status={status}; retryable={status in {429, 500, 502, 503, 504}}") from exc
+            time.sleep(_retry_delay(exc.headers, attempt))
+            last_error = exc
+        except ProvenanceError:
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if attempt >= _PROVIDER_MAX_RETRIES:
+                reason = getattr(exc, "reason", exc)
+                raise ProvenanceError(f"provider transport failure after {attempt + 1} attempts: {type(reason).__name__}") from exc
+            time.sleep(_retry_delay(None, attempt))
+            last_error = exc
+        except Exception as exc:
+            raise ProvenanceError(f"provider request failed: {type(exc).__name__}") from exc
+    raise ProvenanceError("provider request exhausted bounded retries") from last_error
 
 
 def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     encoded = urllib.parse.quote(doi, safe="")
-    url = "https://api.crossref.org/works/" + encoded
+    url = "https://api.crossref.org/works/" + encoded + "?" + urllib.parse.urlencode(_provider_params("CROSSREF", {}))
     retrieved = _now()
     body, final_url, content_type = _http_get(url, timeout=timeout)
     try:
@@ -86,14 +160,26 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
         message = payload["message"]
         titles = message.get("title") or []
         journals = message.get("container-title") or []
-        date_parts = (message.get("published-print") or message.get("published-online")
-                      or message.get("issued") or {}).get("date-parts") or []
-        year = date_parts[0][0] if date_parts and date_parts[0] else None
+        date_fields = {}
+        for field in ("published-online", "published-print", "issued"):
+            parts = (message.get(field) or {}).get("date-parts") or []
+            if parts and parts[0]:
+                values = parts[0]
+                date_fields[field] = {
+                    "year": int(values[0]),
+                    "month": int(values[1]) if len(values) > 1 else None,
+                    "day": int(values[2]) if len(values) > 2 else None,
+                    "precision": ("day" if len(values) > 2 else "month" if len(values) > 1 else "year"),
+                }
+        canonical_date = date_fields.get("published-online") or date_fields.get("published-print") or date_fields.get("issued")
+        year = canonical_date["year"] if canonical_date else None
         normalized = {
             "doi": str(message.get("DOI", "")).lower(),
             "title": titles[0] if titles else "",
             "journal": journals[0] if journals else "",
             "publication_year": year,
+            "publication_date_policy": "first_publication_online_then_print_then_issued",
+            "publication_dates": date_fields,
             "issn": message.get("ISSN", []),
             "publisher": message.get("publisher"),
             "type": message.get("type"),
@@ -118,10 +204,12 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             raise ProvenanceError("PubMed lookup requires a numeric PMID")
     elif doi:
         # PubMed DOI lookup is a separate provider reconciliation, not a Crossref-only pass.
-        lookup_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode({
-            "db": "pubmed", "term": '"' + doi.replace('"', '') + '"[AID]',
-            "retmode": "json", "retmax": "2",
-        })
+        lookup_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(
+            _provider_params("PUBMED", {
+                "db": "pubmed", "term": '"' + doi.replace('"', '') + '"[AID]',
+                "retmode": "json", "retmax": "2",
+            })
+        )
         lookup_body, lookup_final, _ = _http_get(lookup_url, timeout=timeout)
         lookup_final_url = lookup_final
         try:
@@ -138,7 +226,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     else:
         raise ProvenanceError("PubMed verification requires a PMID or DOI")
 
-    query = urllib.parse.urlencode({"db": "pubmed", "id": pmid, "retmode": "xml"})
+    query = urllib.parse.urlencode(_provider_params("PUBMED", {"db": "pubmed", "id": pmid, "retmode": "xml"}))
     url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + query
     retrieved = _now()
     body, final_url, content_type = _http_get(url, timeout=timeout)
@@ -172,7 +260,9 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             "title": title,
             "journal": journal,
             "issn": [node.text.strip() for node in article.findall(".//Journal/ISSN") if node.text],
-            "publication_year": int(year_match.group(0)) if year_match else None,
+            "publication_year": int(year_match) if year_match else None,
+            "publication_date_policy": "first_publication_article_date_then_journal_issue_then_medline",
+            "publication_dates": date_fields,
         }
     except Exception as exc:
         raise ProvenanceError("PubMed response is not a valid article record") from exc
@@ -365,13 +455,25 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
     if _norm(crossref.get("journal")) != _norm(pubmed.get("journal")):
         mismatches.append("Crossref and PubMed disagree on journal title")
     if crossref.get("publication_year") != pubmed.get("publication_year"):
-        mismatches.append("Crossref and PubMed disagree on publication year")
+        mismatches.append("Crossref and PubMed disagree on canonical first-publication year")
+    date_warning = None
+    crossref_dates = crossref.get("publication_dates") or {}
+    pubmed_dates = pubmed.get("publication_dates") or {}
+    if crossref_dates and pubmed_dates:
+        date_warning = {
+            "code": "PUBLICATION_DATE_VARIANCE",
+            "message": "Provider publication date fields differ; canonical first-publication year was compared.",
+            "crossref": crossref_dates,
+            "pubmed": pubmed_dates,
+        }
     if mismatches:
         raise ProvenanceError("; ".join(dict.fromkeys(mismatches)))
     return {
         "providers": ["Crossref", "PubMed"],
         "verified": True,
         "records": [crossref, pubmed],
+        "publication_date_policy": "first_publication_year",
+        "publication_date_warning": date_warning,
     }, [crossref_snapshot, pubmed_snapshot]
 
 def _walk_dicts(value: Any):
