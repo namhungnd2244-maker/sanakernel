@@ -82,7 +82,9 @@ def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
         )
     timestamp = row["verified_at"].strip()
     try:
-        datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        parsed_timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        if parsed_timestamp.tzinfo is None or parsed_timestamp.utcoffset() is None:
+            raise ValueError("timestamp must include a timezone")
     except ValueError:
         raise PermissionError("rights verified_at must be an ISO-8601 timestamp") from None
     if not isinstance(actions, list) or "internal_extraction" not in actions:
@@ -173,8 +175,8 @@ def _caption_candidates(page: Any, image_rect: Any) -> List[Dict[str, Any]]:
     """Rank geometric caption candidates; never claim semantic verification."""
     candidates: List[Dict[str, Any]] = []
     label_re = re.compile(
-        r"(?:^|\\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\\s*"
-        r"(?:[.:#-]\\s*)?(?:[0-9ivxlcdm]+)?\\b",
+        r"(?:^|\b)(?:fig(?:ure)?|image|plate|hình|ảnh)\s*"
+        r"(?:[.:#-]\s*)?(?:[0-9ivxlcdm]+)?\b",
         re.IGNORECASE,
     )
     image_center_x = (image_rect.x0 + image_rect.x1) / 2.0
