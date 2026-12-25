@@ -43,8 +43,8 @@ jobs:
           npx eslint --config .github/eslint.config.mjs web
 
   # CodeQL's terms allow automated analysis only for open-source code or under a paid
-  # GitHub licence. This repository is private, so the job runs only when the owner sets
-  # SANA_CODEQL_ENABLED after buying the licence or releasing the code as open source.
+  # GitHub licence. This repository has no open-source licence yet, so the job runs only
+  # when the owner sets SANA_CODEQL_ENABLED after adding one or buying the GitHub licence.
   codeql:
     name: CodeQL (Python and JavaScript)
     if: vars.SANA_CODEQL_ENABLED == 'true'
