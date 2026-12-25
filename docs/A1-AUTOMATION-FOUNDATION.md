@@ -81,7 +81,8 @@ The artifact is retained for 14 days. It is a GitHub Actions artifact, not a cry
 | A1-R03 | CodeQL publication depends on code-scanning availability for the repository. | Verify the first CodeQL run and repository Security tab. |
 | A1-R04 | Major-version action references are mutable channels. | Dependabot monitors them; consider SHA pinning with a controlled update policy later. |
 | A1-R05 | CI manifests have 14-day artifact retention and are not signed/immutable. | Design a governed long-term evidence archive separately; do not overstate these artifacts. |
-| A1-R06 | Automated tests do not replace manual browser, accessibility, screen-reader, or clinical workflow validation. | Keep these as prototype acceptance gates, outside A1. |\n| A1-R07 | Dependabot configuration is in a stacked Draft PR and is not active until it is merged to the repository default branch. | Keep it Draft/unmerged pending Duet and Owner_A approval; verify the first scheduled update cycle only after the approved merge reaches the default branch. |
+| A1-R06 | Automated tests do not replace manual browser, accessibility, screen-reader, or clinical workflow validation. | Keep these as prototype acceptance gates, outside A1. |
+| A1-R07 | Dependabot configuration is in a stacked Draft PR and is not active until it is merged to the repository default branch. | Keep it Draft/unmerged pending Duet and Owner_A approval; verify the first scheduled update cycle only after the approved merge reaches the default branch. |
 
 ## 9. Completion statement
 
