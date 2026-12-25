@@ -55,33 +55,49 @@ def load_rights_manifest(path: Path) -> Dict[str, str]:
 
 
 def load_rights_record(path: Path, source_sha256: str) -> Dict[str, Any]:
-    """Load an auditable rights decision for one exact source hash."""
+    """Load one unambiguous, auditable rights decision for an exact source hash."""
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or not isinstance(data.get("books"), list):
         raise ValueError("rights manifest must contain a books array")
-    for row in data["books"]:
-        if not isinstance(row, dict) or str(row.get("sha256", "")).lower() != source_sha256.lower():
-            continue
-        status = row.get("rights_status")
-        actions = row.get("permitted_actions")
-        required = ("rights_evidence_id", "rights_basis", "evidence_uri",
-                    "verified_at", "verified_by")
-        if status not in ALLOWED_RIGHTS:
-            break
-        if any(not isinstance(row.get(key), str) or not row[key].strip() for key in required):
-            raise PermissionError("rights record is incomplete: evidence id, basis, URI, verifier and timestamp are required")
-        if not isinstance(actions, list) or "internal_extraction" not in actions:
-            raise PermissionError("rights record does not authorize internal_extraction")
-        return {
-            "rights_status": status,
-            "rights_evidence_id": row["rights_evidence_id"],
-            "rights_basis": row["rights_basis"],
-            "evidence_uri": row["evidence_uri"],
-            "permitted_actions": actions,
-            "verified_at": row["verified_at"],
-            "verified_by": row["verified_by"],
-        }
-    raise PermissionError("no auditable rights evidence for this exact PDF SHA-256")
+    matches = [
+        row for row in data["books"]
+        if isinstance(row, dict)
+        and str(row.get("sha256", "")).lower() == source_sha256.lower()
+    ]
+    if len(matches) != 1:
+        raise PermissionError(
+            "rights manifest must contain exactly one record for this PDF SHA-256"
+        )
+    row = matches[0]
+    status = row.get("rights_status")
+    actions = row.get("permitted_actions")
+    required = ("rights_evidence_id", "rights_basis", "evidence_uri",
+                "verified_at", "verified_by")
+    if status not in ALLOWED_RIGHTS:
+        raise PermissionError("rights status is not authorized for internal extraction")
+    if any(not isinstance(row.get(key), str) or not row[key].strip()
+           for key in required):
+        raise PermissionError(
+            "rights record is incomplete: evidence id, basis, URI, verifier and timestamp are required"
+        )
+    timestamp = row["verified_at"].strip()
+    try:
+        datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    except ValueError:
+        raise PermissionError("rights verified_at must be an ISO-8601 timestamp") from None
+    if not isinstance(actions, list) or "internal_extraction" not in actions:
+        raise PermissionError("rights record does not authorize internal_extraction")
+    return {
+        "rights_status": status,
+        "rights_evidence_id": row["rights_evidence_id"],
+        "rights_basis": row["rights_basis"],
+        "evidence_uri": row["evidence_uri"],
+        "permitted_actions": actions,
+        "verified_at": timestamp,
+        "verified_by": row["verified_by"],
+        "verification_scope": "evidence_metadata_recorded_not_independently_legal_verified",
+    }
+
 
 
 def _atomic_json(data: Dict[str, Any], destination: Path) -> None:
