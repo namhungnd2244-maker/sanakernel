@@ -19,7 +19,8 @@ sana-kernel = "sana_kernel.cli:main"
 sana-visual = "sana_kernel.visual_cli:main"
 sana-security = "sana_kernel.security_cli:main"
 sana-web = "sana_kernel.web_server:main"
-sana-community = "sana_kernel.community:main"\nsana-books = "sana_kernel.book_intake:main"
+sana-community = "sana_kernel.community:main"
+sana-books = "sana_kernel.book_intake:main"
 
 [tool.setuptools]
 packages = ["sana_kernel"]
