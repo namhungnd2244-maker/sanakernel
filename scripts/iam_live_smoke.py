@@ -192,8 +192,7 @@ def main() -> int:
                 evidence["authorization"]["denied_role"] = denied_role
                 evidence["authorization"]["absent_role_denied"] = True
         else:
-            evidence["authorization"]["absent_role_denied"] = None
-            evidence["authorization"]["negative_test_note"] = "all known application roles are assigned; no absent role available"
+            raise RuntimeError("least-privilege smoke user must have at least one known application role absent")
 
         with tempfile.TemporaryDirectory(prefix="sana-iam-audit-") as temp_dir:
             store = VisualSQLiteStore(Path(temp_dir) / "audit-probe.sqlite3")
