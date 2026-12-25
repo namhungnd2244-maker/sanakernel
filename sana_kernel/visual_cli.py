@@ -72,21 +72,25 @@ def build_parser():
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
-    store = VisualSQLiteStore(args.store)
     authenticator = None
     access_token = None
     protected_commands = {"add", "transition", "get", "audit", "backup", "export", "integrity-check", "search", "stats", "verify-article", "verify-ranking", "provenance-snapshots"}
     if args.command in protected_commands:
         try:
-            authenticator = OIDCAuthenticator(IAMSettings.from_env())
+            settings = IAMSettings.from_env()
+            authenticator = OIDCAuthenticator(settings)
             access_token = os.environ.get("SANA_IAM_ACCESS_TOKEN", "").strip()
             if not access_token:
                 # Browser login uses Authorization Code + PKCE on the fixed loopback
                 # callback. Tokens remain in memory and are never written to disk.
-                access_token = login_with_pkce(IAMSettings.from_env(), authenticator)
+                access_token = login_with_pkce(settings, authenticator)
+            # Do not create or initialize a registry database until the caller has
+            # presented a verified identity. Store construction creates/migrates schema.
+            authenticator.verify_access_token(access_token)
         except IAMAuthenticationError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
+    store = VisualSQLiteStore(args.store)
     engine = VisualKnowledgeEngine(store, authenticator=authenticator)
     try:
         if args.command == "init":
