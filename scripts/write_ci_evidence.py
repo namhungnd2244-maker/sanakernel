@@ -18,6 +18,7 @@ CHECK_NAMES = (
     "smoke_compile",
     "smoke_help",
     "unit_tests",
+    "charter_acceptance",
     "cli_help",
 )
 
