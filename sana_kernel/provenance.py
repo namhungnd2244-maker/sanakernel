@@ -500,7 +500,7 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
     date_warning = None
     crossref_dates = crossref.get("publication_dates") or {}
     pubmed_dates = pubmed.get("publication_dates") or {}
-    if crossref_dates and pubmed_dates:
+    if crossref_dates and pubmed_dates and crossref_dates != pubmed_dates:
         date_warning = {
             "code": "PUBLICATION_DATE_VARIANCE",
             "message": "Provider publication date fields differ; canonical first-publication year was compared.",
