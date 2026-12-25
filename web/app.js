@@ -224,7 +224,7 @@
   let request = 0;
 
   const ask = (path, body) => fetch(`./api/${path}`, body
-    ? { method: "POST", headers: { "X-SANA-Request": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    ? { method: "POST", headers: { "X-SANA-Request": "1", "Content-Type": body instanceof Blob ? "application/octet-stream" : "application/json" }, body: body instanceof Blob ? body : JSON.stringify(body) }
     : { headers: { "X-SANA-Request": "1" } });
 
   async function analyse(doi) {

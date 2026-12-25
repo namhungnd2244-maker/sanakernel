@@ -102,6 +102,36 @@ class LibraryTests(unittest.TestCase):
             with self.assertRaisesRegex(CommunityError, "not a PRKI registry"):
                 load_library(other)
 
+    def test_a_library_file_opens_on_another_computer(self):
+        target = Path(self.tmp.name) / "SANA-library.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(community.main(["export-library", str(self.path), str(target)]), 0)
+        copied, original = load_library(target), load_library(self.path)
+        self.assertEqual({**copied, "read_at": ""}, {**original, "read_at": ""})
+        self.assertNotIn("SECRET", target.read_text(encoding="utf-8"))
+
+    def test_a_damaged_or_altered_library_file_is_refused(self):
+        original = json.dumps(load_library(self.path))
+        target = Path(self.tmp.name) / "library.json"
+        for change in (lambda v: v.update(format="OTHER"), lambda v: v.update(version=2), lambda v: v.update(items=[]),
+                       lambda v: v.update(read_at="<b>"), lambda v: v["items"][0].update(doi="javascript:alert(1)"),
+                       lambda v: v["items"][0].update(at=[[9, 0]]), lambda v: v["items"][0].update(at=[[True, 0]]),
+                       lambda v: v["items"][0].update(mod=["MOD.UNKNOWN"]), lambda v: v["items"][0].update(kind="proof"),
+                       lambda v: v["items"][0].update(title=None), lambda v: v["items"][0].update(year="2024"),
+                       lambda v: v["topics"][0].update(code='x" onclick="'), lambda v: v["topics"][0].update(name=["one"])):
+            value = json.loads(original)
+            change(value)
+            target.write_text(json.dumps(value), encoding="utf-8")
+            with self.subTest(changed=str(value)[:60]), self.assertRaisesRegex(CommunityError, "not a SANA library file"):
+                load_library(target)
+        target.write_text(original[:200], encoding="utf-8")
+        with self.assertRaisesRegex(CommunityError, "damaged"):
+            load_library(target)
+        value = json.loads(original)
+        value["items"][0]["extra"] = value["extra"] = "SECRET"
+        target.write_text(json.dumps(value), encoding="utf-8")
+        self.assertNotIn("SECRET", json.dumps(load_library(target)))
+
     def test_export_can_be_loaded_by_a_page_without_a_server(self):
         target = Path(self.tmp.name) / "library.js"
         with contextlib.redirect_stdout(io.StringIO()):

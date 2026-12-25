@@ -477,6 +477,46 @@ class SettingsTests(unittest.TestCase):
         with patch.object(web_server, "DEFAULT_PORT", first.server_port):
             self.assertEqual(web_server.free_port(), first.server_port)
 
+    def test_a_library_chosen_on_the_page_is_used_now_and_at_the_next_start(self):
+        library = {"format": "SANA-COMMUNITY-LIBRARY", "version": 1, "read_at": "2026-12-25T00:00:00+00:00", "excerpts": 0,
+                   "branches": {"REG.B": ["Pathways", "Lộ trình"]}, "labels": {},
+                   "topics": [{"code": "DOM.B1", "branch": "REG.B", "name": ["A", "B"], "parts": ["C"]}],
+                   "items": [{"title": "T", "vi": "", "by": "", "in": "", "doi": "10.1234/x", "pmid": "", "pmc": "", "year": 2024,
+                              "kind": "study", "at": [[0, 0]], "mod": [], "age": [], "org": []}]}
+        web_server.save_settings({"email": "ops@example.org"})
+        server = web_server.Workbench(0, self.home)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def send(body, **headers):
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            self.addCleanup(connection.close)
+            connection.request("POST", "/api/library", body=body, headers=headers)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read())
+        allowed = {"X-SANA-Request": "1"}
+        self.assertEqual(send(b"x")[0], 403)
+        self.assertEqual(send(b"", **allowed)[0], 413)
+        self.assertEqual(send(b"{}", **allowed)[0], 422)
+        self.assertEqual(send(b"SQLite format 3\0 but not really", **allowed)[0], 422)
+        self.assertIsNone(server.library)
+        self.assertEqual(web_server.saved_settings(), {"email": "ops@example.org"})
+        self.assertEqual(send(json.dumps(library).encode(), **allowed), (200, {"sources": 1}))
+        self.assertEqual(server.library, library)
+        saved = web_server.saved_settings()
+        self.assertEqual((saved["email"], web_server.load_library(saved["library"])), ("ops@example.org", library))
+
+    def test_a_remembered_library_that_was_moved_does_not_stop_the_start(self):
+        (self.home / "index.html").write_text("page", encoding="utf-8")
+        web_server.save_settings({"library": str(self.home / "gone.json")})
+        options = ("--web-root", str(self.home), "--shelf", str(self.home / "s"), "--no-browser")
+        with patch.object(web_server.Workbench, "serve_forever"), patch.object(web_server, "free_port", return_value=0):
+            code, text = self.run_main(*options)
+            self.assertEqual((code, "not connected" in text), (0, True), text)
+            self.assertEqual(self.run_main(*options, "--library", str(self.home / "gone.json"))[0], 2)
+        self.assertEqual(self.run_main("--remember", "--email", "ops@example.org")[0], 0)
+
     def test_wrong_settings_are_refused_and_damaged_ones_ignored(self):
         for args in (("--email", "nobody"), ("--library", str(self.home / "missing.sqlite"))):
             self.assertEqual(self.run_main("--remember", *args)[0], 2, args)

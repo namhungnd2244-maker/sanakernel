@@ -13,6 +13,7 @@ import shutil
 import socket
 import sqlite3
 import sys
+import tempfile
 import threading
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlsplit
@@ -20,7 +21,7 @@ import webbrowser
 
 from .article_intake import PMC_BUCKET, IntakeError, analyze_article, describe_source, find_by_title
 from .cli import DEFAULT_STORE
-from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, find_new, load_library
+from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, find_new, load_library, write_library
 from .desk import Desk, DeskError, SignInNeeded, read_identifier
 from .engine import KnowledgeEngine
 from .iam import IAMAuthenticationError, IAMSettings
@@ -36,6 +37,7 @@ CONTENT_TYPES = {
 }
 MAX_POST_BYTES = 100_000
 DEFAULT_PORT = 8080
+MAX_LIBRARY_BYTES = 200_000_000
 SECURITY_HEADERS = {
     "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
                                f"connect-src 'self'; img-src 'self' {PMC_BUCKET}; base-uri 'none'; "
@@ -70,6 +72,26 @@ class Workbench(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), Handler)
         # Another site cannot reach this server under its own name (DNS rebinding).
         self.allowed_hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
+        self.keep_pdfs = True
+        self._syncing: Optional[threading.Thread] = None
+
+    def fill_shelf(self) -> None:
+        """In the background: the page works at once, and any open PDF can be read before this ends."""
+        if self.shelf is None or self.library is None or self._syncing and self._syncing.is_alive():
+            return
+        self._syncing = threading.Thread(target=self.shelf.sync, args=(self.library["items"],), daemon=True,
+                                         kwargs={"save": self.keep_pdfs})
+        self._syncing.start()
+
+    def connect_library(self, uploaded: Path) -> dict:
+        """Use a library the reader chose, now and at the next start. Only its shareable part is kept."""
+        library = load_library(uploaded)
+        kept = settings_file().with_name("library.json")
+        write_library(library, kept)
+        save_settings({**saved_settings(), "library": str(kept)})
+        self.library = library
+        self.fill_shelf()
+        return {"sources": len(library["items"])}
 
 
 def _propose(server, value):
@@ -109,6 +131,8 @@ class Handler(BaseHTTPRequestHandler):
         refused = self._refused()
         action = POST_ACTIONS.get(self.path)
         length = self.headers.get("Content-Length", "")
+        if not refused and self.path == "/api/library":
+            return self._library(length)
         if refused or action is None:
             self.close_connection = True
             return self._json(403 if refused else 404, {"error": refused or "not found"})
@@ -131,6 +155,29 @@ class Handler(BaseHTTPRequestHandler):
             print(f"not saved: {type(exc).__name__}: {exc}", file=sys.stderr)
             return self._json(500, {"error": "this could not be saved"})
 
+    def _library(self, length):
+        if not length.isdigit() or not 0 < int(length) <= MAX_LIBRARY_BYTES:
+            self.close_connection = True
+            return self._json(413, {"error": "the file is empty or too large"})
+        with tempfile.TemporaryDirectory() as folder:
+            uploaded = Path(folder) / "library"
+            left = int(length)
+            with uploaded.open("wb") as target:
+                while left:
+                    part = self.rfile.read(min(left, 1 << 20))
+                    if not part:
+                        self.close_connection = True
+                        return self._json(422, {"error": "the file did not arrive completely"})
+                    target.write(part)
+                    left -= len(part)
+            try:
+                return self._json(200, self.server.connect_library(uploaded))
+            except CommunityError as exc:
+                return self._json(422, {"error": str(exc)})
+            except OSError as exc:
+                print(f"library not saved: {exc}", file=sys.stderr)
+                return self._json(500, {"error": "this could not be saved"})
+
     def do_GET(self):
         refused = self._refused()
         if refused:
@@ -152,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ready": False, "problem": str(exc)})
         if url.path == "/api/library":
             if self.server.library is None:
-                return self._json(404, {"error": "no library was given; start sana-web with --library"})
+                return self._json(404, {"error": "no library is connected"})
             return self._json(200, self.server.library)
         if url.path in {"/api/desk", "/api/desk/record"}:
             desk = self.server.desk
@@ -298,6 +345,14 @@ def saved_settings() -> dict:
         return {}
 
 
+def save_settings(value: dict) -> Path:
+    path = settings_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.chmod(path, 0o600)
+    return path
+
+
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="sana-web", description="Open the SANA Kernel workbench on this computer and analyse articles by DOI",
@@ -312,7 +367,7 @@ def main(argv: Optional[list] = None) -> int:
                         help="address of the Keycloak realm for the knowledge desk, e.g. http://127.0.0.1:8180/realms/sana")
     parser.add_argument("--remember", action="store_true",
                         help="save the library, folders and address given here for the next start, then exit")
-    parser.add_argument("--library", type=Path, help="PRKI-NETWORK SQLite registry for the community station; only read")
+    parser.add_argument("--library", type=Path, help="library file or PRKI-NETWORK SQLite registry for the community station; only read")
     parser.add_argument("--store", type=Path, help="knowledge registry; only approved open records are shown")
     parser.add_argument("--inbox", type=Path, help="file that keeps community proposals")
     parser.add_argument("--shelf", type=Path, help="folder that keeps the open-access PDFs")
@@ -322,6 +377,7 @@ def main(argv: Optional[list] = None) -> int:
     args = parser.parse_args(argv)
     saved = saved_settings()
     given = lambda value, name, default=None: value or (Path(saved[name]) if saved.get(name) else default)
+    args.asked_library = args.library
     args.library = given(args.library, "library")
     args.inbox = given(args.inbox, "inbox", Path(DEFAULT_INBOX))
     args.store = given(args.store, "store", Path(DEFAULT_STORE))
@@ -343,7 +399,14 @@ def main(argv: Optional[list] = None) -> int:
         print(f"error: no web pages in {args.web_root}; run from a copy of the repository", file=sys.stderr)
         return 2
     try:
-        library = load_library(args.library) if args.library else None
+        library = None
+        try:
+            library = load_library(args.library) if args.library else None
+        except CommunityError as exc:
+            if args.asked_library:
+                raise
+            # A remembered file that was moved must not keep the workbench closed: it can be chosen again there.
+            print(f"The library is not connected: {exc}", file=sys.stderr)
         shelf = Shelf(args.shelf, limit_bytes=int(args.pdf_limit_gb * 1e9))
         desk = Desk(args.store, login_settings(args.issuer))
         args.port = args.port or free_port()
@@ -363,12 +426,11 @@ def main(argv: Optional[list] = None) -> int:
         return 2
     address = f"http://127.0.0.1:{server.server_port}/#{'community' if library else 'evidence'}"
     print(f"SANA Kernel workbench: {address}\nKeep this window open. Close it to stop.")
+    server.keep_pdfs = not args.no_pdf_download
     if not args.email:
         print("Article analysis is off until a contact address is given with --email.")
     if library:
-        # In the background: the page works at once, and any open PDF can be read before this ends.
-        threading.Thread(target=shelf.sync, args=(library["items"],), daemon=True,
-                         kwargs={"save": not args.no_pdf_download}).start()
+        server.fill_shelf()
         print(f"Open-access PDFs are being kept in {args.shelf} (at most {args.pdf_limit_gb:g} GB).")
     if not args.no_browser:
         webbrowser.open(address)
@@ -384,21 +446,18 @@ def main(argv: Optional[list] = None) -> int:
 
 def remember(args) -> int:
     try:
-        if args.library:
+        if args.asked_library:
             load_library(args.library)
         if args.email:
             _provider_contact_email()
     except (CommunityError, ProvenanceError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    path = settings_file()
-    path.parent.mkdir(parents=True, exist_ok=True)
     # Stored in full, so that a shortcut finds them from anywhere. Path.resolve() leaves a
     # folder that does not exist yet relative on Windows before Python 3.10.
     value = {name: os.path.abspath(getattr(args, name).expanduser())
              for name in ("library", "store", "inbox", "shelf") if getattr(args, name)}
-    path.write_text(json.dumps({**value, "email": args.email, "issuer": args.issuer}, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.chmod(path, 0o600)
+    path = save_settings({**value, "email": args.email, "issuer": args.issuer})
     print(f"Saved in {path}. Next time, sana-web is enough.")
     return 0
 

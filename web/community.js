@@ -205,15 +205,19 @@ window.SANA_COMMUNITY = (ui) => {
     return `${lines.filter(([, value]) => value).map(([tag, value]) => `${tag}  - ${String(value).replace(/\s+/g, " ")}`).join("\r\n")}\r\nER  - \r\n`;
   }
 
+  function saveFile(text, name, type) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+
   async function exportList(button) {
     const text = matching().map(risOf).join("\r\n");
     let done = ["Saved as sana-references.ris", "Đã lưu thành sana-references.ris"];
     if (isLocal() || window.location.protocol === "file:") {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([text], { type: "application/x-research-info-systems" }));
-      link.download = "sana-references.ris";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      saveFile(text, "sana-references.ris", "application/x-research-info-systems");
     } else {
       // An embedded preview may not save files.
       try {
@@ -390,12 +394,50 @@ window.SANA_COMMUNITY = (ui) => {
 
   // -- Page -------------------------------------------------------------------
 
+  // -- Moving the library between computers -------------------------------------
+
+  function fileChooser(label, look = "") {
+    return `<div class="actions"><label class="button ${look} choose">${bi(label, "span", "inline")}<input type="file" id="library-file" accept=".json,.sqlite,.sqlite3,.db"></label>${library ? `<button type="button" class="button" data-save-library>${bi(["Save library file", "Lưu tệp thư viện"], "span", "inline")}</button>` : ""}</div><div id="library-status" role="status"></div>`;
+  }
+
+  const libraryStatus = (pair, detail = "") => {
+    const node = document.getElementById("library-status");
+    if (node) node.innerHTML = notice(pair, { detail });
+  };
+
+  async function chooseLibrary(file) {
+    libraryStatus(["Reading the file.", "Đang đọc tệp."]);
+    try {
+      const response = await ask("library", file);
+      const result = await response.json();
+      if (!response.ok) {
+        libraryStatus(["This file is *not a library* SANA can read. Nothing was changed.", "Tệp này *không phải thư viện* mà SANA đọc được. Chưa thay đổi gì."], result.error);
+        return;
+      }
+      Object.assign(state, { topic: "", words: "", kind: "", label: "", year: 0, pdf: false, part: "", shown: 25 });
+      loading = null;
+      done = false;
+      library = null;
+      await load();
+    } catch {
+      libraryStatus(["The local server *did not answer*.", "Máy chủ trên máy *không trả lời*."]);
+    }
+  }
+
+  async function saveLibrary() {
+    const response = await ask("library");
+    if (response.ok) saveFile(await response.text(), "SANA-library.json", "application/json");
+    libraryStatus(response.ok ? ["Saved as *SANA-library.json*. On the other computer, open this page and choose that file.", "Đã lưu thành *SANA-library.json*. Trên máy kia, mở trang này và chọn tệp đó."] : ["The library could not be saved.", "Không lưu được thư viện."]);
+  }
+
   function page() {
     const head = heading(["Community knowledge station", "Trạm tri thức cộng đồng"], ["Find pediatric imaging literature *by topic*, see what is *missing*, and help fill the gaps.", "Tìm tài liệu chẩn đoán hình ảnh nhi khoa *theo chủ đề*, thấy chỗ *còn thiếu* và cùng bổ sung."]);
     if (!library) {
       load();
       if (!done) return head + bi(["Opening the library.", "Đang mở thư viện."], "p", "columns none");
-      return `${head}${section(["The library is not connected", "Chưa kết nối thư viện"], problem ? `<p class="quiet">${esc(problem)}</p>` : "", ["The station reads your *PRKI-NETWORK* registry. Start sana-web with --library and the path to its database.", "Trạm đọc sổ đăng ký *PRKI-NETWORK* của bạn. Hãy chạy sana-web với --library và đường dẫn đến cơ sở dữ liệu."])}
+      return `${head}${section(["The library is not connected", "Chưa kết nối thư viện"], isLocal() ? fileChooser(["Choose library file", "Chọn tệp thư viện"], "primary") : problem ? `<p class="quiet">${esc(problem)}</p>` : "", isLocal()
+        ? ["Choose *SANA-library.json*, or the *prki-dev.sqlite* registry of PRKI-NETWORK. It is kept on this computer and opens by itself next time.", "Chọn tệp *SANA-library.json*, hoặc sổ đăng ký *prki-dev.sqlite* của PRKI-NETWORK. Tệp được lưu trên máy này và tự mở ở lần sau."]
+        : ["The library opens when SANA Kernel runs on your computer.", "Thư viện mở khi SANA Kernel chạy trên máy của bạn."])}
         ${section(["Contribute", "Đóng góp"], proposalForm())}`;
     }
     const topic = state.topic && topicOf(state.topic);
@@ -407,6 +449,7 @@ window.SANA_COMMUNITY = (ui) => {
       ${topic ? "" : section(["Topics", "Chủ đề"], directory(), [`${library.items.length} sources from the PRKI-NETWORK registry. The bar shows how many each topic holds.`, `${library.items.length} nguồn từ sổ đăng ký PRKI-NETWORK. Thanh ngang cho biết số nguồn của mỗi chủ đề.`])}
       <div id="contribute">${section(["Contribute", "Đóng góp"], proposalForm(), topic ? [`About: ${topic.name[0]}.`, `Về chủ đề: ${topic.name[1]}.`] : null)}</div>
       ${section(["Proposals from the community", "Đề xuất của cộng đồng"], `<div id="proposal-list">${proposalList()}</div>`, ["Unverified. Accepting a proposal means someone will *work on it*, not that it is *approved knowledge*.", "Chưa được xác minh. Nhận một đề xuất nghĩa là sẽ có người *xử lý*, không phải *tri thức đã phê duyệt*."])}
+      ${topic || !isLocal() ? "" : section(["This library on another computer", "Dùng thư viện này trên máy khác"], fileChooser(["Replace with another file", "Thay bằng tệp khác"]), ["The file holds titles, authors and links only. PRKI-NETWORK's rights policy allows it for a *named internal group*, not for the public.", "Tệp chỉ chứa tên bài, tác giả và đường dẫn. Chính sách quyền của PRKI-NETWORK chỉ cho phép dùng trong *nhóm nội bộ có tên*, không công khai."])}
       ${rule(["A reading list, not medical advice", "Danh mục đọc, không phải lời khuyên y khoa"], ["For *imaging professionals*. Topic labels and Vietnamese titles were made *automatically* and have not been reviewed. Open the original before you rely on it.", "Dành cho *người làm chẩn đoán hình ảnh*. Nhãn chủ đề và tên bài tiếng Việt được tạo *tự động*, chưa thẩm định. Hãy mở bản gốc trước khi sử dụng."])}`;
   }
 
@@ -451,6 +494,8 @@ window.SANA_COMMUNITY = (ui) => {
         update();
       } else if (target.closest("[data-export]")) {
         exportList(target.closest("[data-export]"));
+      } else if (target.closest("[data-save-library]")) {
+        saveLibrary();
       } else if (target.closest("[data-more]")) {
         state.shown += 25;
         update();
@@ -467,7 +512,8 @@ window.SANA_COMMUNITY = (ui) => {
         document.getElementById("proposal-subject").focus({ preventScroll: true });
       } else if (article) analyse(article.dataset.analyse);
     },
-    input({ id, name, value, checked }) {
+    input({ id, name, value, checked, files }) {
+      if (id === "library-file" && files.length) chooseLibrary(files[0]);
       if (id === "library-query") {
         Object.assign(state, { words: value, shown: 25 });
         searchInside();
