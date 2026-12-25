@@ -293,11 +293,11 @@ class BookExtractionTests(unittest.TestCase):
         document = book_extraction.fitz.open()
         try:
             page = document.new_page(width=200, height=200)
-            tsv = "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            tsv += "5\\t1\\t2\\t3\\t4\\t1\\t20\\t40\\t60\\t24\\t90\\tFigure\\n"
+            tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            tsv += "5\t1\t2\t3\t4\t1\t20\t40\t60\t24\t90\tFigure\n"
             completed = [
                 book_extraction.subprocess.CompletedProcess(["tesseract", "--version"], 0,
-                    stdout="tesseract 5.4.0\\n", stderr=""),
+                    stdout="tesseract 5.4.0\n", stderr=""),
                 book_extraction.subprocess.CompletedProcess(["tesseract", "page.png"], 0,
                     stdout=tsv, stderr=""),
             ]
