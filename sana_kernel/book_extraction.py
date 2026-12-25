@@ -574,7 +574,8 @@ def extract_pdf_pages(pdf_path: str | Path, *, rights_manifest: str | Path,
     if extract_figures:
         if assets_dir is None:
             raise ValueError("assets_dir is required when extract_figures is enabled")
-        figure_result = extract_pdf_figures(source, rights_manifest=rights_path, assets_dir=assets_dir,\n                                            ocr_word_boxes_by_page=ocr_word_boxes_by_page)
+        figure_result = extract_pdf_figures(source, rights_manifest=rights_path, assets_dir=assets_dir,
+                                            ocr_word_boxes_by_page=ocr_word_boxes_by_page)
         if figure_result["rights_manifest_sha256"] != rights_manifest_digest:
             raise RuntimeError("rights manifest changed between text and figure extraction; output was not written")
 
