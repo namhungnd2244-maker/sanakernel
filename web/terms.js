@@ -6,6 +6,7 @@ window.SANA_TERMS = {
   "age_groups": {
     "en": "Age groups", "vi": "Nhóm tuổi",
     "terms": [
+      ["fetus", "Fetus", "Thai nhi"],
       ["neonate", "Neonate", "Trẻ sơ sinh"],
       ["infant", "Infant", "Trẻ nhũ nhi"],
       ["toddler", "Toddler", "Trẻ tuổi tập đi"],

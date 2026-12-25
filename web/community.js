@@ -6,8 +6,8 @@ window.SANA_COMMUNITY = (ui) => {
 
   const { bi, notice, esc, fold, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
 
-  const state = { topic: "", part: "", kind: "", words: "", shown: 25, form: "source" };
-  let library = null, problem = "", loading = false, tried = false, proposals = [];
+  const state = { topic: "", part: "", kind: "", words: "", pdf: false, shown: 25, form: "source" };
+  let library = null, problem = "", loading = false, tried = false, proposals = [], shelf = null, timer = 0;
 
   const kinds = {
     guideline: ["Guidelines and consensus", "Khuyến cáo và đồng thuận"],
@@ -23,7 +23,83 @@ window.SANA_COMMUNITY = (ui) => {
     term: { name: ["Improve a term", "Góp ý thuật ngữ"], subject: ["Term or title", "Thuật ngữ hoặc tên bài"], detail: ["Better Vietnamese wording, and why", "Cách dịch tốt hơn và lý do"] },
     question: { name: ["Ask a question", "Đặt câu hỏi"], subject: ["Your question", "Câu hỏi của bạn"], detail: ["What you already checked", "Những gì bạn đã tra cứu"] }
   };
+  const notices = {
+    retracted: ["*Retracted.* Do not use this article as evidence.", "*Đã bị rút.* Không dùng bài này làm bằng chứng."],
+    concern: ["The journal has published an *expression of concern* about this article.", "Tạp chí đã đăng *thông báo lo ngại* về bài này."]
+  };
   const statuses = { PROPOSED: ["Waiting", "Đang chờ"], ACCEPTED: ["Accepted for work", "Nhận để xử lý"], DECLINED: ["Not taken", "Không nhận"] };
+
+  // -- PDF shelf --------------------------------------------------------------
+  // Open-access PDFs. The local server keeps them on this computer; without it, the link
+  // goes to the public PMC collection.
+
+  const pdfOf = (item) => shelf && shelf.articles[item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`];
+  const megabytes = (bytes) => (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0);
+
+  function pdfLink(pdf) {
+    const link = isLocal() ? `./pdf/${encodeURIComponent(pdf.pmcid)}.pdf` : pdf.url;
+    if (!isLocal() && !link.startsWith("https://")) return "";
+    const size = pdf.bytes ? ` · ${megabytes(pdf.bytes)} MB` : "";
+    return `<a class="pdf" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${bi(["Read PDF", "Đọc PDF"], "span", "inline")}</a>
+      <a href="${esc(pdf.licence[1])}" target="_blank" rel="noopener noreferrer">${esc(pdf.licence[0])}</a><span>${esc(size.slice(3))}</span>`;
+  }
+
+  function shelfLine() {
+    if (!shelf) return "";
+    const { found, saved, bytes, activity } = shelf.status;
+    const [step, count] = (activity || "").split(" ");
+    const steps = {
+      licence: [`Checking licences: ${count}.`, `Đang kiểm tra giấy phép: ${count}.`],
+      pubmed: [`Asking PubMed about retractions: ${count}.`, `Đang hỏi PubMed về bài bị rút: ${count}.`],
+      pdf: [`Saving PDFs: ${count}.`, `Đang lưu PDF: ${count}.`]
+    };
+    const kept = isLocal()
+      ? [`*${found}* articles have an open PDF; ${saved} are saved on this computer (${(bytes / 1e9).toFixed(1)} GB).`, `*${found}* bài có PDF mở; ${saved} bài đã lưu trên máy này (${(bytes / 1e9).toFixed(1)} GB).`]
+      : [`*${found}* articles have an open PDF.`, `*${found}* bài có PDF mở.`];
+    return bi(kept, "p", "columns") + (steps[step] ? bi(steps[step], "p", "columns quiet") : "");
+  }
+
+  async function watchShelf() {
+    clearTimeout(timer);
+    const response = await ask("shelf");
+    if (!response.ok) return;
+    shelf = await response.json();
+    const line = document.getElementById("shelf-line");
+    if (line) line.innerHTML = shelfLine();
+    if (shelf.status.activity) timer = setTimeout(() => watchShelf().catch(() => {}), 10000);
+  }
+
+  // Search inside the open full texts, a moment after the last key press.
+  let asked = 0, pause = 0;
+  function searchInside() {
+    clearTimeout(pause);
+    const mine = ++asked;
+    const show = (found) => {
+      const node = document.getElementById("inside-results");
+      if (node && mine === asked) node.innerHTML = insideResults(found);
+    };
+    const words = state.words.trim();
+    if (!isLocal() || words.length < 3) {
+      show([]);
+      return;
+    }
+    pause = setTimeout(async () => {
+      try {
+        const response = await ask(`search?q=${encodeURIComponent(words)}`);
+        if (response.ok) show((await response.json()).found);
+      } catch { /* The list by title stays. */ }
+    }, 350);
+  }
+
+  function insideResults(found) {
+    const byKey = new Map(library.items.map((item) => [item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`, item]));
+    const hits = found.map((hit) => [byKey.get(hit.key), hit.quote]).filter(([item]) => item);
+    if (!hits.length) return "";
+    const marked = (quote) => esc(quote).replace(/\u0002/g, "<mark>").replace(/\u0003/g, "</mark>");
+    return `${bi(["Found inside open articles", "Tìm thấy trong nội dung bài mở"], "h2", "pair")}
+      ${bi(["Best match first. Search with *English words* here, because the articles are in English.", "Khớp nhất xếp trước. Ở phần này hãy tìm bằng *từ tiếng Anh*, vì bài viết bằng tiếng Anh."], "p", "columns quiet")}
+      <ul class="refs">${hits.map(([item, quote]) => reference(item, `<blockquote lang="en">${marked(quote)}</blockquote>`)).join("")}</ul>`;
+  }
 
   // -- Library ----------------------------------------------------------------
 
@@ -53,6 +129,7 @@ window.SANA_COMMUNITY = (ui) => {
         else problem = result.error;
         const inbox = await ask("proposals");
         if (inbox.ok) proposals = (await inbox.json()).proposals;
+        await watchShelf();
       } else {
         await new Promise((resolve) => {
           const script = document.createElement("script");
@@ -61,6 +138,7 @@ window.SANA_COMMUNITY = (ui) => {
           document.head.append(script);
         });
         if (window.SANA_LIBRARY) library = prepare(window.SANA_LIBRARY);
+        if (library) shelf = library.shelf || null;
       }
     } catch {
       problem = "sana-web";
@@ -76,30 +154,64 @@ window.SANA_COMMUNITY = (ui) => {
     const topic = state.topic && topicOf(state.topic);
     return (topic ? topic.items : library.items).filter((item) =>
       (!state.kind || item.kind === state.kind) &&
+      (!state.pdf || pdfOf(item)) &&
       (!topic || state.part === "" || item.at.some((place) => place[0] === topic.index && place[1] === Number(state.part))) &&
       words.every((word) => item.text.includes(word)));
   }
 
-  function reference(item) {
+  function reference(item, quote = "") {
     const link = item.doi ? `https://doi.org/${encodeURI(item.doi)}` : item.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(item.pmid)}/` : "";
     const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a>` : esc(item.title);
     const facts = [item.by, item.in, item.year].filter(Boolean).map(esc).join(" · ");
     const labels = [...item.mod, ...item.age].map((code) => library.labels[code] || [code, code]);
+    const pdf = pdfOf(item);
+    const notice = shelf && notices[shelf.notices[item.pmid]];
     return `<li class="ref"><div class="ref-title"><h3 lang="und">${title}</h3>${item.vi ? `<p lang="vi">${esc(item.vi)}</p>` : ""}</div>
       <p class="quiet">${facts}</p>
-      <p class="ref-foot">${bi(kinds[item.kind], "b", "inline")}${labels.map((pair) => bi(pair, "span", "inline")).join("")}
+      ${quote}${notice ? bi(notice, "p", "columns missing") : ""}
+      <p class="ref-foot">${pdf ? pdfLink(pdf) : ""}${bi(kinds[item.kind], "b", "inline")}${labels.map((pair) => bi(pair, "span", "inline")).join("")}
       ${item.doi ? `<button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}</p></li>`;
   }
 
   // The full list appears only inside a topic or for a search.
   function results() {
-    if (!state.topic && !state.words) return "";
+    if (!state.topic && !state.words && !state.pdf) return "";
     const found = matching();
-    if (!found.length) return bi(["Nothing in this library matches. That does *not* mean no evidence exists.", "Không có mục nào khớp trong thư viện này. Điều đó *không* có nghĩa là không có bằng chứng."], "p", "columns none");
+    if (!found.length) return bi(["No title, author or journal here matches. That does *not* mean no evidence exists.", "Không có tên bài, tác giả hay tạp chí nào khớp. Điều đó *không* có nghĩa là không có bằng chứng."], "p", "columns none");
     const more = found.length - state.shown;
-    return `${bi([`${found.length} sources, by study type and then newest first.`, `${found.length} nguồn, xếp theo loại nghiên cứu, mới nhất trước.`], "p", "columns quiet")}
+    return `<div class="list-head">${bi([`${found.length} sources, by study type and then newest first.`, `${found.length} nguồn, xếp theo loại nghiên cứu, mới nhất trước.`], "p", "columns quiet")}
+      <button class="button" type="button" data-export>${bi(["Export to Zotero or EndNote", "Xuất sang Zotero hoặc EndNote"], "span", "inline")}</button></div>
       <ul class="refs">${found.slice(0, state.shown).map(reference).join("")}</ul>
       ${more > 0 ? `<button class="button" type="button" data-more>${bi([`Show ${Math.min(more, 25)} more`, `Xem thêm ${Math.min(more, 25)}`], "span", "inline")}</button>` : ""}`;
+  }
+
+  // The current list as RIS, which reference managers import.
+  function risOf(item) {
+    const authors = item.by.split(",").map((name) => name.trim()).filter((name) => name && !/^et al/i.test(name));
+    const lines = [["TY", "JOUR"], ["TI", item.title], ...authors.map((name) => ["AU", name]), ["JO", item.in], ["PY", item.year],
+      ["DO", item.doi], ["AN", item.pmid && `PMID ${item.pmid}`], ["UR", item.doi ? `https://doi.org/${item.doi}` : ""]];
+    return `${lines.filter(([, value]) => value).map(([tag, value]) => `${tag}  - ${String(value).replace(/\s+/g, " ")}`).join("\r\n")}\r\nER  - \r\n`;
+  }
+
+  async function exportList(button) {
+    const text = matching().map(risOf).join("\r\n");
+    let done = ["Saved as sana-references.ris", "Đã lưu thành sana-references.ris"];
+    if (isLocal() || window.location.protocol === "file:") {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type: "application/x-research-info-systems" }));
+      link.download = "sana-references.ris";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    } else {
+      // An embedded preview may not save files.
+      try {
+        await navigator.clipboard.writeText(text);
+        done = ["Copied as RIS text", "Đã chép dưới dạng RIS"];
+      } catch {
+        done = ["The browser blocked copying", "Trình duyệt chặn sao chép"];
+      }
+    }
+    button.innerHTML = bi(done, "span", "inline");
   }
 
   // -- Topics -----------------------------------------------------------------
@@ -149,6 +261,7 @@ window.SANA_COMMUNITY = (ui) => {
       <input id="library-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="vien ruot thua sieu am">
       ${topic ? `<label for="library-part">${bi(["Part of the topic", "Mục trong chủ đề"], "span", "inline")}</label>
       <select id="library-part"><option value="">${esc("Tất cả · All")}</option>${topic.parts.map((part, i) => `<option value="${i}"${state.part === String(i) ? " selected" : ""}>${esc(part)}</option>`).join("")}</select>` : ""}
+      ${shelf ? `<div class="chips"><label><input type="checkbox" id="library-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label></div><div id="shelf-line">${shelfLine()}</div>` : ""}
     </form>`;
   }
 
@@ -234,6 +347,7 @@ window.SANA_COMMUNITY = (ui) => {
     return `${topic ? `<div class="block">${topicView(topic)}</div>` : head}
       ${searchBox(topic)}
       <div id="library-results" aria-live="polite">${results()}</div>
+      <div id="inside-results" aria-live="polite"></div>
       ${topic ? "" : section(["Topics", "Chủ đề"], directory(), [`${library.items.length} sources from the PRKI-NETWORK registry. The bar shows how many each topic holds.`, `${library.items.length} nguồn từ sổ đăng ký PRKI-NETWORK. Thanh ngang cho biết số nguồn của mỗi chủ đề.`])}
       <div id="contribute">${section(["Contribute", "Đóng góp"], proposalForm(), topic ? [`About: ${topic.name[0]}.`, `Về chủ đề: ${topic.name[1]}.`] : null)}</div>
       ${section(["Proposals from the community", "Đề xuất của cộng đồng"], `<div id="proposal-list">${proposalList()}</div>`, ["Unverified. Accepting a proposal means someone will *work on it*, not that it is *approved knowledge*.", "Chưa được xác minh. Nhận một đề xuất nghĩa là sẽ có người *xử lý*, không phải *tri thức đã phê duyệt*."])}
@@ -247,17 +361,31 @@ window.SANA_COMMUNITY = (ui) => {
 
   const update = () => { document.getElementById("library-results").innerHTML = results(); };
 
+  function show(topic, words = "") {
+    Object.assign(state, { topic, words, part: "", kind: "", shown: 25 });
+    refresh(true);
+    if (words) searchInside();
+  }
+
+  // The browser's Back button leaves a topic before it leaves the page.
+  window.addEventListener("popstate", (event) => {
+    const topic = (event.state && event.state.topic) || "";
+    if (library && topic !== state.topic) show(topic);
+  });
+
   return {
-    page, draw,
+    page, draw, pdfLink, show,
     click(target) {
       const topic = target.closest("[data-topic]"), kind = target.closest("[data-kind]"), form = target.closest("[data-form]"), article = target.closest("[data-analyse]");
       if (topic) {
-        Object.assign(state, { topic: topic.dataset.topic, part: "", kind: "", words: "", shown: 25 });
-        refresh(true);
+        window.history.pushState({ ...window.history.state, topic: topic.dataset.topic }, "");
+        show(topic.dataset.topic);
       } else if (kind) {
         Object.assign(state, { kind: state.kind === kind.dataset.kind ? "" : kind.dataset.kind, shown: 25 });
         document.querySelectorAll("[data-kind]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.kind === state.kind)));
         update();
+      } else if (target.closest("[data-export]")) {
+        exportList(target.closest("[data-export]"));
       } else if (target.closest("[data-more]")) {
         state.shown += 25;
         update();
@@ -266,8 +394,12 @@ window.SANA_COMMUNITY = (ui) => {
         document.getElementById("proposal-subject").focus({ preventScroll: true });
       } else if (article) analyse(article.dataset.analyse);
     },
-    input({ id, name, value }) {
-      if (id === "library-query") Object.assign(state, { words: value, shown: 25 });
+    input({ id, name, value, checked }) {
+      if (id === "library-query") {
+        Object.assign(state, { words: value, shown: 25 });
+        searchInside();
+      }
+      else if (id === "library-pdf") Object.assign(state, { pdf: checked, shown: 25 });
       else if (id === "library-part") Object.assign(state, { part: value, shown: 25 });
       else {
         if (name === "proposal-kind") {

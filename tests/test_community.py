@@ -16,7 +16,7 @@ from test_charter_v1 import Tokens
 
 SCHEMA = """
 CREATE TABLE sources (id TEXT, title TEXT, title_vi TEXT, authors TEXT, year INTEGER, journal TEXT, doi TEXT,
-    pmid TEXT, study_design TEXT, status TEXT, journal_quartile TEXT, age_context TEXT, citation TEXT);
+    pmid TEXT, pmcid TEXT, study_design TEXT, status TEXT, journal_quartile TEXT, age_context TEXT, citation TEXT);
 CREATE TABLE source_rights (source_id TEXT, purpose TEXT, asset_type TEXT, decision TEXT, expires_at TEXT);
 CREATE TABLE concepts (id TEXT, code TEXT, axis TEXT, label_vi TEXT, label_en TEXT, parent_id TEXT);
 CREATE TABLE source_concepts (source_id TEXT, concept_id TEXT, method TEXT, status TEXT, evidence_ref TEXT);
@@ -41,8 +41,8 @@ class LibraryTests(unittest.TestCase):
         with db:
             db.executescript(SCHEMA)
             for name, year, design in (("review", 2025, "Tổng quan"), ("guide", 2019, "Tổng quan"), ("old", 2010, "Hồi cứu")):
-                db.execute("INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (
-                    name, f"Title {name}", "Tên bài", "A. Tester", year, "Journal", f"10.1234/{name}", "1", design,
+                db.execute("INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                    name, f"Title {name}", "Tên bài", "A. Tester", year, "Journal", f"10.1234/{name}", "1", "PMC1", design,
                     "DRAFT", "SECRET-Q1", "SECRET quoted abstract", "SECRET citation"))
                 db.execute("INSERT INTO catalogue_entries VALUES(?, 'k', 'A01', 'A', 'Viêm ruột thừa')", (name,))
                 db.execute("INSERT INTO source_concepts VALUES(?, 'd', 'CATALOGUE_SCOPE', 'DRAFT', "

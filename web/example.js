@@ -67,6 +67,17 @@ window.SANA_EXAMPLE = {
    "details": []
   }
  },
+ "pdf": {
+  "pmcid": "PMC10276075",
+  "source": "PMC10276075.1/PMC10276075.1.pdf",
+  "md5": "2034feeb55fce12c5e804efe306291c2",
+  "bytes": 1450913,
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10276075.1/PMC10276075.1.pdf",
+  "licence": [
+   "CC BY 4.0",
+   "https://creativecommons.org/licenses/by/4.0/"
+  ]
+ },
  "full_text": {
   "available": true,
   "problem": ""
@@ -105,7 +116,14 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetal"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -114,7 +132,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "table",
     "modality": "not_applicable",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -138,10 +158,9 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
     "anatomy_regions",
-    "age_groups",
     "diagnostic_tasks"
    ]
   },
@@ -200,7 +219,15 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetus",
+       "fetal"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -209,7 +236,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "mri_image",
     "modality": "mri",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -236,9 +265,8 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
-    "age_groups",
     "diagnostic_tasks"
    ]
   },
@@ -322,7 +350,14 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetus"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -331,7 +366,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "mri_image",
     "modality": "mri",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -362,9 +399,8 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
-    "age_groups",
     "diagnostic_tasks"
    ]
   },
@@ -405,7 +441,14 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetus"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -414,7 +457,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "mri_image",
     "modality": "mri",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -439,10 +484,9 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
     "anatomy_regions",
-    "age_groups",
     "diagnostic_tasks"
    ]
   },
@@ -485,7 +529,15 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetus",
+       "fetal"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -494,7 +546,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "mri_image",
     "modality": "mri",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -520,9 +574,8 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
-    "age_groups",
     "diagnostic_tasks"
    ]
   },
@@ -576,7 +629,14 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetus"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -585,7 +645,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "mri_image",
     "modality": "mri",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -613,9 +675,8 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
-    "age_groups",
     "diagnostic_tasks"
    ]
   },
@@ -676,7 +737,14 @@ window.SANA_EXAMPLE = {
       ]
      }
     ],
-    "age_groups": [],
+    "age_groups": [
+     {
+      "value": "fetus",
+      "because": [
+       "fetus"
+      ]
+     }
+    ],
     "diagnostic_tasks": []
    },
    "draft": {
@@ -685,7 +753,9 @@ window.SANA_EXAMPLE = {
     "primary_domain": "D04",
     "visual_type": "mri_image",
     "modality": "mri",
-    "age_groups": [],
+    "age_groups": [
+     "fetus"
+    ],
     "anatomy": [],
     "clinical_concepts": [],
     "diagnostic_tasks": [],
@@ -714,9 +784,8 @@ window.SANA_EXAMPLE = {
      "automatic-draft"
     ]
    },
-   "draft_problem": "at least one pediatric age group must be specified",
+   "draft_problem": "",
    "needs_person": [
-    "age_groups",
     "diagnostic_tasks"
    ]
   }
@@ -724,17 +793,17 @@ window.SANA_EXAMPLE = {
  "sources": [
   {
    "provider": "Crossref",
-   "retrieved_at": "2026-12-25T04:06:02+00:00",
+   "retrieved_at": "2026-12-25T06:34:51+00:00",
    "response_sha256": "48592608bb1cbcc392791fbcc6d9d8a4d022dfec54ca8707076400bdabd403d9"
   },
   {
    "provider": "PubMed",
-   "retrieved_at": "2026-12-25T04:06:03+00:00",
+   "retrieved_at": "2026-12-25T06:34:52+00:00",
    "response_sha256": "ba53935f139bbe24dba8d157dfe2018ad26dee1c9d69a64b0cdfce54baf7b073"
   },
   {
    "provider": "PMC",
-   "retrieved_at": "2026-12-25T04:06:05+00:00",
+   "retrieved_at": "2026-12-25T06:34:53+00:00",
    "response_sha256": "02f010049f66f83992e83c60f770835b8a31827764e525d97dfae1be5b5fea2d"
   }
  ]

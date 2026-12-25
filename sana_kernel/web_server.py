@@ -6,15 +6,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import sqlite3
 import sys
+import threading
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
-from .article_intake import PMC_BUCKET, IntakeError, analyze_article
+from .article_intake import PMC_BUCKET, IntakeError, analyze_article, find_by_title
 from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, load_library
 from .provenance import ProvenanceError, _provider_contact_email
+from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, item_key
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -37,11 +41,13 @@ class Workbench(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, port: int, web_root: Path, analyze: Callable = analyze_article, *,
-                 library: Optional[dict] = None, inbox: str | Path = DEFAULT_INBOX):
+                 find: Callable = find_by_title, library: Optional[dict] = None, inbox: str | Path = DEFAULT_INBOX, shelf: Optional[Shelf] = None):
         self.web_root = Path(web_root).resolve()
         self.analyze = analyze
+        self.find = find
         self.library = library
         self.inbox = Path(inbox)
+        self.shelf = shelf
         super().__init__(("127.0.0.1", port), Handler)
         # Another site cannot reach this server under its own name (DNS rebinding).
         self.allowed_hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
@@ -87,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit("/" + self.path.lstrip("/"))
         if url.path.startswith("/api/"):
             return self._api(url)
+        if url.path.startswith("/pdf/"):
+            return self._pdf(url.path)
         return self._file(url.path)
 
     def _api(self, url):
@@ -104,15 +112,49 @@ class Handler(BaseHTTPRequestHandler):
             # Reading must not create the inbox.
             found = CommunityInbox(self.server.inbox).list() if self.server.inbox.exists() else []
             return self._json(200, {"proposals": found})
-        if url.path != "/api/article":
+        if url.path == "/api/shelf":
+            shelf = self.server.shelf
+            if shelf is None:
+                return self._json(404, {"error": "the PDF shelf is off"})
+            return self._json(200, {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices()})
+        if url.path == "/api/search":
+            query = parse_qs(url.query).get("q", [""])[0][:200]
+            return self._json(200, {"found": self.server.shelf.search(query) if self.server.shelf else []})
+        if url.path not in {"/api/article", "/api/find"}:
             return self._json(404, {"error": "not found"})
         try:
-            return self._json(200, self.server.analyze(parse_qs(url.query).get("doi", [""])[0]))
+            if url.path == "/api/find":
+                return self._json(200, {"found": self.server.find(parse_qs(url.query).get("title", [""])[0])})
+            result = self.server.analyze(parse_qs(url.query).get("doi", [""])[0])
+            if self.server.shelf and result.get("pdf"):
+                self.server.shelf.record(item_key(result["article"]), result["pdf"]["pmcid"], result["pdf"])
+            return self._json(200, result)
         except (IntakeError, ProvenanceError) as exc:
             return self._json(422, {"error": str(exc)})
         except Exception as exc:  # The page needs an answer; the details stay on this computer.
             print(f"article analysis failed: {type(exc).__name__}: {exc}", file=sys.stderr)
             return self._json(500, {"error": f"unexpected {type(exc).__name__}"})
+
+    def _pdf(self, path):
+        # Opened by following a link, which cannot carry the API header. Other sites are refused.
+        name = re.fullmatch(r"/pdf/(PMC\d+)\.pdf", path)
+        if self.server.shelf is None or not name or self.headers.get("Sec-Fetch-Site", "none") not in {"none", "same-origin"}:
+            return self._json(404, {"error": "not found"})
+        try:
+            pdf = self.server.shelf.open(name.group(1))
+        except (ShelfError, OSError) as exc:
+            return self._json(404, {"error": str(exc)})
+        with pdf.open("rb") as handle:
+            self.send_response(200)
+            for header, value in {"Content-Type": "application/pdf", "Content-Length": str(pdf.stat().st_size),
+                                  "Content-Disposition": f'inline; filename="{pdf.name}"',
+                                  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}.items():
+                self.send_header(header, value)
+            self.end_headers()
+            try:
+                shutil.copyfileobj(handle, self.wfile)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # The reader closed the page.
 
     def _file(self, path):
         target = (self.server.web_root / (path.lstrip("/") or "index.html")).resolve()
@@ -135,18 +177,48 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
+def settings_file() -> Path:
+    return Path.home() / ".sana-kernel" / "settings.json"
+
+
+def saved_settings() -> dict:
+    """What --remember stored on this computer; empty when there is nothing usable."""
+    try:
+        value = json.loads(settings_file().read_text(encoding="utf-8"))
+        return {key: text for key, text in value.items() if isinstance(text, str)}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="sana-web", description="Open the SANA Kernel workbench on this computer and analyse articles by DOI",
         epilog="Article lookups go to Crossref, PubMed and the PMC open-access dataset. "
-               "Set SANA_PROVENANCE_CONTACT_EMAIL first: Crossref and NCBI ask callers for a contact address.")
+               "Crossref and NCBI ask callers for a contact address: give it with --email or SANA_PROVENANCE_CONTACT_EMAIL.")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--web-root", type=Path, default=default_web_root(), help="folder that holds the web pages")
+    parser.add_argument("--email", default=os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip(),
+                        help="contact address that Crossref and PubMed ask for; sent only to them")
+    parser.add_argument("--remember", action="store_true",
+                        help="save the library, folders and address given here for the next start, then exit")
     parser.add_argument("--library", type=Path, help="PRKI-NETWORK SQLite registry for the community station; only read")
-    parser.add_argument("--inbox", type=Path, default=Path(DEFAULT_INBOX), help="file that keeps community proposals")
+    parser.add_argument("--inbox", type=Path, help="file that keeps community proposals")
+    parser.add_argument("--shelf", type=Path, help="folder that keeps the open-access PDFs")
+    parser.add_argument("--pdf-limit-gb", type=float, default=DEFAULT_LIMIT_GB, help="most disk space for PDFs")
+    parser.add_argument("--no-pdf-download", action="store_true", help="fetch a PDF only when a reader opens it")
     parser.add_argument("--doi", help="analyse one article, print the result as JSON and exit")
     args = parser.parse_args(argv)
+    saved = saved_settings()
+    given = lambda value, name, default=None: value or (Path(saved[name]) if saved.get(name) else default)
+    args.library = given(args.library, "library")
+    args.inbox = given(args.inbox, "inbox", Path(DEFAULT_INBOX))
+    args.shelf = given(args.shelf, "shelf", Path(DEFAULT_SHELF))
+    args.email = args.email or saved.get("email", "")
+    if args.email:
+        os.environ["SANA_PROVENANCE_CONTACT_EMAIL"] = args.email
+    if args.remember:
+        return remember(args)
     if args.doi:
         try:
             print(json.dumps(analyze_article(args.doi), ensure_ascii=False, indent=2))
@@ -159,7 +231,8 @@ def main(argv: Optional[list] = None) -> int:
         return 2
     try:
         library = load_library(args.library) if args.library else None
-        server = Workbench(args.port, args.web_root, library=library, inbox=args.inbox)
+        shelf = Shelf(args.shelf, limit_bytes=int(args.pdf_limit_gb * 1e9))
+        server = Workbench(args.port, args.web_root, library=library, inbox=args.inbox, shelf=shelf)
     except CommunityError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -168,8 +241,13 @@ def main(argv: Optional[list] = None) -> int:
         return 2
     address = f"http://127.0.0.1:{server.server_port}/#evidence"
     print(f"SANA Kernel workbench: {address}\nPress Ctrl+C to stop.")
-    if not os.environ.get("SANA_PROVENANCE_CONTACT_EMAIL", "").strip():
-        print("Article analysis is off until SANA_PROVENANCE_CONTACT_EMAIL is set.")
+    if not args.email:
+        print("Article analysis is off until a contact address is given with --email.")
+    if library:
+        # In the background: the page works at once, and any open PDF can be read before this ends.
+        threading.Thread(target=shelf.sync, args=(library["items"],), daemon=True,
+                         kwargs={"save": not args.no_pdf_download}).start()
+        print(f"Open-access PDFs are being kept in {args.shelf} (at most {args.pdf_limit_gb:g} GB).")
     if not args.no_browser:
         webbrowser.open(address)
     try:
@@ -177,7 +255,28 @@ def main(argv: Optional[list] = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        shelf.stopping.set()
         server.server_close()
+    return 0
+
+
+def remember(args) -> int:
+    try:
+        if args.library:
+            load_library(args.library)
+        if args.email:
+            _provider_contact_email()
+    except (CommunityError, ProvenanceError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    path = settings_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Folders are stored in full, so that a shortcut finds them from anywhere.
+    value = {name: str(getattr(args, name).expanduser().resolve())
+             for name in ("library", "inbox", "shelf") if getattr(args, name)}
+    path.write_text(json.dumps({**value, "email": args.email}, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.chmod(path, 0o600)
+    print(f"Saved in {path}. Next time, sana-web is enough.")
     return 0
 
 

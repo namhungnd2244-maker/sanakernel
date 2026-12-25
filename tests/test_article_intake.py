@@ -12,7 +12,7 @@ from unittest.mock import patch
 import urllib.parse
 
 from sana_kernel import web_server
-from sana_kernel.article_intake import IntakeError, analyze_article, classify_caption, parse_doi
+from sana_kernel.article_intake import IntakeError, analyze_article, classify_caption, find_by_title, parse_doi
 from sana_kernel.visual_models import VisualAsset
 
 DOI = "10.1234/synthetic.1"
@@ -107,6 +107,24 @@ class ReadingTests(IntakeCase):
         self.assertEqual([f["label"] for f in result["figures"]], ["Fig. 1", "Fig. 2", "Table 1"])
         self.assertTrue(result["figures"][0]["image_url"].endswith("/PMC1.2/fig1.jpg"))
         self.assertEqual([s["provider"] for s in result["sources"]], ["Crossref", "PubMed", "PMC"])
+
+    def test_a_pmid_leads_to_the_same_article(self):
+        summary = {"result": {"99": {"articleids": [{"idtype": "doi", "value": DOI.upper()}]}}}
+        fetch = lambda url, **k: ((json.dumps(summary).encode(), url, "") if "esummary" in url else self.providers(url, **k))
+        self.assertEqual(analyze_article("PMID: 99", fetch=fetch)["article"]["doi"], DOI)
+        summary["result"]["99"]["articleids"] = []
+        with self.assertRaisesRegex(IntakeError, "no DOI"):
+            analyze_article("99", fetch=fetch)
+
+    def test_a_title_gives_choices_not_an_answer(self):
+        items = [{"DOI": "10.1/A", "title": ["<i>One</i> &amp; two"], "container-title": ["J"], "issued": {"date-parts": [[2020]]}},
+                 {"DOI": "10.1/b", "title": ["No date"], "issued": {"date-parts": [[None]]}}, {"title": ["No DOI"]}]
+        fetch = lambda url, **_: (json.dumps({"message": {"items": items}}).encode(), url, "")
+        self.assertEqual(find_by_title("one and two", fetch=fetch), [
+            {"doi": "10.1/a", "title": "One & two", "journal": "J", "year": 2020},
+            {"doi": "10.1/b", "title": "No date", "journal": "", "year": None}])
+        with self.assertRaises(IntakeError):
+            find_by_title("abc", fetch=fetch)
 
     def test_disagreement_and_retraction_are_reported(self):
         self.providers.pubmed_title = "Another article"
@@ -206,6 +224,7 @@ class CaptionTests(unittest.TestCase):
         self.assertEqual(result["age_groups"], [{"value": "adolescent", "because": ["13-year-old"]}])
 
     def test_stated_ages_map_to_the_registry_groups(self):
+        self.assertEqual([a["value"] for a in classify_caption("34-week gestational age fetus")["age_groups"]], ["fetus"])
         for age, group in {"5-day-old": "neonate", "8-month-old": "infant", "2-year-old": "toddler", "4 years old": "preschool",
                            "9-year-old": "school_age", "17-year-old": "adolescent"}.items():
             self.assertEqual([a["value"] for a in classify_caption(f"A {age} child")["age_groups"]], [group], age)
@@ -311,6 +330,41 @@ class WorkbenchServerTests(unittest.TestCase):
         for address, ready in (("", False), ("ops@example.org", True)):
             with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": address}):
                 self.assertEqual(json.loads(self.get("/api/status", **{"X-SANA-Request": "1"})[1])["ready"], ready)
+
+
+class SettingsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        for change in (patch.object(web_server.Path, "home", return_value=self.home),
+                       patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": ""})):
+            change.start()
+            self.addCleanup(change.stop)
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            return web_server.main(list(args)), out.getvalue() + err.getvalue()
+
+    def test_a_remembered_address_is_used_at_the_next_start(self):
+        self.assertEqual(self.run_main("--remember", "--email", "ops@example.org")[0], 0)
+        saved = web_server.saved_settings()
+        self.assertEqual(saved["email"], "ops@example.org")
+        self.assertTrue(Path(saved["shelf"]).is_absolute())
+        os.environ["SANA_PROVENANCE_CONTACT_EMAIL"] = ""
+        with patch.object(web_server, "analyze_article", side_effect=IntakeError("stop here")):
+            self.run_main("--doi", "x")
+        self.assertEqual(os.environ["SANA_PROVENANCE_CONTACT_EMAIL"], "ops@example.org")
+
+    def test_wrong_settings_are_refused_and_damaged_ones_ignored(self):
+        for args in (("--email", "nobody"), ("--library", str(self.home / "missing.sqlite"))):
+            self.assertEqual(self.run_main("--remember", *args)[0], 2, args)
+        self.assertEqual(web_server.saved_settings(), {})
+        for text in ("not json", "[]", '{"email": 5}'):
+            web_server.settings_file().parent.mkdir(exist_ok=True)
+            web_server.settings_file().write_text(text, encoding="utf-8")
+            self.assertEqual(web_server.saved_settings(), {})
 
 
 if __name__ == "__main__":

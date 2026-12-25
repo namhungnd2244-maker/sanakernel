@@ -23,6 +23,7 @@ import uuid
 from .article_intake import IntakeError, parse_doi
 from .iam import MAX_REVIEW_LOGIN_AGE_SECONDS, IAMAuthenticationError, IAMSettings, OIDCAuthenticator
 from .oidc_login import access_token_from_env_or_login
+from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf
 from .store import secure_database_file
 
 DEFAULT_INBOX = ".sana-kernel/community.sqlite3"
@@ -131,7 +132,7 @@ def _read_library(db: sqlite3.Connection) -> Dict[str, Any]:
             places[row["source_id"]].append(place)
 
     items = []
-    for row in db.execute("""SELECT id, title, title_vi, authors, year, journal, doi, pmid, study_design FROM sources
+    for row in db.execute("""SELECT id, title, title_vi, authors, year, journal, doi, pmid, pmcid, study_design FROM sources
             WHERE status NOT IN ('REJECTED', 'RETIRED', 'RETRACTED')"""):
         if row["id"] not in places:
             continue
@@ -142,6 +143,7 @@ def _read_library(db: sqlite3.Connection) -> Dict[str, Any]:
             "title": re.sub(r"\s+", " ", row["title"] or "").strip(), "vi": row["title_vi"] or "",
             "by": row["authors"] or "", "year": row["year"], "in": row["journal"] or "",
             "doi": (row["doi"] or "") if link else "", "pmid": (row["pmid"] or "") if link else "",
+            "pmc": (row["pmcid"] or "") if link else "",
             "kind": _evidence(codes, row["study_design"]), "at": places[row["id"]],
             "mod": shown("MOD."), "age": shown("AGE."), "org": shown("ORG."),
         })
@@ -303,14 +305,25 @@ def main(argv: Optional[list] = None) -> int:
     export = commands.add_parser("export-library", help="write the reading library as a file for an offline page")
     export.add_argument("registry", help="PRKI-NETWORK SQLite registry; it is only read")
     export.add_argument("destination", type=Path)
+    export.add_argument("--shelf", type=Path, help="PDF shelf whose open-access links are added")
+    pdfs = commands.add_parser("pdfs", help="keep the open-access PDFs of a registry on this computer")
+    pdfs.add_argument("registry", help="PRKI-NETWORK SQLite registry; it is only read")
+    pdfs.add_argument("--shelf", type=Path, default=Path(DEFAULT_SHELF))
+    pdfs.add_argument("--limit-gb", type=float, default=DEFAULT_LIMIT_GB)
     args = parser.parse_args(argv)
     try:
         if args.command == "export-library":
             library = load_library(args.registry)
+            if args.shelf:
+                shelf = Shelf(args.shelf)
+                library["shelf"] = {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices()}
             args.destination.write_text(
                 "window.SANA_LIBRARY = " + json.dumps(library, ensure_ascii=False, separators=(",", ":")) + ";\n",
                 encoding="utf-8")
             print(f"{len(library['items'])} sources in {len(library['topics'])} topics written to {args.destination}")
+        elif args.command == "pdfs":
+            result = Shelf(args.shelf, limit_bytes=int(args.limit_gb * 1e9)).sync(load_library(args.registry)["items"])
+            print(json.dumps(result, indent=2))
         elif args.command == "list":
             found = CommunityInbox(args.inbox).list() if os.path.exists(args.inbox) else []
             print(json.dumps(found, ensure_ascii=False, indent=2))

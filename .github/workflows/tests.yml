@@ -67,6 +67,14 @@ jobs:
           sana-kernel --help
           sana-security --help
 
+      - name: Set up the workbench as on a Windows desktop
+        id: windows_setup
+        if: matrix.os == 'windows-latest' && matrix.python-version == '3.12'
+        shell: powershell
+        run: |
+          ./scripts/install_windows.ps1 -Email ci@example.org -NoStart
+          if (-not (Test-Path "$HOME\.sana-kernel\settings.json")) { throw "settings were not saved" }
+
       - name: Write sanitized CI evidence manifest
         id: evidence
         if: always()

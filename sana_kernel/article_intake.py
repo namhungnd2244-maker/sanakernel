@@ -90,6 +90,7 @@ TOPIC_RULES = (
     ("Vascular and Lymphatic", r"\bangiogra\w+|\bvascular\b|\blymphatic\b|\bvessels?\b"),
 )
 AGE_WORD_RULES = (
+    ("fetus", r"\bfet(?:us|uses|al)\b|\bfoet(?:us|uses|al)\b"),
     ("neonate", r"\bneonat\w+|\bnewborns?\b|\bpreterm infants?\b"),
     ("infant", r"\binfants?\b"),
     ("toddler", r"\btoddlers?\b"),
@@ -254,7 +255,10 @@ def _open_full_text(pmcid: str, doi: str, fetch: Fetch):
     if not re.fullmatch(r"PMC\d+", pmcid or ""):
         return None, None
     listing = _parse_xml(fetch(f"{PMC_BUCKET}/?list-type=2&prefix={pmcid}.")[0], "PMC")
-    keys = [node.text or "" for node in listing.iter() if node.tag.endswith("}Key") or node.tag == "Key"]
+    local = lambda node, name: next((child.text or "" for child in node if child.tag.split("}")[-1] == name), "")
+    sizes = {local(node, "Key"): int(local(node, "Size") or 0)
+             for node in listing.iter() if node.tag.split("}")[-1] == "Contents"}
+    keys = list(sizes)
     versions = sorted({int(m.group(1)) for key in keys for m in [re.match(re.escape(pmcid) + r"\.(\d+)/", key)] if m})
     if not versions:
         return None, None
@@ -262,11 +266,11 @@ def _open_full_text(pmcid: str, doi: str, fetch: Fetch):
     if f"{base}/{base}.xml" not in keys or f"{base}/{base}.json" not in keys:
         return None, None
     info = _json(fetch(f"{PMC_BUCKET}/{base}/{base}.json")[0], "PMC")
-    if str(info.get("doi") or "").lower() != doi:
+    if doi and str(info.get("doi") or "").lower() != doi:
         raise IntakeError("the PMC record belongs to a different DOI")
     body = fetch(f"{PMC_BUCKET}/{base}/{base}.xml")[0]
     return {"base": base, "info": info, "root": _parse_xml(body, "PMC"),
-            "files": {key.split("/", 1)[1] for key in keys if key.startswith(base + "/")}}, _source("PMC", body)
+            "files": {key.split("/", 1)[1]: size for key, size in sizes.items() if key.startswith(base + "/")}}, _source("PMC", body)
 
 
 def _pmc_abstract(root: ET.Element) -> List[Dict[str, str]]:
@@ -298,6 +302,19 @@ def _licence(full: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     if declared != name:
         return unknown
     return {"name": f"{name} {path.rsplit('/', 1)[1]}", "url": f"https://creativecommons.org/{path}/", "open": True}
+
+
+def open_pdf(full: Optional[Dict[str, Any]], licence: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The publisher's PDF in the open dataset, when its licence lets anyone keep a copy."""
+    if full is None or not licence["open"] or full["info"].get("is_retracted"):
+        return None
+    found = re.fullmatch(r"s3://pmc-oa-opendata/((PMC\d+)\.\d+/(PMC\d+\.\d+\.pdf))\?md5=([0-9a-f]{32})",
+                         str(full["info"].get("pdf_url") or ""))
+    if not found:
+        return None
+    source, pmcid, name, md5 = found.groups()
+    return {"pmcid": pmcid, "source": source, "md5": md5, "bytes": full["files"].get(name, 0),
+            "url": f"{PMC_BUCKET}/{urllib.parse.quote(source)}", "licence": [licence["name"], licence["url"]]}
 
 
 # -- Figures --------------------------------------------------------------------------
@@ -371,6 +388,33 @@ def _draft(figure, article, licence) -> Tuple[Dict[str, Any], str]:
         return draft, str(exc)
 
 
+def _doi_of(pmid: str, fetch: Fetch) -> str:
+    query = _provider_params("PUBMED", {"db": "pubmed", "id": pmid, "retmode": "json"})
+    answer = _json(fetch(EUTILS + "esummary.fcgi?" + urllib.parse.urlencode(query))[0], "PubMed")
+    record = (answer.get("result") or {}).get(pmid) or {}
+    doi = next((i.get("value") for i in record.get("articleids") or [] if i.get("idtype") == "doi"), None)
+    if not doi:
+        raise IntakeError("PubMed gives no DOI for this PMID, so Crossref cannot confirm the article")
+    return parse_doi(doi)
+
+
+def find_by_title(title: Any, *, fetch: Optional[Fetch] = None) -> List[Dict[str, Any]]:
+    """The closest titles in Crossref, for a person to choose from. A match proves nothing."""
+    words = re.sub(r"\s+", " ", str(title or "")).strip()
+    if not 5 <= len(words) <= 300:
+        raise IntakeError("enter a title of 5 to 300 characters")
+    query = _provider_params("CROSSREF", {"query.bibliographic": words, "rows": "6", "filter": "type:journal-article",
+                                          "select": "DOI,title,container-title,issued"})
+    answer = _json((fetch or _http_get)("https://api.crossref.org/works?" + urllib.parse.urlencode(query))[0], "Crossref")
+    found = []
+    for item in (answer.get("message") or {}).get("items") or []:
+        if item.get("DOI") and item.get("title"):
+            year = ((item.get("issued") or {}).get("date-parts") or [[None]])[0]
+            found.append({"doi": item["DOI"].lower(), "title": html.unescape(re.sub(r"<[^>]+>", "", item["title"][0])).strip(),
+                          "journal": html.unescape((item.get("container-title") or [""])[0]), "year": year[0] if year else None})
+    return found
+
+
 # -- The whole reading ----------------------------------------------------------------
 
 def _identity_differences(first: Dict[str, Any], second: Dict[str, Any]) -> List[str]:
@@ -387,9 +431,10 @@ def _identity_differences(first: Dict[str, Any], second: Dict[str, Any]) -> List
 
 
 def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any]:
-    """Read one article from Crossref, PubMed and the PMC open-access dataset."""
+    """Read one article, given its DOI or PMID, from Crossref, PubMed and the PMC open-access dataset."""
     fetch = fetch or _http_get
-    doi = parse_doi(doi)
+    pmid = re.fullmatch(r"\s*(?:pmid:?\s*)?([1-9]\d{0,8})\s*", str(doi or ""), flags=re.IGNORECASE)
+    doi = _doi_of(pmid.group(1), fetch) if pmid else parse_doi(doi)
     crossref, crossref_source = _crossref(doi, fetch)
     if crossref["doi"] != doi:
         raise IntakeError("Crossref returned a different DOI")
@@ -432,6 +477,7 @@ def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any
             "journal_ranking": {"state": "person", "details": []},
             "scientific_review": {"state": "person", "details": []},
         },
+        "pdf": open_pdf(full, licence),
         "full_text": {"available": full is not None, "problem": full_problem},
         "figures": _figures(full, article, licence) if full is not None else [],
         "sources": [source for source in (crossref_source, pubmed_source, full_source) if source],
