@@ -5,6 +5,7 @@ import re
 import unittest
 
 from sana_kernel.article_intake import classify_caption
+from sana_kernel.community import EVIDENCE, PERSONAL
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,7 +53,7 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "evidence", "figures", "rights", "review", "audit", "terms"},
+            {"overview", "community", "evidence", "figures", "rights", "review", "audit", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
@@ -129,6 +130,31 @@ class WorkedExampleTests(unittest.TestCase):
                 self.assertEqual(figure["suggested"], classify_caption(figure["caption"], is_table=figure["is_table"]))
 
 
+class CommunityStationTests(unittest.TestCase):
+    def setUp(self):
+        self.js = (WEB / "community.js").read_text(encoding="utf-8")
+
+    def test_station_has_no_request_or_storage_of_its_own(self):
+        self.assertNotRegex(self.js, r"fetch\(|localStorage|sessionStorage|indexedDB|style=")
+        self.assertIn('script.src = "./library.js"', self.js)
+
+    def test_station_says_what_its_content_is_not(self):
+        for text in ("A reading list, not medical advice", "not that it is *approved knowledge*",
+                     "does *not* mean no evidence exists", "*Never* include patient names"):
+            self.assertIn(text, self.js)
+
+    def test_every_study_type_of_the_library_has_a_name(self):
+        kinds = self.js.split("const kinds = {", 1)[1].split("};", 1)[0]
+        self.assertEqual(set(re.findall(r"^    (\w+): \[", kinds, flags=re.M)), {*EVIDENCE.values(), "other"})
+
+    def test_every_privacy_refusal_is_explained_in_vietnamese(self):
+        for name, _ in PERSONAL:
+            self.assertIn(f'"{re.sub("^an? ", "", name)}":', self.js)
+
+    def test_the_owners_library_is_never_committed(self):
+        self.assertIn("web/library.js", (ROOT / ".gitignore").read_text(encoding="utf-8"))
+
+
 class BilingualTests(unittest.TestCase):
     def test_three_display_modes_are_offered(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
@@ -136,7 +162,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = (WEB / "app.js").read_text(encoding="utf-8")
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)

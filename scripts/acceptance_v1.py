@@ -65,6 +65,14 @@ CLAUSES = {
     "9.1 rights and restrictions": ["AccountabilityTests.test_unapproved_and_restricted_content_needs_a_reader",
                                     "test_visual.VisualEngineTests.test_expired_grant_is_not_reported_as_cleared",
                                     "test_visual.VisualEngineTests.test_insert_or_replace_cannot_rewrite_append_only_ledgers"],
+    "9 propose, 9.2 unreviewed is not official": [
+        "test_community.InboxTests.test_accepting_a_proposal_creates_no_knowledge",
+        "test_community.InboxTests.test_only_a_present_steward_decides_and_gives_a_reason",
+        "test_community.InboxTests.test_proposals_and_decisions_cannot_be_rewritten"],
+    "10 one canonical source, 9.1 rights": [
+        "test_community.LibraryTests.test_registry_is_only_read",
+        "test_community.LibraryTests.test_internal_fields_never_leave_the_registry",
+        "test_community.LibraryTests.test_sources_and_links_need_an_allowed_right"],
     "9.1 article figures shown only under an open licence": [
         "test_article_intake.CharterTests.test_images_are_shown_only_under_a_confirmed_open_licence",
         "test_article_intake.CharterTests.test_third_party_figures_are_not_shown"],

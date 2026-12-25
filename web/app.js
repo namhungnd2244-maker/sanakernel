@@ -35,6 +35,7 @@
 
   const icons = {
     overview: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
+    community: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
     figures: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01",
     rights: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
@@ -44,6 +45,7 @@
   };
   const names = {
     overview: ["Overview", "Tổng quan"],
+    community: ["Community station", "Trạm tri thức cộng đồng"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
     figures: ["Figure library", "Thư viện hình ảnh"],
     rights: ["Usage rights", "Quyền sử dụng"],
@@ -200,10 +202,13 @@
   // recorded example. Every value below comes from outside, so it is escaped.
 
   let connected = false;
+  let local = false;
   let analysis = window.SANA_EXAMPLE || null;
   let request = 0;
 
-  const ask = (path) => fetch(`./api/${path}`, { headers: { "X-SANA-Request": "1" } });
+  const ask = (path, body) => fetch(`./api/${path}`, body
+    ? { method: "POST", headers: { "X-SANA-Request": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    : { headers: { "X-SANA-Request": "1" } });
 
   async function analyse(doi) {
     const mine = ++request;
@@ -238,13 +243,14 @@
       const response = await ask("status");
       const status = response.ok ? await response.json() : {};
       if (typeof status.ready !== "boolean") return;
+      local = true;
       if (!status.ready) {
         byId("preview").innerHTML = bi(["*Article analysis is off.* Set SANA_PROVENANCE_CONTACT_EMAIL, then start sana-web again.", "*Chức năng phân tích bài báo đang tắt.* Hãy đặt SANA_PROVENANCE_CONTACT_EMAIL rồi chạy lại sana-web."], "p");
         return;
       }
       connected = true;
       if (analysis === window.SANA_EXAMPLE) analysis = null;
-      byId("preview").innerHTML = bi(["*Article analysis is on.* There are still no saved records, accounts or patient data here.", "*Đã bật phân tích bài báo.* Vẫn chưa có hồ sơ lưu trữ, tài khoản hay dữ liệu người bệnh."], "p");
+      byId("preview").innerHTML = bi(["*Running on this computer.* Article analysis is on, and proposals you send are kept here. Never enter patient data.", "*Đang chạy trên máy này.* Đã bật phân tích bài báo, và đề xuất bạn gửi được lưu tại đây. Không nhập dữ liệu người bệnh."], "p");
       if (currentView === "evidence") setView("evidence", false);
     } catch { /* No local server: stay in preview. */ }
   }
@@ -456,9 +462,26 @@
       ${rule(["This wording still needs a radiologist", "Cách dịch này cần bác sĩ chẩn đoán hình ảnh duyệt"], ["The Vietnamese terms were *drafted with AI*. Treat them as a proposal until a pediatric radiologist has reviewed them.", "Thuật ngữ tiếng Việt được *soạn với AI*. Hãy xem là đề xuất cho đến khi có bác sĩ chẩn đoán hình ảnh nhi khoa thẩm định."])}`;
   }
 
+  // -- Community station ------------------------------------------------------
+
+  const station = window.SANA_COMMUNITY({
+    bi, esc, fold, section, rule, heading, ask,
+    isLocal: () => local,
+    connected: () => connection,
+    refresh: (top) => {
+      if (currentView === "community") setView("community", false);
+      if (top) window.scrollTo(0, 0);
+    },
+    analyse: (doi) => {
+      setView("evidence");
+      byId("evidence-query").value = doi;
+      showRecognition();
+    }
+  });
+
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, terms: termsPage };
+  const renderers = { overview: overviewPage, community: station.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, terms: termsPage };
   let currentView = "";
 
   function closeMenu() {
@@ -472,6 +495,7 @@
     currentView = key;
     pageContent.innerHTML = renderers[key]();
     pageContent.dataset.page = key;
+    station.draw();
     byId("breadcrumb-current").innerHTML = bi(names[key], "span", "inline");
     navButtons.forEach((button) => {
       if (button.dataset.view === key) button.setAttribute("aria-current", "page");
@@ -516,6 +540,7 @@
     }
     const copy = event.target.closest("[data-copy]");
     if (copy) copyDraft(copy);
+    if (currentView === "community") station.click(event.target);
     const language = event.target.closest("[data-set-lang]");
     if (language) {
       setLanguage(language.dataset.setLang);
@@ -556,10 +581,15 @@
   pageContent.addEventListener("submit", (event) => {
     event.preventDefault();
     if (event.target.id === "evidence-form") showRecognition();
+    if (currentView === "community") station.submit(event.target.id);
   });
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
+    if (currentView === "community") {
+      station.input(event.target);
+      return;
+    }
     if (id === "terms-query") termQuery = value;
     else if (name === "group") termGroup = value;
     else if (Object.hasOwn(choice, name)) {
@@ -603,6 +633,6 @@
   const saved = window.history.state || {};
   if (["light", "dark"].includes(saved.theme)) root.dataset.theme = saved.theme;
   setLanguage(["vi", "en", "split"].includes(saved.lang) ? saved.lang : "vi");
+  const connection = connect();
   setView(window.location.hash.slice(1), false);
-  connect();
 })();

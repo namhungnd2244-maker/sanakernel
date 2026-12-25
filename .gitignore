@@ -9,3 +9,5 @@ dist/
 *.sqlite3-*
 artifacts/
 evidence/
+# The reading library belongs to the PRKI-NETWORK registry; this is an exported copy.
+web/library.js

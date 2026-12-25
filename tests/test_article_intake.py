@@ -220,7 +220,8 @@ class WorkbenchServerTests(unittest.TestCase):
         (root / "web" / "index.html").write_text("page", encoding="utf-8")
         (root / "secret.txt").write_text("secret", encoding="utf-8")
         self.asked = []
-        self.server = web_server.Workbench(0, root / "web", analyze=self.analyze)
+        self.inbox = root / "community.sqlite3"
+        self.server = web_server.Workbench(0, root / "web", analyze=self.analyze, inbox=self.inbox)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -265,6 +266,38 @@ class WorkbenchServerTests(unittest.TestCase):
         self.assertEqual(self.get("/api/article?doi=x", Host="evil.example", **allowed)[0], 403)
         self.assertEqual(self.asked, [])
         self.assertEqual(json.loads(self.get("/api/article?doi=10.1%2Fa", **allowed)[1]), {"doi": "10.1/a"})
+
+    def post(self, body, **headers):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(connection.close)
+        connection.request("POST", "/api/proposals", body=body, headers=headers)
+        response = connection.getresponse()
+        return response.status, json.loads(response.read())
+
+    def test_proposals_arrive_only_from_this_page(self):
+        allowed = {"X-SANA-Request": "1"}
+        proposal = {"kind": "question", "topic": "", "subject": "Which view first?", "detail": "Guidelines differ.", "name": ""}
+        body = json.dumps(proposal).encode()
+        self.assertEqual(self.post(body)[0], 403)
+        self.assertEqual(json.loads(self.get("/api/proposals", **allowed)[1]), {"proposals": []})
+        self.assertFalse(self.inbox.exists())
+        self.assertEqual(self.post(body, **allowed)[0], 201)
+        listed = json.loads(self.get("/api/proposals", **allowed)[1])["proposals"]
+        self.assertEqual([(p["subject"], p["status"]) for p in listed], [("Which view first?", "PROPOSED")])
+
+    def test_unusable_proposals_are_refused(self):
+        allowed = {"X-SANA-Request": "1"}
+        self.assertEqual(self.post(b"x" * 20_001, **allowed)[0], 413)
+        for body in (b"not json", b"[]", b"{}", b"\xff"):
+            self.assertEqual(self.post(body, **allowed)[0], 422, body)
+        self.assertFalse(self.inbox.exists())
+
+    def test_library_is_absent_until_one_is_given(self):
+        allowed = {"X-SANA-Request": "1"}
+        self.assertEqual(self.get("/api/library", **allowed)[0], 404)
+        self.server.library = {"items": []}
+        self.assertEqual(json.loads(self.get("/api/library", **allowed)[1]), {"items": []})
+        self.assertEqual(self.get("/api/library")[0], 403)
 
     def test_errors_are_answers_without_private_details(self):
         allowed = {"X-SANA-Request": "1"}

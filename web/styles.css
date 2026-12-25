@@ -32,7 +32,7 @@ h3{font-size:17px;line-height:1.4;font-weight:600}
 b{font-weight:600}
 code,pre,kbd{font:14px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace}
 code{overflow-wrap:anywhere}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--plate);outline-offset:2px}
 #page-content:focus{outline:0}
@@ -172,6 +172,35 @@ a{color:var(--teal);text-underline-offset:3px;overflow-wrap:anywhere}
 .missing{padding:10px 14px;border-radius:8px;background:var(--mark);font-size:15px}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
 .links button{min-height:44px;padding:0;border:0;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.tool :is(input[type=text],select,textarea){width:100%;min-height:50px;padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--ground)}
+.tool textarea{resize:vertical;display:block}
+.branch{margin-top:30px}
+.branch>h3{color:var(--teal)}
+.topics{margin-top:8px;border-top:1px solid var(--line)}
+.topics button,.evidence button{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr) 3.5rem 8.5rem;gap:4px 18px;align-items:center;width:100%;min-height:52px;padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;line-height:1.4}
+.evidence{margin-top:18px;border-top:1px solid var(--line)}
+.evidence button{grid-template-columns:minmax(0,22rem) minmax(0,1fr) 3.5rem}
+.topics button:hover,.evidence button:hover,.evidence [aria-pressed=true]{background:var(--panel)}
+.evidence [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal);border-radius:8px}
+.topics b,.evidence b{text-align:end;font-variant-numeric:tabular-nums}
+.topics small{font-size:14px;color:var(--quiet)}
+.bar{height:12px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:0 4px 4px 0}
+.back{min-height:44px;padding:0;border:0;background:none;color:var(--teal);font-weight:600}
+.back::before{content:"← "}
+.topic-name{font-size:clamp(28px,3vw,38px)}
+.gaps{margin-top:26px;padding:20px 24px;border-radius:12px;background:var(--mark);display:grid;gap:6px;justify-items:start}
+.gaps>.bi{width:100%}
+.gaps .button{margin-top:8px}
+#library-results{margin-top:22px}
+.refs{margin:14px 0 20px;border-top:1px solid var(--line)}
+.ref{display:grid;gap:5px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ref-title p{font-size:15.5px}
+[data-lang=en] .ref-title p{display:none}
+.ref-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;font-size:14.5px;color:var(--quiet)}
+.ref-foot b{color:var(--ink)}
+.ref-foot button{min-height:40px;padding:0;border:0;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.said{white-space:pre-line;max-width:74ch}
 dialog{width:min(460px,calc(100vw - 32px));border:0;border-radius:14px;padding:18px;background:var(--ground);color:var(--ink);box-shadow:0 24px 80px #0006}
 dialog::backdrop{background:#0a1315a6}
 dialog header{display:flex;align-items:center;justify-content:space-between;padding-inline-start:12px}
@@ -210,6 +239,13 @@ b.match{background:var(--mark);box-shadow:0 0 0 3px var(--mark);border-radius:3p
   [data-lang=split] .row::before{content:none}
   [data-lang=split] .terms div{grid-template-columns:50% minmax(0,1fr) 11rem;column-gap:0}
   [data-lang=split] .terms dd[lang]{padding-inline:var(--gap) 12px}
+  [data-lang=split] .gaps .bi.pair{display:grid;grid-template-columns:1fr 1fr}
+  [data-lang=split] :is(.topics,.evidence) button{background-color:var(--ground)}
+  [data-lang=split] :is(.topics,.evidence) button:is(:hover,[aria-pressed=true]){background-color:var(--panel)}
+  [data-lang=split] .ref-title{display:grid;grid-template-columns:1fr 1fr}
+  [data-lang=split] .ref-title h3{padding-inline-end:var(--gap)}
+  [data-lang=split] .ref-title p{padding-inline-start:var(--gap)}
+  [data-lang=split] .refs{background-color:var(--ground)}
   [data-lang=split] .checks .row{grid-template-columns:0 50% 50%}
   [data-lang=split] .film .columns{display:grid;grid-template-columns:1fr;gap:6px}
   [data-lang=split] .film .columns.bi>[lang]{padding:0;margin:0}
@@ -258,6 +294,9 @@ b.match{background:var(--mark);box-shadow:0 0 0 3px var(--mark);border-radius:3p
   .track .row::before{content:none}
   .classify{grid-template-columns:minmax(0,1fr)}
   .figure{grid-template-columns:minmax(0,1fr);gap:16px}
+  .topics button,.evidence button{grid-template-columns:minmax(0,1fr) 3.5rem;gap:6px 12px}
+  .topics .bar,.evidence .bar{grid-area:2/1}
+  .topics small{grid-area:3/1}
   .checks .row{grid-template-columns:minmax(0,1fr)}
   .checks .row>*{grid-column:1}
   output{position:static}
