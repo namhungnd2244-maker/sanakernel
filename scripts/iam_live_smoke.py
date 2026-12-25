@@ -78,10 +78,6 @@ def build_audit_probe() -> VisualAsset:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--require-role", default="metadata_ingestor", choices=APP_ROLES,
-        help="real Keycloak client role required to execute the temporary audit write",
-    )
-    parser.add_argument(
         "--audit-read", action="store_true",
         help="also verify the protected audit-history API (requires vki_auditor)",
     )
@@ -175,9 +171,9 @@ def main() -> int:
         if principal.issuer != settings.issuer or principal.client_id != settings.client_id:
             raise RuntimeError("verified principal issuer or client ID does not match configured OIDC settings")
 
-        if args.require_role not in principal.roles:
-            raise RuntimeError("authenticated principal lacks required Keycloak client role: " + args.require_role)
-        evidence["authorization"]["required_role"] = args.require_role
+        if "metadata_ingestor" not in principal.roles:
+            raise RuntimeError("authenticated principal lacks required Keycloak client role: metadata_ingestor")
+        evidence["authorization"]["required_role"] = "metadata_ingestor"
         evidence["authorization"]["required_role_allowed"] = True
 
         denied_role = next((role for role in APP_ROLES if role not in principal.roles), None)
@@ -208,6 +204,8 @@ def main() -> int:
             if len(events) != 1:
                 raise RuntimeError("temporary actor-audit probe did not create exactly one audit event")
             event = events[0]
+            if access_token in json.dumps(event, ensure_ascii=False):
+                raise RuntimeError("bearer token was unexpectedly persisted in the actor-audit event")
             actor_matches = (
                 event.get("actor_id") == principal.subject
                 and event.get("actor_issuer") == principal.issuer
