@@ -47,7 +47,7 @@ Optional fixture override:
 python scripts/provenance_live_smoke.py --doi "10.1007/s00247-023-05604-x" --pmid "36882594"
 ```
 
-The command calls Crossref and PubMed independently, compares DOI, PMID, title, journal and canonical publication year, and writes a JSON evidence file under `evidence/`. The output prints the evidence file SHA-256. The evidence contains UTC retrieval times, runtime and commit identity, HTTP status, sanitized request/final URLs, normalized bibliographic metadata and raw response SHA-256 digests. It does not store raw response bodies or abstracts.
+The command calls Crossref and PubMed independently, compares DOI, PMID, title, journal and canonical publication year, and writes a JSON evidence file under `evidence/`. The output prints the evidence file SHA-256. The evidence contains UTC retrieval times, runtime and commit identity, HTTP status, sanitized request/final URLs, normalized bibliographic metadata and raw response SHA-256 digests, attempt counts, retry statuses and retry delays. It does not store raw response bodies or abstracts.
 
 A run is accepted as a **live smoke PASS** only if both providers return successfully and all cross-provider identity checks pass. A smoke PASS does not prove journal ranking, figure-level provenance, rights, IAM, or production readiness. Retain the evidence JSON and its SHA-256 together; do not edit the file after hashing.
 
