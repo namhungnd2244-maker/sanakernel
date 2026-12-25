@@ -258,11 +258,16 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             y = article_date.findtext("Year")
             m = article_date.findtext("Month")
             d = article_date.findtext("Day")
+            date_type = (article_date.attrib.get("DateType") or "").strip().lower()
             if y and y.isdigit():
-                date_fields["article_date"] = {
+                key = "article_date_electronic" if date_type == "electronic" else (
+                    "article_date_print" if date_type == "print" else "article_date_unspecified"
+                )
+                date_fields[key] = {
                     "year": int(y), "month": int(m) if m and m.isdigit() else None,
                     "day": int(d) if d and d.isdigit() else None,
                     "precision": "day" if d and d.isdigit() else "month" if m and m.isdigit() else "year",
+                    "date_type": date_type or "unspecified",
                 }
         issue_date = article.find(".//Journal/JournalIssue/PubDate")
         if issue_date is not None:
@@ -283,7 +288,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
         match = re.search(r"(19|20)\d{2}", medline_date)
         if match:
             date_fields["medline_date"] = {"year": int(match.group(0)), "precision": "year_or_range"}
-        canonical_date = date_fields.get("article_date") or date_fields.get("journal_issue_date") or date_fields.get("medline_date")
+        canonical_date = date_fields.get("article_date_electronic") or date_fields.get("journal_issue_date") or date_fields.get("article_date_unspecified") or date_fields.get("medline_date")
         year_match = canonical_date["year"] if canonical_date else None
         doi_value = ""
         for node in article.findall(".//ELocationID"):
