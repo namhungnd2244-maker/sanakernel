@@ -84,7 +84,8 @@ CLAUSES = {
 OPEN_GATES = {
     "Owner_A ratification of the charter (article 13)": "human decision",
     "D2 Knowledge Governance Standard (article 13.2)": "draft 0.1 is in the workbench (web/governance.js); needs Owner_A approval",
-    "Live Keycloak login, roles and auth_time claim": "run scripts/iam_live_smoke.py against the real realm",
+    "Live Keycloak login, roles and auth_time claim": "passes on a local Keycloak 26.6.4 (scripts/iam_keycloak_check.py); still to run on your own server with "
+                                                    "scripts/iam_live_smoke.py",
     "Live Crossref and PubMed reconciliation": "run scripts/provenance_live_smoke.py with network access",
     "Backup and restore drill on the target machine": "run sana-security backup and restore there",
     "Independent security review": "not performed",

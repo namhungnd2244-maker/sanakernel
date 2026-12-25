@@ -1,0 +1,50 @@
+name: SANA Kernel login on real Keycloak
+
+on:
+  pull_request:
+    paths:
+      - "sana_kernel/iam.py"
+      - "sana_kernel/oidc_login.py"
+      - "sana_kernel/engine.py"
+      - "deploy/keycloak/**"
+      - "scripts/iam_keycloak_check.py"
+      - ".github/workflows/iam-live.yml"
+  schedule:
+    - cron: "19 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keycloak:
+    name: Login, roles and recent sign-in
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install project
+        run: python -m pip install -e .
+
+      - name: Start Keycloak as described in deploy/keycloak
+        run: |
+          # A throw-away password for a throw-away server on this runner.
+          export KC_ADMIN_PASSWORD=$(openssl rand -hex 24)
+          echo "KC_ADMIN_PASSWORD=$KC_ADMIN_PASSWORD" >> "$GITHUB_ENV"
+          docker compose -f deploy/keycloak/docker-compose.yml up -d
+          for attempt in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8180/realms/sana/.well-known/openid-configuration > /dev/null && exit 0
+            sleep 2
+          done
+          docker compose -f deploy/keycloak/docker-compose.yml logs | tail -50
+          exit 1
+
+      - name: Sign in as real people
+        run: python scripts/iam_keycloak_check.py

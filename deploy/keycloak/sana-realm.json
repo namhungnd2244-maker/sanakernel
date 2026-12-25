@@ -1,0 +1,185 @@
+{
+  "realm": "sana",
+  "displayName": "SANA Kernel",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "rememberMe": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "passwordPolicy": "length(12) and notUsername and notEmail",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "roles": {
+    "client": {
+      "sana-kernel": [
+        {
+          "name": "vki_reader",
+          "description": "Read figure records and restricted or unapproved knowledge. Đọc hồ sơ hình và tri thức chưa công khai."
+        },
+        {
+          "name": "vki_auditor",
+          "description": "Read and verify the audit history. Đọc và xác minh nhật ký truy vết."
+        },
+        {
+          "name": "vki_backup_operator",
+          "description": "Create and restore backups. Sao lưu và khôi phục."
+        },
+        {
+          "name": "metadata_ingestor",
+          "description": "Contribute knowledge and figures as drafts. Đóng góp bản nháp."
+        },
+        {
+          "name": "article_source_verifier",
+          "description": "Verify the source article of a figure. Xác minh bài báo nguồn."
+        },
+        {
+          "name": "journal_verifier",
+          "description": "Verify a journal ranking. Xác minh xếp hạng tạp chí."
+        },
+        {
+          "name": "scientific_reviewer",
+          "description": "Review evidence. Thẩm định khoa học."
+        },
+        {
+          "name": "rights_officer",
+          "description": "Decide on usage rights. Quyết định quyền sử dụng."
+        },
+        {
+          "name": "knowledge_approver",
+          "description": "Approve in the name of a named body. Phê duyệt nhân danh một đơn vị."
+        },
+        {
+          "name": "steward",
+          "description": "Care for records during their life. Quản lý tri thức trong suốt vòng đời."
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "Contributors",
+      "clientRoles": {
+        "sana-kernel": [
+          "metadata_ingestor",
+          "vki_reader"
+        ]
+      }
+    },
+    {
+      "name": "Source verifiers",
+      "clientRoles": {
+        "sana-kernel": [
+          "article_source_verifier",
+          "vki_reader"
+        ]
+      }
+    },
+    {
+      "name": "Journal verifiers",
+      "clientRoles": {
+        "sana-kernel": [
+          "journal_verifier",
+          "vki_reader"
+        ]
+      }
+    },
+    {
+      "name": "Reviewers",
+      "clientRoles": {
+        "sana-kernel": [
+          "scientific_reviewer",
+          "vki_reader"
+        ]
+      }
+    },
+    {
+      "name": "Rights officers",
+      "clientRoles": {
+        "sana-kernel": [
+          "rights_officer",
+          "vki_reader"
+        ]
+      }
+    },
+    {
+      "name": "Approvers",
+      "clientRoles": {
+        "sana-kernel": [
+          "knowledge_approver",
+          "vki_reader"
+        ]
+      }
+    },
+    {
+      "name": "Stewards",
+      "clientRoles": {
+        "sana-kernel": [
+          "steward"
+        ]
+      }
+    },
+    {
+      "name": "Auditors",
+      "clientRoles": {
+        "sana-kernel": [
+          "vki_auditor"
+        ]
+      }
+    },
+    {
+      "name": "Backup operators",
+      "clientRoles": {
+        "sana-kernel": [
+          "vki_backup_operator"
+        ]
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "sana-kernel",
+      "name": "SANA Kernel",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://127.0.0.1:8765/callback"
+      ],
+      "webOrigins": [],
+      "fullScopeAllowed": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "acr"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "sana-kernel",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}
