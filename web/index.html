@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./terms.js" defer></script>
   <script src="./example.js" defer></script>
+  <script src="./governance.js" defer></script>
+  <script src="./desk.js" defer></script>
   <script src="./community.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -18,14 +20,16 @@
       <nav id="nav">
         <button type="button" data-view="overview"></button>
         <button type="button" data-view="community"></button>
+        <button type="button" data-view="desk"></button>
         <button type="button" data-view="evidence"></button>
         <button type="button" data-view="figures"></button>
         <button type="button" data-view="rights"></button>
         <button type="button" data-view="review"></button>
         <button type="button" data-view="audit"></button>
+        <button type="button" data-view="governance"></button>
         <button type="button" data-view="terms"></button>
       </nav>
-      <p class="side-note bi"><span lang="en">Not signed in. Nothing here is for clinical use.</span><span lang="vi">Chưa đăng nhập. Không dùng cho lâm sàng.</span></p>
+      <p class="side-note bi"><span lang="en">For education and research. Not for clinical use.</span><span lang="vi">Dành cho học tập và nghiên cứu. Không dùng cho lâm sàng.</span></p>
     </aside>
 
     <main>
@@ -36,7 +40,7 @@
         <strong class="here" id="breadcrumb-current"></strong>
         <div class="search">
           <input id="global-search" type="search" autocomplete="off" data-ph-en="Term, DOI or PMID" data-ph-vi="Thuật ngữ, DOI, PMID">
-          <button id="command-trigger" type="button" data-aria-en="Go to a page" data-aria-vi="Chuyển trang"><kbd>Ctrl K</kbd></button>
+          <button id="command-trigger" type="button" data-aria-en="Go to a page, Ctrl K" data-aria-vi="Chuyển trang, Ctrl K"><kbd>Ctrl K</kbd></button>
         </div>
         <div class="langs" id="langs" role="group" data-aria-en="Display language" data-aria-vi="Ngôn ngữ hiển thị">
           <button type="button" data-set-lang="vi">Tiếng Việt y khoa</button>

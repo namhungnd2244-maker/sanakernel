@@ -16,7 +16,7 @@ from test_charter_v1 import Tokens
 
 SCHEMA = """
 CREATE TABLE sources (id TEXT, title TEXT, title_vi TEXT, authors TEXT, year INTEGER, journal TEXT, doi TEXT,
-    pmid TEXT, study_design TEXT, status TEXT, journal_quartile TEXT, age_context TEXT, citation TEXT);
+    pmid TEXT, pmcid TEXT, study_design TEXT, status TEXT, journal_quartile TEXT, age_context TEXT, citation TEXT);
 CREATE TABLE source_rights (source_id TEXT, purpose TEXT, asset_type TEXT, decision TEXT, expires_at TEXT);
 CREATE TABLE concepts (id TEXT, code TEXT, axis TEXT, label_vi TEXT, label_en TEXT, parent_id TEXT);
 CREATE TABLE source_concepts (source_id TEXT, concept_id TEXT, method TEXT, status TEXT, evidence_ref TEXT);
@@ -41,8 +41,8 @@ class LibraryTests(unittest.TestCase):
         with db:
             db.executescript(SCHEMA)
             for name, year, design in (("review", 2025, "Tổng quan"), ("guide", 2019, "Tổng quan"), ("old", 2010, "Hồi cứu")):
-                db.execute("INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (
-                    name, f"Title {name}", "Tên bài", "A. Tester", year, "Journal", f"10.1234/{name}", "1", design,
+                db.execute("INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                    name, f"Title {name}", "Tên bài", "A. Tester", year, "Journal", f"10.1234/{name}", "1", "PMC1", design,
                     "DRAFT", "SECRET-Q1", "SECRET quoted abstract", "SECRET citation"))
                 db.execute("INSERT INTO catalogue_entries VALUES(?, 'k', 'A01', 'A', 'Viêm ruột thừa')", (name,))
                 db.execute("INSERT INTO source_concepts VALUES(?, 'd', 'CATALOGUE_SCOPE', 'DRAFT', "
@@ -105,6 +105,40 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(community.main(["export-library", str(self.path), str(target)]), 0)
         text = target.read_text(encoding="utf-8")
         self.assertEqual(len(json.loads(text[len("window.SANA_LIBRARY = "):].rstrip().rstrip(";"))["items"]), 3)
+
+
+class NewerTests(unittest.TestCase):
+    def setUp(self):
+        environment = patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "ops@example.org"})
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def search(self, records, known=(), topic="DOM.B1"):
+        self.asked = []
+
+        def fetch(url, **_):
+            self.asked.append(url)
+            body = ({"esearchresult": {"idlist": list(records)}} if "esearch" in url else {"result": records})
+            return json.dumps(body).encode(), url, ""
+        return community.find_new(topic, known, fetch=fetch)
+
+    def test_only_articles_missing_from_the_library_are_listed(self):
+        record = {"title": "Imaging of appendicitis: a guideline.", "pubtype": ["Practice Guideline"], "source": "J",
+                  "pubdate": "2026 Mar", "articleids": [{"idtype": "doi", "value": "10.1/A"}]}
+        found = self.search({"1": record, "2": record}, known=["1"])
+        self.assertEqual(found, [{"pmid": "2", "title": "Imaging of appendicitis: a guideline", "in": "J", "year": 2026,
+                                  "doi": "10.1/a", "kind": "guideline"}])
+        self.assertEqual(self.search({"1": record}, known=["1"]), [])
+        self.assertEqual(len(self.asked), 1)
+
+    def test_retracted_articles_are_never_suggested(self):
+        self.assertEqual(self.search({"1": {"title": "T", "pubtype": ["Meta-Analysis", "Retracted Publication"]}}), [])
+
+    def test_every_topic_has_a_search_and_unknown_ones_are_refused(self):
+        self.assertEqual(set(community.TOPIC_QUERIES), set(community.TOPIC_NAMES))
+        self.assertTrue(all(query.count('"') % 2 == 0 for query in community.TOPIC_QUERIES.values()))
+        with self.assertRaises(CommunityError):
+            self.search({}, topic="x) OR (y")
 
 
 def proposal(**changes):

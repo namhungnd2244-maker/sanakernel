@@ -15,7 +15,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from sana_kernel import cli
+from sana_kernel import cli, web_server
 from sana_kernel.engine import KnowledgeEngine, verify_bundle
 from sana_kernel.iam import AuthenticatedPrincipal
 from sana_kernel.models import CHARTER_STATES, KnowledgeRecord, ValidationError
@@ -44,7 +44,7 @@ class Tokens:
         self.principals[token] = AuthenticatedPrincipal(
             issuer="https://iam.example.test/realms/sana", subject=subject, audience=("sana",),
             client_id="sana-kernel", roles=frozenset(roles or {ROLES[subject]}), token_id=f"jti-{token}",
-            issued_at=1800000000, expires_at=1800003600, auth_time=int(time.time()) - signed_in_seconds_ago if human else None,
+            issued_at=int(time.time()), expires_at=int(time.time()) + 3600, auth_time=int(time.time()) - signed_in_seconds_ago if human else None,
             acr=None, amr=())
         return token
 
@@ -498,6 +498,24 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("SANA_IAM_ISSUER", err)
         self.assertEqual(SQLiteStore(self.path).list(), [])
+
+    def test_the_workbench_shows_approved_open_knowledge_only(self):
+        token = self.tokens
+        self.run_cli("init")
+        server = web_server.Workbench(0, self.root, store=self.path)
+        self.addCleanup(server.server_close)
+        approved = lambda: [r["id"] for r in web_server.Handler._approved(type("Request", (), {"server": server})())]
+        self.run_cli("add", self.file, token=token("contributor"))
+        self.run_cli("transition", RID, "EVIDENCE_REVIEWED", "--reason", "r", token=token("reviewer"))
+        before = self.path.read_bytes()
+        self.assertEqual(approved(), [])
+        self.assertEqual(self.path.read_bytes(), before)
+        self.run_cli("transition", RID, "APPROVED_REFERENCE", "--reason", "r", "--approval-authority", "Board",
+                     token=token("approver"))
+        self.assertEqual(approved(), [RID])
+        server.store = self.root / "missing.sqlite3"
+        self.assertEqual(approved(), [])
+        self.assertFalse(server.store.exists())
 
     def test_reading_without_login_never_upgrades_or_changes_the_registry(self):
         write_v1_registry(self.path)

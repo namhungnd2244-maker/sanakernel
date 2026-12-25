@@ -38,7 +38,7 @@ jobs:
 
       - name: Check web JavaScript syntax
         id: node_check
-        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js
+        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js && node --check web/desk.js
 
       - name: Compile live-smoke entry points without running live checks
         id: smoke_compile
@@ -66,6 +66,14 @@ jobs:
           sana-community --help
           sana-kernel --help
           sana-security --help
+
+      - name: Set up the workbench as on a Windows desktop
+        id: windows_setup
+        if: matrix.os == 'windows-latest' && matrix.python-version == '3.12'
+        shell: powershell
+        run: |
+          ./scripts/install_windows.ps1 -Email ci@example.org -NoStart
+          if (-not (Test-Path "$HOME\.sana-kernel\settings.json")) { throw "settings were not saved" }
 
       - name: Write sanitized CI evidence manifest
         id: evidence

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "domains": [
     {"id":"D01","name":"Pediatric foundations","subdomains":["development","anatomy","physiology","growth","normal variants"]},
     {"id":"D02","name":"Clinical imaging pathways","subdomains":["indications","appropriateness","differential diagnosis","modality choice"]},
@@ -20,6 +20,6 @@
     {"id":"D17","name":"Health economics and strategy","subdomains":["cost effectiveness","procurement","value","equity"]},
     {"id":"D18","name":"Research translation","subdomains":["implementation science","clinical trials","quality improvement","dissemination"]}
   ],
-  "age_groups": ["neonate","infant","toddler","preschool","school_age","adolescent"],
+  "age_groups": ["fetus","neonate","infant","toddler","preschool","school_age","adolescent"],
   "record_types": ["CONCEPT","EVIDENCE","GUIDELINE","STANDARD","SAFETY_ALERT","LOCAL_ASSESSMENT","PROTOCOL_REFERENCE","RESEARCH_QUESTION","LEARNING_MODULE","CHANGE_RECORD","AUTONOMY_USE_CASE","HUMAN_TASK_ALLOCATION","SAFETY_CASE","ROBOTICS_EVIDENCE","WORKFLOW_FAILURE","DOWNTIME_PLAYBOOK","PATIENT_JOURNEY_METRIC"]
 }

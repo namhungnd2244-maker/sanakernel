@@ -200,7 +200,7 @@ class ArticleProvenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ProvenanceError, "title mismatch"):
                 verify_article(asset)
 
-    def verify_real_shapes(self, *, crossref=None, pubmed=None, **asset_changes):
+    def verify_real_shapes(self, *, crossref=None, pubmed=None, confirm_print_year=False, **asset_changes):
         """Provider records shaped as the live services return them for one article."""
         title = "Low-field 0.55 T MRI evaluation of the fetus"
         asset = type("Asset", (), sample_asset(**{
@@ -213,7 +213,7 @@ class ArticleProvenanceTests(unittest.TestCase):
                "issn": ["1432-1998"], "publication_year": 2023, **(pubmed or {})}
         with patch("sana_kernel.provenance._crossref_record", return_value=(one, snapshot("CROSSREF", one))), \
              patch("sana_kernel.provenance._pubmed_record", return_value=(two, snapshot("PUBMED", two))):
-            return verify_article(asset)[0]["verified"]
+            return verify_article(asset, confirm_print_year=confirm_print_year)[0]["verified"]
 
     def test_real_provider_formatting_differences_are_not_mismatches(self):
         # PubMed adds a full stop and may list only the electronic ISSN.
@@ -230,6 +230,38 @@ class ArticleProvenanceTests(unittest.TestCase):
         ):
             with self.subTest(change), self.assertRaisesRegex(ProvenanceError, message):
                 self.verify_real_shapes(**change)
+
+    def test_a_print_year_needs_the_verifiers_confirmation(self):
+        # As the live services answer for 10.1148/radiol.2018180736: online 2018, printed 2019.
+        printed = {"crossref": {"publication_year": 2024, "publication_dates": {"published-print": {"year": 2024}}},
+                   "pubmed": {"publication_year": 2023, "publication_dates": {
+                       "article_date_electronic": {"year": 2023}, "journal_issue_date": {"year": 2024}}}}
+        with self.assertRaisesRegex(ProvenanceError, "--confirm-print-year"):
+            self.verify_real_shapes(**printed)
+        self.assertTrue(self.verify_real_shapes(**printed, confirm_print_year=True))
+        with self.assertRaisesRegex(ProvenanceError, "year mismatch"):
+            self.verify_real_shapes(**printed, confirm_print_year=True, publication_year=2024)
+
+    def test_the_confirmation_excuses_no_other_difference(self):
+        online = {"published-online": {"year": 2024}, "published-print": {"year": 2024}}
+        cases = (
+            {"crossref": {"publication_year": 2024, "publication_dates": online}},
+            {"crossref": {"publication_year": 2024, "publication_dates": {"published-print": {"year": 2024}}},
+             "pubmed": {"publication_dates": {"journal_issue_date": {"year": 2025}}}},
+        )
+        for case in cases:
+            with self.subTest(case), self.assertRaisesRegex(ProvenanceError, "year"):
+                self.verify_real_shapes(**case, confirm_print_year=True)
+
+    def test_a_cited_articles_doi_is_never_taken_as_the_articles_own(self):
+        xml = b"""<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>25256565</PMID>
+            <Article><ArticleTitle>T</ArticleTitle><Journal><Title>J</Title></Journal>
+            <ELocationID EIdType="doi">10.0000/own</ELocationID></Article></MedlineCitation>
+            <PubmedData><ArticleIdList><ArticleId IdType="pubmed">25256565</ArticleId></ArticleIdList>
+            <ReferenceList><Reference><ArticleIdList><ArticleId IdType="doi">10.9999/cited</ArticleId></ArticleIdList>
+            </Reference></ReferenceList></PubmedData></PubmedArticle></PubmedArticleSet>"""
+        with patch("sana_kernel.provenance._http_get", return_value=(xml, "https://eutils.ncbi.nlm.nih.gov/x", "")):
+            self.assertEqual(_pubmed_record("25256565")[0]["doi"], "10.0000/own")
 
     def test_title_normalization_keeps_the_words(self):
         self.assertEqual(normalize_title("<i>In utero</i> MRI \u2013 a review."), "in utero mri - a review")

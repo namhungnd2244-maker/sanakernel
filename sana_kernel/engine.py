@@ -95,11 +95,11 @@ class KnowledgeEngine:
                        reason="Authenticated knowledge contribution")
         return record
 
-    def revise(self, record_id: str, raw: Dict[str, Any], *, reason: str,
-               access_token: Optional[str] = None) -> KnowledgeRecord:
+    def revise(self, record_id: str, raw: Dict[str, Any], *, reason: str, access_token: Optional[str] = None,
+               expected_revision: Optional[int] = None) -> KnowledgeRecord:
         """Replace content before approval; any review so far is withdrawn."""
         principal = self.authorize(access_token, {"metadata_ingestor"})
-        current = self._get(record_id)
+        current = self._get(record_id, expected_revision)
         if current.status not in REVISABLE_STATUSES:
             raise ValidationError(f"{current.status} content is not edited in place; contribute a new record "
                                   "whose supersedes field names this one")
@@ -118,12 +118,14 @@ class KnowledgeEngine:
 
     def transition(self, record_id: str, target: str, *, reason: str, access_token: Optional[str] = None,
                    approval_authority: Optional[str] = None, clinical_approval_ref: Optional[str] = None,
-                   superseded_by: Optional[str] = None) -> KnowledgeRecord:
+                   superseded_by: Optional[str] = None,
+                   expected_revision: Optional[int] = None) -> KnowledgeRecord:
+        """expected_revision is the revision the person read: a decision never covers later content."""
         if target not in TRANSITION_ROLES:
             raise ValidationError(f"unsupported status: {target}")
         role = TRANSITION_ROLES[target]
         principal = self.authorize(access_token, {role})
-        record = self._get(record_id)
+        record = self._get(record_id, expected_revision)
         previous = record.status
         record.can_transition(target)
         if target in {"EVIDENCE_REVIEWED", "APPROVED_REFERENCE", "CLINICALLY_APPROVED"}:
@@ -183,10 +185,12 @@ class KnowledgeEngine:
 
     # -- retrieval --------------------------------------------------------------------
 
-    def _get(self, record_id: str) -> KnowledgeRecord:
+    def _get(self, record_id: str, expected_revision: Optional[int] = None) -> KnowledgeRecord:
         record = self.store.get(record_id)
         if record is None:
             raise ValidationError(f"record not found: {record_id}")
+        if expected_revision is not None and record.revision != expected_revision:
+            raise ValidationError("the record changed since you opened it; read it again before you decide")
         return record
 
     @staticmethod

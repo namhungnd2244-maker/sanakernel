@@ -28,7 +28,8 @@ MAX_SNAPSHOT_BYTES = 2_000_000
 USER_AGENT = "SANA-VKI-Provenance/1.1"
 _PROVIDER_LOCK = threading.Lock()
 _PROVIDER_NEXT_ALLOWED: Dict[str, float] = {}
-_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0}
+_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0,
+                       "pmc-oa-opendata.s3.amazonaws.com": 0.005}
 _PROVIDER_MAX_RETRIES = 2
 _PROVIDER_REQUEST_STATE = threading.local()
 
@@ -408,7 +409,8 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             if node.attrib.get("EIdType", "").lower() == "doi":
                 doi_value = (node.text or "").strip()
                 break
-        for node in article.findall(".//ArticleId"):
+        # Only the article's own list: the reference list below it holds other articles' DOIs.
+        for node in article.findall("./PubmedData/ArticleIdList/ArticleId"):
             if node.attrib.get("IdType", "").lower() == "doi":
                 doi_value = (node.text or "").strip()
                 break
@@ -556,8 +558,23 @@ def capture_figure_caption(asset: Any, timeout: int = 15) -> Dict[str, Any]:
     }
 
 
-def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """Require independent Crossref AND PubMed reconciliation for every verified article."""
+def print_year_only(crossref: Dict[str, Any], pubmed: Dict[str, Any]) -> bool:
+    """Crossref knows only the print year, and PubMed gives that same year for the printed issue.
+
+    PubMed's earlier online date is then the first publication, and nothing else is in doubt.
+    """
+    printed = (pubmed.get("publication_dates") or {}).get("journal_issue_date") or {}
+    return bool(crossref.get("publication_dates") and "published-online" not in crossref["publication_dates"]
+                and crossref.get("publication_year") and crossref["publication_year"] == printed.get("year")
+                and (pubmed.get("publication_year") or 0) < crossref["publication_year"])
+
+
+def verify_article(asset: Any, timeout: int = 15, *,
+                   confirm_print_year: bool = False) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    """Require independent Crossref AND PubMed reconciliation for every verified article.
+
+    confirm_print_year is the verifier's own statement that the online year is the first one.
+    """
     if not asset.article_doi and not asset.article_pmid:
         raise ProvenanceError("article DOI or PMID is required")
 
@@ -586,6 +603,11 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
 
     records = [("Crossref", crossref), ("PubMed", pubmed)]
     issns = linked_issns(crossref, pubmed)
+    print_year = print_year_only(crossref, pubmed)
+    if print_year and not confirm_print_year:
+        raise ProvenanceError(
+            f"Crossref gives only the print year {crossref['publication_year']}, PubMed the first online year "
+            f"{pubmed['publication_year']}; check the article and repeat with --confirm-print-year")
     mismatches: List[str] = []
     for provider, record in records:
         if not record.get("title") or not record.get("journal") or not record.get("publication_year"):
@@ -596,7 +618,8 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
         if record.get("journal") and not journal_matches(
                 record, asset.journal_title, asset.journal_issn, issns if provider == "PubMed" else set()):
             mismatches.append(provider + ": journal mismatch")
-        if record.get("publication_year") and int(record["publication_year"]) != asset.publication_year:
+        if (record.get("publication_year") and int(record["publication_year"]) != asset.publication_year
+                and not (print_year and provider == "Crossref")):
             mismatches.append(provider + ": publication year mismatch")
         if asset.journal_issn and record.get("issn"):
             if _issn(asset.journal_issn) not in _issn_set(record) | issns:
@@ -616,7 +639,7 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
         mismatches.append("Crossref and PubMed disagree on article title")
     if not issns and normalize_title(crossref.get("journal")) != normalize_title(pubmed.get("journal")):
         mismatches.append("Crossref and PubMed disagree on journal title")
-    if crossref.get("publication_year") != pubmed.get("publication_year"):
+    if crossref.get("publication_year") != pubmed.get("publication_year") and not print_year:
         mismatches.append("Crossref and PubMed disagree on canonical first-publication year")
     date_warning = None
     crossref_dates = crossref.get("publication_dates") or {}
@@ -636,6 +659,7 @@ def verify_article(asset: Any, timeout: int = 15) -> Tuple[Dict[str, Any], List[
         "records": [crossref, pubmed],
         "publication_date_policy": "first_publication_year",
         "publication_date_warning": date_warning,
+        "print_year_confirmed": print_year,
     }, [crossref_snapshot, pubmed_snapshot]
 
 def _walk_dicts(value: Any):

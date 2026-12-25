@@ -6,7 +6,7 @@ import noUnsanitized from "eslint-plugin-no-unsanitized";
 const escaped = {
   methods: [
     "esc", "bi", "notice", "icon", "renderPage", "commandList", "classification", "termList",
-    "analysisView", "proposalList", "results"
+    "analysisView", "proposalList", "results", "shelfLine", "insideResults", "candidates", "newerList", "approvedList"
   ]
 };
 

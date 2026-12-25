@@ -41,21 +41,25 @@
   const icons = {
     overview: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
     community: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    desk: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3M12 20h8",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
     figures: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01",
     rights: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
     review: "M4 12l5 5L20 6",
     audit: "M5 5h.01M5 12h.01M5 19h.01M10 5h10M10 12h10M10 19h10",
+    governance: "M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z",
     terms: "M4 5h7v15H4zM13 5h7v15h-7M7 9h1M16 9h1"
   };
   const names = {
     overview: ["Overview", "Tổng quan"],
     community: ["Community station", "Trạm tri thức cộng đồng"],
+    desk: ["Knowledge desk", "Bàn soạn tri thức"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
     figures: ["Figure library", "Thư viện hình ảnh"],
     rights: ["Usage rights", "Quyền sử dụng"],
     review: ["Scientific review", "Thẩm định khoa học"],
     audit: ["Audit trail", "Nhật ký truy vết"],
+    governance: ["Governance standard", "Quy chế quản trị"],
     terms: ["Medical terms", "Thuật ngữ y khoa"]
   };
   const icon = (view) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[view]}"/></svg>`;
@@ -140,13 +144,13 @@
   ];
 
   function overviewPage() {
-    const actions = (lang, evidence, terms) =>
-      `<span lang="${lang}"><button class="button primary" type="button" data-go="evidence">${evidence}</button><button class="button" type="button" data-go="terms">${terms}</button></span>`;
+    const actions = (lang, library, evidence) =>
+      `<span lang="${lang}"><button class="button primary" type="button" data-go="community">${library}</button><button class="button" type="button" data-go="evidence">${evidence}</button></span>`;
     return `
       <section class="hero">
         ${bi(["Knowledge for children. Wisdom for humanity.", "Tri thức vì trẻ em. Trí tuệ vì nhân loại."], "h1")}
         ${bi(["*Children are not small adults.* SANA Kernel keeps pediatric radiology knowledge together with its *source*, its *usage rights* and the *people accountable* for it.", "*Trẻ em không phải là người lớn thu nhỏ.* SANA Kernel lưu giữ tri thức chẩn đoán hình ảnh nhi khoa cùng với *nguồn gốc*, *quyền sử dụng* và *người chịu trách nhiệm*."], "p", "lead")}
-        <div class="bi actions">${actions("en", "Check an article", "Look up a term")}${actions("vi", "Kiểm tra bài báo", "Tra thuật ngữ")}</div>
+        <div class="bi actions">${actions("en", "Open the library", "Analyse an article")}${actions("vi", "Mở thư viện", "Phân tích bài báo")}</div>
         <figure>${handDrawing()}${bi(["Schematic drawing, not a patient image", "Hình vẽ sơ đồ, không phải ảnh người bệnh"], "figcaption", "stack")}</figure>
       </section>
       ${section(["How a record becomes official", "Một bản ghi trở thành chính thức như thế nào"], rows(lifecycle, "ol", true).replace("rows", "rows track"), ["Contributor, reviewer and approver must be *three different people*.", "Người đóng góp, người thẩm định và người phê duyệt phải là *ba người khác nhau*."])}
@@ -170,7 +174,7 @@
         <label for="evidence-query">${bi(["DOI, PMID or article title", "DOI, PMID hoặc tên bài báo"], "span", "inline")}</label>
         <div class="ask"><input id="evidence-query" name="query" type="search" autocomplete="off" placeholder="10.1007/s00247-023-05604-x"><button class="button primary" type="submit">${bi(["Analyse", "Phân tích"], "span", "inline")}</button></div>
         <div id="evidence-feedback" role="status">${bi(connected
-          ? ["The DOI goes to *Crossref*, *PubMed* and the *PMC* open-access collection. Nothing is saved.", "DOI được gửi đến *Crossref*, *PubMed* và kho truy cập mở *PMC*. Không lưu lại gì."]
+          ? ["The DOI goes to *Crossref*, *PubMed* and the *PMC* open-access collection. No *record* is changed.", "DOI được gửi đến *Crossref*, *PubMed* và kho truy cập mở *PMC*. Không thay đổi *hồ sơ* nào."]
           : ["Preview: *no network request* is sent. Run SANA Kernel on your computer to analyse a new article.", "Bản xem trước: *không gửi yêu cầu* qua mạng. Hãy chạy SANA Kernel trên máy của bạn để phân tích bài mới."], "p", "columns")}</div>
       </form>
       <div id="article-result">${analysis ? analysisView(analysis) : ""}</div>
@@ -193,12 +197,14 @@
     const messages = {
       empty: ["Enter a DOI, a PMID or a title.", "Hãy nhập DOI, PMID hoặc tên bài báo."],
       doi: ["This has the form of a *DOI*.", "Đây là chuỗi có dạng *DOI*."],
-      pmid: ["This has the form of a *PMID*. The analysis needs the article's *DOI*, which PubMed shows on its page.", "Đây là chuỗi có dạng *PMID*. Để phân tích cần *DOI* của bài, có trên trang PubMed."],
+      pmid: ["This has the form of a *PMID*.", "Đây là chuỗi có dạng *PMID*."],
       title: ["Read as a *title*. A title alone cannot be verified: find the article's *DOI*.", "Được hiểu là *tên bài báo*. Chỉ có tên thì chưa thể xác minh: hãy tìm *DOI* của bài."]
     };
     const sent = ["Preview: *no network request* was sent.", "Bản xem trước: *không gửi yêu cầu* qua mạng."];
     byId("evidence-feedback").innerHTML = notice(messages[found.kind], { code: found.value, aside: found.value && !connected ? sent : null });
-    if (found.kind === "doi" && connected) analyse(found.value);
+    if (!connected) return;
+    if (found.kind === "title") findByTitle(found.value);
+    else if (found.value) analyse(found.value);
   }
 
   // -- Reading an article -----------------------------------------------------
@@ -241,6 +247,23 @@
     }
   }
 
+  // A title proves nothing by itself, so the reader chooses the article.
+  async function findByTitle(title) {
+    const mine = ++request;
+    const node = byId("evidence-feedback");
+    try {
+      const response = await ask(`find?title=${encodeURIComponent(title)}`);
+      const result = await response.json();
+      if (mine === request && response.ok) node.innerHTML = candidates(result.found);
+    } catch { /* The message about titles stays. */ }
+  }
+
+  function candidates(found) {
+    if (!found.length) return notice(["Crossref found *no article* with a similar title.", "Crossref *không tìm thấy* bài nào có tên tương tự."]);
+    return `${notice(["Which article is it? These titles are the *closest in Crossref*.", "Đó là bài nào? Đây là các tên *gần nhất trong Crossref*."])}
+      <ul class="refs">${found.map((item) => `<li class="ref"><button type="button" class="pick" data-article="${esc(item.doi)}">${esc(item.title)}</button><p class="quiet">${esc([item.journal, item.year, item.doi].filter(Boolean).join(" · "))}</p></li>`).join("")}</ul>`;
+  }
+
   async function connect() {
     if (!window.location.protocol.startsWith("http")) return;
     try {
@@ -249,7 +272,7 @@
       if (typeof status.ready !== "boolean") return;
       local = true;
       if (!status.ready) {
-        byId("preview").innerHTML = bi(["*Article analysis is off.* Set SANA_PROVENANCE_CONTACT_EMAIL, then start sana-web again.", "*Chức năng phân tích bài báo đang tắt.* Hãy đặt SANA_PROVENANCE_CONTACT_EMAIL rồi chạy lại sana-web."], "p");
+        byId("preview").innerHTML = bi(["*Article analysis is off.* Start sana-web again with --email and your address.", "*Chức năng phân tích bài báo đang tắt.* Hãy chạy lại sana-web với --email và địa chỉ của bạn."], "p");
         return;
       }
       connected = true;
@@ -334,6 +357,7 @@
     return `
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
+      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
       ${section(["Abstract", "Tóm tắt"], abstract.sections.length
@@ -437,19 +461,65 @@
       ${rule(["No entries to show yet", "Chưa có mục nào để hiển thị"], ["Entries will come from the *protected server*. This page never makes up people, times or decisions.", "Dữ liệu sẽ lấy từ *máy chủ được bảo vệ*. Trang này không tự tạo ra người, thời gian hay quyết định."])}`;
   }
 
+  // -- Governance -------------------------------------------------------------
+
+  function governancePage() {
+    const { version, date, sections } = window.SANA_GOVERNANCE;
+    const kept = { true: ["Enforced by the software", "Phần mềm đã kiểm soát"], part: ["Partly enforced by the software", "Phần mềm kiểm soát một phần"], false: ["Done by people", "Con người thực hiện"] };
+    return `
+      ${heading(["Knowledge Governance Standard", "Quy chế quản trị tri thức"], ["How people decide what becomes *official knowledge*. This is document D2 of the charter.", "Cách con người quyết định điều gì trở thành *tri thức chính thức*. Đây là tài liệu D2 theo hiến chương."])}
+      ${rule([`Draft ${version}, not in force`, `Bản thảo ${version}, chưa có hiệu lực`], [`Written with AI on ${date} as a proposal. It takes effect only when *Owner_A* approves it. The time limits are suggestions to discuss.`, `Soạn với AI ngày ${date} để góp ý. Quy chế chỉ có hiệu lực khi *Owner_A* phê duyệt. Các thời hạn là đề xuất để thảo luận.`])}
+      ${sections.map(({ title, rules }) => section(title, rows(rules.map((item) => ({ ...item, meta: kept[item.software] })), "ol", true))).join("")}`;
+  }
+
   // -- Terms ------------------------------------------------------------------
 
   const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
   let termQuery = "";
   let termGroup = "";
 
-  function termList() {
+  // Vietnamese terms, longest first, so that "viêm ruột thừa" is read before "ruột".
+  const split = (text) => text.normalize("NFC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const dictionary = Object.entries(TERMS).filter(([key]) => key !== "domains").flatMap(([, group]) => group.terms)
+    .flatMap(([, en, vi]) => vi.split(/[()]/).flatMap((form) => [split(form), split(form.replace(/^Bệnh /, ""))])
+      .map((form) => [form, en.replace(/\s*\(.*?\)/g, "")]))
+    .filter(([form]) => form.length).sort((a, b) => b[0].length - a[0].length);
+  const fillers = new Set(["o", "cua", "va", "trong", "cho", "voi", "tre", "nhi", "khoa", "benh", "hinh", "anh", "tren", "bang", "la", "co", "khi", "nao"]);
+
+  // The articles are in English. Known Vietnamese terms are replaced; the rest is kept as typed.
+  function toEnglish(query) {
+    const typed = split(query);
+    const accented = typed.some((word) => fold(word) !== word);
+    // A word typed with accents must match exactly: "bằng" (by) is not "bảng" (table).
+    const same = (word, wanted) => word !== undefined && (word === wanted || (fold(word) === word && word === fold(wanted)));
+    const out = [];
+    let translated = false;
+    for (let i = 0; i < typed.length;) {
+      // One short word without accents may be English: "gan" is liver, and also an AI method.
+      const known = dictionary.find(([form]) => (form.length > 1 || accented) && form.every((word, k) => same(typed[i + k], word)));
+      if (known) {
+        out.push(known[1]);
+        translated = true;
+        i += known[0].length;
+      } else {
+        // A left-over word with accents is Vietnamese that the glossary does not know.
+        if (fold(typed[i]) === typed[i] && !fillers.has(typed[i])) out.push(typed[i]);
+        i += 1;
+      }
+    }
+    return translated ? out.join(" ") : "";
+  }
+
+  function termHits() {
     const words = fold(termQuery).split(/\s+/).filter(Boolean);
-    const groups = Object.entries(TERMS).filter(([key]) => !termGroup || key === termGroup).map(([, group]) => {
-      const hits = group.terms.filter((term) => words.every((word) => fold(term.join(" ")).includes(word)));
-      return hits.length ? `<section class="block">${bi([group.en, group.vi], "h2", "pair")}<dl class="terms">${hits.map(([code, en, vi]) =>
-        `<div><dt lang="en">${esc(en)}</dt><dd lang="vi">${esc(vi)}</dd><dd><code>${esc(code)}</code></dd></div>`).join("")}</dl></section>` : "";
-    }).join("");
+    return Object.entries(TERMS).filter(([key]) => !termGroup || key === termGroup)
+      .map(([, group]) => [group, group.terms.filter((term) => words.every((word) => fold(term.join(" ")).includes(word)))])
+      .filter(([, hits]) => hits.length);
+  }
+
+  function termList() {
+    const groups = termHits().map(([group, hits]) => `<section class="block">${bi([group.en, group.vi], "h2", "pair")}<dl class="terms">${hits.map(([code, en, vi]) =>
+        `<div><dt lang="en">${esc(en)}</dt><dd lang="vi">${esc(vi)}</dd><dd>${code ? `<code>${esc(code)}</code>` : ""}</dd></div>`).join("")}</dl></section>`).join("");
     return groups || bi([`No term matches “${termQuery}”.`, `Không có thuật ngữ nào khớp với “${termQuery}”.`], "p", "columns none");
   }
 
@@ -469,7 +539,7 @@
   // -- Community station ------------------------------------------------------
 
   const station = window.SANA_COMMUNITY({
-    bi, notice, esc, fold, section, rule, heading, ask,
+    bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, ask,
     isLocal: () => local,
     connected: () => connection,
     refresh: (top) => {
@@ -483,9 +553,18 @@
     }
   });
 
+  // -- Knowledge desk ---------------------------------------------------------
+
+  const desk = window.SANA_DESK({
+    bi, biHtml, notice, esc, section, heading, rule, ask, TERMS,
+    isLocal: () => local,
+    connected: () => connection,
+    refresh: () => { if (currentView === "desk") setView("desk", false); }
+  });
+
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, community: station.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, terms: termsPage };
+  const renderers = { overview: overviewPage, community: station.page, desk: desk.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -527,7 +606,7 @@
     });
   }
 
-  const remember = () => window.history.replaceState({ lang: root.dataset.lang, theme: root.dataset.theme }, "");
+  const remember = () => window.history.replaceState({ ...window.history.state, lang: root.dataset.lang, theme: root.dataset.theme }, "");
 
   function openCommands() {
     // showModal() throws when the dialog is already open.
@@ -546,7 +625,17 @@
     }
     const copy = event.target.closest("[data-copy]");
     if (copy) copyDraft(copy);
+    const article = event.target.closest("[data-article]");
+    if (article) {
+      byId("evidence-query").value = article.dataset.article;
+      showRecognition();
+    }
     if (currentView === "community") station.click(event.target);
+    if (currentView === "desk") desk.click(event.target);
+    if (event.target.closest("[data-cite]") && analysis) {
+      desk.use(analysis.article);
+      setView("desk");
+    }
     const language = event.target.closest("[data-set-lang]");
     if (language) {
       setLanguage(language.dataset.setLang);
@@ -575,7 +664,12 @@
     if (kind === "title") {
       termQuery = value.trim();
       termGroup = "";
-      setView("terms");
+      // A known term shows its translation; anything else is looked up in the library.
+      if (termHits().length) setView("terms");
+      else {
+        setView("community");
+        station.show("", termQuery);
+      }
     } else {
       setView("evidence");
       byId("evidence-query").value = value;
@@ -588,12 +682,17 @@
     event.preventDefault();
     if (event.target.id === "evidence-form") showRecognition();
     if (currentView === "community") station.submit(event.target.id);
+    if (currentView === "desk") desk.submit(event);
   });
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
     if (currentView === "community") {
       station.input(event.target);
+      return;
+    }
+    if (currentView === "desk") {
+      desk.input(event.target);
       return;
     }
     if (id === "terms-query") termQuery = value;

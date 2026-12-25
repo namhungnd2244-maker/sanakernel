@@ -1,0 +1,24 @@
+# Keycloak for a trial on ONE computer: reachable only from that computer, with the SANA realm.
+#
+#   Set KC_ADMIN_PASSWORD, then:  docker compose up -d
+#   Admin page: http://127.0.0.1:8180/admin  (user: admin). Create people under the realm "sana"
+#   and put each one in a group: Contributors, Reviewers, Approvers, Stewards ...
+#
+# A server shared by several computers needs HTTPS, a production database and backups; ask your
+# IT department. "start-dev" is not for that.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6.4
+    command: start-dev --import-realm
+    ports: ["127.0.0.1:8180:8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?set KC_ADMIN_PASSWORD first}
+    volumes:
+      - ./sana-realm.json:/opt/keycloak/data/import/sana-realm.json:ro
+      # The whole data folder: Docker gives a new volume the owner of a folder that is in the image.
+      # data/h2 is not in it, so a volume there would belong to root and Keycloak could not write.
+      - keycloak-data:/opt/keycloak/data
+    restart: unless-stopped
+volumes:
+  keycloak-data:

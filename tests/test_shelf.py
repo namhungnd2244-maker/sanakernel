@@ -1,0 +1,248 @@
+"""PDF shelf: which PDFs may be kept, and that they are kept unchanged. No network."""
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+import urllib.parse
+
+from sana_kernel import web_server
+from sana_kernel.provenance import ProvenanceError
+from sana_kernel.shelf import Shelf, ShelfError, download_file, item_key
+from test_article_intake import DOI, Providers
+
+PDF = b"%PDF-1.7 synthetic"
+ITEM = {"doi": DOI, "pmid": "99", "pmc": "PMC1"}
+
+
+class Dataset(Providers):
+    """The synthetic article with a PDF, and PubMed's summary of it."""
+
+    def __init__(self):
+        super().__init__()
+        self.files.append("PMC1.2.pdf")
+        self.pdf = PDF
+        self.retracted_in_dataset = False
+        self.pubtype, self.concern, self.summary_pmcid = ["Journal Article"], [], "PMC1"
+        self.pubmed_down = False
+        self.downloads = []
+        self.text = ("Journal\nAuthor a.b@example.org\nLicense: CC BY\nAn appendicolith was seen on "
+                     "ultrasound in children.\nReferences\n1 Intussusception outcomes\n")
+
+    def __call__(self, url, **kwargs):
+        path = urllib.parse.urlsplit(url).path
+        if "eutils" in url and self.pubmed_down:
+            raise ProvenanceError("PubMed is unreachable")
+        if path.endswith("esummary.fcgi"):
+            record = {"pubtype": self.pubtype, "articleids": [{"idtype": "pmc", "value": self.summary_pmcid}]}
+            return json.dumps({"result": {"99": record}}).encode(), url, ""
+        if path.endswith("esearch.fcgi") and "concern" in url:
+            return json.dumps({"esearchresult": {"idlist": self.concern}}).encode(), url, ""
+        if path.endswith(".txt"):
+            return self.text.encode(), url, ""
+        body = super().__call__(url, **kwargs)
+        if path.endswith(".json"):
+            info = {**json.loads(body[0]), "pmid": 99, "is_retracted": self.retracted_in_dataset,
+                    "text_url": "s3://pmc-oa-opendata/PMC1.2/PMC1.2.txt?md5=0",
+                    "pdf_url": f"s3://pmc-oa-opendata/PMC1.2/PMC1.2.pdf?md5={hashlib.md5(PDF).hexdigest()}"}
+            return json.dumps(info).encode(), url, ""
+        return body
+
+    def download(self, url, destination, _limit):
+        self.downloads.append(url)
+        destination.write_bytes(self.pdf)
+        return hashlib.md5(self.pdf).hexdigest()
+
+
+class ShelfCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        environment = patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "ops@example.org"})
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.dataset = Dataset()
+        self.root = Path(self.tmp.name) / "shelf"
+        self.shelf = self.new_shelf()
+
+    def new_shelf(self, **options):
+        return Shelf(self.root, fetch=self.dataset, download=self.dataset.download, **options)
+
+
+class KeepingTests(ShelfCase):
+    def test_an_openly_licensed_pdf_is_kept_unchanged(self):
+        result = self.shelf.sync([ITEM])
+        self.assertEqual((result["found"], result["saved"], result["problem"]), (1, 1, ""))
+        entry = self.shelf.entries()[DOI]
+        self.assertEqual((entry["licence"][0], entry["saved"]), ("CC BY 4.0", True))
+        self.assertEqual(self.shelf.open("PMC1").read_bytes(), PDF)
+        self.assertEqual(self.dataset.downloads, ["https://pmc-oa-opendata.s3.amazonaws.com/PMC1.2/PMC1.2.pdf"])
+
+    def test_nothing_is_kept_without_a_confirmed_licence(self):
+        cases = {"licence differs": {"licence_code": "CC BY-NC"}, "no licence in the article": {"licence_url": "Free to read"},
+                 "another article": {"pmc_doi": "10.1234/other"}, "retracted": {"retracted_in_dataset": True}}
+        for name, changes in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                dataset = Dataset()
+                for field, value in changes.items():
+                    setattr(dataset, field, value)
+                shelf = Shelf(Path(folder) / "s", fetch=dataset, download=dataset.download)
+                self.assertEqual(shelf.sync([ITEM])["found"], 0)
+                self.assertEqual(dataset.downloads, [])
+                with self.assertRaises(ShelfError):
+                    shelf.open("PMC1")
+
+    def test_an_article_without_a_doi_is_matched_by_its_pmid(self):
+        self.shelf.sync([{"doi": "", "pmid": "99", "pmc": "PMC1"}, {"doi": "", "pmid": "98", "pmc": "PMC1"}])
+        self.assertEqual(list(self.shelf.entries()), ["pmid:99"])
+
+    def test_a_damaged_or_foreign_file_is_refused(self):
+        for content in (PDF + b"changed", b"<html>login</html>"):
+            self.dataset.pdf = content
+            self.assertEqual(self.shelf.sync([ITEM])["saved"], 0)
+            with self.assertRaisesRegex(ShelfError, "checksum"):
+                self.shelf.open("PMC1")
+        self.assertEqual(list((self.root / "pdf").iterdir()), [])
+
+    def test_the_space_limit_stops_automatic_saving_but_not_reading(self):
+        shelf = self.new_shelf(limit_bytes=0)
+        self.dataset.files = {"PMC1.2.pdf": 18}
+        with patch.object(Shelf, "_room_for", return_value=False):
+            self.assertEqual(shelf.sync([ITEM])["saved"], 0)
+        self.assertEqual(shelf.open("PMC1").read_bytes(), PDF)
+
+    def test_a_second_start_asks_and_downloads_nothing(self):
+        self.shelf.sync([ITEM])
+        calls, downloads = len(self.dataset.calls), len(self.dataset.downloads)
+        self.assertEqual(self.new_shelf().sync([ITEM])["saved"], 1)
+        self.assertEqual((len(self.dataset.calls), len(self.dataset.downloads)), (calls, downloads))
+
+    def test_only_the_open_dataset_is_ever_downloaded_from(self):
+        for url in ("https://example.org/a.pdf", "http://pmc-oa-opendata.s3.amazonaws.com/a.pdf", "file:///etc/passwd",
+                    "https://pmc-oa-opendata.s3.amazonaws.com.example.org/a.pdf"):
+            with self.assertRaisesRegex(ShelfError, "only taken"):
+                download_file(url, self.root / "x", 10)
+
+
+class FullTextTests(ShelfCase):
+    def found(self, query):
+        return [hit["key"] for hit in self.shelf.search(query)]
+
+    def test_words_inside_the_article_are_found_and_quoted(self):
+        self.shelf.sync([ITEM])
+        self.assertEqual(self.found("child ultrasound appendicol"), [DOI])
+        self.assertIn("\x02appendicolith\x03", self.shelf.search("appendicolith")[0]["quote"])
+        self.assertEqual(self.found("appendicolith fracture"), [])
+
+    def test_british_and_american_spelling_find_each_other(self):
+        self.dataset.text = "\nLicense: x\nPaediatric tumour with oedema and a hematoma near the oesophagus.\n"
+        self.shelf.sync([ITEM])
+        for query in ("pediatric tumor", "paediatric tumours", "edema", "haematoma", "esophagus"):
+            self.assertEqual(self.found(query), [DOI], query)
+
+    def test_references_names_and_addresses_are_not_searched(self):
+        self.shelf.sync([ITEM])
+        for query in ("intussusception", "example", "Journal"):
+            self.assertEqual(self.found(query), [], query)
+
+    def test_search_syntax_from_a_reader_is_only_text(self):
+        self.shelf.sync([ITEM])
+        for query in ('"', "NOT children", "body:children", "child* OR", "(", "a-b", "", "'; DROP TABLE texts; --", "\x00"):
+            with self.subTest(query):
+                self.shelf.search(query)
+        self.assertEqual(self.found("children"), [DOI])
+
+    def test_text_is_kept_only_under_an_open_licence(self):
+        self.dataset.licence_code = ""
+        self.shelf.sync([ITEM])
+        self.assertEqual(self.found("children"), [])
+
+    def test_an_article_opened_before_the_check_is_still_indexed(self):
+        self.shelf.check(ITEM, "PMC1")
+        entry = {**self.shelf.entries()[DOI], "source": "PMC1.2/PMC1.2.pdf", "md5": hashlib.md5(PDF).hexdigest()}
+        other = Shelf(self.root.parent / "second", fetch=self.dataset, download=self.dataset.download)
+        other.record(DOI, "PMC1", entry)
+        self.assertEqual(other.search("children"), [])
+        other.sync([ITEM])
+        self.assertEqual([hit["key"] for hit in other.search("children")], [DOI])
+        other.record(DOI, "PMC1", entry)
+        self.assertTrue(other.entries()[DOI]["saved"])
+        self.assertEqual(len(other.search("children")), 1)
+
+    def test_text_goes_when_the_licence_is_no_longer_confirmed(self):
+        self.shelf.sync([ITEM])
+        self.dataset.licence_code = ""
+        self.shelf.check(ITEM, "PMC1")
+        self.assertEqual(self.found("children"), [])
+        with self.assertRaises(ShelfError):
+            self.shelf.open("PMC1")
+
+
+class PubMedTests(ShelfCase):
+    def test_retractions_and_concerns_are_reported(self):
+        self.dataset.pubtype = ["Journal Article", "Retracted Publication"]
+        self.shelf.sync([ITEM])
+        self.assertEqual(self.shelf.notices(), {"99": "retracted"})
+
+    def test_an_expression_of_concern_is_reported(self):
+        self.dataset.concern = ["99"]
+        self.shelf.sync([ITEM])
+        self.assertEqual(self.shelf.notices(), {"99": "concern"})
+
+    def test_pubmed_supplies_a_missing_pmc_number(self):
+        self.assertEqual(self.shelf.sync([{**ITEM, "pmc": ""}])["saved"], 1)
+
+    def test_without_pubmed_the_known_pmc_numbers_still_work(self):
+        self.dataset.pubmed_down = True
+        result = self.shelf.sync([ITEM])
+        self.assertEqual(result["saved"], 1)
+        self.assertIn("unreachable", result["problem"])
+        self.assertEqual(self.shelf.notices(), {})
+
+
+class ServingTests(ShelfCase):
+    def setUp(self):
+        super().setUp()
+        self.shelf.check(ITEM, "PMC1")
+        analyze = lambda doi: {"article": {"doi": doi, "pmid": "5"}, "pdf": {
+            "pmcid": "PMC7", "source": "PMC7.1/PMC7.1.pdf", "md5": hashlib.md5(PDF).hexdigest(), "bytes": 18,
+            "licence": ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]}}
+        self.server = web_server.Workbench(0, self.root, analyze=analyze, shelf=self.shelf)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def get(self, path, **headers):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(connection.close)
+        connection.request("GET", path, headers={name.replace("_", "-"): value for name, value in headers.items()})
+        response = connection.getresponse()
+        return response.status, response.read(), response.headers
+
+    def test_a_link_opens_the_pdf_even_before_it_was_saved(self):
+        status, body, headers = self.get("/pdf/PMC1.pdf", Sec_Fetch_Site="same-origin")
+        self.assertEqual((status, body, headers["Content-Type"]), (200, PDF, "application/pdf"))
+        self.assertIn("inline", headers["Content-Disposition"])
+
+    def test_other_pages_and_other_paths_get_nothing(self):
+        self.assertEqual(self.get("/pdf/PMC1.pdf", Sec_Fetch_Site="cross-site")[0], 404)
+        for path in ("/pdf/PMC2.pdf", "/pdf/../shelf.sqlite3", "/pdf/PMC1.pdf/x", "/pdf/%2e%2e/shelf.sqlite3"):
+            self.assertEqual(self.get(path)[0], 404, path)
+        self.assertEqual(self.dataset.downloads, [])
+
+    def test_an_analysed_article_joins_the_shelf(self):
+        self.assertEqual(self.get("/api/article?doi=10.1/new", X_SANA_Request="1")[0], 200)
+        self.assertEqual(self.get("/pdf/PMC7.pdf")[1], PDF)
+
+    def test_the_page_can_follow_the_shelf(self):
+        answer = json.loads(self.get("/api/shelf", X_SANA_Request="1")[1])
+        self.assertEqual((answer["status"]["found"], list(answer["articles"])), (1, [item_key(ITEM)]))
+        self.assertEqual(self.get("/api/shelf")[0], 403)
+
+
+if __name__ == "__main__":
+    unittest.main()
