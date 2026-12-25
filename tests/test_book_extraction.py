@@ -135,8 +135,6 @@ class BookExtractionTests(unittest.TestCase):
             self.assertTrue((assets / figure["asset_file"]).is_file())
 
     @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
-
-    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
     def test_extracts_vector_only_diagram_as_page_region_candidate(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -172,6 +170,7 @@ class BookExtractionTests(unittest.TestCase):
                                 for item in candidate["caption_candidates"]))
             self.assertTrue((root / "assets" / candidate["asset_file"]).is_file())
 
+    @unittest.skipIf(book_extraction.fitz is None, "PyMuPDF optional extra is not installed")
     def test_extracts_pages_with_source_hash_and_page_numbers(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -194,6 +193,9 @@ class BookExtractionTests(unittest.TestCase):
             self.assertEqual(data["pages"][0]["page_number"], 1)
             self.assertIn("Pediatric radiology", data["pages"][0]["text"])
             self.assertEqual(data["source"]["sha256"], digest)
+            self.assertEqual(data["source"]["rights_evidence"]["rights_evidence_id"], "TEST-RIGHTS-001")
+            self.assertEqual(data["source"]["rights_manifest_sha256"],
+                             hashlib.sha256(manifest.read_bytes()).hexdigest())
             self.assertEqual(data["publication_status"], "local_derived_artifact_not_published")
 
 
