@@ -42,13 +42,33 @@ class WebPreviewTests(unittest.TestCase):
         parser.feed((WEB / "index.html").read_text(encoding="utf-8"))
         for required_id in {
             "sidebar", "breadcrumb-current", "page-content", "global-search",
-            "theme-toggle", "mobile-menu", "command-dialog", "close-command",
+            "theme-toggle", "mobile-menu", "command-dialog", "command-trigger", "close-command",
         }:
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
             {"overview", "evidence", "figures", "rights", "review", "audit"},
         )
+
+    def test_six_governance_gates_are_explicit_and_distinct(self):
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        self.assertEqual(js.count('<div class="chain-item">'), 6)
+        self.assertEqual(js.count('<div class="gate-row">'), 6)
+        for gate in (
+            "Article identity", "Journal ranking", "Figure provenance",
+            "Rights decision", "Scientific review", "Final approval",
+        ):
+            self.assertIn(gate, js)
+
+    def test_navigation_controls_expose_accessible_state(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="mobile-menu"', html)
+        self.assertIn('aria-controls="sidebar"', html)
+        self.assertIn('aria-expanded="false"', html)
+        self.assertIn('id="command-trigger"', html)
+        self.assertIn('setAttribute("aria-expanded", String(isOpen))', js)
+        self.assertIn('setAttribute("aria-expanded", "false")', js)
 
     def test_preview_boundary_is_visible(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
