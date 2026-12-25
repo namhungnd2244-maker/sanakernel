@@ -20,6 +20,9 @@
   const bi = (pair, tag = "span", cls = "") =>
     `<${tag} class="bi ${cls}"><span lang="en">${rich(pair[0])}</span><span lang="vi">${rich(pair[1])}</span></${tag}>`;
 
+  // The same pair when a part comes from outside: callers pass markup they have escaped.
+  const biHtml = (en, vi, tag = "span", cls = "") => `<${tag} class="bi ${cls}"><span lang="en">${en}</span><span lang="vi">${vi}</span></${tag}>`;
+
   // A row is one idea: optional number, title, explanation, and who or what is behind it.
   const row = ({ mark = "", title, text, meta }) =>
     `<li class="row${mark ? "" : " plain"}">${mark ? `<span class="mark">${mark}</span>` : ""}${bi(title, "h3")}${text ? bi(text, "p") : ""}${meta ? bi(meta, "p", "meta") : ""}</li>`;
@@ -155,12 +158,15 @@
 
   function evidencePage() {
     return `
-      ${heading(names.evidence, ["Confirm which *article* you have before making claims about its journal, figures or usage rights.", "Xác định đúng *bài báo* trước khi kết luận về tạp chí, hình ảnh hoặc quyền sử dụng."])}
+      ${heading(names.evidence, ["Paste a *DOI* to read an article's abstract, figures, diagrams and charts, and check them against the *charter*.", "Dán *DOI* để đọc tóm tắt, hình ảnh, sơ đồ, biểu đồ của bài báo và đối chiếu với *hiến chương*."])}
       <form class="tool" id="evidence-form">
         <label for="evidence-query">${bi(["DOI, PMID or article title", "DOI, PMID hoặc tên bài báo"], "span", "inline")}</label>
-        <div class="ask"><input id="evidence-query" name="query" type="search" autocomplete="off" placeholder="10.1007/s00247-023-05604-x"><button class="button primary" type="submit">${bi(["Recognize", "Nhận dạng"], "span", "inline")}</button></div>
-        <div id="evidence-feedback" role="status">${bi(["Recognized on this page only; *no network request* is sent.", "Chỉ nhận dạng ngay trên trang; *không gửi yêu cầu* qua mạng."], "p", "columns")}</div>
+        <div class="ask"><input id="evidence-query" name="query" type="search" autocomplete="off" placeholder="10.1007/s00247-023-05604-x"><button class="button primary" type="submit">${bi(["Analyse", "Phân tích"], "span", "inline")}</button></div>
+        <div id="evidence-feedback" role="status">${bi(connected
+          ? ["The DOI goes to *Crossref*, *PubMed* and the *PMC* open-access collection. Nothing is saved.", "DOI được gửi đến *Crossref*, *PubMed* và kho truy cập mở *PMC*. Không lưu lại gì."]
+          : ["Preview: *no network request* is sent. Run SANA Kernel on your computer to analyse a new article.", "Bản xem trước: *không gửi yêu cầu* qua mạng. Hãy chạy SANA Kernel trên máy của bạn để phân tích bài mới."], "p", "columns")}</div>
       </form>
+      <div id="article-result">${analysis ? analysisView(analysis) : ""}</div>
       ${section(["What must agree between Crossref and PubMed", "Crossref và PubMed phải thống nhất những gì"], rows(comparisons), ["One mismatch is enough to stop the verification.", "Chỉ một điểm không khớp là dừng xác minh."])}
       ${rule(["A real article is not proof of a good journal", "Bài báo có thật không chứng minh tạp chí tốt"], ["A verified DOI or PMID says nothing about *Q1 or Q2*. Journal ranking is a separate check, by a different person.", "DOI hoặc PMID đã xác minh không nói lên *Q1 hay Q2*. Xếp hạng tạp chí là bước kiểm tra riêng, do người khác thực hiện."])}`;
   }
@@ -179,13 +185,158 @@
     const found = recognize(byId("evidence-query").value);
     const messages = {
       empty: ["Enter a DOI, a PMID or a title.", "Hãy nhập DOI, PMID hoặc tên bài báo."],
-      doi: ["This has the form of a *DOI*. Crossref would be asked first, then PubMed.", "Đây là chuỗi có dạng *DOI*. Hệ thống sẽ hỏi Crossref trước, sau đó đến PubMed."],
-      pmid: ["This has the form of a *PMID*. PubMed would be asked for its DOI, then Crossref would check it.", "Đây là chuỗi có dạng *PMID*. Hệ thống sẽ hỏi PubMed để lấy DOI, sau đó Crossref đối chiếu."],
-      title: ["Read as a *title*. A title alone cannot be verified: find the article's DOI or PMID.", "Được hiểu là *tên bài báo*. Chỉ có tên thì chưa thể xác minh: hãy tìm DOI hoặc PMID của bài."]
+      doi: ["This has the form of a *DOI*.", "Đây là chuỗi có dạng *DOI*."],
+      pmid: ["This has the form of a *PMID*. The analysis needs the article's *DOI*, which PubMed shows on its page.", "Đây là chuỗi có dạng *PMID*. Để phân tích cần *DOI* của bài, có trên trang PubMed."],
+      title: ["Read as a *title*. A title alone cannot be verified: find the article's *DOI*.", "Được hiểu là *tên bài báo*. Chỉ có tên thì chưa thể xác minh: hãy tìm *DOI* của bài."]
     };
     const sent = ["Preview: *no network request* was sent.", "Bản xem trước: *không gửi yêu cầu* qua mạng."];
     byId("evidence-feedback").innerHTML =
-      `${found.value ? `<code>${esc(found.value)}</code>` : ""}${bi(messages[found.kind], "p", "columns")}${found.value ? bi(sent, "p", "columns quiet") : ""}`;
+      `${found.value ? `<code>${esc(found.value)}</code>` : ""}${bi(messages[found.kind], "p", "columns")}${found.value && !connected ? bi(sent, "p", "columns quiet") : ""}`;
+    if (found.kind === "doi" && connected) analyse(found.value);
+  }
+
+  // -- Reading an article -----------------------------------------------------
+  // The local server (sana-web) does the reading. Without it, the page shows one
+  // recorded example. Every value below comes from outside, so it is escaped.
+
+  let connected = false;
+  let analysis = window.SANA_EXAMPLE || null;
+  let request = 0;
+
+  const ask = (path) => fetch(`./api/${path}`, { headers: { "X-SANA-Request": "1" } });
+
+  async function analyse(doi) {
+    const mine = ++request;
+    const status = (pair, detail = "") => {
+      const node = byId("evidence-feedback");
+      if (node) node.innerHTML = `<code>${esc(doi)}</code>${bi(pair, "p", "columns")}${detail ? `<p class="quiet">${esc(detail)}</p>` : ""}`;
+    };
+    status(["Reading Crossref, PubMed and PMC. This takes a few seconds.", "Đang đọc Crossref, PubMed và PMC, mất vài giây."]);
+    try {
+      const response = await ask(`article?doi=${encodeURIComponent(doi)}`);
+      const result = await response.json();
+      if (mine !== request) return;
+      if (!response.ok) {
+        status(/retryable=True/.test(result.error)
+          ? ["A source is *busy or unreachable*. Try again in a minute.", "Một nguồn đang *bận hoặc không kết nối được*. Hãy thử lại sau một phút."]
+          : /status=404/.test(result.error)
+          ? ["Crossref has *no article with this DOI*. Check it for a missing character.", "Crossref *không có bài báo nào mang DOI này*. Hãy kiểm tra xem có thiếu ký tự không."]
+          : ["This article *could not be read*.", "*Không đọc được* bài báo này."], result.error);
+        return;
+      }
+      analysis = result;
+      status(["Done. Everything below is a *draft* for a person to check.", "Đã xong. Toàn bộ nội dung dưới đây là *bản nháp* cần người kiểm tra."]);
+      if (byId("article-result")) byId("article-result").innerHTML = analysisView(result);
+    } catch {
+      if (mine === request) status(["The local server *did not answer*. Check that sana-web is still running.", "Máy chủ trên máy *không trả lời*. Hãy kiểm tra sana-web còn đang chạy."]);
+    }
+  }
+
+  async function connect() {
+    if (!window.location.protocol.startsWith("http")) return;
+    try {
+      const response = await ask("status");
+      const status = response.ok ? await response.json() : {};
+      if (typeof status.ready !== "boolean") return;
+      if (!status.ready) {
+        byId("preview").innerHTML = bi(["*Article analysis is off.* Set SANA_PROVENANCE_CONTACT_EMAIL, then start sana-web again.", "*Chức năng phân tích bài báo đang tắt.* Hãy đặt SANA_PROVENANCE_CONTACT_EMAIL rồi chạy lại sana-web."], "p");
+        return;
+      }
+      connected = true;
+      if (analysis === window.SANA_EXAMPLE) analysis = null;
+      byId("preview").innerHTML = bi(["*Article analysis is on.* There are still no saved records, accounts or patient data here.", "*Đã bật phân tích bài báo.* Vẫn chưa có hồ sơ lưu trữ, tài khoản hay dữ liệu người bệnh."], "p");
+      if (currentView === "evidence") setView("evidence", false);
+    } catch { /* No local server: stay in preview. */ }
+  }
+
+  const term = (group, code) => {
+    const found = TERMS[group].terms.find((entry) => entry[0] === code);
+    return found ? [found[1], found[2]] : [code, code];
+  };
+  const safeLink = (url, label) => (/^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : "");
+  const list = (values) => esc(values.join(", "));
+  const fieldNames = { doi: ["DOI", "DOI"], title: ["title", "tên bài"], journal: ["journal", "tạp chí"], year: ["year", "năm xuất bản"] };
+  const states = { pass: ["Passed", "Đạt"], fail: ["Problem", "Có vấn đề"], unknown: ["Not confirmed", "Chưa xác nhận"], person: ["Needs a person", "Cần người thực hiện"] };
+
+  function checkRow(name, check, licence) {
+    const names = {
+      identity: ["Article identity", "Định danh bài báo"], retraction: ["Retraction", "Rút bài"],
+      pediatric: ["Pediatric scope", "Phạm vi nhi khoa"], licence: ["Licence", "Giấy phép"],
+      journal_ranking: ["Journal ranking", "Xếp hạng tạp chí"], scientific_review: ["Scientific review", "Thẩm định khoa học"]
+    };
+    const found = list(check.details);
+    const differ = (side) => esc(check.details.map((field) => (fieldNames[field] || [field, field])[side]).join(", "));
+    const text = {
+      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
+      retraction: { pass: ["No retraction notice was found.", "Không thấy thông báo rút bài."], fail: ["<b>This article was retracted.</b> Do not use it as evidence.", "<b>Bài báo này đã bị rút.</b> Không dùng làm bằng chứng."], unknown: ["Could not be checked.", "Chưa kiểm tra được."] },
+      pediatric: { pass: [`Words found: ${found}.`, `Từ tìm thấy: ${found}.`], unknown: ["No pediatric wording found. Adult findings need a pediatric appraisal first.", "Không thấy nội dung về trẻ em. Kết luận ở người lớn phải được đánh giá nhi khoa trước."] },
+      licence: { pass: [`${safeLink(licence.url, esc(licence.name))}. Attribution is required for reuse, and each figure still needs its own rights decision.`, `${safeLink(licence.url, esc(licence.name))}. Khi dùng lại phải ghi công tác giả, và mỗi hình vẫn cần quyết định riêng về quyền sử dụng.`], unknown: ["No open licence was confirmed, so no images are shown.", "Chưa xác nhận được giấy phép mở nên không hiển thị hình."] },
+      journal_ranking: { person: ["Not checked here. A journal verifier must confirm it.", "Không kiểm tra ở đây. Người xác minh tạp chí phải xác nhận."] },
+      scientific_review: { person: ["No automatic step can replace it.", "Không bước tự động nào thay thế được."] }
+    }[name][check.state] || ["", ""];
+    return `<li class="row check ${esc(check.state)}">${bi(names[name], "h3")}${biHtml(text[0], text[1], "p")}${bi(states[check.state] || states.unknown, "p", "meta")}</li>`;
+  }
+
+  function figureCard(figure, index) {
+    const suggested = figure.suggested;
+    const label = (group, item) => `<li>${bi(term(group, item.value), "span", "inline")}<small>${list(item.because)}</small></li>`;
+    const labels = [
+      suggested.visual_type && label("visual_types", suggested.visual_type),
+      // An image type such as "MR image" already names its technique.
+      suggested.modality && suggested.modality.value !== "not_applicable" && !(suggested.visual_type && /_image$|^radiograph$/.test(suggested.visual_type.value)) && label("modalities", suggested.modality),
+      ...["anatomy_regions", "age_groups", "cross_cutting_domains", "diagnostic_tasks"].flatMap((group) => suggested[group].map((item) => label(group, item)))
+    ].filter(Boolean).join("");
+    const missing = figure.needs_person.map((field) => ({
+      visual_type: ["figure type", "loại hình"], modality: ["modality", "kỹ thuật hình ảnh"], anatomy_regions: ["anatomical region", "vùng giải phẫu"],
+      age_groups: ["age group", "nhóm tuổi"], diagnostic_tasks: ["diagnostic task", "nhiệm vụ chẩn đoán"]
+    }[field] || [field, field]));
+    const why = {
+      shown: ["Open the image on the article page.", "Mở hình trên trang bài báo."],
+      third_party: ["Image not shown: the caption credits *another source*.", "Không hiển thị hình: chú thích ghi *nguồn khác*."],
+      no_open_licence: ["Image not shown: *no open licence* was confirmed.", "Không hiển thị hình: chưa xác nhận *giấy phép mở*."],
+      table: ["This is a table. Read it on the *article page*.", "Đây là bảng. Hãy đọc trên *trang bài báo*."],
+      no_file: ["The collection holds *no image file* for it.", "Kho dữ liệu *không có tệp hình*."]
+    }[figure.image_status];
+    // In preview a remote image would be a network request, so only the link is offered.
+    const image = figure.image_url && (connected || !/^https?:/.test(figure.image_url))
+      ? `<img src="${esc(figure.image_url)}" alt="${esc(`${figure.label}. ${figure.caption.slice(0, 160)}`)}" loading="lazy">` : bi(why, "p", "columns");
+    return `<article class="figure"><div class="film">${image}</div><div class="reading">
+      <h3 lang="en">${esc(figure.label)}</h3>
+      <p class="caption" lang="en">${esc(figure.caption)}</p>
+      ${labels ? `<ul class="labels">${labels}</ul>` : ""}
+      ${missing.length ? biHtml(`<b>A person must add:</b> ${esc(missing.map((m) => m[0]).join(", "))}.`, `<b>Cần người bổ sung:</b> ${esc(missing.map((m) => m[1]).join(", "))}.`, "p", "columns missing") : ""}
+      <p class="links">${safeLink(figure.page_url, bi(["Article page", "Trang bài báo"], "span", "inline"))}<button type="button" data-copy="${index}">${bi(["Copy draft record", "Chép bản ghi nháp"], "span", "inline")}</button></p>
+    </div></article>`;
+  }
+
+  function analysisView(result) {
+    const { article, abstract, checks, licence, figures } = result;
+    const tables = figures.filter((figure) => figure.is_table).length;
+    const ids = [safeLink(`https://doi.org/${article.doi}`, esc(article.doi)), article.pmid && `PMID ${esc(article.pmid)}`, article.pmcid && esc(article.pmcid)].filter(Boolean).join(" · ");
+    const people = article.authors.length > 6 ? `${list(article.authors.slice(0, 6))} et al.` : list(article.authors);
+    const read = result.sources.map((source) => esc(source.provider)).join(", ");
+    const day = (result.sources[0] ? result.sources[0].retrieved_at : "").slice(0, 10);
+    const counts = [`Found in the open full text: figures ${figures.length - tables}, tables ${tables}. Labels come from *words in the captions*, shown under each one. The images themselves were *not interpreted*.`,
+      `Tìm thấy trong toàn văn mở: ${figures.length - tables} hình, ${tables} bảng. Nhãn được suy ra từ *các từ trong chú thích*, ghi dưới mỗi nhãn. Bản thân hình ảnh *chưa được diễn giải*.`];
+    const none = result.full_text.available
+      ? ["The open full text has *no captioned figures*.", "Toàn văn mở *không có hình kèm chú thích*."]
+      : ["The full text is *not in the open-access collection*, so its figures cannot be read automatically.", "Toàn văn *không có trong kho truy cập mở* nên không thể tự động đọc hình."];
+    return `
+      ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
+      <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
+      ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
+      ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
+      ${section(["Abstract", "Tóm tắt"], abstract.sections.length
+        ? `<div class="abstract" lang="en">${abstract.sections.map((part) => `<p>${part.heading ? `<b>${esc(part.heading)}</b> ` : ""}${esc(part.text)}</p>`).join("")}</div>${biHtml(`Source: ${esc(abstract.source)}, in its original language.`, `Nguồn: ${esc(abstract.source)}, giữ nguyên ngôn ngữ gốc.`, "p", "columns quiet")}`
+        : bi(["*No abstract* is available from these sources.", "Các nguồn này *không có tóm tắt*."], "p", "columns"))}
+      ${section(["Figures, diagrams and charts", "Hình ảnh, sơ đồ và biểu đồ"], figures.length ? figures.map(figureCard).join("") : bi(none, "p", "columns"), figures.length ? counts : null)}`;
+  }
+
+  async function copyDraft(button) {
+    const text = JSON.stringify(analysis.figures[Number(button.dataset.copy)].draft, null, 2);
+    let done = true;
+    try { await navigator.clipboard.writeText(text); } catch { done = false; }
+    button.innerHTML = bi(done ? ["Copied", "Đã chép"] : ["Copying was blocked", "Trình duyệt chặn sao chép"], "span", "inline");
   }
 
   // -- Figures ----------------------------------------------------------------
@@ -363,6 +514,8 @@
       setView(link.dataset.go || link.dataset.view);
       return;
     }
+    const copy = event.target.closest("[data-copy]");
+    if (copy) copyDraft(copy);
     const language = event.target.closest("[data-set-lang]");
     if (language) {
       setLanguage(language.dataset.setLang);
@@ -451,4 +604,5 @@
   if (["light", "dark"].includes(saved.theme)) root.dataset.theme = saved.theme;
   setLanguage(["vi", "en", "split"].includes(saved.lang) ? saved.lang : "vi");
   setView(window.location.hash.slice(1), false);
+  connect();
 })();

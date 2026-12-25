@@ -42,7 +42,12 @@ CLAUSES = {
         "LifecycleTests.test_unreviewed_content_cannot_be_approved",
         "RegistryCompatibilityTests.test_v1_registry_keeps_content_but_not_unauthenticated_approval"],
     "8.1.4 AI output": ["AccountabilityTests.test_ai_assistance_is_disclosed",
-                        "LifecycleTests.test_clinical_approval_needs_an_external_reference"],
+                        "LifecycleTests.test_clinical_approval_needs_an_external_reference",
+                        "AccountabilityTests.test_a_service_account_cannot_review_or_approve",
+                        "AccountabilityTests.test_review_and_approval_need_a_recent_sign_in",
+                        "test_visual.VisualEngineTests.test_figure_review_needs_a_person_who_signed_in_recently",
+                        "test_rights_governance.FigureRightsGovernanceTests.test_a_service_account_cannot_grant_rights",
+                        "test_article_intake.CharterTests.test_a_draft_is_valid_and_claims_nothing"],
     "8.1.5 patient data": ["test_core.KnowledgeRecordTests.test_reject_patient_level_fields",
                            "test_core.KnowledgeRecordTests.test_reject_patient_level_field_name_variants"],
     "8.1.6 succession": ["EvidenceTests.test_critical_knowledge_needs_a_deputy"],
@@ -60,9 +65,13 @@ CLAUSES = {
     "9.1 rights and restrictions": ["AccountabilityTests.test_unapproved_and_restricted_content_needs_a_reader",
                                     "test_visual.VisualEngineTests.test_expired_grant_is_not_reported_as_cleared",
                                     "test_visual.VisualEngineTests.test_insert_or_replace_cannot_rewrite_append_only_ledgers"],
+    "9.1 article figures shown only under an open licence": [
+        "test_article_intake.CharterTests.test_images_are_shown_only_under_a_confirmed_open_licence",
+        "test_article_intake.CharterTests.test_third_party_figures_are_not_shown"],
     "12 multilingual": ["EvidenceTests.test_vietnamese_search_ignores_accents"],
     "Operable from the command line": ["CommandLineTests.test_command_line_lifecycle",
-                                       "CommandLineTests.test_write_without_login_creates_and_changes_nothing"],
+                                       "CommandLineTests.test_write_without_login_creates_and_changes_nothing",
+                                       "CommandLineTests.test_reading_without_login_never_upgrades_or_changes_the_registry"],
 }
 OPEN_GATES = {
     "Owner_A ratification of the charter (article 13)": "human decision",

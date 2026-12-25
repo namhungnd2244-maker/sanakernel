@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import unittest
 
+from sana_kernel.article_intake import classify_caption
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -94,7 +96,9 @@ class WebPreviewTests(unittest.TestCase):
         self.assertIn("no live providers", html.lower())
         self.assertIn("no network request", js.lower())
         self.assertNotRegex(js, r"localStorage|sessionStorage|indexedDB")
-        self.assertNotIn("fetch(", js)
+        # The only request goes to the local server that served the page, never another site.
+        self.assertEqual(re.findall(r"fetch\(([^,]*)", js), ["`./api/${path}`"])
+        self.assertIn('if (!window.location.protocol.startsWith("http")) return;', js)
 
     def test_no_external_runtime_dependencies(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
@@ -106,6 +110,23 @@ class WebPreviewTests(unittest.TestCase):
         self.assertEqual(len(fonts), 6)
         for font in fonts:
             self.assertTrue((WEB / font.removeprefix("./")).is_file(), font)
+
+
+class WorkedExampleTests(unittest.TestCase):
+    def setUp(self):
+        script = (WEB / "example.js").read_text(encoding="utf-8")
+        self.example = json.loads(script.split("window.SANA_EXAMPLE = ", 1)[1].rstrip().removesuffix(";"))
+
+    def test_example_is_openly_licensed_and_still_a_draft(self):
+        self.assertEqual(self.example["status"], "DRAFT_FOR_HUMAN_REVIEW")
+        self.assertEqual(self.example["licence"]["name"], "CC BY 4.0")
+        self.assertEqual(self.example["checks"]["scientific_review"]["state"], "person")
+        self.assertTrue(self.example["abstract"]["sections"])
+
+    def test_example_labels_match_the_current_rules(self):
+        for figure in self.example["figures"]:
+            with self.subTest(figure["label"]):
+                self.assertEqual(figure["suggested"], classify_caption(figure["caption"], is_table=figure["is_table"]))
 
 
 class BilingualTests(unittest.TestCase):

@@ -38,7 +38,7 @@ jobs:
 
       - name: Check web JavaScript syntax
         id: node_check
-        run: node --check web/app.js && node --check web/terms.js
+        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js
 
       - name: Compile live-smoke entry points without running live checks
         id: smoke_compile
@@ -62,6 +62,7 @@ jobs:
         id: cli_help
         run: |
           sana-visual --help
+          sana-web --help
           sana-kernel --help
           sana-security --help
 
