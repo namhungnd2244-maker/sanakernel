@@ -251,10 +251,20 @@ def _vector_region_candidates(page: Any) -> List[Any]:
     # Suppress nested/near-identical regions while retaining distinct panels.
     selected = []
     for candidate in candidates:
-        if any((candidate & prior).get_area() / max(1.0, min(
-                candidate.get_area(), prior.get_area())) > 0.82 for prior in selected):
-            continue
-        selected.append(candidate)
+        candidate_area = max(1.0, candidate.width * candidate.height)
+        duplicate = False
+        for prior in selected:
+            overlap_width = max(0.0, min(candidate.x1, prior.x1) -
+                                max(candidate.x0, prior.x0))
+            overlap_height = max(0.0, min(candidate.y1, prior.y1) -
+                                 max(candidate.y0, prior.y0))
+            overlap_area = overlap_width * overlap_height
+            prior_area = max(1.0, prior.width * prior.height)
+            if overlap_area / min(candidate_area, prior_area) > 0.82:
+                duplicate = True
+                break
+        if not duplicate:
+            selected.append(candidate)
     return selected[:20]
 
 
