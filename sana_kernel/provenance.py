@@ -28,6 +28,11 @@ _PROVIDER_LOCK = threading.Lock()
 _PROVIDER_NEXT_ALLOWED: Dict[str, float] = {}
 _PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0}
 _PROVIDER_MAX_RETRIES = 2
+_PROVIDER_REQUEST_STATE = threading.local()
+
+
+def _provider_transport_metadata() -> Dict[str, Any]:
+    return dict(getattr(_PROVIDER_REQUEST_STATE, "last", {}))
 
 
 def _provider_contact_email() -> str:
@@ -138,7 +143,8 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
                       "User-Agent": USER_AGENT, **(headers or {})}
     )
     opener = urllib.request.build_opener(_NoRedirectHandler())
-    last_error = None
+    retry_statuses = []
+    retry_delays = []
     for attempt in range(_PROVIDER_MAX_RETRIES + 1):
         _pace_provider(parsed.hostname)
         try:
@@ -151,24 +157,68 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
                 body = response.read(MAX_SNAPSHOT_BYTES + 1)
                 if len(body) > MAX_SNAPSHOT_BYTES:
                     raise ProvenanceError("provider response exceeds the 2 MB metadata snapshot limit")
+                _PROVIDER_REQUEST_STATE.last = {
+                    "host": parsed.hostname,
+                    "attempt_count": attempt + 1,
+                    "retry_statuses": retry_statuses,
+                    "retry_delays_seconds": retry_delays,
+                    "final_http_status": 200,
+                    "outcome": "success",
+                }
                 return body, final_url, response.headers.get("Content-Type", "")
         except urllib.error.HTTPError as exc:
             status = int(exc.code)
-            if status not in {429, 500, 502, 503, 504} or attempt >= _PROVIDER_MAX_RETRIES:
-                raise ProvenanceError(f"provider HTTP failure: status={status}; retryable={status in {429, 500, 502, 503, 504}}") from exc
-            time.sleep(_retry_delay(exc.headers, attempt))
-            last_error = exc
+            retryable = status in {429, 500, 502, 503, 504}
+            if not retryable or attempt >= _PROVIDER_MAX_RETRIES:
+                _PROVIDER_REQUEST_STATE.last = {
+                    "host": parsed.hostname,
+                    "attempt_count": attempt + 1,
+                    "retry_statuses": retry_statuses,
+                    "retry_delays_seconds": retry_delays,
+                    "final_http_status": status,
+                    "outcome": "http_error",
+                }
+                raise ProvenanceError(f"provider HTTP failure: status={status}; retryable={retryable}") from exc
+            delay = _retry_delay(exc.headers, attempt)
+            retry_statuses.append(status)
+            retry_delays.append(delay)
+            time.sleep(delay)
         except ProvenanceError:
+            _PROVIDER_REQUEST_STATE.last = {
+                "host": parsed.hostname,
+                "attempt_count": attempt + 1,
+                "retry_statuses": retry_statuses,
+                "retry_delays_seconds": retry_delays,
+                "outcome": "rejected",
+            }
             raise
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             if attempt >= _PROVIDER_MAX_RETRIES:
                 reason = getattr(exc, "reason", exc)
+                _PROVIDER_REQUEST_STATE.last = {
+                    "host": parsed.hostname,
+                    "attempt_count": attempt + 1,
+                    "retry_statuses": retry_statuses,
+                    "retry_delays_seconds": retry_delays,
+                    "outcome": "transport_error",
+                    "error_type": type(reason).__name__,
+                }
                 raise ProvenanceError(f"provider transport failure after {attempt + 1} attempts: {type(reason).__name__}") from exc
-            time.sleep(_retry_delay(None, attempt))
-            last_error = exc
+            delay = _retry_delay(None, attempt)
+            retry_statuses.append("TRANSPORT")
+            retry_delays.append(delay)
+            time.sleep(delay)
         except Exception as exc:
+            _PROVIDER_REQUEST_STATE.last = {
+                "host": parsed.hostname,
+                "attempt_count": attempt + 1,
+                "retry_statuses": retry_statuses,
+                "retry_delays_seconds": retry_delays,
+                "outcome": "request_error",
+                "error_type": type(exc).__name__,
+            }
             raise ProvenanceError(f"provider request failed: {type(exc).__name__}") from exc
-    raise ProvenanceError("provider request exhausted bounded retries") from last_error
+    raise ProvenanceError("provider request exhausted bounded retries")
 
 
 def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[str, Any]]:
@@ -176,6 +226,7 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
     url = "https://api.crossref.org/works/" + encoded + "?" + urllib.parse.urlencode(_provider_params("CROSSREF", {}))
     retrieved = _now()
     body, final_url, content_type = _http_get(url, timeout=timeout)
+    transport = _provider_transport_metadata()
     try:
         payload = json.loads(body.decode("utf-8"))
         message = payload["message"]
@@ -210,6 +261,7 @@ def _crossref_record(doi: str, timeout: int = 15) -> Tuple[Dict[str, Any], Dict[
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
     snap = _json_snapshot("CROSSREF", _safe_provider_url(url), _safe_provider_url(final_url), snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
+    snap["transport"] = transport
     snap["content_type"] = "application/json"
     return normalized, snap
 
@@ -220,6 +272,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     lookup_url = None
     lookup_final_url = None
     lookup_sha256 = None
+    lookup_transport = None
     if pmid:
         if not re.fullmatch(r"\d+", str(pmid)):
             raise ProvenanceError("PubMed lookup requires a numeric PMID")
@@ -232,6 +285,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
             })
         )
         lookup_body, lookup_final, _ = _http_get(lookup_url, timeout=timeout)
+        lookup_transport = _provider_transport_metadata()
         lookup_final_url = lookup_final
         try:
             search_payload = json.loads(lookup_body.decode("utf-8"))
@@ -251,6 +305,7 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?" + query
     retrieved = _now()
     body, final_url, content_type = _http_get(url, timeout=timeout)
+    transport = _provider_transport_metadata()
     try:
         root = ET.fromstring(body)
         article = root.find(".//PubmedArticle")
@@ -323,12 +378,14 @@ def _pubmed_record(pmid: Optional[str] = None, doi: Optional[str] = None,
     snapshot_body = json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode("utf-8")
     snap = _json_snapshot("PUBMED", _safe_provider_url(url), _safe_provider_url(final_url), snapshot_body, normalized, retrieved)
     snap["source_response_sha256"] = hashlib.sha256(body).hexdigest()
+    snap["transport"] = transport
     snap["content_type"] = "application/json"
     if lookup_url:
         snap["normalized_payload"]["pubmed_doi_lookup"] = {
             "request_url": _safe_provider_url(lookup_url),
             "final_url": _safe_provider_url(lookup_final_url),
             "response_sha256": lookup_sha256,
+            "transport": lookup_transport,
         }
         # Bind the DOI search evidence into the immutable sanitized snapshot hash.
         snapshot_body = json.dumps(snap["normalized_payload"], ensure_ascii=False, sort_keys=True).encode("utf-8")
