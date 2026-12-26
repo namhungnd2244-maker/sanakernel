@@ -308,7 +308,7 @@ window.SANA_COMMUNITY = (ui) => {
   function searchBox(topic) {
     return `<form class="tool" id="library-form">
       <label for="library-query">${bi(["Search titles, authors, journals, in either language", "Tìm theo tên bài, tác giả, tạp chí, bằng tiếng Anh hoặc tiếng Việt"], "span", "inline")}</label>
-      <input id="library-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="vien ruot thua sieu am">
+      <input id="library-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="viem ruot thua sieu am">
       ${topic ? `<label for="library-part">${bi(["Part of the topic", "Mục trong chủ đề"], "span", "inline")}</label>
       <select id="library-part"><option value="">${esc("Tất cả · All")}</option>${topic.parts.map((part, i) => `<option value="${i}"${state.part === String(i) ? " selected" : ""}>${esc(part)}</option>`).join("")}</select>` : ""}
       ${shelf ? `<div class="chips"><label><input type="checkbox" id="library-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label></div><div id="shelf-line">${shelfLine()}</div>` : ""}
