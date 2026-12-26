@@ -115,7 +115,9 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
             allowed_principals.add(sid)
             if sid not in trusted_sids:
                 return {"status": "NOT_VERIFIED", "reason": f"DACL grants access to an untrusted principal: {sid}"}
-    if owner_sid not in allowed_principals:
+    # OW (OWNER RIGHTS, S-1-3-4) grants access to the current owner only. Recent
+    # Python versions use it, not the owner SID, on private temporary folders.
+    if owner_sid not in allowed_principals and "OW" not in allowed_principals:
         return {"status": "NOT_VERIFIED", "reason": "DACL does not explicitly grant the file owner access"}
     return {"status": "VERIFIED", "reason": "DACL grants access only to owner, SYSTEM, Administrators or TrustedInstaller"}
 

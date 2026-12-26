@@ -113,7 +113,8 @@ class VerifiedBackupTests(unittest.TestCase):
     def test_restore_rejects_excessively_nested_manifest(self):
         backup = self.root / "nested-manifest.sqlite3"
         create_verified_backup(self.store, backup, key=self.key)
-        Path(str(backup) + ".manifest.json").write_text("[" * 12000 + "]" * 12000, encoding="utf-8")
+        # Python 3.14 parses 12000 levels; 32000 is close to the 65536-byte manifest limit.
+        Path(str(backup) + ".manifest.json").write_text("[" * 32000 + "]" * 32000, encoding="utf-8")
         with self.assertRaisesRegex(SecurityAssuranceError, "manifest is missing or invalid"):
             restore_verified_backup(backup, self.root / "nested-manifest-target.sqlite3", key=self.key)
 
@@ -639,6 +640,28 @@ class WindowsAclAssessmentTests(unittest.TestCase):
             "(A;;FR;;;OW)"
         )
         self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
+    def test_owner_rights_entry_counts_as_owner_access(self):
+        # The DACL that tempfile.mkdtemp leaves on Windows with Python 3.14.
+        sddl = (
+            f"O:{self.OWNER}D:P(A;OICI;FA;;;SY)"
+            "(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)"
+        )
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
+    def test_owner_rights_entry_does_not_excuse_an_untrusted_grant(self):
+        for principal in ("BU", "WD", "AU", "S-1-5-32-545", "S-1-5-21-9-9-9-1002"):
+            for entries in (f"(A;;FA;;;OW)(A;;FR;;;{principal})", f"(A;;FR;;;{principal})(A;;FA;;;OW)"):
+                with self.subTest(entries=entries):
+                    result = _assess_windows_sddl(f"O:{self.OWNER}D:P(A;;FA;;;SY){entries}")
+                    self.assertEqual(result["status"], "NOT_VERIFIED")
+                    self.assertIn("untrusted principal", result["reason"])
+
+    def test_owner_rights_entry_must_allow_access_to_the_object_itself(self):
+        for entry in ("(D;;FA;;;OW)", "(A;OICIIO;FA;;;OW)"):
+            with self.subTest(entry=entry):
+                result = _assess_windows_sddl(f"O:{self.OWNER}D:P(A;;FA;;;SY){entry}")
+                self.assertEqual(result["status"], "NOT_VERIFIED")
 
     def test_builtin_local_administrator_alias_is_trusted(self):
         sddl = (
