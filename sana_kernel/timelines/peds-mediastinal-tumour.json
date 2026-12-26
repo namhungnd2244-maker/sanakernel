@@ -879,7 +879,7 @@
      "Ladenstein R (2018)"
     ],
     "evidence_design": "rct",
-    "milestone_status": "historical",
+    "milestone_status": "current",
     "replaced_by": [],
     "key_milestone": false,
     "imaging_thread": false,
@@ -893,8 +893,8 @@
      ]
     },
     "status_note": {
-     "en": "In a 2018 randomised trial (PMID 30442501, 406 patients), adding subcutaneous interleukin-2 to the antibody dinutuximab beta did not improve 3-year event-free survival (60% with versus 56% without) and brought more toxicity.",
-     "vi": "Trong một thử nghiệm ngẫu nhiên năm 2018 (PMID 30442501, 406 bệnh nhân), thêm interleukin-2 tiêm dưới da vào kháng thể dinutuximab beta không cải thiện sống không biến cố 3 năm (60% khi có so với 56% khi không) và gây nhiều độc tính hơn."
+     "en": "In a 2018 randomised trial (PMID 30442501, 406 patients), both groups received the anti-GD2 antibody dinutuximab beta with isotretinoin; adding subcutaneous interleukin-2 did not improve 3-year event-free survival (60% with versus 56% without) and brought more toxicity, and the authors concluded that dinutuximab beta and isotretinoin without interleukin-2 should be considered the standard of care until ongoing trials of a modified schedule report.",
+     "vi": "Trong một thử nghiệm ngẫu nhiên năm 2018 (PMID 30442501, 406 bệnh nhân), cả hai nhóm đều dùng kháng thể kháng GD2 dinutuximab beta cùng isotretinoin; thêm interleukin-2 tiêm dưới da không cải thiện sống không biến cố 3 năm (60% khi có so với 56% khi không) và gây nhiều độc tính hơn, và các tác giả kết luận rằng dinutuximab beta cùng isotretinoin, không kèm interleukin-2, là điều trị chuẩn cho tới khi có kết quả các thử nghiệm đang tiến hành với lịch dùng thuốc cải tiến."
     }
    },
    "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the 2010 trial took patients under 31 years old, so it may include some young adults; neuroblastoma is mostly a disease of young children."
