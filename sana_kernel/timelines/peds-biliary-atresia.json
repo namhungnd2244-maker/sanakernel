@@ -1,0 +1,832 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-biliary-atresia",
+ "title": {
+  "en": "Biliary atresia",
+  "vi": "Teo đường mật"
+ },
+ "scope": {
+  "en": "Biliary atresia from 1975: the portoenterostomy, the ultrasound signs that came to separate it from other causes of infant cholestasis, stool colour cards and newborn bilirubin screening, and a randomised trial of steroids after surgery. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Teo đường mật từ năm 1975: phẫu thuật nối rốn gan - ruột, các dấu hiệu siêu âm giúp phân biệt bệnh với các nguyên nhân ứ mật khác ở nhũ nhi, thẻ màu phân và sàng lọc bilirubin sơ sinh, cùng một thử nghiệm ngẫu nhiên về corticoid sau mổ. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "biliary atresia": {
+   "en": "Biliary atresia",
+   "vi": "Teo đường mật"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Ultrasound signs",
+    "vi": "Dấu hiệu siêu âm"
+   },
+   "links": [
+    {
+     "title": "The diagnostic performance of ultrasound features for biliary atresia: a systematic review and updated meta-analysis.",
+     "pmid": "40824323",
+     "year": 2025,
+     "doi": "10.1007/s00383-025-06118-3"
+    },
+    {
+     "title": "Ultrasound for the Diagnosis of Biliary Atresia: A Meta-Analysis.",
+     "pmid": "27010179",
+     "year": 2016,
+     "doi": "10.2214/AJR.15.15336"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Screening of newborns and infants",
+    "vi": "Sàng lọc sơ sinh và nhũ nhi"
+   },
+   "links": [
+    {
+     "title": "Diagnostic Yield of Newborn Screening for Biliary Atresia Using Direct or Conjugated Bilirubin Measurements.",
+     "pmid": "32207797",
+     "year": 2020,
+     "doi": "10.1001/jama.2020.0837"
+    },
+    {
+     "title": "Universal screening for biliary atresia using an infant stool color card in Taiwan.",
+     "pmid": "18306391",
+     "year": 2008,
+     "doi": "10.1002/hep.22182"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Kasai's original Japanese report (1959) is not on PubMed; the 1975 follow-up stands in for the operation.",
+   "vi": "Báo cáo gốc bằng tiếng Nhật của Kasai (1959) không có trên PubMed; bài theo dõi năm 1975 được dùng thay cho phẫu thuật."
+  },
+  {
+   "en": "Hepatobiliary scintigraphy, intraoperative cholangiography, liver transplantation and the splenic malformation form have no milestone of their own.",
+   "vi": "Chưa có mốc riêng về xạ hình gan mật, chụp đường mật trong mổ, ghép gan và thể kèm dị dạng lách."
+  },
+  {
+   "en": "No Vietnamese milestone yet; the regional milestones are from Korea, Singapore and Taiwan.",
+   "vi": "Chưa có mốc của Việt Nam; các mốc trong khu vực là của Hàn Quốc, Singapore và Đài Loan."
+  },
+  {
+   "en": "Guidelines were searched on PubMed only, on 2026-12-26, and none was found to link; sources were read as PubMed abstracts or titles, not full papers.",
+   "vi": "Hướng dẫn chỉ được tìm trên PubMed ngày 2026-12-26 và chưa tìm được hướng dẫn nào để liên kết; nguồn được đọc qua tóm tắt hoặc tựa đề trên PubMed, không phải toàn văn."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-1021",
+   "title": "Long-term survivors after hepatic portoenterostomy (1975)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Kasai, Watanabe and Ohi's follow-up in the Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "Kasai and colleagues reported 14 children with biliary atresia once called noncorrectable who were living without jaundice more than 2 years after hepatic portoenterostomy, although liver fibrosis improved slowly and cirrhosis was seen in 3.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1123698"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-1123698",
+     "title": "Follow-up studies of long term survivors after hepatic portoenterostomy for \"noncorrectible\" biliary atresia.",
+     "pmid": "1123698",
+     "year": 1975,
+     "journal": "J Pediatr Surg",
+     "first_author": "Kasai M",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(75)90275-4"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Survivors only; how many children were operated on in all is not given in the abstract."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "1975-04",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Kasai and colleagues reported 14 children with biliary atresia once called noncorrectable who were living without jaundice more than 2 years after hepatic portoenterostomy, although liver fibrosis improved slowly and cirrhosis was seen in 3.",
+     "vi": "Kasai và cộng sự báo cáo 14 trẻ teo đường mật từng được coi là không thể sửa chữa, sống không vàng da hơn 2 năm sau phẫu thuật nối rốn gan - ruột, dù xơ gan cải thiện chậm và thấy xơ gan nốt ở 3 trẻ."
+    },
+    "people_as_listed": [
+     "Kasai M",
+     "Watanabe I",
+     "Ohi R"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1022",
+   "title": "The triangular cord sign on ultrasound (1997)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Park, Choi and colleagues' prospective study in the Journal of Pediatric Surgery, from Taegu.",
+   "claims": [
+    {
+     "text": "In 73 infants with cholestasis, a triangular cord of echogenic tissue at the porta hepatis was seen in 17 of 20 examinations of infants with biliary atresia and in none of 43 others, for a sensitivity of 85% and a specificity of 100%; hepatobiliary scintigraphy had 96% and 35%, and liver needle biopsy 90% and 96%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9396524"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound",
+    "nuclear medicine"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9396524",
+     "title": "A new diagnostic approach to biliary atresia with emphasis on the ultrasonographic triangular cord sign: comparison of ultrasonography, hepatobiliary scintigraphy, and liver needle biopsy in the evaluation of infantile cholestasis.",
+     "pmid": "9396524",
+     "year": 1997,
+     "journal": "J Pediatr Surg",
+     "first_author": "Park WH",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3468(97)90451-6"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre.",
+    "A 2025 updated meta-analysis still calls the triangular cord sign the relatively more accurate conventional ultrasound feature (PMID 40824323, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "1997-11",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 73 infants with cholestasis, a triangular cord of echogenic tissue at the porta hepatis was seen in 17 of 20 examinations of infants with biliary atresia and in none of 43 others, for a sensitivity of 85% and a specificity of 100%; hepatobiliary scintigraphy had 96% and 35%, and liver needle biopsy 90% and 96%.",
+     "vi": "Ở 73 nhũ nhi ứ mật, dải xơ hình tam giác tăng hồi âm ở rốn gan thấy trong 17 trên 20 lần siêu âm trẻ teo đường mật và không thấy ở 43 lần siêu âm còn lại, độ nhạy 85% và độ đặc hiệu 100%; xạ hình gan mật đạt 96% và 35%, sinh thiết gan bằng kim 90% và 96%."
+    },
+    "people_as_listed": [
+     "Park WH",
+     "Choi SO",
+     "Lee HJ",
+     "Kim SP",
+     "Zeon SK",
+     "Lee SL"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1023",
+   "title": "The gallbladder ghost triad (2003)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Tan Kendrick and colleagues' study in Pediatric Radiology, from Singapore.",
+   "claims": [
+    {
+     "text": "In 217 fasted infants with cholestatic jaundice aged 2 to 12 weeks, a gallbladder shorter than 1.9 cm with an incomplete mucosal lining and an irregular contour was seen in 30 of 31 infants with biliary atresia and gave no false positives; the triangular cord was seen in 24 of 31.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-12695863"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-12695863",
+     "title": "Biliary atresia: making the diagnosis by the gallbladder ghost triad.",
+     "pmid": "12695863",
+     "year": 2003,
+     "journal": "Pediatr Radiol",
+     "first_author": "Tan Kendrick AP",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-003-0867-z"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre; one infant with biliary atresia had a normal gallbladder at 6 weeks."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "2003-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 217 fasted infants with cholestatic jaundice aged 2 to 12 weeks, a gallbladder shorter than 1.9 cm with an incomplete mucosal lining and an irregular contour was seen in 30 of 31 infants with biliary atresia and gave no false positives; the triangular cord was seen in 24 of 31.",
+     "vi": "Ở 217 nhũ nhi vàng da ứ mật được nhịn ăn, từ 2 đến 12 tuần tuổi, túi mật dài dưới 1,9 cm, lớp niêm mạc không liên tục và bờ không đều thấy ở 30 trên 31 trẻ teo đường mật và không có dương tính giả; dải xơ tam giác thấy ở 24 trên 31 trẻ."
+    },
+    "people_as_listed": [
+     "Tan Kendrick AP",
+     "Phua KB",
+     "Ooi BC",
+     "Tan CE"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1024",
+   "title": "Stool colour card screening in Taiwan: the pilot (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Chen and colleagues' regional pilot in Pediatrics.",
+   "claims": [
+    {
+     "text": "In a pilot in which parents compared their infant's stool with a seven-colour card, 78,184 cards were returned (65.2%) and 26 of the 29 infants with biliary atresia were picked up before 60 days of age, for a sensitivity of 89.7%, a specificity of 99.9% and a positive predictive value of 28.6%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16585309"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-16585309",
+     "title": "Screening for biliary atresia by infant stool color card in Taiwan.",
+     "pmid": "16585309",
+     "year": 2006,
+     "journal": "Pediatrics",
+     "first_author": "Chen SM",
+     "publication_type": "journal_article",
+     "doi": "10.1542/peds.2005-1267"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Regional pilot; about a third of cards were not returned."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "2006-04",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In a pilot in which parents compared their infant's stool with a seven-colour card, 78,184 cards were returned (65.2%) and 26 of the 29 infants with biliary atresia were picked up before 60 days of age, for a sensitivity of 89.7%, a specificity of 99.9% and a positive predictive value of 28.6%.",
+     "vi": "Trong một chương trình thử, cha mẹ so màu phân của trẻ với thẻ bảy màu; 78.184 thẻ được gửi lại (65,2%) và 26 trong 29 trẻ teo đường mật được phát hiện trước 60 ngày tuổi, độ nhạy 89,7%, độ đặc hiệu 99,9% và giá trị tiên đoán dương 28,6%."
+    },
+    "people_as_listed": [
+     "Chen SM",
+     "Chang MH",
+     "Du JC",
+     "Lin CC",
+     "Chen AC",
+     "Lee HC",
+     "Lau BH",
+     "Yang YJ",
+     "Wu TC",
+     "Chu CH",
+     "Lai MW",
+     "Chen HL"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1025",
+   "title": "Stool colour card screening made national in Taiwan (2008)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Hsiao and colleagues' report in Hepatology.",
+   "claims": [
+    {
+     "text": "After the card was put into every child health booklet in Taiwan from 2004, sensitivity before 60 days of age rose from 72.5% in 2004 to 97.1% in 2005, operations before 60 days rose from 60% to 74.3%, and 59.5% of infants (44 of 74) were free of jaundice 3 months after surgery, against 37.0% in 1976 to 2000.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-18306391"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-18306391",
+     "title": "Universal screening for biliary atresia using an infant stool color card in Taiwan.",
+     "pmid": "18306391",
+     "year": 2008,
+     "journal": "Hepatology",
+     "first_author": "Hsiao CH",
+     "publication_type": "journal_article",
+     "doi": "10.1002/hep.22182"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Comparison with historical data, not a randomised design."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "2008-04",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "After the card was put into every child health booklet in Taiwan from 2004, sensitivity before 60 days of age rose from 72.5% in 2004 to 97.1% in 2005, operations before 60 days rose from 60% to 74.3%, and 59.5% of infants (44 of 74) were free of jaundice 3 months after surgery, against 37.0% in 1976 to 2000.",
+     "vi": "Sau khi thẻ được đưa vào sổ theo dõi sức khỏe của mọi trẻ ở Đài Loan từ năm 2004, độ nhạy trước 60 ngày tuổi tăng từ 72,5% năm 2004 lên 97,1% năm 2005, tỉ lệ mổ trước 60 ngày tăng từ 60% lên 74,3%, và 59,5% trẻ (44 trên 74) hết vàng da 3 tháng sau mổ, so với 37,0% giai đoạn 1976 đến 2000."
+    },
+    "people_as_listed": [
+     "Hsiao CH",
+     "Chang MH",
+     "Chen HL",
+     "Lee HC",
+     "Wu TC",
+     "Lin CC",
+     "Yang YJ",
+     "Chen AC",
+     "Tiao MM",
+     "Lau BH",
+     "Chu CH",
+     "Lai MW"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1026",
+   "title": "Randomised trial: steroids after portoenterostomy did not improve bile drainage (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "The START trial (Bezerra and colleagues) in JAMA.",
+   "claims": [
+    {
+     "text": "In 140 infants randomised after hepatoportoenterostomy, steroids did not significantly improve bile drainage at 6 months (58.6% against 48.6%, P = .43) or transplant-free survival at 24 months (58.7% against 59.4%), and serious adverse events came earlier with steroids.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-24794368"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-24794368",
+     "title": "Use of corticosteroids after hepatoportoenterostomy for bile drainage in infants with biliary atresia: the START randomized clinical trial.",
+     "pmid": "24794368",
+     "year": 2014,
+     "journal": "JAMA",
+     "first_author": "Bezerra JA",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1001/jama.2014.2623"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors note that a small benefit could not be excluded."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "2014-05-07",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 140 infants randomised after hepatoportoenterostomy, steroids did not significantly improve bile drainage at 6 months (58.6% against 48.6%, P = .43) or transplant-free survival at 24 months (58.7% against 59.4%), and serious adverse events came earlier with steroids.",
+     "vi": "Ở 140 nhũ nhi được phân nhóm ngẫu nhiên sau phẫu thuật nối rốn gan - ruột, corticoid không cải thiện có ý nghĩa sự lưu thông mật ở tháng thứ 6 (58,6% so với 48,6%, P = 0,43) hay tỉ lệ sống không cần ghép gan ở tháng thứ 24 (58,7% so với 59,4%), và biến cố bất lợi nghiêm trọng xảy ra sớm hơn khi dùng corticoid."
+    },
+    "people_as_listed": [
+     "Bezerra JA",
+     "Spino C",
+     "Magee JC",
+     "Shneider BL",
+     "Rosenthal P",
+     "Wang KS",
+     "Erlichman J",
+     "Haber B",
+     "Hertel PM",
+     "Karpen SJ",
+     "Kerkar N",
+     "Loomes KM",
+     "Molleston JP",
+     "Murray KF",
+     "Romero R",
+     "Schwarz KB",
+     "Shepherd R",
+     "Suchy FJ",
+     "Turmelle YP",
+     "Whitington PF",
+     "Moore J",
+     "Sherker AH",
+     "Robuck PR",
+     "Sokol RJ"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1027",
+   "title": "Meta-analysis of ultrasound signs (2016)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Zhou and colleagues' meta-analysis in the American Journal of Roentgenology.",
+   "claims": [
+    {
+     "text": "A meta-analysis of 23 studies found summary sensitivity and specificity of 0.85 and 0.92 for gallbladder abnormalities, 0.74 and 0.97 for the triangular cord sign, and 0.95 and 0.89 for the two together.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-27010179"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-27010179",
+     "title": "Ultrasound for the Diagnosis of Biliary Atresia: A Meta-Analysis.",
+     "pmid": "27010179",
+     "year": 2016,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Zhou L",
+     "publication_type": "review",
+     "doi": "10.2214/AJR.15.15336"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Studies from 1998 to 2015 only.",
+    "A 2025 updated meta-analysis still reviews these signs (PMID 40824323, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "2016-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "A meta-analysis of 23 studies found summary sensitivity and specificity of 0.85 and 0.92 for gallbladder abnormalities, 0.74 and 0.97 for the triangular cord sign, and 0.95 and 0.89 for the two together.",
+     "vi": "Một phân tích gộp 23 nghiên cứu cho thấy độ nhạy và độ đặc hiệu gộp là 0,85 và 0,92 với bất thường túi mật, 0,74 và 0,97 với dấu hiệu dải xơ tam giác, và 0,95 và 0,89 khi kết hợp cả hai."
+    },
+    "people_as_listed": [
+     "Zhou L",
+     "Shan Q",
+     "Tian W",
+     "Wang Z",
+     "Liang J",
+     "Xie X"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1028",
+   "title": "Newborn screening with direct or conjugated bilirubin (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Harpavat and colleagues' screening study in JAMA, from Texas.",
+   "claims": [
+    {
+     "text": "Two-stage screening of 124,385 newborns with direct or conjugated bilirubin found all 7 known infants with biliary atresia (sensitivity 100%, specificity 99.9%, positive predictive value 5.9%), and the mean age at portoenterostomy fell from 56 to 36 days after screening began.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32207797"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-32207797",
+     "title": "Diagnostic Yield of Newborn Screening for Biliary Atresia Using Direct or Conjugated Bilirubin Measurements.",
+     "pmid": "32207797",
+     "year": 2020,
+     "journal": "JAMA",
+     "first_author": "Harpavat S",
+     "publication_type": "journal_article",
+     "doi": "10.1001/jama.2020.0837"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors note a wide confidence interval for sensitivity and incomplete ascertainment of false negatives."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "event_date": "2020-03-24",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Two-stage screening of 124,385 newborns with direct or conjugated bilirubin found all 7 known infants with biliary atresia (sensitivity 100%, specificity 99.9%, positive predictive value 5.9%), and the mean age at portoenterostomy fell from 56 to 36 days after screening began.",
+     "vi": "Sàng lọc hai bước bằng bilirubin trực tiếp hoặc liên hợp ở 124.385 trẻ sơ sinh phát hiện cả 7 trẻ teo đường mật đã biết (độ nhạy 100%, độ đặc hiệu 99,9%, giá trị tiên đoán dương 5,9%), và tuổi trung bình lúc phẫu thuật nối rốn gan - ruột giảm từ 56 xuống 36 ngày sau khi bắt đầu sàng lọc."
+    },
+    "people_as_listed": [
+     "Harpavat S",
+     "Garcia-Prats JA",
+     "Anaya C",
+     "Brandt ML",
+     "Lupo PJ",
+     "Finegold MJ",
+     "Obuobi A",
+     "ElHennawy AA",
+     "Jarriel WS",
+     "Shneider BL"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0503",
+   "title": "Updated meta-analysis: triangular cord sign still the reference sign, with lower pooled figures",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% and specificity of 70.3% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
+   "claims": [
+    {
+     "text": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% and specificity of 70.3% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-40824323"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "sources": [
+    {
+     "id": "PMID-40824323",
+     "title": "The diagnostic performance of ultrasound features for biliary atresia: a systematic review and updated meta-analysis.",
+     "pmid": "40824323",
+     "year": 2025,
+     "journal": "Pediatr Surg Int",
+     "first_author": "Yang Q",
+     "publication_type": "review",
+     "doi": "10.1007/s00383-025-06118-3"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "These pooled figures are far lower than those of the 2016 meta-analysis in this timeline; the abstract does not explain the difference."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "statement": {
+     "en": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% and specificity of 70.3% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
+     "vi": "Một phân tích gộp cập nhật năm 2025 ghi nhận độ nhạy gộp 49,6% và độ đặc hiệu 70,3% của dấu hiệu dải xơ tam giác khi phân biệt teo đường mật với các nguyên nhân ứ mật khác ở nhũ nhi, vẫn đánh giá đây là đặc điểm siêu âm quy ước tương đối chính xác hơn, và cho thấy nang ở rốn gan có độ đặc hiệu cao nhất."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0504",
+   "title": "Meta-analysis: liver stiffness on ultrasound elastography",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2022 meta-analysis of 14 studies (774 infants with biliary atresia and 850 without) reports a summary sensitivity of 85% and specificity of 82% for liver stiffness on ultrasound elastography, with marked heterogeneity.",
+   "claims": [
+    {
+     "text": "A 2022 meta-analysis of 14 studies (774 infants with biliary atresia and 850 without) reports a summary sensitivity of 85% and specificity of 82% for liver stiffness on ultrasound elastography, with marked heterogeneity.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-36388297"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "sources": [
+    {
+     "id": "PMID-36388297",
+     "title": "The diagnostic performance of ultrasound elastography for biliary atresia: A meta-analysis.",
+     "pmid": "36388297",
+     "year": 2022,
+     "journal": "Front Public Health",
+     "first_author": "Dong B",
+     "publication_type": "review",
+     "doi": "10.3389/fpubh.2022.973125"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The review reports I-squared values above 80% for both sensitivity and specificity."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-biliary-atresia",
+    "entity": "biliary atresia",
+    "statement": {
+     "en": "A 2022 meta-analysis of 14 studies (774 infants with biliary atresia and 850 without) reports a summary sensitivity of 85% and specificity of 82% for liver stiffness on ultrasound elastography, with marked heterogeneity.",
+     "vi": "Một phân tích gộp năm 2022 gồm 14 nghiên cứu (774 trẻ teo đường mật và 850 trẻ không teo) ghi nhận độ nhạy gộp 85% và độ đặc hiệu 82% của độ cứng gan trên siêu âm đàn hồi, với độ không đồng nhất lớn."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}

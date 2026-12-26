@@ -1,0 +1,996 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-choledochal-cyst",
+ "title": {
+  "en": "Choledochal cyst (choledochal malformation)",
+  "vi": "Nang ống mật chủ (dị dạng ống mật chủ)"
+ },
+ "scope": {
+  "en": "Choledochal cyst from 1959: how it came to be classified, the link with an anomalous pancreaticobiliary junction seen on cholangiograms, the move from drainage to excision, prenatal ultrasound, magnetic resonance cholangiopancreatography and laparoscopic excision. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Nang ống mật chủ từ năm 1959: cách phân loại hình thành ra sao, mối liên quan với hợp lưu mật tụy bất thường thấy trên phim chụp đường mật, việc chuyển từ dẫn lưu sang cắt bỏ nang, siêu âm trước sinh, chụp cộng hưởng từ đường mật tụy và phẫu thuật nội soi cắt nang. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "choledochal cyst": {
+   "en": "Choledochal cyst",
+   "vi": "Nang ống mật chủ"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Malignancy risk and complete excision",
+    "vi": "Nguy cơ ác tính và cắt bỏ hoàn toàn nang"
+   },
+   "links": [
+    {
+     "title": "Meta-analysis of risk of developing malignancy in congenital choledochal malformation.",
+     "pmid": "29480528",
+     "year": 2018,
+     "doi": "10.1002/bjs.10798"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Laparoscopic and open excision",
+    "vi": "Cắt nang nội soi và mổ mở"
+   },
+   "links": [
+    {
+     "title": "Comparison of efficacy and safety of laparoscopic excision and open operation in children with choledochal cysts: A systematic review and update meta-analysis.",
+     "pmid": "32986787",
+     "year": 2020,
+     "doi": "10.1371/journal.pone.0239857"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Babbitt's 1969 description of the anomalous pancreaticobiliary junction was not found on PubMed; the 1979 cholangiogram study with Babbitt as co-author stands in for it.",
+   "vi": "Chưa tìm được trên PubMed mô tả năm 1969 của Babbitt về hợp lưu mật tụy bất thường; nghiên cứu phim chụp đường mật năm 1979 có Babbitt là đồng tác giả được dùng thay."
+  },
+  {
+   "en": "Caroli disease (type V), endoscopic retrograde cholangiopancreatography and the Japanese diagnostic criteria for pancreaticobiliary maljunction have no milestone yet.",
+   "vi": "Chưa có mốc về bệnh Caroli (típ V), nội soi mật tụy ngược dòng và tiêu chuẩn chẩn đoán hợp lưu mật tụy bất thường của Nhật Bản."
+  },
+  {
+   "en": "No Vietnamese milestone yet; the regional milestones are from Japan and Taiwan.",
+   "vi": "Chưa có mốc của Việt Nam; các mốc trong khu vực là của Nhật Bản và Đài Loan."
+  },
+  {
+   "en": "Guidelines were searched on PubMed only, on 2026-12-26; sources were read as PubMed abstracts or titles, not full papers.",
+   "vi": "Hướng dẫn chỉ được tìm trên PubMed ngày 2026-12-26; nguồn được đọc qua tóm tắt hoặc tựa đề trên PubMed, không phải toàn văn."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-1041",
+   "title": "Alonso-Lej's report and analysis of 94 cases (1959)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Alonso-Lej, Rever and Pessagno in International Abstracts of Surgery; the three-type classification is credited to them by Todani's group in 2003.",
+   "claims": [
+    {
+     "text": "Alonso-Lej and colleagues reported 2 cases and analysed 94 cases of congenital choledochal cyst; a 2003 paper by Todani and colleagues credits them with dividing choledochal cysts into three types.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-13625059",
+      "PMID-14598133"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-13625059",
+     "title": "Congenital choledochal cyst, with a report of 2, and an analysis of 94, cases.",
+     "pmid": "13625059",
+     "year": 1959,
+     "journal": "Int Abstr Surg",
+     "first_author": "Alonso-Lej F",
+     "publication_type": "journal_article"
+    },
+    {
+     "id": "PMID-14598133",
+     "title": "Classification of congenital biliary cystic disease: special reference to type Ic and IVA cysts with primary ductal stricture.",
+     "pmid": "14598133",
+     "year": 2003,
+     "journal": "J Hepatobiliary Pancreat Surg",
+     "first_author": "Todani T",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00534-002-0733-7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1959-01",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Alonso-Lej and colleagues reported 2 cases and analysed 94 cases of congenital choledochal cyst; a 2003 paper by Todani and colleagues credits them with dividing choledochal cysts into three types.",
+     "vi": "Alonso-Lej và cộng sự báo cáo 2 ca và phân tích 94 ca nang ống mật chủ bẩm sinh; một bài năm 2003 của Todani và cộng sự ghi nhận nhóm này đã chia nang ống mật chủ thành ba típ."
+    },
+    "people_as_listed": [
+     "Alonso-Lej F",
+     "Rever WB",
+     "Pessagno DJ"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for PMID 13625059; only its title and citation were read, not its content.",
+      "The classification itself was not read; it is credited to this paper by the 2003 source.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): no abstract; the ages of the 96 patients were not read."
+  },
+  {
+   "id": "SANA-HIS-D02-1042",
+   "title": "Todani's classification of congenital bile duct cysts (1977)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Todani and colleagues in the American Journal of Surgery.",
+   "claims": [
+    {
+     "text": "Todani and colleagues classified congenital bile duct cysts by where they lie in the biliary tree, reviewed 37 cases including cancer arising from a choledochal cyst, and the authors considered excision of the cyst the treatment of choice.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-889044"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-889044",
+     "title": "Congenital bile duct cysts: Classification, operative procedures, and review of thirty-seven cases including cancer arising from choledochal cyst.",
+     "pmid": "889044",
+     "year": 1977,
+     "journal": "Am J Surg",
+     "first_author": "Todani T",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0002-9610(77)90359-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1977-08",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Todani and colleagues classified congenital bile duct cysts by where they lie in the biliary tree, reviewed 37 cases including cancer arising from a choledochal cyst, and the authors considered excision of the cyst the treatment of choice.",
+     "vi": "Todani và cộng sự phân loại nang đường mật bẩm sinh theo vị trí trên cây đường mật, tổng kết 37 ca trong đó có ung thư phát sinh từ nang ống mật chủ, và các tác giả đánh giá cắt bỏ nang là phương pháp điều trị lựa chọn."
+    },
+    "people_as_listed": [
+     "Todani T",
+     "Watanabe Y",
+     "Narusue M",
+     "Tabuchi K",
+     "Okajima K"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "That the classification has six types comes from the authors' 2003 paper (PMID 14598133), not from this abstract.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the MeSH terms list ages from infancy to middle age; the abstract gives no age breakdown."
+  },
+  {
+   "id": "SANA-HIS-D02-1043",
+   "title": "Cyst excision at the initial operation, after reoperations on drained cysts (1977)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Kasai, Suzuki and Ohi in the Japanese Journal of Surgery.",
+   "claims": [
+    {
+     "text": "Kasai and colleagues reported 51 operations in 46 patients, 10 of them reoperations; excision with Roux-en-Y hepaticojejunostomy gave favourable results in all patients with recurrent symptoms after an earlier anastomosis, and the authors concluded in favour of excising the cyst at the initial operation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-926469"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-926469",
+     "title": "[Operative procedures for choledochal cyst].",
+     "pmid": "926469",
+     "year": 1977,
+     "journal": "Jpn J Surg",
+     "first_author": "Kasai M",
+     "publication_type": "journal_article",
+     "doi": "10.1007/BF02469345"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "A 2018 meta-analysis found a fourfold higher malignancy risk after cystic drainage than after complete excision (PMID 29480528, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1977-09",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Kasai and colleagues reported 51 operations in 46 patients, 10 of them reoperations; excision with Roux-en-Y hepaticojejunostomy gave favourable results in all patients with recurrent symptoms after an earlier anastomosis, and the authors concluded in favour of excising the cyst at the initial operation.",
+     "vi": "Kasai và cộng sự báo cáo 51 ca mổ ở 46 người bệnh, trong đó 10 ca mổ lại; cắt nang và nối gan - hỗng tràng kiểu Roux-en-Y cho kết quả tốt ở mọi người bệnh còn triệu chứng tái phát sau lần nối trước, và các tác giả kết luận ủng hộ cắt nang ngay ở lần mổ ban đầu."
+    },
+    "people_as_listed": [
+     "Kasai M",
+     "Suzuki H",
+     "Ohi R"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed lists the paper's language as Russian; only its English abstract was read."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the MeSH terms list ages from newborns to adults; the abstract gives no age breakdown."
+  },
+  {
+   "id": "SANA-HIS-D02-1044",
+   "title": "Cholangiograms link choledochal cysts with an anomalous pancreaticobiliary junction (1979)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Jona, Babbitt and colleagues in the Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "In 25 operative and postoperative cholangiograms of children with choledochal cysts, every child had an anomalous pancreaticobiliary junction, and the authors proposed reflux of pancreatic juice up the bile duct as the cause of cyst formation, perforation and later malignant change.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-480094"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-480094",
+     "title": "Anatomic observations and etiologic and surgical considerations in choledochal cyst.",
+     "pmid": "480094",
+     "year": 1979,
+     "journal": "J Pediatr Surg",
+     "first_author": "Jona JZ",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3468(79)80490-x"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The causal theory is the authors' proposal, not shown by the cholangiograms themselves."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1979-06",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 25 operative and postoperative cholangiograms of children with choledochal cysts, every child had an anomalous pancreaticobiliary junction, and the authors proposed reflux of pancreatic juice up the bile duct as the cause of cyst formation, perforation and later malignant change.",
+     "vi": "Trên 25 phim chụp đường mật trong và sau mổ của trẻ nang ống mật chủ, mọi trẻ đều có hợp lưu mật tụy bất thường, và các tác giả đề xuất trào ngược dịch tụy lên đường mật là nguyên nhân hình thành nang, thủng nang và về sau hóa ác."
+    },
+    "people_as_listed": [
+     "Jona JZ",
+     "Babbitt DP",
+     "Starshak RJ",
+     "LaPorta AJ",
+     "Glicklich M",
+     "Cohen RD"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1045",
+   "title": "Antenatal ultrasound diagnosis of choledochal cyst (1994)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Bancroft and colleagues' report and review in the Journal of Pediatric Gastroenterology and Nutrition.",
+   "claims": [
+    {
+     "text": "Bancroft and colleagues reported 5 infants with a choledochal cyst diagnosed on antenatal ultrasound and reviewed 7 earlier cases: all were found in the second or third trimester, 8 of 12 had jaundice in the early days of life, and 7 of 9 had complete obstruction of the distal common bile duct.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8014760"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8014760",
+     "title": "Antenatal diagnosis of choledochal cyst.",
+     "pmid": "8014760",
+     "year": 1994,
+     "journal": "J Pediatr Gastroenterol Nutr",
+     "first_author": "Bancroft JD",
+     "publication_type": "review",
+     "doi": "10.1097/00005176-199402000-00004"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Twelve infants in all, partly from the literature."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1994-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Bancroft and colleagues reported 5 infants with a choledochal cyst diagnosed on antenatal ultrasound and reviewed 7 earlier cases: all were found in the second or third trimester, 8 of 12 had jaundice in the early days of life, and 7 of 9 had complete obstruction of the distal common bile duct.",
+     "vi": "Bancroft và cộng sự báo cáo 5 trẻ được chẩn đoán nang ống mật chủ trên siêu âm trước sinh và tổng hợp 7 ca trước đó: tất cả được phát hiện ở quý hai hoặc quý ba thai kỳ, 8 trên 12 trẻ vàng da trong những ngày đầu sau sinh, và 7 trên 9 trẻ tắc hoàn toàn đoạn cuối ống mật chủ."
+    },
+    "people_as_listed": [
+     "Bancroft JD",
+     "Bucuvalas JC",
+     "Ryckman FC",
+     "Dudgeon DL",
+     "Saunders RC",
+     "Schwarz KB"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1046",
+   "title": "Laparoscopic cyst excision with Roux-en-Y reconstruction (1995)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Farello and colleagues' case report in Surgical Laparoscopy and Endoscopy, from Schio, Italy.",
+   "claims": [
+    {
+     "text": "Farello and colleagues reported total excision of a type I choledochal cyst and Roux-en-Y hepaticojejunostomy done laparoscopically in a 6-year-old girl, with an uneventful recovery.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8845978"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-8845978",
+     "title": "Congenital choledochal cyst: video-guided laparoscopic treatment.",
+     "pmid": "8845978",
+     "year": 1995,
+     "journal": "Surg Laparosc Endosc",
+     "first_author": "Farello GA",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "A single case.",
+    "A 2020 meta-analysis of 14 cohorts still compares laparoscopic and open excision in children (PMID 32986787, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1995-10",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Farello and colleagues reported total excision of a type I choledochal cyst and Roux-en-Y hepaticojejunostomy done laparoscopically in a 6-year-old girl, with an uneventful recovery.",
+     "vi": "Farello và cộng sự báo cáo ca cắt toàn bộ nang ống mật chủ típ I và nối gan - hỗng tràng kiểu Roux-en-Y hoàn toàn bằng nội soi ở một bé gái 6 tuổi, hậu phẫu diễn biến thuận lợi."
+    },
+    "people_as_listed": [
+     "Farello GA",
+     "Cerofolini A",
+     "Rebonato M",
+     "Bergamaschi G",
+     "Ferrari C",
+     "Chiappetta A"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1047",
+   "title": "Twenty years of choledochal cysts in London: delays in diagnosis (1995)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Stringer and colleagues' review in Archives of Disease in Childhood.",
+   "claims": [
+    {
+     "text": "In 78 children treated from 1974 to 1994, a common pancreaticobiliary channel was found in 76%, the classic triad of jaundice, pain and a mass was present in only 4 (6%), and in 10 children the referral was delayed because the meaning of the ultrasound findings was missed.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8546511"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8546511",
+     "title": "Choledochal cysts: lessons from a 20 year experience.",
+     "pmid": "8546511",
+     "year": 1995,
+     "journal": "Arch Dis Child",
+     "first_author": "Stringer MD",
+     "publication_type": "journal_article",
+     "doi": "10.1136/adc.73.6.528"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre, retrospective."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1995-12",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 78 children treated from 1974 to 1994, a common pancreaticobiliary channel was found in 76%, the classic triad of jaundice, pain and a mass was present in only 4 (6%), and in 10 children the referral was delayed because the meaning of the ultrasound findings was missed.",
+     "vi": "Ở 78 trẻ được điều trị từ 1974 đến 1994, kênh chung mật tụy thấy ở 76%, tam chứng kinh điển vàng da, đau và khối u chỉ có ở 4 trẻ (6%), và ở 10 trẻ việc chuyển viện bị chậm vì ý nghĩa của hình ảnh siêu âm bị bỏ sót."
+    },
+    "people_as_listed": [
+     "Stringer MD",
+     "Dhawan A",
+     "Davenport M",
+     "Mieli-Vergani G",
+     "Mowat AP",
+     "Howard ER"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1048",
+   "title": "Three-dimensional MR cholangiopancreatography in obstructive jaundice (1997)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Ng and colleagues in the Journal of the Formosan Medical Association, from Taiwan.",
+   "claims": [
+    {
+     "text": "In 31 patients with obstructive jaundice studied by three-dimensional MR cholangiopancreatography, all 13 with a choledochal cyst showed extrahepatic biliary dilatation, and the pancreatic duct and its junction with the common bile duct were seen in 8 of them.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9290267"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "MRI"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9290267",
+     "title": "Three-dimensional magnetic resonance cholangiopancreatography for evaluation of obstructive jaundice.",
+     "pmid": "9290267",
+     "year": 1997,
+     "journal": "J Formos Med Assoc",
+     "first_author": "Ng KK",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "1997-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 31 patients with obstructive jaundice studied by three-dimensional MR cholangiopancreatography, all 13 with a choledochal cyst showed extrahepatic biliary dilatation, and the pancreatic duct and its junction with the common bile duct were seen in 8 of them.",
+     "vi": "Ở 31 người bệnh vàng da tắc mật được chụp cộng hưởng từ đường mật tụy ba chiều, cả 13 người có nang ống mật chủ đều có giãn đường mật ngoài gan, và ống tụy cùng chỗ nối với ống mật chủ thấy được ở 8 người trong số đó."
+    },
+    "people_as_listed": [
+     "Ng KK",
+     "Wan YL",
+     "Lui KW",
+     "Wong HF",
+     "Hung CF",
+     "Kong MS",
+     "Chiu CT"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the series mixed children and adults with many causes of jaundice; the ages of the 13 with a choledochal cyst were not read."
+  },
+  {
+   "id": "SANA-HIS-D02-1049",
+   "title": "Prenatally found biliary cysts that proved to be biliary atresia (2001)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Mackenzie and colleagues in the Journal of Pediatric Surgery, from Philadelphia.",
+   "claims": [
+    {
+     "text": "Of 3 children with a biliary cyst found on prenatal ultrasound, 2 proved to have biliary atresia with a cyst and 1 a type I choledochal cyst, and the authors stated that antenatal ultrasound or MRI could not tell the two apart.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11479866"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound",
+    "MRI"
+   ],
+   "sources": [
+    {
+     "id": "PMID-11479866",
+     "title": "The management of prenatally diagnosed choledochal cysts.",
+     "pmid": "11479866",
+     "year": 2001,
+     "journal": "J Pediatr Surg",
+     "first_author": "Mackenzie TC",
+     "publication_type": "journal_article",
+     "doi": "10.1053/jpsu.2001.25784"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Three children."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "2001-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Of 3 children with a biliary cyst found on prenatal ultrasound, 2 proved to have biliary atresia with a cyst and 1 a type I choledochal cyst, and the authors stated that antenatal ultrasound or MRI could not tell the two apart.",
+     "vi": "Trong 3 trẻ có nang đường mật phát hiện trên siêu âm trước sinh, 2 trẻ hóa ra là teo đường mật có nang và 1 trẻ là nang ống mật chủ típ I, và các tác giả nhận định siêu âm hay MRI trước sinh không phân biệt được hai bệnh này."
+    },
+    "people_as_listed": [
+     "Mackenzie TC",
+     "Howell LJ",
+     "Flake AW",
+     "Adzick NS"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1050",
+   "title": "Todani's group revisits types Ic and IVA (2003)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Todani and colleagues in the Journal of Hepato-Biliary-Pancreatic Surgery.",
+   "claims": [
+    {
+     "text": "Todani and colleagues wrote that their 1977 classification had become the reference but left out pancreatobiliary malunion, and that finding the ductal stricture of type IVA cysts on cholangiograms mattered more than labelling a cyst Ic or IVA.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-14598133"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-14598133",
+     "title": "Classification of congenital biliary cystic disease: special reference to type Ic and IVA cysts with primary ductal stricture.",
+     "pmid": "14598133",
+     "year": 2003,
+     "journal": "J Hepatobiliary Pancreat Surg",
+     "first_author": "Todani T",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00534-002-0733-7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors' own view of their classification."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "event_date": "2003",
+    "date_precision": "year",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Todani and colleagues wrote that their 1977 classification had become the reference but left out pancreatobiliary malunion, and that finding the ductal stricture of type IVA cysts on cholangiograms mattered more than labelling a cyst Ic or IVA.",
+     "vi": "Todani và cộng sự viết rằng cách phân loại năm 1977 của họ đã trở thành chuẩn tham chiếu nhưng chưa tính đến hợp lưu mật tụy bất thường, và việc tìm chỗ hẹp ống mật của nang típ IVA trên phim chụp đường mật quan trọng hơn việc xếp nang vào típ Ic hay IVA."
+    },
+    "people_as_listed": [
+     "Todani T",
+     "Watanabe Y",
+     "Toki A",
+     "Morotomi Y"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the MeSH terms list both children and adults."
+  },
+  {
+   "id": "SANA-TRN-D02-0505",
+   "title": "Meta-analysis: malignancy risk near 11%, higher after drainage than after excision",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2018 meta-analysis of 18 observational studies (2,904 patients, median age 36 years) reports malignancy in 10.7%, and an odds ratio of 3.97 for biliary malignancy after cystic drainage compared with complete cyst excision.",
+   "claims": [
+    {
+     "text": "A 2018 meta-analysis of 18 observational studies (2,904 patients, median age 36 years) reports malignancy in 10.7%, and an odds ratio of 3.97 for biliary malignancy after cystic drainage compared with complete cyst excision.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-29480528"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-29480528",
+     "title": "Meta-analysis of risk of developing malignancy in congenital choledochal malformation.",
+     "pmid": "29480528",
+     "year": 2018,
+     "journal": "Br J Surg",
+     "first_author": "Ten Hove A",
+     "publication_type": "review",
+     "doi": "10.1002/bjs.10798"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Observational studies of mostly adult patients."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "statement": {
+     "en": "A 2018 meta-analysis of 18 observational studies (2,904 patients, median age 36 years) reports malignancy in 10.7%, and an odds ratio of 3.97 for biliary malignancy after cystic drainage compared with complete cyst excision.",
+     "vi": "Một phân tích gộp năm 2018 gồm 18 nghiên cứu quan sát (2.904 người bệnh, tuổi trung vị 36) ghi nhận ác tính ở 10,7%, và tỉ số chênh 3,97 về ung thư đường mật sau dẫn lưu nang so với cắt bỏ hoàn toàn nang."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the median age of the patients was 36 years, so most were adults."
+  },
+  {
+   "id": "SANA-TRN-D02-0506",
+   "title": "Meta-analysis: laparoscopic excision in children with similar or fewer complications",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2020 meta-analysis of 14 retrospective cohorts (1,767 children) reports no significant difference in short-term complications between laparoscopic and open excision, and fewer long-term and total complications, less blood loss and shorter hospital stays after laparoscopic excision.",
+   "claims": [
+    {
+     "text": "A 2020 meta-analysis of 14 retrospective cohorts (1,767 children) reports no significant difference in short-term complications between laparoscopic and open excision, and fewer long-term and total complications, less blood loss and shorter hospital stays after laparoscopic excision.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-32986787"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32986787",
+     "title": "Comparison of efficacy and safety of laparoscopic excision and open operation in children with choledochal cysts: A systematic review and update meta-analysis.",
+     "pmid": "32986787",
+     "year": 2020,
+     "journal": "PLoS One",
+     "first_author": "Sun R",
+     "publication_type": "review",
+     "doi": "10.1371/journal.pone.0239857"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Retrospective cohorts only."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-choledochal-cyst",
+    "entity": "choledochal cyst",
+    "statement": {
+     "en": "A 2020 meta-analysis of 14 retrospective cohorts (1,767 children) reports no significant difference in short-term complications between laparoscopic and open excision, and fewer long-term and total complications, less blood loss and shorter hospital stays after laparoscopic excision.",
+     "vi": "Một phân tích gộp năm 2020 gồm 14 nghiên cứu đoàn hệ hồi cứu (1.767 trẻ) ghi nhận không có khác biệt có ý nghĩa về biến chứng ngắn hạn giữa cắt nang nội soi và mổ mở, và ít biến chứng dài hạn và tổng biến chứng hơn, ít mất máu hơn và nằm viện ngắn hơn sau cắt nang nội soi."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}
