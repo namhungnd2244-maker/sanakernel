@@ -17,7 +17,7 @@ from .channels import IMAGE
 from .community import CommunityError, _now, personal_details
 from .store import secure_database_file
 
-KINDS = ("figure", "document", "cme", "question")
+KINDS = ("figure", "document", "cme", "question", "case")
 LIMITS = {"title": 300, "detail": 4000, "image": 400, "link": 400, "credit": 1200, "name": 80, "text": 3000, "ref": 300}
 
 

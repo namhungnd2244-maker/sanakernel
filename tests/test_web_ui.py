@@ -53,7 +53,7 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "documents", "cme", "discussion", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
+            {"overview", "documents", "cme", "reports", "discussion", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
@@ -144,8 +144,8 @@ class NavigationTests(unittest.TestCase):
     def test_the_menu_starts_with_what_a_reader_opens_every_day(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         menu = html.split('<nav id="nav">', 1)[1].split("</nav>", 1)[0]
-        self.assertEqual(re.findall(r'data-view="(\w+)"|id="(nav-translator)"', menu)[:6],
-                         [("overview", ""), ("documents", ""), ("cme", ""), ("", "nav-translator"), ("figures", ""), ("discussion", "")])
+        self.assertEqual(re.findall(r'data-view="(\w+)"|id="(nav-translator)"', menu)[:7],
+                         [("overview", ""), ("documents", ""), ("cme", ""), ("", "nav-translator"), ("figures", ""), ("reports", ""), ("discussion", "")])
         js = (WEB / "app.js").read_text(encoding="utf-8")
         for name in ('documents: ["Documents", "Tài liệu"]', 'discussion: ["Discussion", "Thảo luận"]', 'cme: ["CME", "CME"]'):
             self.assertIn(name, js)
@@ -213,7 +213,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js", "documents.js", "cme.js", "video.js", "discussion.js", "today.js"))
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js", "documents.js", "cme.js", "video.js", "discussion.js", "today.js", "reports.js", "cases.js", "about.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)

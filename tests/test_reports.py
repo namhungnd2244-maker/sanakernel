@@ -1,0 +1,195 @@
+"""Report templates, the reader's own wording, pinned figures and shared cases."""
+import base64
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from sana_kernel.cases import Cases
+from sana_kernel.community import CommunityError
+from sana_kernel.reports import ReportDesk, check_templates, read_shipped, tokens
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+DATA = read_shipped(WEB / "report-data.js")
+
+
+class TemplateTests(unittest.TestCase):
+    def test_every_template_can_be_filled_in_both_languages(self):
+        counted = check_templates(DATA)
+        self.assertGreaterEqual(counted["variants"], 200)
+        self.assertGreaterEqual(counted["quotes"], 90)
+        self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
+
+    def test_damaged_templates_are_found(self):
+        self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
+        for text in ("{open", "close}", "{two words}", "{a {b}}"):
+            with self.subTest(text), self.assertRaises(ValueError):
+                tokens(text)
+        for change in (lambda d: d["conditions"][0]["variants"][0]["end"][0].__setitem__(1, "không có chỗ trống"),
+                       lambda d: d["conditions"][0]["variants"][0]["set"].__setitem__("no such line", ["a", "b"]),
+                       lambda d: d["conditions"][0]["notes"][1].__setitem__("ref", "1"), lambda d: d["conditions"].append(d["conditions"][0])):
+            broken = json.loads(json.dumps(DATA))
+            change(broken)
+            with self.assertRaises(ValueError):
+                check_templates(broken)
+
+    def test_a_normal_line_does_not_contradict_the_finding(self):
+        # Pairs that once stood together in a report and must not again.
+        variants = {f"{condition['id']}/{variant['id']}": variant for condition in DATA["conditions"] for variant in condition["variants"]}
+        for name, line in {"torsion/necrotic": "epididymis", "pneumothorax/simple": "lungs", "cyanotic/tof": "valves", "appendicitis/local": "bowel", "ovarian-cyst/simple": "right",
+                           "hie/watershed": "dwi", "pulmonary-stenosis/valve": "valves", "fracture/supracondylar": "soft"}.items():
+            self.assertIn(line, variants[name]["set"], name)
+        self.assertIn("appendix", variants["pyloric/typical"]["drop"])
+        self.assertIn("stool", variants["obstruction/small"]["drop"])
+
+    def test_emergencies_say_what_to_do(self):
+        for condition in DATA["conditions"]:
+            with self.subTest(condition["id"]):
+                self.assertTrue(any(note["kind"] == "next" for note in condition["notes"]))
+                self.assertTrue(condition["fig"])
+
+    @unittest.skipUnless(shutil.which("node"), "Node is not installed")
+    def test_the_copied_text_is_complete_in_both_languages(self):
+        script = r"""
+            const fs = require("node:fs"), assert = require("node:assert");
+            global.window = { addEventListener() {}, history: { state: null, pushState() {} }, scrollTo() {} };
+            const nodes = {}, node = (id) => nodes[id] = nodes[id] || { innerHTML: "", addEventListener() {} };
+            global.document = { getElementById: node, documentElement: { lang: "vi" }, querySelectorAll: () => [], querySelector: () => null };
+            let copied = "";
+            Object.defineProperty(globalThis, "navigator", { value: { clipboard: { writeText: async (text) => { copied = text; } } }, configurable: true });
+            eval(fs.readFileSync("web/report-data.js", "utf8"));
+            eval(fs.readFileSync("web/reports.js", "utf8"));
+            const pair = (value) => value.join("|");
+            const page = window.SANA_REPORT_PAGE({ bi: pair, esc: String, fold: (text) => text.toLowerCase(), heading: pair, rule: pair, notice: pair, ask: null, isLocal: () => false, connected: async () => {}, safeLink: () => "", gallery: null });
+            const press = (name, value) => page.click({ closest: (selector) => (selector === `[data-${name}]` ? { dataset: { [name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())]: value } } : null) });
+            (async () => {
+              let count = 0;
+              const all = [...window.SANA_REPORTS.conditions.flatMap((one) => one.variants.map((variant) => `${one.id}/${variant.id}`)), ...window.SANA_REPORTS.exams.map((exam) => `normal-${exam.id}/normal`)];
+              for (const chosen of all) for (const [side, first, second] of [["vi", "MÔ TẢ", "KẾT LUẬN"], ["en", "FINDINGS", "CONCLUSION"]]) {
+                page.show(chosen);
+                press("report-side", side);
+                press("copy-report", "all");
+                await null;
+                assert(copied.includes(`${first}:`) && copied.includes(`${second}:`), chosen);
+                assert(!/[{}|]|undefined|NaN| ,| \.| {2}/.test(copied), chosen + "\n" + copied);
+                assert(copied.split("\r\n").length > 5, chosen);
+                count += 1;
+              }
+              page.show("torsion/necrotic");
+              press("report-side", "vi");
+              page.input({ dataset: { side: "" }, value: "left", id: "" });
+              press("copy-report", "end");
+              await null;
+              assert.match(copied, /^Xoắn tinh hoàn trái, /);
+              assert(!copied.includes("KẾT LUẬN"));
+              page.input({ dataset: {}, id: "report-plain", checked: true });
+              press("copy-report", "end");
+              await null;
+              assert.match(copied, /^Xoan tinh hoan trai, .*De nghi/);
+              console.log(count);
+            })().catch((error) => { console.error(error); process.exit(1); });
+        """
+        done = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=90, cwd=ROOT)
+        self.assertEqual(done.returncode, 0, done.stderr[-2500:])
+        self.assertEqual(int(done.stdout), 2 * (sum(len(condition["variants"]) for condition in DATA["conditions"]) + len(DATA["exams"])))
+
+
+def figure(**changes):
+    return {"image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC1.1/a.jpg", "label": "Fig 1", "caption": "Whirlpool", "page": "https://example.org/", "key": "10.1/x", "pmcid": "PMC1",
+            "licence": ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "article": {"title": "T", "by": "A", "in": "J", "year": 2020, "doi": "10.1/x", "pmid": "1"}, **changes}
+
+
+class DeskTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.desk = ReportDesk(self.folder / "reports.sqlite3")
+
+    def test_reading_creates_nothing_and_own_templates_are_kept(self):
+        self.assertEqual(self.desk.everything(), {"own": [], "pins": {}})
+        self.assertFalse(self.desk.path.exists())
+        saved = self.desk.save({"title": "Của tôi", "text": "SIÊU ÂM BÌU\r\nMÔ TẢ: …", "template": "torsion/early"})["own"][0]
+        self.assertEqual(saved["text"], "SIÊU ÂM BÌU\nMÔ TẢ: …")
+        self.assertEqual(self.desk.save({"id": saved["id"], "title": "Sửa", "text": "x", "template": "torsion/early"})["own"][0]["title"], "Sửa")
+        self.assertEqual(self.desk.remove(saved["id"])["own"], [])
+
+    def test_a_template_with_a_patient_in_it_is_refused(self):
+        for text in ("Họ và tên: Nguyễn Văn A", "Mã bệnh nhân 123", "", "x" * 12001):
+            with self.subTest(text[:20]), self.assertRaises(CommunityError):
+                self.desk.save({"title": "T", "text": text, "template": "torsion/early"})
+
+    def test_only_figures_of_the_open_collections_are_pinned(self):
+        self.assertEqual([one["caption"] for one in self.desk.pin("torsion", figure())["pins"]["torsion"]], ["Whirlpool"])
+        for wrong in (figure(image="https://example.org/a.jpg"), figure(licence=[]), figure(article=None), None):
+            with self.assertRaises(CommunityError):
+                self.desk.pin("torsion", wrong)
+        self.assertEqual(self.desk.unpin("torsion", figure()["image"])["pins"], {})
+
+
+def jpeg(segments=b""):
+    return base64.b64encode(b"\xff\xd8" + b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" + segments + b"\xff\xda\x00\x02picture\xff\xd9").decode()
+
+
+def case(**changes):
+    return {"format": "SANA-CASE", "version": 1, "title": "Khối vùng cổ", "age": "infant", "modality": "ultrasound", "story": "Khối mềm", "question": "Chẩn đoán gì?", "name": "BS A",
+            "no_patient_data": True, "may_share": True, "pictures": [{"note": "", "data": jpeg()}], **changes}
+
+
+class CaseTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.cases = Cases(Path(tmp.name) / "cases.sqlite3")
+
+    def test_a_case_travels_as_a_file_and_arrives_once(self):
+        self.assertEqual(self.cases.list(), [])
+        self.assertFalse(self.cases.path.exists())
+        sent = self.cases.add(case())
+        again = self.cases.add(json.loads(json.dumps(sent)))
+        self.assertEqual((again["id"], again["pictures"]), (sent["id"], sent["pictures"]))
+        self.assertEqual([(one["title"], one["pictures"]) for one in self.cases.list()], [("Khối vùng cổ", 1)])
+        self.cases.remove(sent["id"])
+        self.assertEqual(self.cases.list(), [])
+        self.assertNotIn("Khối vùng cổ".encode(), self.cases.path.read_bytes())
+
+    def test_what_could_name_a_patient_is_refused(self):
+        exif, comment = b"\xff\xe1\x00\x08Exif\x00\x00", b"\xff\xfe\x00\x08Nguyen"
+        for changes in ({"no_patient_data": False}, {"may_share": "yes"}, {"story": "Mã hồ sơ 123"}, {"question": "Gọi 0912345678"}, {"pictures": [{"data": jpeg(exif)}]}, {"pictures": [{"data": jpeg(comment)}]},
+                        {"pictures": [{"note": "sinh 01/02/2020", "data": jpeg()}]}, {"pictures": []}, {"pictures": [{"data": jpeg()}] * 9}, {"pictures": [{"data": "not base64!"}]},
+                        {"pictures": [{"data": base64.b64encode(b"\x89PNG").decode()}]}, {"age": "2020-01-01"}, {"modality": "x"}, {"format": "x"}, {"title": "a"}):
+            with self.subTest(str(changes)[:60]), self.assertRaises(CommunityError):
+                self.cases.add(case(**changes))
+        self.assertEqual(self.cases.list(), [])
+
+    def test_a_colour_profile_is_not_hidden_data(self):
+        self.cases.add(case(pictures=[{"data": jpeg(b"\xff\xe2\x00\x10ICC_PROFILE\x00\x01\x01")}]))
+
+
+class PromiseTests(unittest.TestCase):
+    def read(self, name):
+        return (WEB / name).read_text(encoding="utf-8")
+
+    def test_the_pages_say_who_is_responsible(self):
+        self.assertIn("chưa có bác sĩ thẩm định", self.read("reports.js"))
+        self.assertIn("Phần không có mục *Bằng chứng* là kiến thức chung do AI soạn", self.read("reports.js"))
+        about = self.read("about.js")
+        for text in ("Phòng khám Nhi Kiddo", "891 Quang Trung", "không phải thiết bị y tế", "*Không dùng cookie*", "*không phải* sản phẩm của Anthropic", "Không tổ chức nào kể trên đã thẩm định"):
+            self.assertIn(text, about)
+
+    def test_the_image_of_a_real_case_is_never_sent(self):
+        js = self.read("reports.js")
+        self.assertEqual(re.findall(r"field\.files\[0\]", js), ["field.files[0]"])
+        self.assertIn("compare.mine = URL.createObjectURL(field.files[0])", js)
+
+    def test_the_new_pages_ask_only_the_local_server_and_store_nothing(self):
+        for name in ("reports.js", "cases.js", "about.js"):
+            self.assertNotRegex(self.read(name), r"\bfetch\(|localStorage|sessionStorage|indexedDB|style=|document\.cookie|XMLHttpRequest", name)
+
+
+if __name__ == "__main__":
+    unittest.main()

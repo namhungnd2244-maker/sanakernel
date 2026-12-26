@@ -274,7 +274,7 @@ class PageTests(unittest.TestCase):
 
     def test_images_may_come_only_from_the_open_collections(self):
         policy = web_server.SECURITY_HEADERS["Content-Security-Policy"]
-        self.assertEqual(re.search(r"img-src ([^;]+);", policy).group(1).split(), ["'self'", "https://pmc-oa-opendata.s3.amazonaws.com", "https://epos.myesr.org", "https://radiologyassistant.nl"])
+        self.assertEqual(re.search(r"img-src ([^;]+);", policy).group(1).split(), ["'self'", "blob:", "https://pmc-oa-opendata.s3.amazonaws.com", "https://epos.myesr.org", "https://radiologyassistant.nl"])
 
 
 if __name__ == "__main__":

@@ -4,12 +4,13 @@ window.SANA_DISCUSSION = (ui) => {
   "use strict";
 
   const { bi, esc, notice, heading, section, rule, ask, isLocal, connected, safeLink, station } = ui;
+  const cases = window.SANA_CASES({ bi, esc, notice, section, ask, isLocal, redraw: () => { open = null; byId("page-content").innerHTML = page(); window.scrollTo(0, 0); }, openCase: (subject) => about(subject) });
 
   const byId = (id) => document.getElementById(id);
   const ISSUES = "https://github.com/namhungnd2244-maker/sanakernel/issues/new";
   let subjects = [], figures = [], open = null, asked = 0, loaded = false;
 
-  const kinds = { figure: ["Figure", "Hình ảnh"], document: ["Article", "Bài báo"], cme: ["CME lesson", "Bài CME"], question: ["Question", "Câu hỏi"] };
+  const kinds = { figure: ["Figure", "Hình ảnh"], document: ["Article", "Bài báo"], cme: ["CME lesson", "Bài CME"], question: ["Question", "Câu hỏi"], case: ["Case", "Ca bệnh"] };
 
   async function load() {
     const mine = ++asked;
@@ -20,6 +21,7 @@ window.SANA_DISCUSSION = (ui) => {
       try {
         const response = await ask("discussion");
         if (response.ok) ({ subjects, figures } = await response.json());
+        await cases.load();
       } catch { /* The page says below that nothing was read. */ }
     }
     loaded = true;
@@ -44,11 +46,11 @@ window.SANA_DISCUSSION = (ui) => {
 
   function thread() {
     const remarks = open.remarks || [];
-    return `<button class="back" type="button" data-all-subjects>${bi(["All discussions", "Mọi thảo luận"], "span", "inline")}</button>
-      <div class="talk">${open.image && isLocal() ? `<div class="film"><img src="${esc(open.image)}" alt="${esc(open.title)}"></div>` : ""}
+    const back = `<button class="back" type="button" data-all-subjects>${bi(["All discussions", "Mọi thảo luận"], "span", "inline")}</button>`;
+    return `${back}${open.kind === "case" && cases.current() ? cases.view() : `<div class="talk">${open.image && isLocal() ? `<div class="film"><img src="${esc(open.image)}" alt="${esc(open.title)}"></div>` : ""}
       <div><p class="num-line">${bi(kinds[open.kind], "span", "inline")}</p><h1 class="doc-title" lang="und">${esc(open.title)}</h1>
         ${open.detail ? `<p class="${open.kind === "question" ? "said" : "caption"}" lang="${open.kind === "question" ? "und" : "en"}">${esc(open.detail)}</p>` : ""}
-        ${open.credit ? `<p class="quiet" lang="en">${esc(open.credit)}</p>` : ""}${open.link ? `<p class="links">${safeLink(open.link, bi(["Original page", "Trang gốc"], "span", "inline"))}</p>` : ""}</div></div>
+        ${open.credit ? `<p class="quiet" lang="en">${esc(open.credit)}</p>` : ""}${open.link ? `<p class="links">${safeLink(open.link, bi(["Original page", "Trang gốc"], "span", "inline"))}</p>` : ""}</div></div>`}
       ${section(["Comments", "Bình luận"], `${remarks.length ? `<ul class="remarks">${remarks.map((remark) => `<li>${remark.withdrawn_at ? bi(["This comment was withdrawn.", "Bình luận này đã được rút lại."], "p", "columns quiet")
         : `<p class="quiet"><b>${esc(remark.name || "—")}</b> · ${esc(remark.written_at.slice(0, 16).replace("T", " "))}</p><p class="said">${esc(remark.text)}</p><button type="button" class="plain" data-withdraw="${esc(remark.id)}">${bi(["Withdraw", "Rút lại"], "span", "inline")}</button>`}</li>`).join("")}</ul>` : bi(["Nobody has written here yet.", "Chưa có ai viết ở đây."], "p", "columns quiet")}
       ${writeForm()}`)}`;
@@ -63,11 +65,14 @@ window.SANA_DISCUSSION = (ui) => {
 
   // -- The page ---------------------------------------------------------------------------
 
+  const talkOf = (ref) => { const found = subjects.find((one) => one.kind === "case" && one.ref === ref); return talk(found ? found.remarks : 0); };
   const list = () => (!loaded ? bi(["Opening.", "Đang mở."], "p", "columns none") : `
       ${section(["Being discussed", "Đang thảo luận"], subjects.length ? `<ul class="refs">${subjects.map(subjectRow).join("")}</ul>` : bi(["Nothing yet. Choose a figure below, press *Discuss* on any article, or ask a question.", "Chưa có gì. Hãy chọn một hình bên dưới, bấm *Thảo luận* ở bài bất kỳ, hoặc đặt câu hỏi."], "p", "columns quiet"))}
+      ${cases.overview(talkOf)}
       ${section(["Figures from the CME lessons", "Hình ảnh từ các bài CME"], `<ul class="gallery">${figures.map(figureCard).join("")}</ul>`, ["Every figure of a lesson comes here *by itself*. Open one to comment on it.", "Mọi hình trong bài CME *tự động* có ở đây. Mở hình để bình luận."])}`);
 
   function page() {
+    if (cases.writing()) return `<div id="discussion">${cases.form()}</div>`;
     if (open) return `<div id="discussion">${thread()}</div>`;
     return `<div id="discussion">${heading(["Discussion", "Thảo luận"], ["Talk about *figures*, articles and lessons with your team. Comments are kept *on this computer*.", "Trao đổi về *hình ảnh*, bài báo và bài học cùng đồng nghiệp. Bình luận được lưu *trên máy này*."])}
       <div id="discussion-list">${list()}</div>
@@ -80,6 +85,7 @@ window.SANA_DISCUSSION = (ui) => {
 
   function draw() {
     if (!byId("discussion")) return;
+    if (cases.writing()) return;
     if (open || !byId("discussion-list")) byId("page-content").innerHTML = page();
     else byId("discussion-list").innerHTML = list();
   }
@@ -104,35 +110,43 @@ window.SANA_DISCUSSION = (ui) => {
     } catch { say(status, ["The local server *did not answer*.", "Máy chủ trên máy *không trả lời*."]); }
   }
 
+  async function openSubject(id) {
+    const response = await ask(`discussion?id=${encodeURIComponent(id)}`);
+    if (response.ok) show(await response.json());
+  }
+
+  // Starts a discussion about a case, or about what another page shows.
+  async function about(subject) {
+    show({ ...subject, remarks: [] });
+    if (!isLocal()) return;
+    await load();
+    const known = subjects.find((one) => (subject.image ? one.image === subject.image : one.kind === subject.kind && one.ref === subject.ref));
+    if (known && open && !open.id) openSubject(known.id);
+  }
+
   return {
-    page, load,
-    // Another page starts a discussion about what it shows.
-    async about(subject) {
-      open = { ...subject, remarks: [] };
-      draw();
-      if (!isLocal()) return;
-      await load();
-      const known = subjects.find((one) => (subject.image ? one.image === subject.image : one.kind === subject.kind && one.ref === subject.ref));
-      if (known && open) this.openSubject(known.id);
-    },
-    async openSubject(id) {
-      const response = await ask(`discussion?id=${encodeURIComponent(id)}`);
-      if (response.ok) show(await response.json());
-    },
-    leave() { open = null; },
+    page, load, about, openSubject,
+    leave() { open = null; cases.leave(); },
     click(target) {
       const at = (name) => target.closest(`[data-${name}]`);
-      if (at("all-subjects")) { open = null; draw(); load(); window.scrollTo(0, 0); }
-      else if (at("subject")) this.openSubject(at("subject").dataset.subject);
+      if (cases.click(target)) return;
+      if (at("all-subjects")) { open = null; cases.leave(); draw(); load(); window.scrollTo(0, 0); }
+      else if (at("subject")) {
+        const one = subjects.find((entry) => entry.id === at("subject").dataset.subject);
+        // A case brings its pictures; when it was removed, its comments can still be read.
+        if (one.kind === "case") ask(`case?id=${encodeURIComponent(one.ref)}`).then((response) => { if (response.ok) { const link = document.createElement("i"); link.dataset.case = one.ref; cases.click(link); } else openSubject(one.id); });
+        else openSubject(one.id);
+      }
       else if (at("lesson-figure")) {
         const { id, lesson, point, ...subject } = figures[Number(at("lesson-figure").dataset.lessonFigure)];
-        if (count(id)) this.openSubject(id); else show({ ...subject, remarks: [] });
+        if (count(id)) openSubject(id); else show({ ...subject, remarks: [] });
       } else if (at("withdraw")) ask("discussion/withdraw", { id: at("withdraw").dataset.withdraw }).then(async (response) => { if (response.ok) show(await response.json()); });
       else station.click(target);
     },
-    input(field) { station.input(field); },
+    input(field) { cases.input(field); station.input(field); },
     submit(id) {
-      if (id === "remark-form") post({ ...(open.id ? { subject_id: open.id } : { subject: Object.fromEntries(["kind", "ref", "title", "detail", "image", "link", "credit"].map((name) => [name, open[name] || ""])) }), name: byId("remark-name").value, text: byId("remark-text").value }, "remark-status");
+      if (id === "case-form") cases.create();
+      else if (id === "remark-form") post({ ...(open.id ? { subject_id: open.id } : { subject: Object.fromEntries(["kind", "ref", "title", "detail", "image", "link", "credit"].map((name) => [name, open[name] || ""])) }), name: byId("remark-name").value, text: byId("remark-text").value }, "remark-status");
       else if (id === "question-form") post({ subject: { kind: "question", ref: "", title: byId("question-title").value, detail: "", image: "", link: "", credit: "" }, name: "", text: byId("question-text").value }, "question-status");
       else station.submit(id);
     }

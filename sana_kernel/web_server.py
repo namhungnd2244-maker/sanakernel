@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from . import epos
+from .cases import Cases
 from .article_intake import PMC_BUCKET, IntakeError, analyze_article, describe_source, find_by_title
 from .channels import IMAGE, Assistant, Channel, ChannelError, all_channels
 from .cli import DEFAULT_STORE
@@ -33,6 +34,7 @@ from .inventory import take_inventory
 from .models import ValidationError
 from .provenance import ProvenanceError, _http_get, _provider_contact_email
 from .reader import Reader, read_document
+from .reports import ReportDesk
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, _spellings, item_key
 from .store import SQLiteStore
 
@@ -42,13 +44,14 @@ CONTENT_TYPES = {
 }
 MAX_POST_BYTES = 100_000
 MAX_LESSON_BYTES = 1_000_000
+MAX_CASE_BYTES = 30_000_000
 # "SANA" on a telephone keypad. Not 8080: PACS and RIS software in a hospital commonly uses it,
 # as DICOM and HL7 use 104, 2575, 4242, 8042, 8443 and 11112.
 DEFAULT_PORT = 17262
 MAX_LIBRARY_BYTES = 200_000_000
 SECURITY_HEADERS = {
     "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
-                               f"connect-src 'self'; img-src 'self' {PMC_BUCKET} {epos.SITE} {Assistant.site}; base-uri 'none'; "
+                               f"connect-src 'self'; img-src 'self' blob: {PMC_BUCKET} {epos.SITE} {Assistant.site}; base-uri 'none'; "
                                f"form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
 }
@@ -81,6 +84,8 @@ class Workbench(ThreadingHTTPServer):
         self.academy = academy or Academy(self.inbox.with_name("learning.sqlite3"), read_shipped(self.web_root / "cme-lessons.js"))
         self.reader = reader or Reader(read_document)
         self.fetch = fetch
+        self.reports = ReportDesk(self.inbox.with_name("reports.sqlite3"))
+        self.cases = Cases(self.inbox.with_name("cases.sqlite3"))
         self.store = Path(store)
         super().__init__(("127.0.0.1", port), Handler)
         # Another site cannot reach this server under its own name (DNS rebinding).
@@ -141,6 +146,11 @@ def _remove_lesson(server, value):
     return {"removed": True}
 
 
+def _remove_case(server, value):
+    server.cases.remove(value.get("id"))
+    return {"removed": True}
+
+
 def _text(value, name):
     return value[name].strip() if isinstance(value.get(name), str) else ""
 
@@ -153,6 +163,12 @@ POST_ACTIONS = {
     "/api/cme/feedback": _feedback,
     "/api/cme/add": _add_lesson,
     "/api/cme/remove": _remove_lesson,
+    "/api/reports/save": lambda server, value: server.reports.save(value),
+    "/api/reports/remove": lambda server, value: server.reports.remove(value.get("id")),
+    "/api/reports/pin": lambda server, value: server.reports.pin(value.get("template"), value.get("figure")),
+    "/api/reports/unpin": lambda server, value: server.reports.unpin(value.get("template"), value.get("image")),
+    "/api/cases/add": lambda server, value: server.cases.add(value),
+    "/api/cases/remove": _remove_case,
     "/api/desk/sign-in": lambda server, _value: server.desk.sign_in(),
     "/api/desk/sign-out": lambda server, _value: server.desk.sign_out(),
     "/api/desk/check": lambda server, value: server.desk.check(value.get("form")),
@@ -203,6 +219,31 @@ def _discussion(server, asked):
     return {"subjects": known.list() if known else [], "figures": figures}
 
 
+def _like(server, asked):
+    """Figures that show what a report describes, a few from each source. The first words count most."""
+    words, kind = re.findall(r"\w+", asked.get("q", ""))[:8], asked.get("kind", "")
+    items = server.library_items()
+    for count in range(len(words), 0, -1):
+        phrase = " ".join(words[:count])
+        found = []
+        if server.shelf and items:
+            result = server.shelf.figures(phrase, {"kind": kind}, {key: place for place, key in enumerate(items)}, (), {key: item["title"] for key, item in items.items()})
+            for figure in result["figures"][:4]:
+                item = items.get(figure["key"], {})
+                found.append((0, {**figure, "source": "", "article": {name: item.get(name) or "" for name in ("title", "by", "in", "year", "doi", "pmid")}}))
+        for place, (number, channel) in enumerate(server.channels.items(), 1):
+            if channel.database.is_file():
+                result = channel.figures(Shelf._phrase(phrase), [_spellings(word) for word in words[:count]], {"kind": kind})
+                found += [(place, {**figure, "source": number}) for figure in result["figures"][:4]]
+        if len(found) >= 6 or count == 1:
+            # The sources take turns, so that one large source does not hide the others.
+            turns = {}
+            for source, figure in found:
+                turns.setdefault(source, []).append(figure)
+            return {"searched": phrase, "figures": [row[turn] for turn in range(4) for row in turns.values() if turn < len(row)][:12]}
+    return {"searched": "", "figures": []}
+
+
 def _latest(server, _asked):
     """The newest entries of each channel, for the first page."""
     result = []
@@ -219,6 +260,10 @@ READ_ACTIONS = {
     "/api/covers": lambda server, _asked: {"covers": server.shelf.covers() if server.shelf else {}},
     "/api/discussion": _discussion,
     "/api/latest": _latest,
+    "/api/like": _like,
+    "/api/reports": lambda server, _asked: server.reports.everything(),
+    "/api/cases": lambda server, _asked: {"cases": server.cases.list()},
+    "/api/case": lambda server, asked: server.cases.case(asked.get("id")),
     "/api/cme": lambda server, _asked: {"own": server.academy.own(), "records": server.academy.records()},
 }
 
@@ -243,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
         if refused or action is None:
             self.close_connection = True
             return self._json(403 if refused else 404, {"error": refused or "not found"})
-        if not length.isdigit() or int(length) > (MAX_LESSON_BYTES if self.path == "/api/cme/add" else MAX_POST_BYTES):
+        if not length.isdigit() or int(length) > {"/api/cme/add": MAX_LESSON_BYTES, "/api/cases/add": MAX_CASE_BYTES}.get(self.path, MAX_POST_BYTES):
             self.close_connection = True
             return self._json(413, {"error": "the text is too long"})
         try:

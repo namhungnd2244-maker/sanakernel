@@ -3,7 +3,7 @@
 window.SANA_DASHBOARD = (ui) => {
   "use strict";
 
-  const { bi, biHtml, esc, section, ask, isLocal, station, lessons, TERMS } = ui;
+  const { bi, biHtml, esc, section, ask, isLocal, station, lessons, templates, TERMS } = ui;
 
   const number = (value) => `<span class="bi num"><span lang="en">${value.toLocaleString("en-US")}</span><span lang="vi">${value.toLocaleString("vi-VN")}</span></span>`;
   const sum = (counts) => Object.values(counts || {}).reduce((total, value) => total + value, 0);
@@ -159,6 +159,7 @@ window.SANA_DASHBOARD = (ui) => {
       ["figures", ["Figures to browse", "Hình xem được"], f.status && f.status.figures !== undefined ? f.status.figures : null, f.status && f.status.figures !== undefined ? ["from the open articles, shown from PMC", "từ các bài mở, hiển thị từ PMC"] : unknown],
       ["documents", ["Entries in the reference channels", "Mục trong các kênh tham khảo"], f.channels ? f.channels.reduce((total, channel) => total + channel.entries, 0) : null, f.channels ? ["Pediatric Radiology, ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE", "Pediatric Radiology, ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE"] : unknown],
       ["cme", ["CME lessons", "Bài học CME"], f.lessons.held, ["drafted with AI, not reviewed, no credit", "soạn với AI, chưa thẩm định, không cấp tín chỉ"]],
+      ["reports", ["Report templates", "Mẫu kết quả"], templates(), ["drafted with AI, not reviewed", "soạn với AI, chưa thẩm định"]],
       ["discussion", ["Comments", "Bình luận"], f.remarks ? sum(f.remarks) : null, f.remarks ? ["kept on this computer", "lưu trên máy này"] : unknown],
       ["desk", ["Knowledge records", "Bản ghi tri thức"], records, recordState],
       ["figures", ["Figure records", "Hồ sơ hình ảnh"], pictures, pictureState],

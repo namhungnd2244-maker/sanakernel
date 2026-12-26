@@ -43,6 +43,8 @@
     overview: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
     documents: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
     cme: "M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6",
+    about: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+    reports: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
     discussion: "M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5",
     desk: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3M12 20h8",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
@@ -58,6 +60,7 @@
     documents: ["Documents", "Tài liệu"],
     cme: ["CME", "CME"],
     figures: ["Figure library", "Thư viện hình ảnh"],
+    reports: ["Report templates", "Mẫu kết quả"],
     discussion: ["Discussion", "Thảo luận"],
     desk: ["Knowledge desk", "Bàn soạn tri thức"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
@@ -65,7 +68,8 @@
     review: ["Scientific review", "Thẩm định khoa học"],
     audit: ["Audit trail", "Nhật ký truy vết"],
     governance: ["Governance standard", "Quy chế quản trị"],
-    terms: ["Medical terms", "Thuật ngữ y khoa"]
+    terms: ["Medical terms", "Thuật ngữ y khoa"],
+    about: ["About and contact", "Giới thiệu và liên hệ"]
   };
   // Opens on claude.ai, so it is a link and not one of the pages.
   icons.translate = "M4 5h9M8.500 3v2M11 5c-1 4-3.500 7-7 9M6 8c1 2.500 3 4.500 5.500 5.500M12.500 21l4.200-10L21 21M14 17.500h5.500";
@@ -599,7 +603,7 @@
 
   // -- Dashboard --------------------------------------------------------------
 
-  const dashboard = window.SANA_DASHBOARD({ bi, biHtml, esc, section, ask, station, TERMS, isLocal: () => local, lessons: () => cme.lessons() });
+  const dashboard = window.SANA_DASHBOARD({ bi, biHtml, esc, section, ask, station, TERMS, isLocal: () => local, lessons: () => cme.lessons(), templates: () => reports.count() });
 
   // A figure on the dashboard opens the articles it counted.
   function openFilter(target) {
@@ -634,6 +638,13 @@
     isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject)
   });
 
+  const reports = window.SANA_REPORT_PAGE({
+    bi, esc, fold, notice, heading, rule, ask, safeLink, gallery,
+    isLocal: () => local, connected: () => connection
+  });
+
+  const aboutUs = window.SANA_ABOUT({ bi, esc, heading, section, safeLink });
+
   const discussion = window.SANA_DISCUSSION({
     bi, esc, notice, heading, section, rule, ask, safeLink, station,
     isLocal: () => local, connected: () => connection, lessonFigures: () => cme.lessonFigures()
@@ -650,6 +661,7 @@
     documents.leave();
     cme.leave();
     discussion.leave();
+    reports.leave();
     setView(view);
   }
 
@@ -672,7 +684,7 @@
 
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, discussion: discussion.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
+  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, reports: reports.page, discussion: discussion.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage, about: aboutUs.page };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -689,7 +701,7 @@
     pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
-    const pages = { documents, cme, discussion };
+    const pages = { documents, cme, discussion, reports };
     if (Object.hasOwn(pages, key)) pages[key].load();
     if (key === "overview") {
       today.fill();
@@ -730,6 +742,8 @@
 
   navButtons.forEach((button) => { button.innerHTML = icon(button.dataset.view) + bi(names[button.dataset.view], "span", "stack"); });
   byId("command-list").innerHTML = commandList();
+  const footer = () => aboutUs.footer();
+  byId("foot").innerHTML = footer();
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("[data-go], [data-view]");
@@ -737,6 +751,17 @@
       if (commandDialog.open) commandDialog.close();
       if (galleryDialog.open) galleryDialog.close();
       goTo(link.dataset.go || link.dataset.view);
+      return;
+    }
+    const about = event.target.closest("[data-about]");
+    if (about) {
+      goTo("about");
+      aboutUs.show(about.dataset.about);
+      return;
+    }
+    if (event.target.closest("[data-find]")) {
+      window.scrollTo(0, 0);
+      byId("global-search").focus();
       return;
     }
     const copy = event.target.closest("[data-copy]");
@@ -750,6 +775,7 @@
     else if (currentView === "documents") documents.click(event.target);
     else if (currentView === "cme") cme.click(event.target);
     else if (currentView === "discussion") discussion.click(event.target);
+    else if (currentView === "reports") reports.click(event.target);
     else if (currentView === "desk") desk.click(event.target);
     else if (currentView === "figures") gallery.click(event.target);
     else if (currentView === "overview" && !today.click(event.target)) openFilter(event.target);
@@ -809,7 +835,7 @@
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
-    const page = { documents, cme, discussion }[currentView];
+    const page = { documents, cme, discussion, reports }[currentView];
     if (page) {
       page.input(event.target);
       return;
