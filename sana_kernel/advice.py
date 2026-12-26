@@ -20,7 +20,8 @@ _EN_DIRECTIVE = re.compile(
     r"\b(?:should|must|ought\s+to|needs?\s+to|ha(?:s|ve)\s+to)\b"
     r"|\b(?:is|are|be)\s+(?:not\s+)?(?:\w+ly\s+|now\s+|also\s+|still\s+)?"
     r"(?:recommended|advised|indicated|contraindicated|required|mandatory|preferred|necessary|essential)\b"
-    r"|\b(?:recommends?|advises?)\b|\b(?:always|never)\b|\b(?:method|test|modality|investigation|treatment)\s+of\s+choice\b", _I)
+    r"|\b(?:recommends?|advises?)\b|\b(?:always|never)\b|\b(?:method|test|modality|investigation|treatment)\s+of\s+choice\b"
+    r"|\bbest\s+to\s+\w+|\bpreferred\s+(?:first\s+)?(?:test|method|modality|investigation|examination|imaging|treatment|choice)\b", _I)
 _EN_ACTIVE = re.compile(r"(?:recommends?|advises?)$", _I)
 _EN_WHO = re.compile(
     r"\b(?:authors?|panel|groups?|guidelines?|reviews?|committees?|stud(?:y|ies)|trials?|reports?|consensus|papers?"
@@ -50,10 +51,16 @@ _VI_WHO = re.compile(
     r"|nghiên\s+cứu|báo\s+cáo|thử\s+nghiệm|hệ\s+thống|cập\s+nhật)(?!\w)"
     r".*?(?<!\w)(?:khuyến\s+cáo|khuyến\s+nghị|khuyên|đề\s+xuất|đề\s+nghị|kết\s+luận|cho\s+rằng|cho\s+biết|cho\s+thấy"
     r"|ghi\s+nhận|nhận\s+định|nêu|mô\s+tả|đánh\s+giá|ưu\s+tiên|quy\s+định|sửa\s+đổi)(?!\w)", _I | re.S)
-_VI_IMPERATIVE = re.compile(r"(?:^|:\s+|(?<!\w))hãy\s+\w|(?:^|:\s+)(?:luôn|đừng|không\s+được|tránh|nên)\s+\w", _I)
+_VI_IMPERATIVE = re.compile(r"(?:^|:\s+|(?<!\w))hãy\s+\w|(?:^|:\s+)(?:luôn|đừng|không\s+được|tránh|nên)\s+\w"
+                            r"|(?:^|:\s+)(?:hãy\s+)?(?:ưu\s+tiên|cân\s+nhắc)\s+" + _VI_ACT + r"(?!\w)", _I)
 # Said by the timeline about itself, or something that already happened to the children studied.
 _VI_EXEMPT = re.compile(r"không\s+đưa\s+ra\s+khuyến\s+cáo|(?:về\s+sau|sau\s+đó)\s+cần(?!\w)"
                         r"|(?<=sau\skhi\s)[^,.;]*được\s+khuyên\s+dùng", _I)
+
+# "The study found CT useful and MRI should be used": the finding ends at "and", so what follows is
+# the timeline speaking. "The study concluded that ... and ..." still reports.
+_NEW_CLAUSE = re.compile(r"\b(?:and|but|so)\b|(?<!\w)(?:và|nhưng)(?!\w)", _I)
+_REPORTED = re.compile(r"\bthat\b|(?<!\w)(?:rằng|là)(?!\w)", _I)
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+|\n+")
 
@@ -65,7 +72,11 @@ def _unattributed(sentence: str, directive: re.Pattern, active: re.Pattern, who:
             passive_before and passive_before.search(sentence[:match.start()]))
         # "The panel recommends X" names its author with the directive itself; "X is recommended" does not.
         before = sentence[:match.end() if is_active else match.start()]
-        if not who.search(before):
+        named = who.search(before)
+        if not named:
+            return match.group()
+        after = before[named.end():]
+        if not is_active and _NEW_CLAUSE.search(after) and not _REPORTED.search(after):
             return match.group()
     return None
 

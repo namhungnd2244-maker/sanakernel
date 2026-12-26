@@ -260,8 +260,8 @@
      ]
     },
     "status_note": {
-     "en": "Treatment groups and drugs were reworked by later North American studies in this timeline (SANA-HIS-D02-0053, -0056 and -0058).",
-     "vi": "Cách xếp nhóm và thuốc đã được các nghiên cứu Bắc Mỹ về sau trong trục này sửa lại (SANA-HIS-D02-0053, -0056 và -0058)."
+     "en": "Later North American studies linked chromosome 1p and 16q loss in the tumour to a worse outlook (2005, SANA-HIS-D02-0053) and tested three-drug chemotherapy before surgery for tumours in both kidneys (2017, SANA-HIS-D02-0056).",
+     "vi": "Các nghiên cứu Bắc Mỹ về sau cho thấy mất đoạn nhiễm sắc thể 1p và 16q ở u đi kèm tiên lượng xấu hơn (2005, SANA-HIS-D02-0053) và thử hóa trị ba thuốc trước mổ cho u ở cả hai thận (2017, SANA-HIS-D02-0056)."
     }
    }
   },
@@ -273,10 +273,18 @@
    "summary": "Randomised trial of the International Society of Paediatric Oncology comparing preoperative and postoperative radiotherapy.",
    "claims": [
     {
-     "text": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival. The society's next trial (1977 to 1979) tested chemotherapy in place of that radiotherapy; treatment before surgery became the European tradition, while North American trials kept immediate surgery.",
+     "text": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival.",
      "kind": "evidence",
      "source_ids": [
       "PMID-184913"
+     ]
+    },
+    {
+     "text": "The society's next trial (1977 to 1979) found preoperative chemotherapy as good as preoperative radiotherapy in preventing rupture, and its 2016 protocol still refers to chemotherapy before surgery.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6321673",
+      "PMID-29089605"
      ]
     }
    ],
@@ -297,6 +305,26 @@
      "first_author": "Lemerle J",
      "publication_type": "randomized_controlled_trial",
      "doi": "10.1002/1097-0142(197608)38:2<647::aid-cncr2820380204>3.0.co;2-c"
+    },
+    {
+     "id": "PMID-6321673",
+     "title": "Effectiveness of preoperative chemotherapy in Wilms' tumor: results of an International Society of Paediatric Oncology (SIOP) clinical trial.",
+     "pmid": "6321673",
+     "year": 1983,
+     "journal": "J Clin Oncol",
+     "first_author": "Lemerle J",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.1983.1.10.604"
+    },
+    {
+     "id": "PMID-29089605",
+     "title": "Position paper: Rationale for the treatment of Wilms tumour in the UMBRELLA SIOP-RTSG 2016 protocol.",
+     "pmid": "29089605",
+     "year": 2017,
+     "journal": "Nat Rev Urol",
+     "first_author": "van den Heuvel-Eibrink MM",
+     "publication_type": "consensus_statement",
+     "doi": "10.1038/nrurol.2017.163"
     }
    ],
    "certainty": "not_assessed",
@@ -314,8 +342,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival. The society's next trial (1977 to 1979) tested chemotherapy in place of that radiotherapy; treatment before surgery became the European tradition, while North American trials kept immediate surgery.",
-     "vi": "Trong thử nghiệm của Hội Ung thư Nhi khoa Quốc tế SIOP (1971 đến 1974), thêm xạ trị trước mổ làm giảm vỡ u khi mổ (3 trên 73 so với 20 trên 64 bệnh nhân) mà không khác biệt sống còn. Thử nghiệm kế tiếp của hội (1977 đến 1979) thử hóa trị thay cho xạ trị đó; điều trị trước mổ trở thành truyền thống châu Âu, còn các thử nghiệm Bắc Mỹ giữ phẫu thuật trước."
+     "en": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival. The society's next trial (1977 to 1979) found preoperative chemotherapy as good as preoperative radiotherapy in preventing rupture, and its 2016 protocol still refers to chemotherapy before surgery.",
+     "vi": "Trong thử nghiệm của Hội Ung thư Nhi khoa Quốc tế SIOP (1971 đến 1974), thêm xạ trị trước mổ làm giảm vỡ u khi mổ (3 trên 73 so với 20 trên 64 bệnh nhân) mà không khác biệt sống còn. Thử nghiệm kế tiếp của hội (1977 đến 1979) cho thấy hóa trị trước mổ phòng vỡ u tốt ngang xạ trị trước mổ, và phác đồ 2016 của hội vẫn nói đến hóa trị trước mổ."
     },
     "people_as_listed": [
      "Lemerle J",
@@ -336,7 +364,7 @@
       "PubMed"
      ],
      "unverified": [
-      "The abstract gives preliminary results; that treatment before surgery then became the European tradition is the editor's summary, supported by the 2023 SIOP-RTSG and COG review in this timeline."
+      "The abstract gives preliminary results only."
      ]
     }
    }
@@ -485,8 +513,8 @@
      "unverified": []
     },
     "status_note": {
-     "en": "Screening intervals have since been set out by European (2021, SANA-HIS-D02-0064) and North American (2024, SANA-HIS-D02-0065) groups.",
-     "vi": "Khoảng cách sàng lọc về sau đã được các nhóm châu Âu (2021, SANA-HIS-D02-0064) và Bắc Mỹ (2024, SANA-HIS-D02-0065) đưa ra."
+     "en": "Updated surveillance guidelines for children at risk of Wilms tumour have since come from a European group (2021, SANA-HIS-D02-0064) and a North American one (2024, SANA-HIS-D02-0065).",
+     "vi": "Về sau đã có hướng dẫn cập nhật về theo dõi trẻ có nguy cơ u Wilms của một nhóm châu Âu (2021, SANA-HIS-D02-0064) và một nhóm Bắc Mỹ (2024, SANA-HIS-D02-0065)."
     }
    }
   },

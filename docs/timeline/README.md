@@ -85,7 +85,7 @@ own notes travel with it to every timeline that shares it. / Lưu ý chỉ đún
 - `event_date`, `verification.checked_at` and a trend's `as_of` cannot be in the future.
 - A timeline entry is never `CLINICALLY_APPROVED` and carries no `indications`: it tells history, it does not direct care.
 - `replaced_by` may not repeat an ID. A source may note a published `correction` (PMID or DOI).
-- Text may not read as advice, in English or Vietnamese. A directive ("should", "is recommended", "nên", "khuyến cáo") passes only when the same sentence first says who gave it ("the panel recommended…", "tác giả kết luận…"); a title may not carry one, and "you should…" or "always order…" never passes. This is a word check (`sana_kernel/advice.py`): it can miss advice in other words, and a reviewer still reads each record.
+- Text may not read as advice, in English or Vietnamese. A directive ("should", "is recommended", "nên", "khuyến cáo") passes only when the same sentence first says who gave it ("the panel recommended…", "tác giả kết luận…"); a title may not carry one, and "you should…" or "always order…" never passes. After "and" or "but" the author must still be clear ("concluded **that** … and …", "kết luận **rằng** … và …"). This is a word check (`sana_kernel/advice.py`): it can miss advice in other words, and a reviewer still reads each record.
 - The resident view holds at most 10 key milestones, and at most 7 for one tumour type.
 - Milestone status (history) is kept apart from the record's governance `status` (DRAFT → APPROVED…).
 

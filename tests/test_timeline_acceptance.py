@@ -119,6 +119,14 @@ class StatusTests(unittest.TestCase):
             KnowledgeRecord.from_dict(milestone(milestone_status="historical", status_note=note))
 
 
+class SourceTests(unittest.TestCase):
+    def test_what_came_later_rests_on_the_later_paper(self):
+        by_id = {record.id: record for record in load_bundle(disease="peds-renal-tumour").records}
+        radiotherapy = by_id["SANA-HIS-D02-0047"].to_dict()
+        self.assertEqual([claim["source_ids"] for claim in radiotherapy["claims"]],
+                         [["PMID-184913"], ["PMID-6321673", "PMID-29089605"]])
+
+
 class AdviceTests(unittest.TestCase):
     REFUSED = (
         "You should use MRI in every child.", "We recommend MRI in every child.",
@@ -130,6 +138,9 @@ class AdviceTests(unittest.TestCase):
         "Trẻ có u trung thất, nên chụp MRI ngay.", "MRI được khuyên dùng cho mọi trẻ.", "MRI được khuyến cáo cho mọi trẻ.",
         "Hãy chụp MRI.", "Trẻ cần được chụp CT.", "Bắt buộc chụp CT.", "Nhóm trẻ này nên chụp MRI.",
         "Trẻ có hội chứng này nên siêu âm mỗi 3 tháng.",
+        "The 2017 study found CT useful and MRI should be used in every child.",
+        "Nghiên cứu 2017 cho thấy CT có ích và nên chụp MRI cho mọi trẻ.",
+        "MRI is the preferred test.", "It is best to use MRI.", "Ưu tiên chụp MRI cho trẻ.", "Cân nhắc chụp MRI.",
     )
     ALLOWED = (
         "The authors concluded that children with these syndromes should be screened.",
@@ -139,6 +150,8 @@ class AdviceTests(unittest.TestCase):
         "Một nhóm chuyên gia khuyến nghị siêu âm thận mỗi 3 tháng.", "Các tác giả cho rằng trẻ có hội chứng này nên được sàng lọc.",
         "U nhỏ, nên hình ảnh khó đọc.", "Phẫu thuật trở nên an toàn hơn.", "Có thể điều trị mà không cần xạ trị.",
         "Trục thời gian này không đưa ra khuyến cáo.",
+        "The authors concluded that CT is useful and that MRI should be studied.",
+        "Tác giả kết luận rằng CT có ích và nên nghiên cứu thêm MRI.",
     )
 
     def test_advice_is_told_apart_from_reported_findings(self):
