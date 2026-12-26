@@ -8,6 +8,7 @@ import socket
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 import urllib.parse
@@ -311,6 +312,37 @@ class WorkbenchServerTests(unittest.TestCase):
         for body in (b"not json", b"[]", b"{}", b"\xff"):
             self.assertEqual(self.post(body, **allowed)[0], 422, body)
         self.assertFalse(self.inbox.exists())
+
+    def refused_before_the_body_arrives(self, path, length, body, *headers):
+        """The status line a slow sender reads after its whole body is on the way."""
+        with socket.create_connection(("127.0.0.1", self.server.server_port), timeout=5) as sender:
+            lines = [f"POST {path} HTTP/1.1", f"Host: 127.0.0.1:{self.server.server_port}",
+                     f"Content-Length: {length}", *headers, "", ""]
+            sender.sendall("\r\n".join(lines).encode())
+            for start in range(0, len(body), 50_000):
+                time.sleep(0.1)
+                sender.sendall(body[start:start + 50_000])
+            time.sleep(0.1)
+            return sender.recv(65536).split(b"\r\n")[0].split()[1]
+
+    def test_a_refusal_reaches_a_sender_that_is_still_sending(self):
+        # Closing with unread data resets the connection, and the answer can be lost with it.
+        body, allowed = b"x" * 150_000, "X-SANA-Request: 1"
+        self.assertEqual(self.refused_before_the_body_arrives("/api/proposals", len(body), body, allowed), b"413")
+        self.assertEqual(self.refused_before_the_body_arrives("/api/proposals", len(body), body), b"403")
+        self.assertEqual(self.refused_before_the_body_arrives("/api/nothing", len(body), body, allowed), b"404")
+        self.assertFalse(self.inbox.exists())
+
+    def test_a_refused_sender_cannot_hold_the_connection_open(self):
+        with patch.object(web_server, "REFUSAL_DRAIN_SECONDS", 0.3), \
+                socket.create_connection(("127.0.0.1", self.server.server_port), timeout=5) as sender:
+            sender.sendall((f"POST /api/proposals HTTP/1.1\r\nHost: 127.0.0.1:{self.server.server_port}\r\n"
+                            "Content-Length: 999999999999\r\n\r\n").encode())
+            started, received = time.monotonic(), b""
+            while chunk := sender.recv(65536):
+                received += chunk
+            self.assertLess(time.monotonic() - started, 3)
+            self.assertIn(b" 403 ", received.split(b"\r\n")[0])
 
     def test_library_is_absent_until_one_is_given(self):
         allowed = {"X-SANA-Request": "1"}
