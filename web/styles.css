@@ -268,7 +268,7 @@ h4{margin:0;font-size:16px;font-weight:600}
 .inventory+.quiet{margin-top:12px;font-size:15px}
 .chosen{margin-bottom:8px;font-size:17px}
 .choose{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.actions:has(.choose){display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.actions:has(.choose,[data-save-library]){display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .choose input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .choose:focus-within{outline:3px solid var(--teal);outline-offset:3px}
 #library-status{margin-top:14px}

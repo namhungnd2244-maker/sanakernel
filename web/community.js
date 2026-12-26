@@ -7,7 +7,7 @@ window.SANA_COMMUNITY = (ui) => {
   const { bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, translateLink, ask, isLocal, connected } = ui;
 
   const state = { topic: "", part: "", kind: "", words: "", label: "", year: 0, pdf: false, shown: 25, form: "source" };
-  let library = null, problem = "", loading = null, done = false, proposals = [], approved = [], shelf = null, timer = 0;
+  let library = null, problem = "", loading = null, done = false, saver = null, proposals = [], approved = [], shelf = null, timer = 0;
 
   const kinds = {
     guideline: ["Guidelines and consensus", "Khuyến cáo và đồng thuận"],
@@ -150,6 +150,11 @@ window.SANA_COMMUNITY = (ui) => {
         });
         if (window.SANA_LIBRARY) library = prepare(window.SANA_LIBRARY);
         if (library) shelf = library.shelf || null;
+        // On claude.ai the page may offer files, once the reader allows it.
+        if (library && window.claude && window.claude.use) window.claude.use("downloads").then((found) => {
+          saver = found;
+          if (saver) refresh();
+        }, () => {});
       }
     } catch {
       problem = "sana-web";
@@ -424,7 +429,26 @@ window.SANA_COMMUNITY = (ui) => {
     }
   }
 
+  // The library as load_library reads it, without what this page added.
+  function libraryText() {
+    const only = (names, value) => Object.fromEntries(names.map((name) => [name, value[name]]));
+    return JSON.stringify({
+      ...only(["format", "version", "read_at", "excerpts", "branches", "labels"], library),
+      topics: library.topics.map((topic) => only(["code", "branch", "name", "parts"], topic)),
+      items: library.items.map((item) => only(["title", "vi", "by", "in", "year", "doi", "pmid", "pmc", "kind", "at", "mod", "age", "org"], item))
+    });
+  }
+
   async function saveLibrary() {
+    if (!isLocal()) {
+      try {
+        await saver.save({ filename: "SANA-library.json", data: libraryText() });
+        libraryStatus(["Saved as *SANA-library.json*, usually in Downloads. In SANA Kernel on your computer, open this page and choose that file.", "Đã lưu thành *SANA-library.json*, thường nằm trong Downloads. Trong SANA Kernel trên máy, mở trang này và chọn tệp đó."]);
+      } catch (error) {
+        libraryStatus(["The file was not saved.", "Tệp chưa được lưu."], error && error.code !== "declined" ? error.message : "");
+      }
+      return;
+    }
     const response = await ask("library");
     if (response.ok) saveFile(await response.text(), "SANA-library.json", "application/json");
     libraryStatus(response.ok ? ["Saved as *SANA-library.json*. On the other computer, open this page and choose that file.", "Đã lưu thành *SANA-library.json*. Trên máy kia, mở trang này và chọn tệp đó."] : ["The library could not be saved.", "Không lưu được thư viện."]);
@@ -442,6 +466,7 @@ window.SANA_COMMUNITY = (ui) => {
     }
     const topic = state.topic && topicOf(state.topic);
     return `${topic ? `<div class="block">${topicView(topic)}</div>` : head}
+      ${topic || isLocal() || !saver ? "" : section(["Take this library to your computer", "Đưa thư viện này vào máy của bạn"], `<div class="actions"><button type="button" class="button primary" data-save-library>${bi(["Save library file", "Lưu tệp thư viện"], "span", "inline")}</button></div><div id="library-status" role="status"></div>`, ["For SANA Kernel on your own computer. The file holds titles, authors and links; keep it within your *named internal group*.", "Dùng cho SANA Kernel trên máy của bạn. Tệp chứa tên bài, tác giả và đường dẫn; chỉ dùng trong *nhóm nội bộ có tên*."])}
       ${searchBox(topic)}
       <div id="library-results" aria-live="polite">${results()}</div>
       <div id="inside-results" aria-live="polite"></div>
