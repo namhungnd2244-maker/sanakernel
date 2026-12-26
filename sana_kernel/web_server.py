@@ -13,6 +13,7 @@ import shutil
 import sqlite3
 import sys
 import threading
+import time
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
@@ -33,6 +34,8 @@ CONTENT_TYPES = {
     ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 }
 MAX_POST_BYTES = 100_000
+REFUSAL_DRAIN_BYTES = 1024 * 1024
+REFUSAL_DRAIN_SECONDS = 2.0
 DESK_COOKIE = "sana_desk"
 OPEN_DESK_ACTIONS = {"/api/desk/sign-in", "/api/desk/check"}
 SECURITY_HEADERS = {
@@ -112,16 +115,34 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return cookie is not None and self.server.desk.holds(cookie.value)
 
+    def _refuse_post(self, status, error, length):
+        """Answer without using the body, then discard a bounded part of it.
+
+        Closing while the body is still arriving resets the connection, and the
+        browser may then never see the answer.
+        """
+        self.close_connection = True
+        self._json(status, {"error": error})
+        deadline = time.monotonic() + REFUSAL_DRAIN_SECONDS
+        try:
+            remaining = min(int(length), REFUSAL_DRAIN_BYTES) if length.isdigit() else 0
+            while remaining > 0 and (left := deadline - time.monotonic()) > 0:
+                self.connection.settimeout(left)
+                chunk = self.rfile.read1(min(remaining, 65536))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except (OSError, ValueError):
+            pass  # The sender left, stopped sending or gave no usable length; it has been answered.
+
     def do_POST(self):
         refused = self._refused()
         action = POST_ACTIONS.get(self.path)
         length = self.headers.get("Content-Length", "")
         if refused or action is None:
-            self.close_connection = True
-            return self._json(403 if refused else 404, {"error": refused or "not found"})
+            return self._refuse_post(403 if refused else 404, refused or "not found", length)
         if not length.isdigit() or int(length) > MAX_POST_BYTES:
-            self.close_connection = True
-            return self._json(413, {"error": "the text is too long"})
+            return self._refuse_post(413, "the text is too long", length)
         try:
             value = json.loads(self.rfile.read(int(length)).decode("utf-8"))
             if not isinstance(value, dict):
