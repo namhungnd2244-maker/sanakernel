@@ -45,6 +45,12 @@
    },
    "links": [
     {
+     "title": "Minimally Invasive Versus Open Pyloromyotomy for Infantile Hypertrophic Pyloric Stenosis: Insights from an Updated Systematic Review and Meta-Analysis.",
+     "pmid": "41283384",
+     "year": 2025,
+     "doi": "10.3390/pediatric17060124"
+    },
+    {
      "title": "Open versus laparoscopic pyloromyotomy for pyloric stenosis.",
      "pmid": "33686649",
      "year": 2021,
@@ -85,8 +91,8 @@
    "vi": "Chưa có mốc của Việt Nam hay khu vực."
   },
   {
-   "en": "Current-practice links were not checked for newer versions; sources were read as PubMed abstracts, not full papers.",
-   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn; nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
   }
  ],
  "records": [
@@ -126,7 +132,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2022 meta-analysis finds ultrasound the most accurate way to make the diagnosis (PMID 36043474, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -229,7 +236,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -302,7 +311,8 @@
       "PubMed"
      ],
      "unverified": [
-      "The limitation about later overlap and cut-offs rests on the 2022 meta-analysis in this timeline, not on this paper."
+      "The limitation about later overlap and cut-offs rests on the 2022 meta-analysis in this timeline, not on this paper.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -315,7 +325,7 @@
    "summary": "Alain, Grousseau and Terrier describe the laparoscopic technique.",
    "claims": [
     {
-     "text": "Alain and colleagues described extramucosal pyloromyotomy by laparoscopy in their initial 10 infants, opening the comparison between laparoscopic and open surgery.",
+     "text": "Alain and colleagues described extramucosal pyloromyotomy by laparoscopy in their initial 10 infants.",
      "kind": "evidence",
      "source_ids": [
       "PMID-1838119"
@@ -342,7 +352,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Ten cases without a comparison group."
+    "Ten cases without a comparison group.",
+    "Status 'current': a 2025 meta-analysis still compares laparoscopic with open surgery and finds both effective (PMID 41283384, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -355,8 +366,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "Alain and colleagues described extramucosal pyloromyotomy by laparoscopy in their initial 10 infants, opening the comparison between laparoscopic and open surgery.",
-     "vi": "Alain và cộng sự mô tả mở cơ môn vị ngoài niêm mạc qua nội soi ở 10 nhũ nhi ban đầu, mở ra việc so sánh giữa mổ nội soi và mổ mở."
+     "en": "Alain and colleagues described extramucosal pyloromyotomy by laparoscopy in their initial 10 infants.",
+     "vi": "Alain và cộng sự mô tả mở cơ môn vị ngoài niêm mạc qua nội soi ở 10 nhũ nhi ban đầu."
     },
     "people_as_listed": [
      "Alain JL",
@@ -414,7 +425,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Single centre; negative scans were confirmed by chart review."
+    "Single centre; negative scans were confirmed by chart review.",
+    "Status 'current': a 2022 meta-analysis finds ultrasound the most accurate way to make the diagnosis (PMID 36043474, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -520,7 +532,8 @@
       "PubMed"
      ],
      "unverified": [
-      "PubMed labels the study a controlled clinical trial, but its abstract describes no control group; it is recorded as a case series."
+      "PubMed labels the study a controlled clinical trial, but its abstract describes no control group; it is recorded as a case series.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -593,7 +606,8 @@
       "PubMed"
      ],
      "unverified": [
-      "PubMed lists a published correction (Lancet 2000;355(9205):758); it has no PubMed record of its own that could be found, and its content was not read."
+      "PubMed lists a published correction (Lancet 2000;355(9205):758); it has no PubMed record of its own that could be found, and its content was not read.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -606,7 +620,7 @@
    "summary": "Double-blind trial in six centres.",
    "claims": [
     {
-     "text": "In 180 infants, full feeding was reached after a median of 18.5 hours with laparoscopy and 23.9 hours with open surgery (p=0.002), with similar complications in both groups.",
+     "text": "In 180 infants, in a trial stopped early for benefit, full feeding was reached after a median of 18.5 hours with laparoscopy and 23.9 hours with open surgery (p=0.002), with similar complications in both groups.",
      "kind": "evidence",
      "source_ids": [
       "PMID-19155060"
@@ -646,8 +660,8 @@
     "date_precision": "day",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In 180 infants, full feeding was reached after a median of 18.5 hours with laparoscopy and 23.9 hours with open surgery (p=0.002), with similar complications in both groups.",
-     "vi": "Ở 180 nhũ nhi, thời gian trung vị đến khi ăn đủ là 18,5 giờ với nội soi và 23,9 giờ với mổ mở (p=0,002), biến chứng tương tự ở hai nhóm."
+     "en": "In 180 infants, in a trial stopped early for benefit, full feeding was reached after a median of 18.5 hours with laparoscopy and 23.9 hours with open surgery (p=0.002), with similar complications in both groups.",
+     "vi": "Ở 180 nhũ nhi, trong một thử nghiệm dừng sớm vì thấy lợi ích, thời gian trung vị đến khi ăn đủ là 18,5 giờ với nội soi và 23,9 giờ với mổ mở (p=0,002), biến chứng tương tự ở hai nhóm."
     },
     "people_as_listed": [
      "Hall NJ",
@@ -665,7 +679,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -737,19 +753,21 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
   {
    "id": "SANA-TRN-D02-0104",
-   "title": "Palpation gives way to ultrasound, and 3 mm is favoured",
+   "title": "Palpation loses sensitivity over time; 3 mm and 4 mm cut-offs compared",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2022 meta-analysis of 43 studies (6,085 infants) reports that the sensitivity of palpation ranged from 10.0% to 93.4% and fell over time, while a muscle thickness of 3 mm or more on ultrasound had a pooled sensitivity of 97.6% and specificity of 98.8%, against 94.0% and 98.0% at 4 mm; its authors favour the 3 mm cut-off.",
+   "summary": "A 2022 meta-analysis of 43 studies (6,085 infants) reports that the sensitivity of palpation ranged from 10.0% to 93.4% and fell over time, while a muscle thickness of 3 mm or more on ultrasound had a pooled sensitivity of 97.6% and specificity of 98.8%, against 94.0% and 98.0% at 4 mm, with large heterogeneity; its authors favour the 3 mm cut-off.",
    "claims": [
     {
-     "text": "A 2022 meta-analysis of 43 studies (6,085 infants) reports that the sensitivity of palpation ranged from 10.0% to 93.4% and fell over time, while a muscle thickness of 3 mm or more on ultrasound had a pooled sensitivity of 97.6% and specificity of 98.8%, against 94.0% and 98.0% at 4 mm; its authors favour the 3 mm cut-off.",
+     "text": "A 2022 meta-analysis of 43 studies (6,085 infants) reports that the sensitivity of palpation ranged from 10.0% to 93.4% and fell over time, while a muscle thickness of 3 mm or more on ultrasound had a pooled sensitivity of 97.6% and specificity of 98.8%, against 94.0% and 98.0% at 4 mm, with large heterogeneity; its authors favour the 3 mm cut-off.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-36043474"
@@ -785,8 +803,8 @@
     "disease_id": "peds-pyloric-stenosis",
     "entity": "pyloric stenosis",
     "statement": {
-     "en": "A 2022 meta-analysis of 43 studies (6,085 infants) reports that the sensitivity of palpation ranged from 10.0% to 93.4% and fell over time, while a muscle thickness of 3 mm or more on ultrasound had a pooled sensitivity of 97.6% and specificity of 98.8%, against 94.0% and 98.0% at 4 mm; its authors favour the 3 mm cut-off.",
-     "vi": "Một phân tích gộp năm 2022 gồm 43 nghiên cứu (6.085 nhũ nhi) ghi nhận độ nhạy của sờ nắn dao động từ 10,0% đến 93,4% và giảm dần theo thời gian, trong khi bề dày cơ từ 3 mm trở lên trên siêu âm có độ nhạy gộp 97,6% và độ đặc hiệu 98,8%, so với 94,0% và 98,0% ở ngưỡng 4 mm; các tác giả nghiêng về ngưỡng 3 mm."
+     "en": "A 2022 meta-analysis of 43 studies (6,085 infants) reports that the sensitivity of palpation ranged from 10.0% to 93.4% and fell over time, while a muscle thickness of 3 mm or more on ultrasound had a pooled sensitivity of 97.6% and specificity of 98.8%, against 94.0% and 98.0% at 4 mm, with large heterogeneity; its authors favour the 3 mm cut-off.",
+     "vi": "Một phân tích gộp năm 2022 gồm 43 nghiên cứu (6.085 nhũ nhi) ghi nhận độ nhạy của sờ nắn dao động từ 10,0% đến 93,4% và giảm dần theo thời gian, trong khi bề dày cơ từ 3 mm trở lên trên siêu âm có độ nhạy gộp 97,6% và độ đặc hiệu 98,8%, so với 94,0% và 98,0% ở ngưỡng 4 mm, với độ không đồng nhất lớn; các tác giả nghiêng về ngưỡng 3 mm."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -800,16 +818,17 @@
   },
   {
    "id": "SANA-TRN-D02-0105",
-   "title": "Laparoscopic versus open pyloromyotomy still uncertain",
+   "title": "Laparoscopic versus open pyloromyotomy: reviews differ",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2021 Cochrane review of seven trials (720 infants) finds that laparoscopy may slightly increase mucosal perforation, on low-certainty evidence, and that its effect on time to full feeds and hospital stay is very uncertain.",
+   "summary": "A 2021 Cochrane review of seven trials (720 infants) finds that laparoscopy may slightly increase mucosal perforation, on low-certainty evidence, and is very uncertain about time to full feeds; a 2025 meta-analysis of 12 studies, trials and observational studies together, reports faster full feeding and fewer wound infections with laparoscopy but more incomplete pyloromyotomy, and similar perforation.",
    "claims": [
     {
-     "text": "A 2021 Cochrane review of seven trials (720 infants) finds that laparoscopy may slightly increase mucosal perforation, on low-certainty evidence, and that its effect on time to full feeds and hospital stay is very uncertain.",
+     "text": "A 2021 Cochrane review of seven trials (720 infants) finds that laparoscopy may slightly increase mucosal perforation, on low-certainty evidence, and is very uncertain about time to full feeds; a 2025 meta-analysis of 12 studies, trials and observational studies together, reports faster full feeding and fewer wound infections with laparoscopy but more incomplete pyloromyotomy, and similar perforation.",
      "kind": "interpretation",
      "source_ids": [
-      "PMID-33686649"
+      "PMID-33686649",
+      "PMID-41283384"
      ]
     }
    ],
@@ -827,11 +846,21 @@
      "first_author": "Staerkle RF",
      "publication_type": "review",
      "doi": "10.1002/14651858.CD012827.pub2"
+    },
+    {
+     "id": "PMID-41283384",
+     "title": "Minimally Invasive Versus Open Pyloromyotomy for Infantile Hypertrophic Pyloric Stenosis: Insights from an Updated Systematic Review and Meta-Analysis.",
+     "pmid": "41283384",
+     "year": 2025,
+     "journal": "Pediatr Rep",
+     "first_author": "Al-Ansari AN",
+     "publication_type": "review",
+     "doi": "10.3390/pediatric17060124"
     }
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Most outcomes were rated low or very low certainty."
+    "The 2025 review mixes randomised and observational studies."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -842,8 +871,8 @@
     "disease_id": "peds-pyloric-stenosis",
     "entity": "pyloric stenosis",
     "statement": {
-     "en": "A 2021 Cochrane review of seven trials (720 infants) finds that laparoscopy may slightly increase mucosal perforation, on low-certainty evidence, and that its effect on time to full feeds and hospital stay is very uncertain.",
-     "vi": "Một tổng quan Cochrane năm 2021 gồm bảy thử nghiệm (720 nhũ nhi) nhận thấy mổ nội soi có thể làm tăng nhẹ thủng niêm mạc, với bằng chứng độ chắc chắn thấp, và ảnh hưởng lên thời gian ăn đủ cũng như thời gian nằm viện là rất không chắc chắn."
+     "en": "A 2021 Cochrane review of seven trials (720 infants) finds that laparoscopy may slightly increase mucosal perforation, on low-certainty evidence, and is very uncertain about time to full feeds; a 2025 meta-analysis of 12 studies, trials and observational studies together, reports faster full feeding and fewer wound infections with laparoscopy but more incomplete pyloromyotomy, and similar perforation.",
+     "vi": "Một tổng quan Cochrane năm 2021 gồm bảy thử nghiệm (720 nhũ nhi) nhận thấy mổ nội soi có thể làm tăng nhẹ thủng niêm mạc, với bằng chứng độ chắc chắn thấp, và rất không chắc chắn về thời gian ăn đủ; một phân tích gộp năm 2025 gồm 12 nghiên cứu, cả thử nghiệm và quan sát, ghi nhận mổ nội soi giúp ăn đủ sớm hơn và ít nhiễm trùng vết mổ hơn nhưng mở cơ không hoàn toàn nhiều hơn, còn thủng niêm mạc tương tự."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -888,7 +917,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "A ten-year-old review of uncontrolled reports; no newer review was read."
+    "A ten-year-old review; no newer review was read."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,

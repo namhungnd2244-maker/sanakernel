@@ -25,10 +25,35 @@
    },
    "links": [
     {
+     "title": "European society of paediatric radiology abdominal task force procedural recommendations for intussusception reduction: what's the evidence?",
+     "pmid": "41364218",
+     "year": 2026,
+     "doi": "10.1007/s00247-025-06478-x"
+    },
+    {
      "title": "Management of intussusception in children: A systematic review.",
      "pmid": "33158508",
      "year": 2021,
      "doi": "10.1016/j.jpedsurg.2020.09.055"
+    },
+    {
+     "title": "[INTUSSUSCEPTION IN CHILDREN - GUIDELINES FOR DIAGNOSIS AND TREATMENT].",
+     "pmid": "39569957",
+     "year": 2024
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Air or liquid enema",
+    "vi": "Thụt hơi hay chất lỏng"
+   },
+   "links": [
+    {
+     "title": "Pneumatic versus liquid enema reduction in the management of pediatric intussusception: an updated systematic review and meta-analysis.",
+     "pmid": "41180717",
+     "year": 2025,
+     "doi": "10.1097/MS9.0000000000003754"
     },
     {
      "title": "Management for intussusception in children.",
@@ -67,8 +92,8 @@
    "vi": "Chưa có mốc về lồng ruột có nguyên nhân thực thể, lồng ruột non và thụt tháo lặp lại sau trì hoãn."
   },
   {
-   "en": "Current-practice links were not checked for newer versions; sources were read as PubMed abstracts, not full papers.",
-   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn; nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
   }
  ],
  "records": [
@@ -109,7 +134,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2026 European paediatric radiology paper still treats enema reduction as a standard procedure to be done (PMID 41364218, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -141,7 +167,7 @@
      ],
      "unverified": [
       "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The fluoroscopy tag is the editor's inference from 'barium enema'.",
-      "The status 'current' refers to enema reduction as such; no source here states how far air or saline has taken the place of barium."
+      "The status 'current' refers to enema reduction as such; whether barium itself is still in use was not checked."
      ]
     }
    }
@@ -214,7 +240,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    },
    "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): one older adult; it shows the appearance on ultrasound and says nothing about accuracy in children, which the 1985 and 1992 milestones address."
@@ -257,7 +285,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Small series of 14 patients."
+    "Small series of 14 patients.",
+    "Status 'current': a 2026 meta-analysis supports ultrasound as the initial test; the sign descriptions themselves were not checked (PMID 41667954, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -329,7 +358,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2024 Israeli position paper still covers reduction by air enema (PMID 39569957, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -404,7 +434,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Single-centre series without a comparison group."
+    "Single-centre series without a comparison group.",
+    "Status 'current': a 2026 meta-analysis covers ultrasound-guided liquid reduction in infants (PMID 42536183, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -477,7 +508,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Single centre, 83 episodes."
+    "Single centre, 83 episodes.",
+    "Status 'current': a 2026 meta-analysis supports ultrasound as the initial test (PMID 41667954, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -583,7 +615,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -657,7 +691,8 @@
       "PubMed"
      ],
      "unverified": [
-      "PubMed labels the study a randomised trial, but its abstract only says prospective and comparative; the design is recorded cautiously here."
+      "PubMed labels the study a randomised trial, but its abstract only says prospective and comparative; the design is recorded cautiously here.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -734,7 +769,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -776,7 +813,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Single tertiary hospital; ultrasound results are reported for 585 of the 640 children."
+    "Single tertiary hospital; ultrasound results are reported for 585 of the 640 children.",
+    "Status 'current': a 2026 meta-analysis supports ultrasound as the initial test (PMID 41667954, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -883,7 +921,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -958,7 +998,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -1022,15 +1064,16 @@
   },
   {
    "id": "SANA-TRN-D02-0102",
-   "title": "Bedside ultrasound by emergency physicians",
+   "title": "Ultrasound accuracy in the emergency department, pooled",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2020 meta-analysis of six studies (1,303 children) reports that point-of-care ultrasound by emergency physicians was 94.9% sensitive and 99.1% specific for intussusception.",
+   "summary": "A 2026 meta-analysis of 44 studies (4,142 children) reports that ultrasound was 96.3% sensitive and 95.7% specific for intussusception; a 2020 meta-analysis of six studies (1,303 children) reports 94.9% and 99.1% when emergency physicians did the scan at the bedside.",
    "claims": [
     {
-     "text": "A 2020 meta-analysis of six studies (1,303 children) reports that point-of-care ultrasound by emergency physicians was 94.9% sensitive and 99.1% specific for intussusception.",
+     "text": "A 2026 meta-analysis of 44 studies (4,142 children) reports that ultrasound was 96.3% sensitive and 95.7% specific for intussusception; a 2020 meta-analysis of six studies (1,303 children) reports 94.9% and 99.1% when emergency physicians did the scan at the bedside.",
      "kind": "interpretation",
      "source_ids": [
+      "PMID-41667954",
       "PMID-32726276"
      ]
     }
@@ -1041,6 +1084,16 @@
     "preschool"
    ],
    "sources": [
+    {
+     "id": "PMID-41667954",
+     "title": "Accuracy of ultrasound for intussusception in pediatric emergency presentations: a systematic review and diagnostic meta-analysis.",
+     "pmid": "41667954",
+     "year": 2026,
+     "journal": "Int J Emerg Med",
+     "first_author": "Alsabri M",
+     "publication_type": "review",
+     "doi": "10.1186/s12245-026-01134-z"
+    },
     {
      "id": "PMID-32726276",
      "title": "Diagnostic Accuracy of Point-of-Care Ultrasound for Intussusception in Children Presenting to the Emergency Department: A Systematic Review and Meta-analysis.",
@@ -1054,7 +1107,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Six studies; not a comparison with radiology-performed ultrasound."
+    "The two reviews cover different operators and are not a head-to-head comparison."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1065,8 +1118,8 @@
     "disease_id": "peds-intussusception",
     "entity": "intussusception",
     "statement": {
-     "en": "A 2020 meta-analysis of six studies (1,303 children) reports that point-of-care ultrasound by emergency physicians was 94.9% sensitive and 99.1% specific for intussusception.",
-     "vi": "Một phân tích gộp năm 2020 gồm sáu nghiên cứu (1.303 trẻ) ghi nhận siêu âm tại giường do bác sĩ cấp cứu thực hiện có độ nhạy 94,9% và độ đặc hiệu 99,1% với lồng ruột."
+     "en": "A 2026 meta-analysis of 44 studies (4,142 children) reports that ultrasound was 96.3% sensitive and 95.7% specific for intussusception; a 2020 meta-analysis of six studies (1,303 children) reports 94.9% and 99.1% when emergency physicians did the scan at the bedside.",
+     "vi": "Một phân tích gộp năm 2026 gồm 44 nghiên cứu (4.142 trẻ) ghi nhận siêu âm có độ nhạy 96,3% và độ đặc hiệu 95,7% với lồng ruột; một phân tích gộp năm 2020 gồm sáu nghiên cứu (1.303 trẻ) ghi nhận 94,9% và 99,1% khi bác sĩ cấp cứu siêu âm tại giường."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1080,15 +1133,16 @@
   },
   {
    "id": "SANA-TRN-D02-0103",
-   "title": "Air or liquid for enema reduction remains uncertain",
+   "title": "Air ahead of liquid overall, similar in recent studies",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2017 Cochrane review finds that air may reduce intussusception more often than liquid, on low-quality evidence from two trials (199 participants); a 2026 meta-analysis of 22 studies in infants under 12 months reports 80% success and 2% perforation with ultrasound-guided liquid reduction, also with low certainty.",
+   "summary": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
    "claims": [
     {
-     "text": "A 2017 Cochrane review finds that air may reduce intussusception more often than liquid, on low-quality evidence from two trials (199 participants); a 2026 meta-analysis of 22 studies in infants under 12 months reports 80% success and 2% perforation with ultrasound-guided liquid reduction, also with low certainty.",
+     "text": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
      "kind": "interpretation",
      "source_ids": [
+      "PMID-41180717",
       "PMID-28567798",
       "PMID-42536183"
      ]
@@ -1100,6 +1154,16 @@
     "preschool"
    ],
    "sources": [
+    {
+     "id": "PMID-41180717",
+     "title": "Pneumatic versus liquid enema reduction in the management of pediatric intussusception: an updated systematic review and meta-analysis.",
+     "pmid": "41180717",
+     "year": 2025,
+     "journal": "Ann Med Surg (Lond)",
+     "first_author": "Qafesha RM",
+     "publication_type": "review",
+     "doi": "10.1097/MS9.0000000000003754"
+    },
     {
      "id": "PMID-28567798",
      "title": "Management for intussusception in children.",
@@ -1123,7 +1187,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "The two reviews ask different questions; the Cochrane search ended in 2016 and does not include the 2018 trial in this timeline."
+    "The 2025 review pools trials with cohort studies; its authors favour air."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1134,8 +1198,8 @@
     "disease_id": "peds-intussusception",
     "entity": "intussusception",
     "statement": {
-     "en": "A 2017 Cochrane review finds that air may reduce intussusception more often than liquid, on low-quality evidence from two trials (199 participants); a 2026 meta-analysis of 22 studies in infants under 12 months reports 80% success and 2% perforation with ultrasound-guided liquid reduction, also with low certainty.",
-     "vi": "Một tổng quan Cochrane năm 2017 nhận thấy hơi có thể tháo lồng thành công nhiều hơn chất lỏng, với bằng chứng chất lượng thấp từ hai thử nghiệm (199 người tham gia); một phân tích gộp năm 2026 gồm 22 nghiên cứu ở trẻ dưới 12 tháng ghi nhận 80% thành công và 2% thủng khi tháo bằng chất lỏng dưới siêu âm, cũng với độ chắc chắn thấp."
+     "en": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
+     "vi": "Một phân tích gộp năm 2025 gồm 29 nghiên cứu (9.281 bệnh nhân) ghi nhận hơi thành công nhiều hơn chất lỏng (tỉ số nguy cơ 1,22) nhưng tương đương trong các nghiên cứu sau năm 2011, và không khác biệt về thủng ruột; một tổng quan Cochrane năm 2017 từng xếp bằng chứng từ hai thử nghiệm (199 người tham gia) là chất lượng thấp. Một phân tích gộp năm 2026 về tháo bằng chất lỏng dưới siêu âm ở trẻ dưới 12 tháng ghi nhận 80% thành công và 2% thủng, với độ chắc chắn thấp."
     },
     "as_of": "2026-12-26",
     "verification": {

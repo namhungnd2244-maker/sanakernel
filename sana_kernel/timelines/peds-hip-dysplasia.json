@@ -34,6 +34,57 @@
   },
   {
    "topic": {
+    "en": "National guidelines and consensus (Germany, United Kingdom, Netherlands, India)",
+    "vi": "Hướng dẫn và đồng thuận quốc gia (Đức, Anh, Hà Lan, Ấn Độ)"
+   },
+   "links": [
+    {
+     "title": "S2k-Guideline Developmental Dysplasia of the Hip in the Neonate.",
+     "pmid": "35882353",
+     "year": 2024,
+     "doi": "10.1055/a-1838-5525"
+    },
+    {
+     "title": "The management of developmental dysplasia of the hip in children aged under three months : a consensus study from the British Society for Children's Orthopaedic Surgery.",
+     "pmid": "36722054",
+     "year": 2023,
+     "doi": "10.1302/0301-620X.105B2.BJJ-2022-0893.R1"
+    },
+    {
+     "title": "Treatment of centered developmental dysplasia of the hip under the age of 1 year: an evidence-based clinical practice guideline - Part 1.",
+     "pmid": "35900213",
+     "year": 2022,
+     "doi": "10.1530/EOR-21-0125"
+    },
+    {
+     "title": "Treatment of decentered developmental dysplasia of the hip under the age of 1 year: an evidence-based clinical practice guideline - Part 2.",
+     "pmid": "35924650",
+     "year": 2022,
+     "doi": "10.1530/EOR-21-0126"
+    },
+    {
+     "title": "Surveillance for Developmental Dysplasia of the Hip in India: Consensus Guidelines From the Pediatric Orthopaedic Society of India, Indian Academy of Pediatrics, National Neonatology Forum of India, Indian Radiological and Imaging Association, Indian Federation of Ultrasound in Medicine and Biology, Federation of Obstetric and Gynaecological Societies of India, and Indian Orthopaedic Association.",
+     "pmid": "35348125",
+     "year": 2022
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Overview of European guidelines",
+    "vi": "Tổng quan các hướng dẫn châu Âu"
+   },
+   "links": [
+    {
+     "title": "An Overview and Quality Assessment of European National Guidelines for Screening and Treatment of Developmental Dysplasia of the Hip.",
+     "pmid": "41007042",
+     "year": 2025,
+     "doi": "10.3390/children12091177"
+    }
+   ]
+  },
+  {
+   "topic": {
     "en": "Universal ultrasound screening (international consensus group)",
     "vi": "Sàng lọc siêu âm toàn bộ (nhóm đồng thuận quốc tế)"
    },
@@ -69,6 +120,10 @@
  ],
  "gaps": [
   {
+   "en": "The 2022 guideline of the American Academy of Orthopaedic Surgeons is named in later papers but was not found on PubMed, so it is not linked.",
+   "vi": "Hướng dẫn năm 2022 của Viện Hàn lâm Phẫu thuật Chỉnh hình Hoa Kỳ được nhắc trong các bài sau này nhưng không tìm thấy trên PubMed nên chưa được liên kết."
+  },
+  {
    "en": "Ortolani's 1937 description, Barlow's 1962 paper and Salter's osteotomy (1961) were not found on PubMed; Ortolani and Barlow are cited through later papers of their own.",
    "vi": "Mô tả năm 1937 của Ortolani, bài năm 1962 của Barlow và phẫu thuật đục xương chậu của Salter (1961) không tìm thấy trên PubMed; Ortolani và Barlow được trích qua các bài sau này của chính họ."
   },
@@ -85,8 +140,8 @@
    "vi": "Chưa có mốc của Việt Nam hay khu vực."
   },
   {
-   "en": "Current-practice links were not checked for newer versions; sources were read as PubMed abstracts, not full papers.",
-   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn; nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
   }
  ],
  "records": [
@@ -133,7 +188,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': the 2022 Dutch guideline names the Pavlik harness as the preferred initial treatment of (sub)luxated hips (PMID 35924650, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -202,7 +258,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2025 review still names the Barlow test for infants up to 3 months (PMID 41252837, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -272,7 +329,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "One expert's experience; the sign was described decades before this paper."
+    "One expert's experience; the sign was described decades before this paper.",
+    "Status 'current': a 2025 review still names the Ortolani test for infants up to 3 months (PMID 41252837, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -309,7 +367,7 @@
   },
   {
    "id": "SANA-HIS-D02-0125",
-   "title": "Graf brings ultrasound to the infant hip (1980)",
+   "title": "Graf's ultrasound examination of the infant hip (1980)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Graf's paper on compound ultrasound of the infant hip.",
@@ -344,7 +402,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "The abstract gives no accuracy figures."
+    "The abstract gives no accuracy figures.",
+    "Status 'current': the German guideline (print 2024) uses the Graf examination (PMID 35882353, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -414,7 +473,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "100 hip examinations at one centre."
+    "100 hip examinations at one centre.",
+    "Status 'current': a 2025 review still names ultrasound as the imaging of choice under 4 months; this exact technique was not checked (PMID 40728539, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -495,7 +555,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': the German guideline (print 2024) supports 'developmental' over 'congenital' (PMID 35882353, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -532,7 +593,7 @@
   },
   {
    "id": "SANA-HIS-D02-0128",
-   "title": "Randomised trial in Bergen: universal ultrasound raised treatment, late cases fell without significance (1994)",
+   "title": "Randomised trial in Bergen: more treatment with universal ultrasound, no significant difference in late cases (1994)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Three-group trial of general, selective or no ultrasound screening.",
@@ -566,7 +627,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Late cases are rare, so even a trial this large had limited power."
+    "Late cases are rare, so even a trial this large had limited power (editor's appraisal)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -598,7 +659,7 @@
       "PubMed"
      ],
      "unverified": [
-      "The remark on limited power is the editor's appraisal."
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -672,7 +733,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -746,7 +809,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -820,7 +885,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+     ]
     }
    }
   },
@@ -861,7 +928,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2026 paper still uses the 2016 report as the Academy's guidance, and no newer Academy report was found on PubMed (PMID 41630957, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -932,7 +1000,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Expert consensus; the randomised trials in this timeline did not show a significant fall in late cases."
+    "Expert consensus; the randomised trials in this timeline did not show a significant fall in late cases.",
+    "Status 'current': the German guideline (print 2024) also calls for universal Graf screening (PMID 35882353, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -973,14 +1042,15 @@
    "title": "Universal or selective screening: reviews disagree",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review argues that general Graf screening does reduce treatment, its invasiveness and late presentation.",
+   "summary": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review (read only as its English abstract) argues that general Graf screening does reduce treatment, its invasiveness and late presentation, and a 2025 review sees a general trend that appears to favour universal screening while noting a lack of randomised trials.",
    "claims": [
     {
-     "text": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review argues that general Graf screening does reduce treatment, its invasiveness and late presentation.",
+     "text": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review (read only as its English abstract) argues that general Graf screening does reduce treatment, its invasiveness and late presentation, and a 2025 review sees a general trend that appears to favour universal screening while noting a lack of randomised trials.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-35980635",
-      "PMID-36074166"
+      "PMID-36074166",
+      "PMID-39699106"
      ]
     }
    ],
@@ -1008,6 +1078,16 @@
      "first_author": "Seidl T",
      "publication_type": "review",
      "doi": "10.1007/s00132-022-04298-7"
+    },
+    {
+     "id": "PMID-39699106",
+     "title": "Detection and treatment of developmental dysplasia of the hip in infants: updates and recommendations.",
+     "pmid": "39699106",
+     "year": 2025,
+     "journal": "Curr Opin Pediatr",
+     "first_author": "Cosgrove AP",
+     "publication_type": "review",
+     "doi": "10.1097/MOP.0000000000001420"
     }
    ],
    "certainty": "not_assessed",
@@ -1023,8 +1103,8 @@
     "disease_id": "peds-hip-dysplasia",
     "entity": "hip dysplasia",
     "statement": {
-     "en": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review argues that general Graf screening does reduce treatment, its invasiveness and late presentation.",
-     "vi": "Một phân tích gộp năm 2022 gồm 76 nghiên cứu (16,9 triệu nhũ nhi) ghi nhận sàng lọc siêu âm toàn bộ phát hiện sớm nhiều hơn và điều trị không mổ nhiều hơn, còn tỉ lệ phát hiện muộn và phẫu thuật tương tự các chiến lược khác; một tổng quan tiếng Đức năm 2022 lại lập luận rằng sàng lọc toàn bộ theo Graf có làm giảm điều trị, mức độ xâm lấn và số ca phát hiện muộn."
+     "en": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review (read only as its English abstract) argues that general Graf screening does reduce treatment, its invasiveness and late presentation, and a 2025 review sees a general trend that appears to favour universal screening while noting a lack of randomised trials.",
+     "vi": "Một phân tích gộp năm 2022 gồm 76 nghiên cứu (16,9 triệu nhũ nhi) ghi nhận sàng lọc siêu âm toàn bộ phát hiện sớm nhiều hơn và điều trị không mổ nhiều hơn, còn tỉ lệ phát hiện muộn và phẫu thuật tương tự các chiến lược khác; một tổng quan tiếng Đức năm 2022 lại lập luận rằng sàng lọc toàn bộ theo Graf có làm giảm điều trị, mức độ xâm lấn và số ca phát hiện muộn (chỉ đọc tóm tắt tiếng Anh), và một tổng quan năm 2025 nhận thấy xu hướng chung có vẻ nghiêng về sàng lọc toàn bộ, đồng thời lưu ý còn thiếu thử nghiệm ngẫu nhiên."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1043,10 +1123,10 @@
    "title": "Which imaging at which age",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2019 imaging review reports ultrasound for infants younger than 4 months who have risk factors or doubtful or positive findings, radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
+   "summary": "A 2019 imaging review reports that current recommendations keep screening ultrasound under 4 months only for infants with risk factors or with doubtful or positive examination findings, and favour radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
    "claims": [
     {
-     "text": "A 2019 imaging review reports ultrasound for infants younger than 4 months who have risk factors or doubtful or positive findings, radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
+     "text": "A 2019 imaging review reports that current recommendations keep screening ultrasound under 4 months only for infants with risk factors or with doubtful or positive examination findings, and favour radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-31686171"
@@ -1082,8 +1162,8 @@
     "disease_id": "peds-hip-dysplasia",
     "entity": "hip dysplasia",
     "statement": {
-     "en": "A 2019 imaging review reports ultrasound for infants younger than 4 months who have risk factors or doubtful or positive findings, radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
-     "vi": "Một tổng quan hình ảnh năm 2019 ghi nhận siêu âm cho trẻ dưới 4 tháng có yếu tố nguy cơ hoặc khám nghi ngờ hay dương tính, X-quang cho trẻ lớn hơn 4 đến 6 tháng, và MRI thay vì CT sau nắn chỉnh phẫu thuật, còn việc dùng MRI có thuốc tương phản thường quy vẫn gây tranh cãi."
+     "en": "A 2019 imaging review reports that current recommendations keep screening ultrasound under 4 months only for infants with risk factors or with doubtful or positive examination findings, and favour radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
+     "vi": "Một tổng quan hình ảnh năm 2019 ghi nhận các hướng dẫn khi đó chỉ dành siêu âm sàng lọc dưới 4 tháng cho trẻ có yếu tố nguy cơ hoặc khám nghi ngờ hay dương tính, và nghiêng về X-quang cho trẻ lớn hơn 4 đến 6 tháng, và MRI thay vì CT sau nắn chỉnh phẫu thuật, còn việc dùng MRI có thuốc tương phản thường quy vẫn gây tranh cãi."
     },
     "as_of": "2026-12-26",
     "verification": {

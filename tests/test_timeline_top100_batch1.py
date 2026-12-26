@@ -99,6 +99,25 @@ class TopHundredBatchOneTests(unittest.TestCase):
             english, vietnamese = figures(both["en"]), figures(both["vi"])
             self.assertEqual(english, vietnamese, record.id)
 
+    def test_current_status_is_explained(self):
+        """A record marked current either names a recent source for it or says none was found."""
+        for bundle in self.bundles.values():
+            for record in bundle.milestones:
+                self.assertEqual(record.timeline["milestone_status"], "current")
+                named = any(n.startswith("Status 'current': ") and "PMID" in n for n in record.limitations)
+                caveat = any("no current guideline was found" in n for n in record.timeline["verification"]["unverified"])
+                self.assertNotEqual(named, caveat, record.id)
+
+    def test_no_text_gives_advice(self):
+        advice = re.compile(r"\b(should|must|always|is recommended|are recommended|we recommend)\b|\bnên (?!khác)|khuyến cáo|bắt buộc", re.I)
+        for record in self.by_id.values():
+            both = record.timeline.get("what_changed") or record.timeline["statement"]
+            for text in (record.title, record.summary, both["en"], both["vi"]):
+                self.assertIsNone(advice.search(text), f"{record.id}: {text}")
+
+    def test_batch_shares_no_records(self):
+        self.assertTrue(all(not b.imported for b in self.bundles.values()))
+
     def test_no_dose_is_quoted(self):
         for record in self.by_id.values():
             self.assertIsNone(re.search(r"\d\s*(mg|mcg|µg|ml|UI|IU)\b", json.dumps(record.to_dict(), ensure_ascii=False)),
@@ -118,7 +137,7 @@ class TopHundredBatchOneTests(unittest.TestCase):
         bundle = self.bundles["peds-hip-dysplasia"]
         self.assertIn("without choosing between them", bundle.raw["scope"]["en"])
         trend = self.by_id["SANA-TRN-D02-0107"]
-        self.assertEqual({s["pmid"] for s in trend.sources}, {"35980635", "36074166"})
+        self.assertEqual({s["pmid"] for s in trend.sources}, {"35980635", "36074166", "39699106"})
 
     def test_trends_are_review_findings(self):
         for bundle in self.bundles.values():
