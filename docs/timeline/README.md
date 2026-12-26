@@ -16,14 +16,24 @@ liên kết.
 
 | View | For | Holds |
 |---|---|---|
-| `resident` | residents / nội trú | key milestones only (at most 7) |
+| `resident` | residents / nội trú | key milestones only (at most 7 per tumour type) |
 | `specialist` | specialists / chuyên gia | every milestone, trends, current-practice links, gaps |
 
 ```
 sana-kernel timeline                                   # pilot, resident view, JSON
 sana-kernel timeline --view specialist --format markdown --lang vi
 sana-kernel timeline path/to/bundle.json --view specialist
+sana-kernel timeline --entity "germ cell"                # one tumour type
 ```
+
+`--entity` keeps one tumour type (`timeline.entity`) plus the shared groups declared for it and
+trends with no entity. The bundle declares its tumour types in `entities` and its shared groups in
+`shared_entities` (for example `anterior mediastinal mass` goes only with lymphoma and germ cell
+tumours, not with paravertebral neuroblastic tumours); any other entity name is refused, so a typo
+cannot create a new type. A bundle without these two fields shows every shared group with every type. The key-milestone view
+for each tumour type, cross-cutting milestones included, holds at most 7 entries; without a filter
+the resident view shows every key milestone. / `--entity` giữ một loại u cùng các mốc chung; bản
+mốc chính của mỗi loại u, tính cả mốc chung, tối đa 7 mốc.
 
 No registry or login is needed: the command only validates and shows a bundle file.
 
@@ -54,7 +64,8 @@ Both views, in JSON and Markdown, carry a `content_status` summary and a banner 
 
 ## Pilot / Bản thử
 
-`sana_kernel/timelines/peds-mediastinal-tumour.json`: pediatric mediastinal tumours, 20
-milestones (1971–2023) and 3 trends, every source checked on PubMed on 2026-12-26. All records
+`sana_kernel/timelines/peds-mediastinal-tumour.json`: pediatric mediastinal tumours, 32
+milestones (1971–2023) and 6 trends across lymphoma, neuroblastic and germ cell tumours, every
+source checked on PubMed on 2026-12-26. All records
 are DRAFT and marked AI-assisted; they still need a reviewer, a certainty appraisal and an owner
-before approval. Germ cell tumours and thymic lesions are not covered yet.
+before approval. Thymic lesions are not covered yet.

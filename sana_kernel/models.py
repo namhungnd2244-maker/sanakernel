@@ -124,7 +124,7 @@ MILESTONE_KEYS = {
     "people_as_listed", "evidence_design", "milestone_status", "replaced_by", "key_milestone",
     "imaging_thread", "verification", "priority_claim_source_id",
 }
-TREND_KEYS = {"disease_id", "statement", "as_of", "verification"}
+TREND_KEYS = {"disease_id", "statement", "as_of", "verification", "entity"}
 MILESTONE_ID = re.compile(r"SANA-HIS-D\d{2}-\d{4}")
 
 
@@ -248,6 +248,8 @@ def _trend_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: date
     problems: List[str] = []
     if not _bilingual(data.get("statement")):
         problems.append("timeline.statement needs non-empty en and vi text")
+    if "entity" in data and (not isinstance(data["entity"], str) or not data["entity"].strip()):
+        problems.append("timeline.entity, when given, must be a non-empty string")
     as_of = data.get("as_of")
     if not _valid_date(as_of):
         problems.append("timeline.as_of must be YYYY-MM-DD")

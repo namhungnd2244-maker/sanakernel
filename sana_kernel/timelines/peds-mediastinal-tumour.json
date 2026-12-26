@@ -6,10 +6,35 @@
   "vi": "U trung thất trẻ em"
  },
  "scope": {
-  "en": "Pilot: mostly lymphoma (prevascular) and neuroblastic tumours (paravertebral), plus imaging and safety milestones for all mediastinal masses. The timeline explains how practice got here and gives no recommendation.",
-  "vi": "Bản thử: chủ yếu lymphoma (khoang trước mạch máu) và u nguyên bào thần kinh (khoang cạnh cột sống), cùng các mốc hình ảnh và an toàn chung cho mọi khối trung thất. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+  "en": "Pilot: lymphoma and germ cell tumours (prevascular) and neuroblastic tumours (paravertebral), plus imaging and safety milestones for all mediastinal masses. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Bản thử: lymphoma và u tế bào mầm (khoang trước mạch máu), u nguyên bào thần kinh (khoang cạnh cột sống), cùng các mốc hình ảnh và an toàn chung cho mọi khối trung thất. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
  },
  "prepared_at": "2026-12-26",
+ "entities": {
+  "lymphoma": {
+   "en": "Lymphoma",
+   "vi": "Lymphoma"
+  },
+  "neuroblastic": {
+   "en": "Neuroblastic tumours",
+   "vi": "U nguyên bào thần kinh"
+  },
+  "germ cell": {
+   "en": "Germ cell tumours",
+   "vi": "U tế bào mầm"
+  }
+ },
+ "shared_entities": {
+  "all mediastinal": [
+   "lymphoma",
+   "neuroblastic",
+   "germ cell"
+  ],
+  "anterior mediastinal mass": [
+   "lymphoma",
+   "germ cell"
+  ]
+ },
  "current_practice": [
   {
    "topic": {
@@ -92,12 +117,50 @@
      "doi": "10.2214/AJR.07.3526"
     }
    ]
+  },
+  {
+   "topic": {
+    "en": "Germ cell tumour risk groups (pediatric; adult men)",
+    "vi": "Nhóm nguy cơ u tế bào mầm (trẻ em; nam giới trưởng thành)"
+   },
+   "links": [
+    {
+     "title": "Revised risk classification for pediatric extracranial germ cell tumors based on 25 years of clinical trial data from the United Kingdom and United States.",
+     "pmid": "25452439",
+     "year": 2015,
+     "doi": "10.1200/JCO.2014.58.3369"
+    },
+    {
+     "title": "Predicting Outcomes in Men With Metastatic Nonseminomatous Germ Cell Tumors (NSGCT): Results From the IGCCCG Update Consortium.",
+     "pmid": "33822655",
+     "year": 2021,
+     "doi": "10.1200/JCO.20.03296"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Testicular germ cell tumours in adults (ESMO-EURACAN guideline)",
+    "vi": "U tế bào mầm tinh hoàn ở người lớn (hướng dẫn ESMO-EURACAN)"
+   },
+   "links": [
+    {
+     "title": "Testicular seminoma and non-seminoma: ESMO-EURACAN Clinical Practice Guideline for diagnosis, treatment and follow-up.",
+     "pmid": "35065204",
+     "year": 2022,
+     "doi": "10.1016/j.annonc.2022.01.002"
+    }
+   ]
   }
  ],
  "gaps": [
   {
-   "en": "Germ cell tumours and thymic lesions have no verified milestone yet.",
-   "vi": "U tế bào mầm và tổn thương tuyến ức chưa có mốc kiểm chứng."
+   "en": "Thymic lesions have no verified milestone yet.",
+   "vi": "Tổn thương tuyến ức chưa có mốc kiểm chứng."
+  },
+  {
+   "en": "Germ cell tumours: no milestone yet on fetal or neonatal mediastinal teratoma, growing teratoma syndrome or recent pediatric trials.",
+   "vi": "U tế bào mầm: chưa có mốc về u quái trung thất bào thai hoặc sơ sinh, hội chứng u quái lớn dần hay các thử nghiệm nhi khoa gần đây."
   },
   {
    "en": "Multidetector CT and early mediastinal MRI are not yet sourced.",
@@ -1653,6 +1716,892 @@
    }
   },
   {
+   "id": "SANA-HIS-D02-0021",
+   "title": "Cisplatin, vinblastine and bleomycin for disseminated testicular cancer (1977)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Cisplatin-based combination chemotherapy in 50 patients with disseminated testicular cancer.",
+   "claims": [
+    {
+     "text": "Cisplatin, vinblastine and bleomycin in 50 patients with disseminated testicular cancer gave 74% complete and 26% partial remissions; with surgery for residual disease, 85% became disease-free. Toxicity was significant, with two drug-related deaths.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-71004"
+     ]
+    }
+   ],
+   "age_groups": [
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-71004",
+     "title": "Cis-diamminedichloroplatinum, vinblastine, and bleomycin combination chemotherapy in disseminated testicular cancer.",
+     "pmid": "71004",
+     "year": 1977,
+     "journal": "Ann Intern Med",
+     "first_author": "Einhorn LH",
+     "publication_type": "journal_article",
+     "doi": "10.7326/0003-4819-87-3-293"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Single-arm series in adolescents and adults with testicular primaries; no mediastinal or pediatric subgroup."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "1977-09",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Cisplatin, vinblastine and bleomycin in 50 patients with disseminated testicular cancer gave 74% complete and 26% partial remissions; with surgery for residual disease, 85% became disease-free. Toxicity was significant, with two drug-related deaths.",
+     "vi": "Cisplatin, vinblastine và bleomycin ở 50 bệnh nhân ung thư tinh hoàn lan tỏa cho 74% lui bệnh hoàn toàn và 26% lui bệnh một phần; kèm phẫu thuật tổn thương tồn dư, 85% hết bệnh. Độc tính đáng kể, có hai ca tử vong do thuốc."
+    },
+    "people_as_listed": [
+     "Einhorn LH",
+     "Donohue J"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0022"
+    ],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult men with testicular or metastatic germ cell tumours; pediatric germ cell trials (SANA-HIS-D02-0029, -0031) used cisplatin-based regimens and pediatric risk groups."
+  },
+  {
+   "id": "SANA-HIS-D02-0022",
+   "title": "Etoposide replaces vinblastine: cisplatin, etoposide and bleomycin (1987)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised trial: cisplatin and bleomycin with etoposide versus vinblastine in disseminated germ cell tumours.",
+   "claims": [
+    {
+     "text": "In a randomised trial of 261 men with disseminated germ cell tumours, cisplatin and bleomycin with etoposide was as effective overall as the vinblastine regimen, better in high tumour volume (77% vs 61% disease-free) and for survival, with fewer neuromuscular side effects; the authors judged the etoposide regimen superior.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2437455"
+     ]
+    }
+   ],
+   "age_groups": [
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-2437455",
+     "title": "Treatment of disseminated germ-cell tumors with cisplatin, bleomycin, and either vinblastine or etoposide.",
+     "pmid": "2437455",
+     "year": 1987,
+     "journal": "N Engl J Med",
+     "first_author": "Williams SD",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJM198706043162302"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "adult",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "1987-06",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In a randomised trial of 261 men with disseminated germ cell tumours, cisplatin and bleomycin with etoposide was as effective overall as the vinblastine regimen, better in high tumour volume (77% vs 61% disease-free) and for survival, with fewer neuromuscular side effects; the authors judged the etoposide regimen superior.",
+     "vi": "Trong thử nghiệm ngẫu nhiên 261 nam giới có u tế bào mầm lan tỏa, cisplatin và bleomycin kèm etoposide hiệu quả tương đương phác đồ vinblastine về tổng thể, tốt hơn ở khối u lớn (77% so với 61% hết bệnh) và về sống còn, với ít tác dụng phụ thần kinh cơ hơn; tác giả đánh giá phác đồ etoposide vượt trội."
+    },
+    "people_as_listed": [
+     "Williams SD",
+     "Birch R",
+     "Einhorn LH",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The ESMO-EURACAN 2022 adult guideline (PMID 35065204) is linked under current practice; it has no abstract in PubMed, so its recommendation on this regimen was not read here. An independent review reported that it names four cycles of BEP as the adult standard for intermediate or poor prognosis."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult men with testicular or metastatic germ cell tumours; pediatric germ cell trials (SANA-HIS-D02-0029, -0031) used cisplatin-based regimens and pediatric risk groups."
+  },
+  {
+   "id": "SANA-HIS-D02-0023",
+   "title": "Klinefelter syndrome and mediastinal germ cell tumours (1987)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prospective chromosome studies in 22 patients with mediastinal germ cell tumours.",
+   "claims": [
+    {
+     "text": "Prospective chromosome studies in 22 patients with mediastinal germ cell tumours found Klinefelter syndrome in 5 (22%), all with nonseminomatous tumours and a median age of 15 years; the authors concluded that Klinefelter syndrome predisposes to mediastinal nonseminomatous germ cell cancer.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3040921"
+     ]
+    }
+   ],
+   "age_groups": [
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-3040921",
+     "title": "Klinefelter's syndrome associated with mediastinal germ cell neoplasms.",
+     "pmid": "3040921",
+     "year": 1987,
+     "journal": "J Clin Oncol",
+     "first_author": "Nichols CR",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.1987.5.8.1290"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "1987-08",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Prospective chromosome studies in 22 patients with mediastinal germ cell tumours found Klinefelter syndrome in 5 (22%), all with nonseminomatous tumours and a median age of 15 years; the authors concluded that Klinefelter syndrome predisposes to mediastinal nonseminomatous germ cell cancer.",
+     "vi": "Xét nghiệm nhiễm sắc thể tiến cứu ở 22 bệnh nhân u tế bào mầm trung thất phát hiện hội chứng Klinefelter ở 5 người (22%), tất cả là u không phải seminoma, tuổi trung vị 15; tác giả kết luận hội chứng Klinefelter làm tăng nguy cơ ung thư tế bào mầm không seminoma ở trung thất."
+    },
+    "people_as_listed": [
+     "Nichols CR",
+     "Heerema NA",
+     "Palmer C",
+     "Loehrer PJ",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): mixed ages with a median of 15 years; a 2020 review of 141 published cases (SANA-TRN-D02-0005) found 64% of them mediastinal."
+  },
+  {
+   "id": "SANA-HIS-D02-0024",
+   "title": "Radiologic and pathologic correlation of mediastinal germ cell tumours (1992)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "AFIP review correlating imaging and pathology of mediastinal germ cell tumours.",
+   "claims": [
+    {
+     "text": "An AFIP radiologic-pathologic review described mature teratoma as the commonest mediastinal germ cell tumour, often with cystic parts, fat or calcium; seminomas as homogeneous soft tissue and nonseminomatous tumours as heterogeneous on CT.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-1326777"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography",
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-1326777",
+     "title": "From the archives of the AFIP. Mediastinal germ cell tumors: radiologic and pathologic correlation.",
+     "pmid": "1326777",
+     "year": 1992,
+     "journal": "Radiographics",
+     "first_author": "Rosado-de-Christenson ML",
+     "publication_type": "review",
+     "doi": "10.1148/radiographics.12.5.1326777"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "1992-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "An AFIP radiologic-pathologic review described mature teratoma as the commonest mediastinal germ cell tumour, often with cystic parts, fat or calcium; seminomas as homogeneous soft tissue and nonseminomatous tumours as heterogeneous on CT.",
+     "vi": "Một tổng quan đối chiếu hình ảnh và giải phẫu bệnh của AFIP mô tả u quái trưởng thành là u tế bào mầm trung thất thường gặp nhất, hay có phần nang, mỡ hoặc vôi; seminoma đồng nhất mô mềm và u không seminoma không đồng nhất trên CT."
+    },
+    "people_as_listed": [
+     "Rosado-de-Christenson ML",
+     "Templeton PA",
+     "Moran CA"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): all ages; the malignant tumours described are mostly in young men, while pediatric mediastinal series (SANA-HIS-D02-0027, -0028) report younger children and yolk sac tumour in girls."
+  },
+  {
+   "id": "SANA-HIS-D02-0025",
+   "title": "International Germ Cell Consensus Classification (1997)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prognostic classification of metastatic germ cell cancer; mediastinal primary is an adverse factor for nonseminoma.",
+   "claims": [
+    {
+     "text": "In 5,862 patients with metastatic germ cell cancer, a mediastinal primary site was one of the independent adverse factors for nonseminoma, with marker levels and nonpulmonary visceral metastases; the poor-prognosis group had 48% 5-year survival.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9053482"
+     ]
+    }
+   ],
+   "age_groups": [
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-9053482",
+     "title": "International Germ Cell Consensus Classification: a prognostic factor-based staging system for metastatic germ cell cancers. International Germ Cell Cancer Collaborative Group.",
+     "pmid": "9053482",
+     "year": 1997,
+     "journal": "J Clin Oncol",
+     "first_author": "International Germ Cell Cancer Collaborative Group",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.1997.15.2.594"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "adult",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "1997-02",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "In 5,862 patients with metastatic germ cell cancer, a mediastinal primary site was one of the independent adverse factors for nonseminoma, with marker levels and nonpulmonary visceral metastases; the poor-prognosis group had 48% 5-year survival.",
+     "vi": "Ở 5.862 bệnh nhân ung thư tế bào mầm di căn, vị trí nguyên phát ở trung thất là một trong các yếu tố bất lợi độc lập với u không seminoma, cùng mức chất chỉ điểm và di căn tạng ngoài phổi; nhóm tiên lượng xấu có sống còn 5 năm 48%."
+    },
+    "people_as_listed": [
+     "International Germ Cell Cancer Collaborative Group"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Refined, not replaced, by the 2021 update (SANA-HIS-D02-0032); the 1997 groups still frame it."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult men with testicular or metastatic germ cell tumours; pediatric germ cell trials (SANA-HIS-D02-0029, -0031) used cisplatin-based regimens and pediatric risk groups."
+  },
+  {
+   "id": "SANA-HIS-D02-0026",
+   "title": "CT features of mediastinal mature teratoma (1997)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "CT appearance of 66 mediastinal mature teratomas: soft tissue, fluid, fat and calcium.",
+   "claims": [
+    {
+     "text": "In 66 mediastinal mature teratomas, CT showed soft tissue in all, fluid in 88%, fat in 76% and calcification in 53%; fat-fluid levels, very specific, were seen in only 11%, and 15% were cystic without fat or calcium.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9308448"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9308448",
+     "title": "Mediastinal mature teratoma: imaging features.",
+     "pmid": "9308448",
+     "year": 1997,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Moeller KH",
+     "publication_type": "journal_article",
+     "doi": "10.2214/ajr.169.4.9308448"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Retrospective series from one archive; ages 1 week to 67 years, not children alone."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "1997-10",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 66 mediastinal mature teratomas, CT showed soft tissue in all, fluid in 88%, fat in 76% and calcification in 53%; fat-fluid levels, very specific, were seen in only 11%, and 15% were cystic without fat or calcium.",
+     "vi": "Ở 66 u quái trưởng thành trung thất, CT thấy mô mềm ở tất cả, dịch 88%, mỡ 76% và vôi hóa 53%; mức mỡ-dịch, rất đặc hiệu, chỉ gặp 11%, và 15% là nang không có mỡ hay vôi."
+    },
+    "people_as_listed": [
+     "Moeller KH",
+     "Rosado-de-Christenson ML",
+     "Templeton PA"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): patients aged 1 week to 67 years (mean 24); a 2024 pediatric series (PMID 39342201) warns that cystic lymphatic malformation can mimic cystic teratoma in children (not yet a milestone)."
+  },
+  {
+   "id": "SANA-HIS-D02-0027",
+   "title": "Mediastinal germ cell tumours in children: German MAKEI protocols (2000)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "47 children and adolescents with mediastinal teratoma or malignant germ cell tumour.",
+   "claims": [
+    {
+     "text": "In 47 children and adolescents, mediastinal teratomas had normal markers and did well after resection alone; in malignant tumours, markers were raised in 23 of 26, completeness of resection was the strongest prognostic factor, and delayed resection after chemotherapy was more often complete. Diagnosis could usually rest on markers and imaging, with biopsy for nonsecreting tumours.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-10673525"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-10673525",
+     "title": "Primary mediastinal germ cell tumors in children and adolescents: results of the German cooperative protocols MAKEI 83/86, 89, and 96.",
+     "pmid": "10673525",
+     "year": 2000,
+     "journal": "J Clin Oncol",
+     "first_author": "Schneider DT",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.2000.18.4.832"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "47 patients across three protocols; small numbers per treatment strategy."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "2000-02",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 47 children and adolescents, mediastinal teratomas had normal markers and did well after resection alone; in malignant tumours, markers were raised in 23 of 26, completeness of resection was the strongest prognostic factor, and delayed resection after chemotherapy was more often complete. Diagnosis could usually rest on markers and imaging, with biopsy for nonsecreting tumours.",
+     "vi": "Ở 47 trẻ em và thanh thiếu niên, u quái trung thất có chất chỉ điểm bình thường và kết quả tốt sau phẫu thuật đơn thuần; ở u ác tính, chất chỉ điểm tăng ở 23 trên 26, mức độ cắt trọn là yếu tố tiên lượng mạnh nhất, và phẫu thuật trì hoãn sau hóa trị thường cắt trọn hơn. Chẩn đoán thường dựa được vào chất chỉ điểm và hình ảnh, sinh thiết khi u không tiết chất chỉ điểm."
+    },
+    "people_as_listed": [
+     "Schneider DT",
+     "Calaminus G",
+     "Reinhard H",
+     "Gutjahr P",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0028",
+   "title": "Malignant mediastinal germ cell tumours in a pediatric intergroup trial (2001)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Secondary analysis of 36 children with malignant mediastinal germ cell tumours in POG 9049/CCG 8882.",
+   "claims": [
+    {
+     "text": "Among 36 children with malignant mediastinal germ cell tumours, 4-year survival was 71%; tumours often regressed incompletely with chemotherapy alone, yolk sac tumour was the only malignant element in girls, and all five deaths from tumour were in boys aged 15 or older.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11150432"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-11150432",
+     "title": "Malignant mediastinal germ cell tumors: an intergroup study.",
+     "pmid": "11150432",
+     "year": 2001,
+     "journal": "J Pediatr Surg",
+     "first_author": "Billmire D",
+     "publication_type": "journal_article",
+     "doi": "10.1053/jpsu.2001.19995"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Secondary analysis of 36 patients from one randomised trial."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "2001-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Among 36 children with malignant mediastinal germ cell tumours, 4-year survival was 71%; tumours often regressed incompletely with chemotherapy alone, yolk sac tumour was the only malignant element in girls, and all five deaths from tumour were in boys aged 15 or older.",
+     "vi": "Ở 36 trẻ có u tế bào mầm ác tính trung thất, sống còn 4 năm là 71%; u thường thoái lui không hoàn toàn khi chỉ hóa trị, u túi noãn hoàng là thành phần ác tính duy nhất ở trẻ gái, và cả năm ca tử vong do u đều là trẻ trai từ 15 tuổi trở lên."
+    },
+    "people_as_listed": [
+     "Billmire D",
+     "Vinocur C",
+     "Rescorla F",
+     "Colombani P",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0029",
+   "title": "High-dose versus standard-dose cisplatin in pediatric high-risk germ cell tumours (2004)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised pediatric intergroup trial POG 9049/CCG 8882 of high-dose versus standard-dose cisplatin.",
+   "claims": [
+    {
+     "text": "In 299 children and adolescents with high-risk malignant germ cell tumours, high-dose cisplatin with etoposide and bleomycin improved 6-year event-free survival (89.6% vs 80.5%) but not overall survival, with more toxic deaths; the authors concluded that its toxicity limits its use.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-15226336"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-15226336",
+     "title": "Randomized comparison of combination chemotherapy with etoposide, bleomycin, and either high-dose or standard-dose cisplatin in children and adolescents with high-risk malignant germ cell tumors: a pediatric intergroup study--Pediatric Oncology Group 9049 and Children's Cancer Group 8882.",
+     "pmid": "15226336",
+     "year": 2004,
+     "journal": "J Clin Oncol",
+     "first_author": "Cushing B",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1200/JCO.2004.08.015"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "2004-07",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 299 children and adolescents with high-risk malignant germ cell tumours, high-dose cisplatin with etoposide and bleomycin improved 6-year event-free survival (89.6% vs 80.5%) but not overall survival, with more toxic deaths; the authors concluded that its toxicity limits its use.",
+     "vi": "Ở 299 trẻ em và thanh thiếu niên có u tế bào mầm ác tính nguy cơ cao, cisplatin liều cao kèm etoposide và bleomycin cải thiện sống không biến cố 6 năm (89,6% so với 80,5%) nhưng không cải thiện sống còn chung, và có nhiều tử vong do độc tính hơn; tác giả kết luận độc tính hạn chế việc dùng phác đồ này."
+    },
+    "people_as_listed": [
+     "Cushing B",
+     "Giller R",
+     "Cullen JW",
+     "Marina NM",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0030",
+   "title": "Older age and thoracic site in pediatric extragonadal germ cell tumours (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prognostic factors in 165 children with extragonadal malignant germ cell tumours.",
+   "claims": [
+    {
+     "text": "In 165 children with extragonadal malignant germ cell tumours, age 12 or older was the strongest predictor of event-free survival, and patients 12 or older with thoracic tumours had six times the risk of death of younger patients with other primaries.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16735707"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-16735707",
+     "title": "Prognostic factors in children with extragonadal malignant germ cell tumors: a pediatric intergroup study.",
+     "pmid": "16735707",
+     "year": 2006,
+     "journal": "J Clin Oncol",
+     "first_author": "Marina N",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.2005.04.1251"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Retrospective analysis of one trial cohort (39 thoracic primaries)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "2006-06",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 165 children with extragonadal malignant germ cell tumours, age 12 or older was the strongest predictor of event-free survival, and patients 12 or older with thoracic tumours had six times the risk of death of younger patients with other primaries.",
+     "vi": "Ở 165 trẻ có u tế bào mầm ác tính ngoài tuyến sinh dục, tuổi từ 12 trở lên là yếu tố dự báo mạnh nhất cho sống không biến cố, và bệnh nhân từ 12 tuổi có u ở lồng ngực có nguy cơ tử vong gấp sáu lần trẻ nhỏ hơn có u ở vị trí khác."
+    },
+    "people_as_listed": [
+     "Marina N",
+     "London WB",
+     "Frazier AL",
+     "Lauer S",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0031",
+   "title": "Revised pediatric germ cell tumour risk classification (2015)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Risk stratification from 519 patients in seven UK and US pediatric trials, 1985 to 2009.",
+   "claims": [
+    {
+     "text": "Merged data from 519 patients in seven UK and US pediatric trials identified stage IV, age 11 or older and tumour site as predictors of worse outcome, defining a poor-risk group (over 11 with stage III to IV extragonadal or stage IV ovarian tumours) with predicted long-term disease-free survival under 70%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-25452439"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-25452439",
+     "title": "Revised risk classification for pediatric extracranial germ cell tumors based on 25 years of clinical trial data from the United Kingdom and United States.",
+     "pmid": "25452439",
+     "year": 2015,
+     "journal": "J Clin Oncol",
+     "first_author": "Frazier AL",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.2014.58.3369"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "2015-01",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Merged data from 519 patients in seven UK and US pediatric trials identified stage IV, age 11 or older and tumour site as predictors of worse outcome, defining a poor-risk group (over 11 with stage III to IV extragonadal or stage IV ovarian tumours) with predicted long-term disease-free survival under 70%.",
+     "vi": "Dữ liệu gộp từ 519 bệnh nhân trong bảy thử nghiệm nhi khoa ở Anh và Mỹ xác định giai đoạn IV, tuổi từ 11 trở lên và vị trí u là yếu tố dự báo kết quả xấu hơn, từ đó định ra nhóm nguy cơ cao (trên 11 tuổi có u ngoài tuyến sinh dục giai đoạn III đến IV hoặc u buồng trứng giai đoạn IV) với sống không bệnh lâu dài dự báo dưới 70%."
+    },
+    "people_as_listed": [
+     "Frazier AL",
+     "Hale JP",
+     "Rodriguez-Galindo C",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0032",
+   "title": "IGCCCG update for metastatic nonseminoma (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Updated survival estimates and prognostic model from 9,728 men treated 1990 to 2013.",
+   "claims": [
+    {
+     "text": "Data from 9,728 men with metastatic nonseminoma treated between 1990 and 2013 updated the 1997 classification: 5-year overall survival in the poor-prognosis group rose from 48% to 67%, and a more detailed model added age, lung metastases and a new LDH cut-off.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-33822655"
+     ]
+    }
+   ],
+   "age_groups": [
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-33822655",
+     "title": "Predicting Outcomes in Men With Metastatic Nonseminomatous Germ Cell Tumors (NSGCT): Results From the IGCCCG Update Consortium.",
+     "pmid": "33822655",
+     "year": 2021,
+     "journal": "J Clin Oncol",
+     "first_author": "Gillessen S",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.20.03296",
+     "correction": {
+      "pmid": "35793564",
+      "doi": "10.1200/JCO.22.01243",
+      "year": 2022
+     }
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "adult",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "germ cell",
+    "event_date": "2021-05",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Data from 9,728 men with metastatic nonseminoma treated between 1990 and 2013 updated the 1997 classification: 5-year overall survival in the poor-prognosis group rose from 48% to 67%, and a more detailed model added age, lung metastases and a new LDH cut-off.",
+     "vi": "Dữ liệu từ 9.728 nam giới có u không seminoma di căn điều trị từ 1990 đến 2013 cập nhật phân loại 1997: sống còn chung 5 năm ở nhóm tiên lượng xấu tăng từ 48% lên 67%, và một mô hình chi tiết hơn thêm tuổi, di căn phổi và ngưỡng LDH mới."
+    },
+    "people_as_listed": [
+     "Gillessen S",
+     "Sauvé N",
+     "Collette L",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult men with testicular or metastatic germ cell tumours; pediatric germ cell trials (SANA-HIS-D02-0029, -0031) used cisplatin-based regimens and pediatric risk groups."
+  },
+  {
    "id": "SANA-TRN-D02-0001",
    "title": "MRI in pediatric mediastinal masses",
    "record_type": "TREND_NOTE",
@@ -1831,6 +2780,193 @@
      ],
      "unverified": []
     }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0005",
+   "title": "Klinefelter syndrome in boys with mediastinal germ cell tumours",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours (mean age 17) found 64% of them in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
+   "claims": [
+    {
+     "text": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours (mean age 17) found 64% of them in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-33005196"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33005196",
+     "title": "Klinefelter syndrome and germ cell tumors: review of the literature.",
+     "pmid": "33005196",
+     "year": 2020,
+     "journal": "Int J Pediatr Endocrinol",
+     "first_author": "Bonouvrie K",
+     "publication_type": "review",
+     "doi": "10.1186/s13633-020-00088-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "mixed",
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): a review of published case reports (mean age 17), open to reporting bias.",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours (mean age 17) found 64% of them in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
+     "vi": "Một tổng quan tài liệu năm 2020 gồm 141 ca hội chứng Klinefelter có u tế bào mầm ngoài tuyến sinh dục đã công bố (tuổi trung bình 17) thấy 64% nằm ở trung thất, và đề xuất xét nghiệm di truyền tìm hội chứng Klinefelter ở mọi trẻ trai có u tế bào mầm trung thất."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "entity": "germ cell"
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0006",
+   "title": "Poor-risk pediatric germ cell tumours and high-dose chemotherapy",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours respond less well to chemotherapy and can become refractory or relapse, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
+   "claims": [
+    {
+     "text": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours respond less well to chemotherapy and can become refractory or relapse, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-37046659"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-37046659",
+     "title": "Pediatric Extracranial Germ Cell Tumors: Review of Clinics and Perspectives in Application of Autologous Stem Cell Transplantation.",
+     "pmid": "37046659",
+     "year": 2023,
+     "journal": "Cancers (Basel)",
+     "first_author": "Lew CZ",
+     "publication_type": "review",
+     "doi": "10.3390/cancers15071998"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours respond less well to chemotherapy and can become refractory or relapse, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
+     "vi": "Một tổng quan năm 2023 ghi nhận u tế bào mầm ngoài sọ nguy cơ cao ở trẻ em đáp ứng hóa trị kém hơn và có thể kháng trị hoặc tái phát, và hóa trị liều cao kèm ghép tế bào gốc tự thân, vốn dùng ở người lớn tái phát hoặc kháng trị, hiếm khi được báo cáo ở trẻ em."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "entity": "germ cell"
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0007",
+   "title": "Pediatric germ cell tumours in the 2022 WHO classification",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2026 review (\"an update 2025\") notes that the 2022 WHO classification (5th edition) gives pediatric tumours their own volume, with a germ cell chapter that takes an organ-independent approach combining developmental, molecular, histological and clinical data.",
+   "claims": [
+    {
+     "text": "A 2026 review (\"an update 2025\") notes that the 2022 WHO classification (5th edition) gives pediatric tumours their own volume, with a germ cell chapter that takes an organ-independent approach combining developmental, molecular, histological and clinical data.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-41720647"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-41720647",
+     "title": "[Pediatric germ cell tumors: An update 2025].",
+     "pmid": "41720647",
+     "year": 2026,
+     "journal": "Ann Pathol",
+     "first_author": "Dijoud F",
+     "publication_type": "review",
+     "doi": "10.1016/j.annpat.2026.01.018"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search.",
+    "Article in French; only the English abstract was read."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "A 2026 review (\"an update 2025\") notes that the 2022 WHO classification (5th edition) gives pediatric tumours their own volume, with a germ cell chapter that takes an organ-independent approach combining developmental, molecular, histological and clinical data.",
+     "vi": "Một tổng quan năm 2026 (\"cập nhật 2025\") ghi nhận phân loại WHO 2022 (ấn bản 5) dành riêng một tập cho u trẻ em, với chương u tế bào mầm tiếp cận không phụ thuộc cơ quan, kết hợp dữ liệu phát triển, phân tử, mô học và lâm sàng."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Article in French; only the English abstract was read."
+     ]
+    },
+    "entity": "germ cell"
    }
   }
  ]
