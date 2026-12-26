@@ -22,4 +22,4 @@ sana-community = "sana_kernel.community:main"
 packages = ["sana_kernel"]
 
 [tool.setuptools.package-data]
-sana_kernel = ["taxonomy.json", "visual_taxonomy.json", "community_topics.json", "timelines/*.json"]
+sana_kernel = ["taxonomy.json", "visual_taxonomy.json", "community_topics.json", "timelines/*.json", "timelines/vi/*.json"]
