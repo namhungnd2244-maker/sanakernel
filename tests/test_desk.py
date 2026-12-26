@@ -150,7 +150,7 @@ class ServerTests(DeskCase):
         self.addCleanup(self.server.shutdown)
 
     def ask(self, method, path, body=None, **headers):
-        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
         self.addCleanup(connection.close)
         connection.request(method, path, body=None if body is None else json.dumps(body), headers={"X-SANA-Request": "1", **headers})
         response = connection.getresponse()

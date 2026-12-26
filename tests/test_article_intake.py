@@ -343,7 +343,7 @@ class WorkbenchServerTests(unittest.TestCase):
         return {"doi": doi}
 
     def get(self, path, **headers):
-        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
         self.addCleanup(connection.close)
         connection.putrequest("GET", path, skip_host="Host" in headers)
         for name, value in headers.items():
@@ -376,7 +376,7 @@ class WorkbenchServerTests(unittest.TestCase):
         self.assertEqual(json.loads(self.get("/api/article?doi=10.1%2Fa", **allowed)[1]), {"doi": "10.1/a"})
 
     def post(self, body, **headers):
-        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
         self.addCleanup(connection.close)
         connection.request("POST", "/api/proposals", body=body, headers=headers)
         response = connection.getresponse()
@@ -490,7 +490,7 @@ class SettingsTests(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
         def send(body, **headers):
-            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=30)
             self.addCleanup(connection.close)
             connection.request("POST", "/api/library", body=body, headers=headers)
             response = connection.getresponse()

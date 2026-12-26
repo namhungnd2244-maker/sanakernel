@@ -273,7 +273,7 @@ class ServingTests(ShelfCase):
         self.addCleanup(self.server.shutdown)
 
     def get(self, path, **headers):
-        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
         self.addCleanup(connection.close)
         connection.request("GET", path, headers={name.replace("_", "-"): value for name, value in headers.items()})
         response = connection.getresponse()

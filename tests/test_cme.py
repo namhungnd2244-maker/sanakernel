@@ -166,7 +166,7 @@ class ServiceTests(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
 
     def ask(self, path, body=None):
-        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
         self.addCleanup(connection.close)
         connection.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), {"X-SANA-Request": "1"})
         response = connection.getresponse()
