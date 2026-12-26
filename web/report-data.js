@@ -1624,7 +1624,7 @@ window.SANA_REPORTS = {
 ],
 "cord":[
 "The {side} spermatic cord is redundant, with an abrupt change of course and a partial whirlpool.",
-"Thừng tinh {side} dư, đổi hướng đột ngột, có dấu xoáy không hoàn toàn."
+"Thừng tinh {side} dài thừa, đổi hướng đột ngột, có dấu xoáy không hoàn toàn."
 ],
 "epididymis":[
 "The {side} epididymis {of normal size|slightly enlarged}, no increased flow.",
@@ -4563,6 +4563,10 @@ window.SANA_REPORTS = {
 "left":[
 "{opp} kidney: length {len2} mm, normal.",
 "Thận {opp}: dài {len2} mm, bình thường."
+],
+"other":[
+"{No fluid around the kidneys|Fluid around the {side} kidney, {d} mm}. Adrenal glands without abnormality.",
+"{Không có dịch quanh thận|Dịch quanh thận {side} dày {d} mm}. Tuyến thượng thận không thấy bất thường."
 ]
 },
 "drop":[],
@@ -5022,6 +5026,10 @@ window.SANA_REPORTS = {
 "bladder":[
 "Bladder wall thickened, {thick} mm, trabeculated, dilated posterior urethra (keyhole sign).",
 "Thành bàng quang dày {thick} mm, có hốc, niệu đạo sau giãn (dấu lỗ khóa)."
+],
+"other":[
+"{No fluid around the kidneys|Fluid around the {side} kidney, urinoma suspected}.",
+"{Không có dịch quanh thận|Dịch quanh thận {side}, nghi nang niệu}."
 ]
 },
 "drop":[],
@@ -5301,6 +5309,10 @@ window.SANA_REPORTS = {
 "parenchyma":[
 "Cortex and basal ganglia: normal echogenicity.",
 "Vỏ não và nhân nền: độ hồi âm bình thường."
+],
+"ventricles":[
+"Lateral ventricles {not dilated|dilated}. Third and fourth ventricles not dilated.",
+"Não thất bên {không giãn|giãn}. Não thất ba và não thất tư không giãn."
 ]
 },
 "drop":[],
@@ -6445,6 +6457,10 @@ window.SANA_REPORTS = {
 "pleura":[
 "{side} pleural effusion {depth} mm, {free|loculated}, pleura {normal|thickened and enhancing}. {No pneumothorax|Air in the pleural space, fistula suspected}.",
 "Tràn dịch màng phổi {side} {depth} mm, {tự do|khu trú}, màng phổi {bình thường|dày, ngấm thuốc}. {Không tràn khí|Có khí màng phổi, nghi rò phế quản màng phổi}."
+],
+"technique":[
+"{After contrast|Without contrast}, paediatric low-dose protocol.",
+"Chụp {sau tiêm thuốc cản quang|không tiêm thuốc}, quy trình liều thấp cho trẻ em."
 ]
 },
 "drop":[],
@@ -6796,6 +6812,10 @@ window.SANA_REPORTS = {
 "lungs":[
 "Small lung volumes, diffuse fine granular opacities with air bronchograms, {heart border visible|heart border lost}.",
 "Thể tích phổi giảm, mờ dạng hạt mịn lan tỏa, có đường khí phế quản, {còn thấy bờ tim|xóa bờ tim}."
+],
+"quality":[
+"{Frontal supine|Frontal upright} view, adequate inspiration, not rotated.",
+"Phim {thẳng nằm|thẳng đứng}, hít vào đủ, không xoay."
 ]
 },
 "drop":[],
@@ -6817,6 +6837,10 @@ window.SANA_REPORTS = {
 "lungs":[
 "Normal or large lung volumes, streaky perihilar markings, fluid in the fissure.",
 "Thể tích phổi bình thường hoặc tăng, dải mờ quanh rốn phổi, dịch rãnh liên thùy."
+],
+"quality":[
+"{Frontal supine|Frontal upright} view, adequate inspiration, not rotated.",
+"Phim {thẳng nằm|thẳng đứng}, hít vào đủ, không xoay."
 ]
 },
 "drop":[],
@@ -6842,6 +6866,10 @@ window.SANA_REPORTS = {
 "pleura":[
 "{No air leak|Pneumothorax on the {side} side}.",
 "{Không có tràn khí|Tràn khí màng phổi bên {side}}."
+],
+"quality":[
+"{Frontal supine|Frontal upright} view, adequate inspiration, not rotated.",
+"Phim {thẳng nằm|thẳng đứng}, hít vào đủ, không xoay."
 ]
 },
 "drop":[],
@@ -6871,6 +6899,10 @@ window.SANA_REPORTS = {
 "diaphragm":[
 "{side} hemidiaphragm not seen. Little gas in the abdomen.",
 "Không thấy vòm hoành {side}. Ổ bụng ít hơi."
+],
+"quality":[
+"{Frontal supine|Frontal upright} view, adequate inspiration, not rotated.",
+"Phim {thẳng nằm|thẳng đứng}, hít vào đủ, không xoay."
 ]
 },
 "drop":[],
@@ -6892,6 +6924,10 @@ window.SANA_REPORTS = {
 "devices":[
 "Endotracheal tube tip at {level}, {d} mm above the carina. Umbilical venous catheter tip at {level2}. Umbilical arterial catheter tip at {level3}. Gastric tube tip {in the stomach|in the oesophagus}.",
 "Đầu ống nội khí quản ngang {level}, cách carina {d} mm. Đầu catheter tĩnh mạch rốn ngang {level2}. Đầu catheter động mạch rốn ngang {level3}. Đầu ống thông dạ dày {trong dạ dày|trong thực quản}."
+],
+"quality":[
+"{Frontal supine|Frontal upright} view, adequate inspiration, not rotated.",
+"Phim {thẳng nằm|thẳng đứng}, hít vào đủ, không xoay."
 ]
 },
 "drop":[],
@@ -6970,6 +7006,10 @@ window.SANA_REPORTS = {
 "heart":[
 "Enlarged {right hilar|left hilar|paratracheal} nodes{|, narrowing the bronchus}.",
 "Hạch {rốn phổi phải|rốn phổi trái|cạnh khí quản} to{|, chèn ép phế quản}."
+],
+"airway":[
+"Trachea in the midline. Main bronchi {patent|narrowed on the {side} side}.",
+"Khí quản ở đường giữa. Phế quản gốc {thông hai bên|hẹp bên {side}}."
 ]
 },
 "drop":[],
@@ -7879,13 +7919,17 @@ window.SANA_REPORTS = {
 "passage":[
 "Urethra {normal|with a dilated posterior part}. Residual volume {vol2} ml.",
 "Niệu đạo {bình thường|giãn đoạn sau}. Nước tiểu tồn dư {vol2} ml."
+],
+"technique":[
+"Water-soluble contrast given by bladder catheter, last-image-hold and pulsed fluoroscopy. Fluoroscopy time {time} s.",
+"Thuốc cản quang tan trong nước đưa qua ống thông bàng quang, dùng chế độ xung và lưu hình cuối. Thời gian chiếu {time} giây."
 ]
 },
 "drop":[],
 "end":[
 [
 "{No vesicoureteral reflux|Vesicoureteral reflux, right {none|I|II|III|IV|V}, left {none|I|II|III|IV|V}}.",
-"{Không có trào ngược bàng quang niệu quản|Trào ngược bàng quang niệu quản, phải {không|I|II|III|IV|V}, trái {không|I|II|III|IV|V}}."
+"{Không có trào ngược bàng quang niệu quản|Trào ngược bàng quang niệu quản, phải {không|độ I|độ II|độ III|độ IV|độ V}, trái {không|độ I|độ II|độ III|độ IV|độ V}}."
 ]
 ]
 },
@@ -7900,6 +7944,10 @@ window.SANA_REPORTS = {
 "finding":[
 "Duodenojejunal junction {to the left of the spine at the level of the pylorus|low|to the right of the spine}. Duodenum {normal|corkscrew-shaped|ending abruptly}.",
 "Góc tá hỗng tràng {bên trái cột sống ngang mức môn vị|thấp|bên phải cột sống}. Tá tràng {bình thường|hình xoắn ốc|dừng đột ngột}."
+],
+"technique":[
+"Water-soluble contrast given by {mouth|gastric tube}, last-image-hold and pulsed fluoroscopy. Fluoroscopy time {time} s.",
+"Thuốc cản quang tan trong nước đưa qua {đường uống|ống thông dạ dày}, dùng chế độ xung và lưu hình cuối. Thời gian chiếu {time} giây."
 ]
 },
 "drop":[
@@ -7927,6 +7975,10 @@ window.SANA_REPORTS = {
 "passage":[
 "Contrast {still present|cleared} after 24 hours.",
 "Sau 24 giờ thuốc {còn ứ đọng|đã thoát hết}."
+],
+"technique":[
+"Water-soluble contrast given by rectum, last-image-hold and pulsed fluoroscopy. Fluoroscopy time {time} s.",
+"Thuốc cản quang tan trong nước đưa qua trực tràng, dùng chế độ xung và lưu hình cuối. Thời gian chiếu {time} giây."
 ]
 },
 "drop":[],
@@ -7948,6 +8000,10 @@ window.SANA_REPORTS = {
 "finding":[
 "Gastric tube coiled in the upper pouch at {level}. Gas {present|absent} in the stomach.",
 "Ống thông dạ dày cuộn ở túi cùng trên ngang {level}. Dạ dày {có|không có} hơi."
+],
+"technique":[
+"Frontal view of the chest and abdomen with a gastric tube, {no contrast given|small amount of water-soluble contrast, then aspirated}.",
+"Phim thẳng ngực bụng có đặt ống thông dạ dày, {không bơm thuốc cản quang|bơm ít thuốc cản quang tan trong nước rồi hút ra}."
 ]
 },
 "drop":[
@@ -8284,6 +8340,14 @@ window.SANA_REPORTS = {
 "ventricles":[
 "{Hydrocephalus|No hydrocephalus}. Tonsils {normal|displaced downwards {d} mm}.",
 "{Có|Không có} não úng thủy. Hạnh nhân tiểu não {bình thường|tụt {d} mm}."
+],
+"technique":[
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
+"deep":[
+"Basal ganglia and thalami: normal signal. Brainstem {normal|displaced by the mass|infiltrated by the mass}.",
+"Nhân nền và đồi thị: tín hiệu bình thường. Thân não {bình thường|bị khối đẩy|bị khối thâm nhiễm}."
 ]
 },
 "drop":[],
@@ -8304,7 +8368,7 @@ window.SANA_REPORTS = {
 "set":{
 "cortex":[
 "Mass {size} mm in the {side} {frontal|temporal|parietal} lobe{| or suprasellar region}, {solid|cystic|mixed}, {with|without} calcification, enhancement {none|nodular|irregular}, oedema {none|mild|marked}.",
-"Khối {size} mm ở thùy {trán|thái dương|đỉnh} {side}{| hoặc vùng trên yên}, {đặc|nang|hỗn hợp}, {có|không có} vôi hóa, ngấm thuốc {không|dạng nốt|không đều}, phù {không|nhẹ|nhiều}."
+"Khối {size} mm ở thùy {trán|thái dương|đỉnh} {side}{| hoặc vùng trên yên}, {đặc|nang|hỗn hợp}, {có|không có} vôi hóa, {không ngấm thuốc|ngấm thuốc dạng nốt|ngấm thuốc không đều}, {không phù|phù nhẹ|phù nhiều}."
 ],
 "ventricles":[
 "Ventricles {not dilated|dilated}, midline {not shifted|shifted by {d} mm}.",
@@ -8313,6 +8377,10 @@ window.SANA_REPORTS = {
 "dwi":[
 "Diffusion of the mass {not restricted|restricted}.",
 "Khối {không|có} hạn chế khuếch tán."
+],
+"technique":[
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -8395,6 +8463,10 @@ window.SANA_REPORTS = {
 "ventricles":[
 "Midline shifted by {d} mm. {No ventriculitis|Ventriculitis}.",
 "Đường giữa lệch {d} mm. {Không có|Có} viêm não thất."
+],
+"technique":[
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -8448,7 +8520,7 @@ window.SANA_REPORTS = {
 "set":{
 "white":[
 "Several large, blurred T2 hyperintense lesions in the white matter on both sides, up to {d} mm, enhancement {none|partial}.",
-"Nhiều tổn thương lớn bờ mờ tăng tín hiệu T2 ở chất trắng hai bên, tới {d} mm, ngấm thuốc {không|một phần}."
+"Nhiều tổn thương lớn bờ mờ tăng tín hiệu T2 ở chất trắng hai bên, tới {d} mm, {không ngấm thuốc|ngấm thuốc một phần}."
 ],
 "deep":[
 "Thalami and basal ganglia {normal|involved}.",
@@ -8457,6 +8529,10 @@ window.SANA_REPORTS = {
 "dwi":[
 "Diffusion of the lesions {not restricted|restricted at the edge}. No haemorrhage.",
 "Các tổn thương {không hạn chế khuếch tán|hạn chế khuếch tán ở viền}. Không có xuất huyết."
+],
+"technique":[
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -8486,6 +8562,10 @@ window.SANA_REPORTS = {
 "dwi":[
 "{No infarct|Acute infarct {size} mm at {level}}.",
 "{Không có nhồi máu|Nhồi máu cấp {size} mm tại {level}}."
+],
+"technique":[
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -8732,6 +8812,10 @@ window.SANA_REPORTS = {
 "ventricles":[
 "Subependymal nodules up to {d} mm, {no lesion at the foramen of Monro|lesion {d2} mm at the foramen of Monro}.",
 "Nốt dưới màng não thất tới {d} mm, {không có tổn thương lỗ Monro|có tổn thương {d2} mm ở lỗ Monro}."
+],
+"technique":[
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -8825,6 +8909,10 @@ window.SANA_REPORTS = {
 "soft":[
 "Paravertebral collection {none|{size} mm}.",
 "Ổ tụ dịch cạnh sống {không có|{size} mm}."
+],
+"technique":[
+"Sagittal and axial T1 and T2, STIR{, after contrast|}.",
+"Các chuỗi xung T1, T2 đứng dọc và cắt ngang, STIR{, sau tiêm thuốc đối quang từ|}."
 ]
 },
 "drop":[],
@@ -8924,7 +9012,11 @@ window.SANA_REPORTS = {
 ],
 "joint":[
 "Joint effusion {none|present}.",
-"Tràn dịch khớp {không có|có}."
+"{Không|Có} tràn dịch khớp."
+],
+"technique":[
+"T1, fluid-sensitive (STIR or fat-suppressed T2) sequences of the {side} {level}{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, chuỗi nhạy dịch (STIR hoặc T2 xóa mỡ) vùng {level} {side}{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -8954,6 +9046,10 @@ window.SANA_REPORTS = {
 "soft":[
 "Soft-tissue part {size2} mm, vessels and nerves {free|in contact|encased}.",
 "Phần mềm {size2} mm, bó mạch thần kinh {tự do|tiếp xúc|bị bao quanh}."
+],
+"technique":[
+"T1, fluid-sensitive (STIR or fat-suppressed T2) sequences of the {side} {level}{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, chuỗi nhạy dịch (STIR hoặc T2 xóa mỡ) vùng {level} {side}{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ]
 },
 "drop":[],
@@ -9197,6 +9293,10 @@ window.SANA_REPORTS = {
 "mediastinum":[
 "No artery from the aorta to the lesion. Mediastinum {central|shifted}.",
 "Không có động mạch từ động mạch chủ vào tổn thương. Trung thất {cân đối|lệch}."
+],
+"technique":[
+"{After contrast|Without contrast}, paediatric low-dose protocol.",
+"Chụp {sau tiêm thuốc cản quang|không tiêm thuốc}, quy trình liều thấp cho trẻ em."
 ]
 },
 "drop":[],
@@ -9222,6 +9322,10 @@ window.SANA_REPORTS = {
 "mediastinum":[
 "Feeding artery {d} mm from the {thoracic|abdominal} aorta, drainage into the {pulmonary|systemic} veins.",
 "Động mạch nuôi {d} mm từ động mạch chủ {ngực|bụng}, dẫn lưu về tĩnh mạch {phổi|hệ thống}."
+],
+"technique":[
+"{After contrast|Without contrast}, paediatric low-dose protocol.",
+"Chụp {sau tiêm thuốc cản quang|không tiêm thuốc}, quy trình liều thấp cho trẻ em."
 ]
 },
 "drop":[],
@@ -9326,7 +9430,7 @@ window.SANA_REPORTS = {
 ],
 "valves":[
 "Aortic valve: {no prolapse|prolapse of a cusp}, regurgitation {none|mild|moderate|severe}.",
-"Van động mạch chủ: {không sa lá van|có sa lá van}, hở {không|nhẹ|trung bình|nặng}."
+"Van động mạch chủ: {không sa lá van|có sa lá van}, {không hở|hở nhẹ|hở trung bình|hở nặng}."
 ],
 "function":[
 "Left ventricular ejection fraction {ef} %. Estimated systolic pulmonary artery pressure {pap} mmHg.",
@@ -9337,7 +9441,7 @@ window.SANA_REPORTS = {
 "end":[
 [
 "Large ventricular septal defect {d} mm with left heart dilatation and {no|mild|moderate|severe} pulmonary hypertension. Early paediatric cardiology consultation advised.",
-"Thông liên thất lỗ lớn {d} mm, giãn tim trái, tăng áp động mạch phổi {không có|nhẹ|trung bình|nặng}. Đề nghị khám tim mạch nhi sớm."
+"Thông liên thất lỗ lớn {d} mm, giãn tim trái, {không tăng áp động mạch phổi|tăng áp động mạch phổi nhẹ|tăng áp động mạch phổi trung bình|tăng áp động mạch phổi nặng}. Đề nghị khám tim mạch nhi sớm."
 ]
 ]
 }
@@ -9592,7 +9696,7 @@ window.SANA_REPORTS = {
 ],
 "outflow":[
 "Obstruction of the right ventricular outflow tract: infundibular {none|mild|severe}, valve ring {pv} mm (Z-score {z2}), peak gradient {pg} mmHg.",
-"Hẹp đường thoát thất phải: phần phễu {không|nhẹ|nặng}, vòng van động mạch phổi {pv} mm (Z-score {z2}), chênh áp {pg} mmHg."
+"Hẹp đường thoát thất phải: {không hẹp phần phễu|hẹp nhẹ phần phễu|hẹp nặng phần phễu}, vòng van động mạch phổi {pv} mm (Z-score {z2}), chênh áp {pg} mmHg."
 ],
 "chambers":[
 "Right ventricular hypertrophy.",
@@ -9879,7 +9983,7 @@ window.SANA_REPORTS = {
 ],
 "chambers":[
 "Right ventricular hypertrophy {none|mild|marked}.",
-"Phì đại thất phải {không có|nhẹ|rõ}."
+"{Không phì đại|Phì đại nhẹ|Phì đại rõ} thất phải."
 ],
 "valves":[
 "Atrioventricular valves and aortic valve: normal.",
@@ -10553,7 +10657,7 @@ window.SANA_REPORTS = {
 "set":{
 "procedure":[
 "{side} {basilic|cephalic|internal jugular|femoral|great saphenous} vein punctured under ultrasound guidance, first pass {yes|no}. {F} F {single|double}-lumen catheter, {len} cm in the vein.",
-"Chọc tĩnh mạch {nền|đầu|cảnh trong|đùi|hiển lớn} {side} dưới hướng dẫn siêu âm, thành công lần đầu {có|không}. Catheter {F} F {một|hai} nòng, chiều dài trong lòng mạch {len} cm."
+"Chọc tĩnh mạch {nền|đầu|cảnh trong|đùi|hiển lớn} {side} dưới hướng dẫn siêu âm, {thành công ngay lần đầu|phải chọc nhiều lần}. Catheter {F} F {một|hai} nòng, chiều dài trong lòng mạch {len} cm."
 ],
 "result":[
 "Tip at the {junction of the superior vena cava and right atrium|inferior vena cava above the diaphragm}, confirmed by {fluoroscopy|ultrasound|radiograph}. Free blood return.",
@@ -10780,6 +10884,10 @@ window.SANA_REPORTS = {
 "result":[
 "{Balloon dilatation to {d2} mm|No dilatation}. {F} F {internal-external|external} catheter placed. Bile {clear|purulent}, sample sent.",
 "{Nong bóng tới {d2} mm|Không nong}. Đặt ống {F} F dẫn lưu {trong ngoài|ngoài}. Dịch mật {trong|đục mủ}, đã gửi cấy."
+],
+"dose":[
+"Fluoroscopy time {time} s, dose-area product {dap}.",
+"Thời gian chiếu {time} giây, tích số liều diện tích {dap}."
 ]
 },
 "drop":[],
@@ -10855,6 +10963,10 @@ window.SANA_REPORTS = {
 "complication":[
 "Contrast check: no leak.",
 "Bơm thuốc kiểm tra: không rò."
+],
+"dose":[
+"Fluoroscopy time {time} s, dose-area product {dap}.",
+"Thời gian chiếu {time} giây, tích số liều diện tích {dap}."
 ]
 },
 "drop":[],

@@ -44,6 +44,10 @@ class TemplateTests(unittest.TestCase):
                            "hie/watershed": "dwi", "pulmonary-stenosis/valve": "valves", "fracture/supracondylar": "soft"}.items():
             self.assertIn(line, variants[name]["set"], name)
         self.assertIn("appendix", variants["pyloric/typical"]["drop"])
+        self.assertNotIn("thân não: tín hiệu bình thường", variants["brain-tumour/posterior"]["set"]["deep"][1])
+        # Each contrast study starts from its own route, not from the first one on a list.
+        for name, route in {"vcug": "ống thông bàng quang", "ugi": "đường uống", "enema": "trực tràng"}.items():
+            self.assertRegex(variants[f"contrast-studies/{name}"]["set"]["technique"][1], r"đưa qua \{?" + route)
         self.assertIn("stool", variants["obstruction/small"]["drop"])
 
     def test_emergencies_say_what_to_do(self):
