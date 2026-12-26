@@ -46,6 +46,7 @@
     about: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
     reports: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
     discussion: "M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5",
+    timelines: "M6 3v18M10 7h10M10 13h7M10 19h10M4 7h4M4 13h4M4 19h4",
     desk: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3M12 20h8",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
     figures: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01",
@@ -62,6 +63,7 @@
     figures: ["Figure library", "Thư viện hình ảnh"],
     reports: ["Report templates", "Mẫu kết quả"],
     discussion: ["Discussion", "Thảo luận"],
+    timelines: ["Disease history", "Lịch sử bệnh"],
     desk: ["Knowledge desk", "Bàn soạn tri thức"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
     rights: ["Usage rights", "Quyền sử dụng"],
@@ -155,13 +157,13 @@
   ];
 
   function overviewPage() {
-    const actions = (lang, library, lesson) =>
-      `<span lang="${lang}"><button class="button primary" type="button" data-go="documents">${library}</button><button class="button" type="button" data-go="cme">${lesson}</button></span>`;
+    const actions = (lang, library, lesson, history) =>
+      `<span lang="${lang}"><button class="button primary" type="button" data-go="documents">${library}</button><button class="button" type="button" data-go="cme">${lesson}</button><button class="button" type="button" data-go="timelines">${history}</button></span>`;
     return `
       <section class="hero with-numbers">
         ${bi(["Knowledge for children. Wisdom for humanity.", "Tri thức vì trẻ em. Trí tuệ vì nhân loại."], "h1")}
         ${bi(["*Children are not small adults.* SANA Kernel keeps pediatric radiology knowledge together with its *source*, its *usage rights* and the *people accountable* for it.", "*Trẻ em không phải là người lớn thu nhỏ.* SANA Kernel lưu giữ tri thức chẩn đoán hình ảnh nhi khoa cùng với *nguồn gốc*, *quyền sử dụng* và *người chịu trách nhiệm*."], "p", "lead")}
-        <div class="bi actions">${actions("en", "Open Documents", "Learn with CME")}${actions("vi", "Mở Tài liệu", "Học cùng CME")}</div>
+        <div class="bi actions">${actions("en", "Open Documents", "Learn with CME", "Disease history")}${actions("vi", "Mở Tài liệu", "Học cùng CME", "Lịch sử bệnh")}</div>
         <figure>${handDrawing()}${bi(["Schematic drawing, not a patient image", "Hình vẽ sơ đồ, không phải ảnh người bệnh"], "figcaption", "stack")}</figure>
         <div class="numbers" id="dashboard-head" aria-live="polite">${bi(["Counting what is here.", "Đang kiểm đếm."], "p", "stack")}</div>
       </section>
@@ -643,6 +645,11 @@
     isLocal: () => local, connected: () => connection
   });
 
+  const timelines = window.SANA_TIMELINES({
+    bi, biHtml, esc, heading, section, rule, ask, safeLink,
+    isLocal: () => local, connected: () => connection
+  });
+
   const aboutUs = window.SANA_ABOUT({ bi, esc, heading, section, safeLink });
 
   const discussion = window.SANA_DISCUSSION({
@@ -684,7 +691,7 @@
 
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, reports: reports.page, discussion: discussion.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage, about: aboutUs.page };
+  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, reports: reports.page, discussion: discussion.page, timelines: timelines.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage, about: aboutUs.page };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -701,7 +708,7 @@
     pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
-    const pages = { documents, cme, discussion, reports };
+    const pages = { documents, cme, discussion, reports, timelines };
     if (Object.hasOwn(pages, key)) pages[key].load();
     if (key === "overview") {
       today.fill();
@@ -776,6 +783,7 @@
     else if (currentView === "cme") cme.click(event.target);
     else if (currentView === "discussion") discussion.click(event.target);
     else if (currentView === "reports") reports.click(event.target);
+    else if (currentView === "timelines") timelines.click(event.target);
     else if (currentView === "desk") desk.click(event.target);
     else if (currentView === "figures") gallery.click(event.target);
     else if (currentView === "overview" && !today.click(event.target)) openFilter(event.target);

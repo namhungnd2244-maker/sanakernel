@@ -110,6 +110,13 @@ def _word(value: str, lang: str) -> str:
     return {"en": english, "vi": vietnamese}.get(lang, f"{english} / {vietnamese}")
 
 
+def vocabulary(view: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
+    """The coded words that a view uses, in both languages, for a page that draws it."""
+    fields = ("milestone_type", "evidence_design", "evidence_population", "certainty")
+    used = {entry[name] for entry in view["milestones"] + view.get("trends", []) for name in fields if entry.get(name)}
+    return {value: {"en": _word(value, "en"), "vi": _word(value, "vi")} for value in sorted(used)}
+
+
 class TimelineBundle:
     """A validated timeline for one disease."""
 

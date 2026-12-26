@@ -160,6 +160,7 @@ window.SANA_DASHBOARD = (ui) => {
       ["documents", ["Entries in the reference channels", "Mục trong các kênh tham khảo"], f.channels ? f.channels.reduce((total, channel) => total + channel.entries, 0) : null, f.channels ? ["Pediatric Radiology, ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE", "Pediatric Radiology, ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE"] : unknown],
       ["cme", ["CME lessons", "Bài học CME"], f.lessons.held, ["drafted with AI, not reviewed, no credit", "soạn với AI, chưa thẩm định, không cấp tín chỉ"]],
       ["reports", ["Report templates", "Mẫu kết quả"], templates(), ["drafted with AI, not reviewed", "soạn với AI, chưa thẩm định"]],
+      ["timelines", ["Disease histories", "Lịch sử bệnh"], held ? held.timelines : null, held ? ["drafted with AI, not reviewed", "soạn với AI, chưa thẩm định"] : unknown],
       ["discussion", ["Comments", "Bình luận"], f.remarks ? sum(f.remarks) : null, f.remarks ? ["kept on this computer", "lưu trên máy này"] : unknown],
       ["desk", ["Knowledge records", "Bản ghi tri thức"], records, recordState],
       ["figures", ["Figure records", "Hồ sơ hình ảnh"], pictures, pictureState],

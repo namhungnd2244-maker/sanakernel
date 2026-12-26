@@ -16,6 +16,7 @@ import sqlite3
 import sys
 import tempfile
 import threading
+import time
 from typing import Any, Callable, Dict, Optional
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
@@ -38,12 +39,15 @@ from .reader import Reader, read_document
 from .reports import ReportDesk
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, _spellings, item_key
 from .store import SQLiteStore
+from .timeline import build_view, load_bundle, packaged_diseases, vocabulary
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 }
 MAX_POST_BYTES = 100_000
+REFUSAL_DRAIN_BYTES = 1024 * 1024
+REFUSAL_DRAIN_SECONDS = 2.0
 DESK_COOKIE = "sana_desk"
 OPEN_DESK_ACTIONS = {"/api/desk/sign-in", "/api/desk/check"}
 MAX_LESSON_BYTES = 1_000_000
@@ -256,7 +260,29 @@ def _latest(server, _asked):
     return {"channels": result}
 
 
+def _timelines(_server, _asked):
+    """Every disease that has a history timeline, with how much each view holds."""
+    found = []
+    for disease in packaged_diseases():
+        bundle = load_bundle(disease=disease)
+        found.append({"id": disease, "title": bundle.raw["title"], "all": len(bundle.milestones),
+                      "key": sum(1 for record in bundle.milestones if record.timeline["key_milestone"])})
+    return {"timelines": found}
+
+
+def _timeline(_server, asked):
+    """One timeline as the kernel exports it, for the reader's level and, if asked, one tumour type."""
+    if asked.get("id") not in packaged_diseases():
+        raise CommunityError("there is no timeline for this disease")
+    bundle = load_bundle(disease=asked["id"])
+    view = build_view(bundle, asked.get("view") or "resident", entity=asked.get("entity") or None)
+    return {**view, "words": vocabulary(view),
+            "entities": {name: bundle.entity_label(name) or {"en": name, "vi": name} for name in bundle.entities}}
+
+
 READ_ACTIONS = {
+    "/api/timelines": _timelines,
+    "/api/timeline": _timeline,
     "/api/channels": lambda server, _asked: {"channels": [channel.status() for channel in server.channels.values()]},
     "/api/channel": _channel,
     "/api/document": _document,
@@ -290,6 +316,26 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return cookie is not None and self.server.desk.holds(cookie.value)
 
+    def _refuse_post(self, status, error, length):
+        """Answer without using the body, then discard a bounded part of it.
+
+        Closing while the body is still arriving resets the connection, and the
+        browser may then never see the answer.
+        """
+        self.close_connection = True
+        self._json(status, {"error": error})
+        deadline = time.monotonic() + REFUSAL_DRAIN_SECONDS
+        try:
+            remaining = min(int(length), REFUSAL_DRAIN_BYTES) if length.isdigit() else 0
+            while remaining > 0 and (left := deadline - time.monotonic()) > 0:
+                self.connection.settimeout(left)
+                chunk = self.rfile.read1(min(remaining, 65536))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except (OSError, ValueError):
+            pass  # The sender left, stopped sending or gave no usable length; it has been answered.
+
     def do_POST(self):
         refused = self._refused()
         action = POST_ACTIONS.get(self.path)
@@ -297,11 +343,9 @@ class Handler(BaseHTTPRequestHandler):
         if not refused and self.path == "/api/library":
             return self._library(length)
         if refused or action is None:
-            self.close_connection = True
-            return self._json(403 if refused else 404, {"error": refused or "not found"})
+            return self._refuse_post(403 if refused else 404, refused or "not found", length)
         if not length.isdigit() or int(length) > {"/api/cme/add": MAX_LESSON_BYTES, "/api/cases/add": MAX_CASE_BYTES}.get(self.path, MAX_POST_BYTES):
-            self.close_connection = True
-            return self._json(413, {"error": "the text is too long"})
+            return self._refuse_post(413, "the text is too long", length)
         try:
             value = json.loads(self.rfile.read(int(length)).decode("utf-8"))
             if not isinstance(value, dict):
@@ -326,8 +370,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _library(self, length):
         if not length.isdigit() or not 0 < int(length) <= MAX_LIBRARY_BYTES:
-            self.close_connection = True
-            return self._json(413, {"error": "the file is empty or too large"})
+            return self._refuse_post(413, "the file is empty or too large", length)
         with tempfile.TemporaryDirectory() as folder:
             uploaded = Path(folder) / "library"
             left = int(length)
@@ -387,7 +430,7 @@ class Handler(BaseHTTPRequestHandler):
             except (DeskError, ValidationError, sqlite3.Error) as exc:
                 return self._json(422, {"error": str(exc)})
         if url.path == "/api/overview":
-            return self._json(200, take_inventory(self.server.store, self.server.inbox, self.server.shelf, channels=self.server.channels, academy=self.server.academy))
+            return self._json(200, {**take_inventory(self.server.store, self.server.inbox, self.server.shelf, channels=self.server.channels, academy=self.server.academy), "timelines": len(packaged_diseases())})
         if url.path == "/api/knowledge":
             return self._json(200, {"records": self._approved()})
         if url.path == "/api/proposals":
@@ -404,7 +447,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in READ_ACTIONS:
             try:
                 return self._json(200, READ_ACTIONS[url.path](self.server, {name: values[0][:400] for name, values in parse_qs(url.query).items()}))
-            except (ChannelError, CommunityError, IntakeError, ProvenanceError) as exc:
+            except (ChannelError, CommunityError, IntakeError, ProvenanceError, ValidationError) as exc:
                 return self._json(422, {"error": str(exc)})
             except (OSError, sqlite3.Error) as exc:
                 print(f"{url.path} failed: {type(exc).__name__}: {exc}", file=sys.stderr)

@@ -273,6 +273,23 @@ h4{margin:0;font-size:16px;font-weight:600}
 .choose:focus-within{outline:3px solid var(--teal);outline-offset:3px}
 #library-status{margin-top:14px}
 .wide{margin-top:40px}
+/* Disease history */
+.history-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:26px}
+.history-list button{display:grid;gap:6px;align-content:start;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--ground);text-align:start}
+.history-list button:hover{border-color:var(--teal)}
+.history-list small{color:var(--quiet);font-size:14.5px}
+.history-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.history-pick button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--ground)}
+.history-pick [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:600}
+#history-body{margin-top:30px;display:grid;gap:12px}
+.history{margin:18px 0 0;padding:0;list-style:none;border-inline-start:2px solid var(--line)}
+.history>li{padding:0 0 32px 24px;position:relative;display:grid;gap:8px;max-width:78ch}
+.history>li::before{content:"";position:absolute;inset-inline-start:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--teal)}
+.history time{color:var(--teal);font-weight:600}
+.history .caution{padding:10px 14px;border-radius:8px;background:var(--mark)}
+.history .origin{font-size:14.5px;color:var(--quiet);overflow-wrap:anywhere}
+[data-lang=split] .history>li{max-width:none}
+
 .more{margin-top:44px;border-top:1px solid var(--line);padding-top:14px}
 .more>summary{min-height:40px;cursor:pointer;color:var(--quiet)}
 nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border-radius:8px;color:var(--film-quiet);text-decoration:none;line-height:1.35;font-size:15.5px}
