@@ -122,7 +122,7 @@ window.SANA_REPORT_PAGE = (ui) => {
       }
       const place = Math.min(state.picks[node.key] || 0, node.options.length - 1), chosen = node.options[place];
       const inner = chosen.filter((part) => typeof part !== "string" && !["side", "opp"].includes(part.field));
-      return `<select data-pick="${esc(node.key)}" aria-label="${at() ? "Lựa chọn" : "Choice"}">${node.options.map((option, i) => `<option value="${i}"${i === place ? " selected" : ""}>${esc(optionLabel(option))}</option>`).join("")}</select>${inner.length ? `<span class="inner">${inline(inner)}</span>` : ""}`;
+      return `<select data-pick="${esc(node.key)}"${optionLabel(chosen) === "…" ? ' class="empty"' : ""} aria-label="${at() ? "Lựa chọn" : "Choice"}">${node.options.map((option, i) => `<option value="${i}"${i === place ? " selected" : ""}>${esc(optionLabel(option))}</option>`).join("")}</select>${inner.length ? `<span class="inner">${inline(inner)}</span>` : ""}`;
     }).join("");
   }
 

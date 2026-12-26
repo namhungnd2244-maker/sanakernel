@@ -4105,8 +4105,8 @@ window.SANA_REPORTS = {
 "Các quai ruột tại {level}: thành {dày {thick} mm|mỏng {thick} mm}, {có hơi trong thành|không có hơi trong thành}, tưới máu {tăng|giảm|mất}, nhu động {yếu|mất}."
 ],
 "fluid":[
-"Free fluid: {none|clear|with echoes}, {depth} mm. {No free air|Free air}.",
-"Dịch tự do: {không có|trong|có hồi âm}, {depth} mm. {Không có|Có} khí tự do."
+"{No free fluid|Clear free fluid, {depth} mm|Free fluid with echoes, {depth} mm}. {No free air|Free air}.",
+"{Không có dịch tự do|Dịch tự do trong, {depth} mm|Dịch tự do có hồi âm, {depth} mm}. {Không có|Có} khí tự do."
 ]
 },
 "drop":[
@@ -4203,8 +4203,8 @@ window.SANA_REPORTS = {
 ],
 "set":{
 "fluid":[
-"Free fluid in {the hepatorenal space|the splenorenal space|the pelvis|no recess}, {depth} mm. No pericardial effusion.",
-"Dịch tự do ở {khoang gan thận|khoang lách thận|tiểu khung|không khoang nào}, {depth} mm. Không có tràn dịch màng ngoài tim."
+"{No free fluid|Free fluid in {the hepatorenal space|the splenorenal space|the pelvis}, {depth} mm}. {No pericardial effusion|Pericardial effusion {d} mm}.",
+"{Không có dịch tự do|Dịch tự do ở {khoang gan thận|khoang lách thận|tiểu khung}, {depth} mm}. {Không có tràn dịch màng ngoài tim|Tràn dịch màng ngoài tim {d} mm}."
 ],
 "liver":[
 "Liver, spleen and kidneys: {no lesion seen|suspected lesion at {level}}.",
@@ -4248,8 +4248,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Splenic injury, AAST grade {I|II|III|IV|V}, {without|with} active bleeding. Surgical consultation advised.",
-"Tổn thương lách độ {I|II|III|IV|V} theo AAST, {không|có} chảy máu chủ động. Đề nghị hội chẩn ngoại khoa."
+"Splenic injury, AAST grade {…|I|II|III|IV|V}, {without|with} active bleeding. Surgical consultation advised.",
+"Tổn thương lách độ {…|I|II|III|IV|V} theo AAST, {không|có} chảy máu chủ động. Đề nghị hội chẩn ngoại khoa."
 ]
 ]
 },
@@ -4273,8 +4273,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Liver injury, AAST grade {I|II|III|IV|V}, {without|with} active bleeding. Surgical consultation advised.",
-"Tổn thương gan độ {I|II|III|IV|V} theo AAST, {không|có} chảy máu chủ động. Đề nghị hội chẩn ngoại khoa."
+"Liver injury, AAST grade {…|I|II|III|IV|V}, {without|with} active bleeding. Surgical consultation advised.",
+"Tổn thương gan độ {…|I|II|III|IV|V} theo AAST, {không|có} chảy máu chủ động. Đề nghị hội chẩn ngoại khoa."
 ]
 ]
 },
@@ -4294,8 +4294,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"{side} renal injury, AAST grade {I|II|III|IV|V}. Urological consultation advised.",
-"Tổn thương thận {side} độ {I|II|III|IV|V} theo AAST. Đề nghị hội chẩn ngoại tiết niệu."
+"{side} renal injury, AAST grade {…|I|II|III|IV|V}. Urological consultation advised.",
+"Tổn thương thận {side} độ {…|I|II|III|IV|V} theo AAST. Đề nghị hội chẩn ngoại tiết niệu."
 ]
 ]
 }
@@ -5644,8 +5644,8 @@ window.SANA_REPORTS = {
 "Màng hoạt dịch dày {thick2} mm, tăng tưới máu."
 ],
 "soft":[
-"Oedema of the surrounding muscles. {Subperiosteal collection {d} mm|No subperiosteal collection}.",
-"Phù nề cơ quanh khớp. {Có ổ tụ dịch dưới màng xương {d} mm|Không có ổ tụ dịch dưới màng xương}."
+"Oedema of the surrounding muscles. {No subperiosteal collection|Subperiosteal collection {d} mm}.",
+"Phù nề cơ quanh khớp. {Không có ổ tụ dịch dưới màng xương|Ổ tụ dịch dưới màng xương {d} mm}."
 ]
 },
 "drop":[],
@@ -6040,8 +6040,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Nodule of the {side} thyroid lobe {size} mm, ACR TI-RADS {1|2|3|4|5}. Paediatric endocrinology consultation advised.",
-"Nhân giáp thùy {side} {size} mm, ACR TI-RADS {1|2|3|4|5}. Đề nghị khám nội tiết nhi."
+"Nodule of the {side} thyroid lobe {size} mm, ACR TI-RADS {…|1|2|3|4|5}. Paediatric endocrinology consultation advised.",
+"Nhân giáp thùy {side} {size} mm, ACR TI-RADS {…|1|2|3|4|5}. Đề nghị khám nội tiết nhi."
 ]
 ]
 },
@@ -6821,8 +6821,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Respiratory distress syndrome of the preterm baby, grade {I|II|III|IV}.",
-"Bệnh màng trong ở trẻ non tháng, độ {I|II|III|IV}."
+"Respiratory distress syndrome of the preterm baby, grade {…|I|II|III|IV}.",
+"Bệnh màng trong ở trẻ non tháng, độ {…|I|II|III|IV}."
 ]
 ]
 },
@@ -7519,8 +7519,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Growth plate injury of the {side} {level}, Salter-Harris type {I|II|III|IV|V}. Follow-up of growth advised.",
-"Tổn thương sụn tiếp hợp {level} {side}, Salter-Harris loại {I|II|III|IV|V}. Cần theo dõi sự phát triển của xương."
+"Growth plate injury of the {side} {level}, Salter-Harris type {…|I|II|III|IV|V}. Follow-up of growth advised.",
+"Tổn thương sụn tiếp hợp {level} {side}, Salter-Harris loại {…|I|II|III|IV|V}. Cần theo dõi sự phát triển của xương."
 ]
 ]
 },
@@ -7638,8 +7638,8 @@ window.SANA_REPORTS = {
 ],
 "set":{
 "femoral":[
-"{side} femoral head {small|not ossified}, displaced {upwards and outwards|outwards}, IHDI grade {I|II|III|IV}.",
-"Chỏm xương đùi {side} {nhỏ|chưa cốt hóa}, lệch {lên trên ra ngoài|ra ngoài}, IHDI độ {I|II|III|IV}."
+"{side} femoral head {small|not ossified}, {displaced upwards and outwards|displaced outwards|in normal position}, IHDI grade {…|I|II|III|IV}.",
+"Chỏm xương đùi {side} {nhỏ|chưa cốt hóa}, {lệch lên trên ra ngoài|lệch ra ngoài|đúng vị trí}, IHDI độ {…|I|II|III|IV}."
 ],
 "lines":[
 "Shenton line broken on the {side} side. Acetabular index {ai}° right, {ai2}° left.",
@@ -7695,8 +7695,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Slipped capital femoral epiphysis on the {side} side, {mild|moderate|severe}. No weight-bearing, urgent orthopaedic consultation.",
-"Trượt chỏm xương đùi {side}, mức độ {nhẹ|trung bình|nặng}. Không cho chịu lực, hội chẩn chỉnh hình khẩn."
+"Slipped capital femoral epiphysis on the {side} side, {…|mild|moderate|severe}. No weight-bearing, urgent orthopaedic consultation.",
+"Trượt chỏm xương đùi {side}, mức độ {…|nhẹ|trung bình|nặng}. Không cho chịu lực, hội chẩn chỉnh hình khẩn."
 ]
 ]
 }
@@ -8903,12 +8903,12 @@ window.SANA_REPORTS = {
 "Đĩa đệm {level} hẹp, {tăng|giảm} tín hiệu T2, phù tủy xương hai thân sống lân cận."
 ],
 "canal":[
-"Epidural collection {none|{thick} mm}. Cord {not compressed|compressed}.",
-"Tụ dịch ngoài màng cứng {không có|dày {thick} mm}. Tủy sống {không bị chèn ép|bị chèn ép}."
+"{No epidural collection|Epidural collection {thick} mm}. Cord {not compressed|compressed}.",
+"{Không có ổ tụ dịch ngoài màng cứng|Ổ tụ dịch ngoài màng cứng dày {thick} mm}. Tủy sống {không bị chèn ép|bị chèn ép}."
 ],
 "soft":[
-"Paravertebral collection {none|{size} mm}.",
-"Ổ tụ dịch cạnh sống {không có|{size} mm}."
+"{No paravertebral collection|Paravertebral collection {size} mm}.",
+"{Không có ổ tụ dịch cạnh sống|Ổ tụ dịch cạnh sống {size} mm}."
 ],
 "technique":[
 "Sagittal and axial T1 and T2, STIR{, after contrast|}.",
@@ -9007,8 +9007,8 @@ window.SANA_REPORTS = {
 "{level} {side}: phù tủy xương {size} mm ở {hành xương|đầu xương|thân xương}, giảm tín hiệu T1, tăng tín hiệu STIR{|, áp xe trong xương {d} mm}."
 ],
 "soft":[
-"Subperiosteal abscess {none|{size2} mm}. Muscle oedema.",
-"Áp xe dưới màng xương {không có|{size2} mm}. Phù cơ xung quanh."
+"{No subperiosteal abscess|Subperiosteal abscess {size2} mm}. Muscle oedema.",
+"{Không có áp xe dưới màng xương|Áp xe dưới màng xương {size2} mm}. Phù cơ xung quanh."
 ],
 "joint":[
 "Joint effusion {none|present}.",
@@ -9136,8 +9136,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"Liver mass {size} mm, PRETEXT {I|II|III|IV}, {hepatoblastoma|haemangioma|focal nodular hyperplasia} most likely.",
-"Khối gan {size} mm, PRETEXT {I|II|III|IV}, nghĩ nhiều {u nguyên bào gan|u máu|tăng sản nốt khu trú}."
+"Liver mass {size} mm, PRETEXT {…|I|II|III|IV}, {hepatoblastoma|haemangioma|focal nodular hyperplasia} most likely.",
+"Khối gan {size} mm, PRETEXT {…|I|II|III|IV}, nghĩ nhiều {u nguyên bào gan|u máu|tăng sản nốt khu trú}."
 ]
 ]
 }
@@ -9189,8 +9189,8 @@ window.SANA_REPORTS = {
 ],
 "set":{
 "sinuses":[
-"Opacified {side} {ethmoid|maxillary|frontal|ethmoid and maxillary} sinuses. {Preseptal|Postseptal} swelling, subperiosteal collection {none|{size} mm}, globe {normal|displaced}.",
-"Mờ xoang {sàng|hàm|trán|sàng và hàm} {side}. Phù nề {trước vách|sau vách}, ổ tụ dịch dưới màng xương {không có|{size} mm}, nhãn cầu {bình thường|bị đẩy lệch}."
+"Opacified {side} {ethmoid|maxillary|frontal|ethmoid and maxillary} sinuses. {Preseptal|Postseptal} swelling, {no subperiosteal collection|subperiosteal collection {size} mm}, globe {normal|displaced}.",
+"Mờ xoang {sàng|hàm|trán|sàng và hàm} {side}. Phù nề {trước vách|sau vách}, {không có ổ tụ dịch dưới màng xương|ổ tụ dịch dưới màng xương {size} mm}, nhãn cầu {bình thường|bị đẩy lệch}."
 ],
 "vessels":[
 "Superior ophthalmic vein and cavernous sinus {patent|with thrombus}.",
@@ -9214,8 +9214,8 @@ window.SANA_REPORTS = {
 ],
 "set":{
 "mastoid":[
-"{side} mastoid and middle ear opacified, septa {intact|destroyed}, outer cortex {intact|broken}, collection {none|{size} mm} behind the ear.",
-"Mờ xương chũm và tai giữa {side}, vách tế bào chũm {còn|bị phá hủy}, vỏ xương ngoài {còn|mất liên tục}, ổ tụ dịch sau tai {không có|{size} mm}."
+"{side} mastoid and middle ear opacified, septa {intact|destroyed}, outer cortex {intact|broken}, {no collection|collection {size} mm} behind the ear.",
+"Mờ xương chũm và tai giữa {side}, vách tế bào chũm {còn|bị phá hủy}, vỏ xương ngoài {còn|mất liên tục}, {không có ổ tụ dịch sau tai|ổ tụ dịch sau tai {size} mm}."
 ],
 "vessels":[
 "Sigmoid sinus {patent|with thrombus}. No intracranial collection.",
@@ -9631,8 +9631,8 @@ window.SANA_REPORTS = {
 "Ống động mạch: chỗ hẹp nhất {d} mm, đầu chủ {d2} mm, dài {len} mm, luồng thông trái phải liên tục, chênh áp {pg} mmHg. Không hẹp eo động mạch chủ."
 ],
 "chambers":[
-"Left atrium and left ventricle {not dilated|dilated}: LVEDD {lv} mm (Z-score {z}).",
-"Nhĩ trái và thất trái {không giãn|giãn}: đường kính thất trái cuối tâm trương {lv} mm (Z-score {z})."
+"Left atrium and left ventricle {dilated|not dilated}: LVEDD {lv} mm (Z-score {z}).",
+"Nhĩ trái và thất trái {giãn|không giãn}: đường kính thất trái cuối tâm trương {lv} mm (Z-score {z})."
 ]
 },
 "drop":[],
@@ -9695,8 +9695,8 @@ window.SANA_REPORTS = {
 "Lỗ thông liên thất rộng {d} mm dưới động mạch chủ, động mạch chủ cưỡi ngựa {pct} %."
 ],
 "outflow":[
-"Obstruction of the right ventricular outflow tract: infundibular {none|mild|severe}, valve ring {pv} mm (Z-score {z2}), peak gradient {pg} mmHg.",
-"Hẹp đường thoát thất phải: {không hẹp phần phễu|hẹp nhẹ phần phễu|hẹp nặng phần phễu}, vòng van động mạch phổi {pv} mm (Z-score {z2}), chênh áp {pg} mmHg."
+"Obstruction of the right ventricular outflow tract: infundibular {mild|severe|none}, valve ring {pv} mm (Z-score {z2}), peak gradient {pg} mmHg.",
+"Hẹp đường thoát thất phải: {hẹp nhẹ phần phễu|hẹp nặng phần phễu|không hẹp phần phễu}, vòng van động mạch phổi {pv} mm (Z-score {z2}), chênh áp {pg} mmHg."
 ],
 "chambers":[
 "Right ventricular hypertrophy.",
@@ -9840,8 +9840,8 @@ window.SANA_REPORTS = {
 "{Phì đại|Giãn} thất trái."
 ],
 "function":[
-"Ejection fraction {ef} %. Abdominal aorta: {pulsatile|damped} flow.",
-"Phân suất tống máu {ef} %. Động mạch chủ bụng: dòng chảy {đập bình thường|giảm đập}."
+"Ejection fraction {ef} %. Abdominal aorta: {damped|pulsatile} flow.",
+"Phân suất tống máu {ef} %. Động mạch chủ bụng: dòng chảy {giảm đập|đập bình thường}."
 ]
 },
 "drop":[],
@@ -9913,8 +9913,8 @@ window.SANA_REPORTS = {
 "Lỗ thông liên nhĩ lỗ nguyên phát {d} mm."
 ],
 "ventricular":[
-"Inlet defect {none|{d2} mm}.",
-"Lỗ thông liên thất phần nhận {không có|{d2} mm}."
+"{Inlet defect {d2} mm|No inlet defect}.",
+"{Lỗ thông liên thất phần nhận {d2} mm|Không có lỗ thông liên thất phần nhận}."
 ],
 "valves":[
 "{Common atrioventricular valve|Two valve openings at the same level, cleft of the left valve}, regurgitation {mild|moderate|severe}.",
@@ -9993,8 +9993,8 @@ window.SANA_REPORTS = {
 "drop":[],
 "end":[
 [
-"{Mild|Moderate|Severe} pulmonary valve stenosis, peak gradient {pg} mmHg.",
-"Hẹp van động mạch phổi {nhẹ|trung bình|nặng}, chênh áp tối đa {pg} mmHg."
+"Pulmonary valve stenosis, {…|mild|moderate|severe}, peak gradient {pg} mmHg.",
+"Hẹp van động mạch phổi, mức độ {…|nhẹ|trung bình|nặng}, chênh áp tối đa {pg} mmHg."
 ]
 ]
 }
@@ -10050,16 +10050,16 @@ window.SANA_REPORTS = {
 "Thân chung {lm} mm (Z {z1}), liên thất trước {lad} mm (Z {z2}), vành phải {rca} mm (Z {z3}). {Không phình|Chỉ giãn|Phình {d} mm ở động mạch {liên thất trước|vành phải}}. {Không có|Có} huyết khối."
 ],
 "valves":[
-"Mitral regurgitation {none|mild|moderate}.",
-"Hở van hai lá {không|nhẹ|trung bình}."
+"{No mitral regurgitation|Mild mitral regurgitation|Moderate mitral regurgitation}.",
+"{Không hở van hai lá|Hở van hai lá nhẹ|Hở van hai lá trung bình}."
 ],
 "function":[
 "Ejection fraction {ef} %.",
 "Phân suất tống máu {ef} %."
 ],
 "pericardium":[
-"Pericardial effusion {none|{depth} mm}.",
-"Tràn dịch màng ngoài tim {không có|{depth} mm}."
+"{No pericardial effusion|Pericardial effusion {depth} mm}.",
+"{Không có tràn dịch màng ngoài tim|Tràn dịch màng ngoài tim {depth} mm}."
 ]
 },
 "drop":[],
@@ -10209,8 +10209,8 @@ window.SANA_REPORTS = {
 "Áp lực động mạch phổi tâm thu {pap} mmHg theo dòng hở van ba lá. Vách liên thất {dẹt|lồi sang trái}. Chức năng thất phải {bình thường|giảm}."
 ],
 "chambers":[
-"Right atrium and right ventricle {not dilated|dilated}.",
-"Nhĩ phải và thất phải {không giãn|giãn}."
+"Right atrium and right ventricle {dilated|not dilated}.",
+"Nhĩ phải và thất phải {giãn|không giãn}."
 ],
 "valves":[
 "Tricuspid regurgitation {mild|moderate|severe}. Other valves normal.",

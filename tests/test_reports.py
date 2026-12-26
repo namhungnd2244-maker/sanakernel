@@ -50,6 +50,23 @@ class TemplateTests(unittest.TestCase):
             self.assertRegex(variants[f"contrast-studies/{name}"]["set"]["technique"][1], r"đưa qua \{?" + route)
         self.assertIn("stool", variants["obstruction/small"]["drop"])
 
+    def test_a_grade_is_never_copied_by_accident(self):
+        # A grade follows from measurements, so its list starts empty; the copy then says that a blank is left.
+        for condition in DATA["conditions"]:
+            for variant in condition["variants"]:
+                for text in [*(pair for pair in variant["set"].values()), *variant["end"]]:
+                    for side in text:
+                        with self.subTest(f"{condition['id']}/{variant['id']}"):
+                            self.assertNotRegex(side, r"(AAST|TI-RADS|PRETEXT|IHDI|Salter-Harris|màng trong|respiratory distress)[^{}]*\{(I|1)\|")
+
+    def test_the_first_choices_agree_with_each_other(self):
+        variants = {f"{condition['id']}/{variant['id']}": variant for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertTrue(variants["trauma-abdomen/fast"]["set"]["fluid"][1].startswith("{Không có dịch tự do|"))
+        self.assertTrue(variants["trauma-abdomen/fast"]["end"][0][1].startswith("{Không có dịch tự do"))
+        self.assertTrue(variants["avsd/complete"]["set"]["ventricular"][1].startswith("{Lỗ thông liên thất"))
+        self.assertIn("{hẹp nhẹ phần phễu|", variants["cyanotic/tof"]["set"]["outflow"][1])
+        self.assertIn("{giảm đập|", variants["coarctation/typical"]["set"]["function"][1])
+
     def test_emergencies_say_what_to_do(self):
         for condition in DATA["conditions"]:
             with self.subTest(condition["id"]):
