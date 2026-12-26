@@ -35,60 +35,138 @@
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0003",
-   "entity": "all retroperitoneal"
+   "entity": "all retroperitoneal",
+   "key_milestone": true
   },
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0006",
-   "entity": "all retroperitoneal"
+   "entity": "all retroperitoneal",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0010",
-   "entity": "all retroperitoneal"
+   "entity": "all retroperitoneal",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0013",
-   "entity": "all retroperitoneal"
+   "entity": "all retroperitoneal",
+   "key_milestone": true
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0002"
+   "id": "SANA-HIS-D02-0069",
+   "entity": "all retroperitoneal",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0005"
+   "id": "SANA-HIS-D02-0002",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0008"
+   "id": "SANA-HIS-D02-0005",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0009"
+   "id": "SANA-HIS-D02-0008",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0011"
+   "id": "SANA-HIS-D02-0009",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0014"
+   "id": "SANA-HIS-D02-0011",
+   "key_milestone": true
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0029"
+   "id": "SANA-HIS-D02-0014",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0030"
+   "id": "SANA-HIS-D02-0029",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
-   "id": "SANA-HIS-D02-0031"
+   "id": "SANA-HIS-D02-0030",
+   "key_milestone": false
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0031",
+   "key_milestone": true
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0068",
+   "key_milestone": false
   }
  ],
+ "local_caveats": {
+  "SANA-HIS-D02-0009": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0029": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0030": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0031": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0035": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0041": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0042": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0044": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0045": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0068": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0070": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-TRN-D02-0009": {
+   "en": "Not specific to the retroperitoneum: results cover every primary site.",
+   "vi": "Không riêng cho vùng sau phúc mạc: kết quả gồm mọi vị trí nguyên phát."
+  },
+  "SANA-HIS-D02-0069": {
+   "en": "CT of any body part was counted, not abdominal CT alone.",
+   "vi": "Tính CT ở mọi vùng cơ thể, không riêng CT bụng."
+  }
+ },
  "current_practice": [
   {
    "topic": {
@@ -127,6 +205,20 @@
      "pmid": "34137936",
      "year": 2021,
      "doi": "10.1007/s00247-021-05081-0"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Neuroblastoma response criteria",
+    "vi": "Tiêu chuẩn đáp ứng điều trị u nguyên bào thần kinh"
+   },
+   "links": [
+    {
+     "title": "Revisions to the International Neuroblastoma Response Criteria: A Consensus Statement From the National Cancer Institute Clinical Trials Planning Meeting.",
+     "pmid": "28471719",
+     "year": 2017,
+     "doi": "10.1200/JCO.2016.72.0177"
     }
    ]
   },
@@ -368,6 +460,13 @@
      "source_ids": [
       "PMID-10519894"
      ]
+    },
+    {
+     "text": "In a 2019 trial, 3-year event-free survival was 61.6% after tandem and 48.4% after single autologous transplant in 355 randomised patients aged 30 or younger; the authors advised caution because few eligible patients were randomised.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-31454045"
+     ]
     }
    ],
    "age_groups": [
@@ -387,11 +486,22 @@
      "first_author": "Matthay KK",
      "publication_type": "randomized_controlled_trial",
      "doi": "10.1056/NEJM199910143411601"
+    },
+    {
+     "id": "PMID-31454045",
+     "title": "Effect of Tandem Autologous Stem Cell Transplant vs Single Transplant on Event-Free Survival in Patients With High-Risk Neuroblastoma: A Randomized Clinical Trial.",
+     "pmid": "31454045",
+     "year": 2019,
+     "journal": "JAMA",
+     "first_author": "Park JR",
+     "publication_type": "journal_article",
+     "doi": "10.1001/jama.2019.11642"
     }
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "The 2019 trial named in the note on later work took patients up to 30 years old."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -411,10 +521,11 @@
      "Matthay KK",
      "Villablanca JG",
      "Seeger RC",
-     "et al."
+     "et al.",
+     "Park JR (2019)"
     ],
     "evidence_design": "rct",
-    "milestone_status": "current",
+    "milestone_status": "historical",
     "replaced_by": [],
     "key_milestone": false,
     "imaging_thread": false,
@@ -424,8 +535,12 @@
       "PubMed"
      ],
      "unverified": [
-      "Not yet checked against newer trials of tandem transplant or immunotherapy."
+      "No systematic search for trials after 2019 was made."
      ]
+    },
+    "status_note": {
+     "en": "A 2019 randomised trial (PMID 31454045) reported 3-year event-free survival of 61.6% after tandem and 48.4% after single transplant in 355 patients; its authors urged caution because many eligible patients were not randomised. Antibody treatment also followed (SANA-HIS-D02-0009).",
+     "vi": "Một thử nghiệm ngẫu nhiên năm 2019 (PMID 31454045) báo cáo sống còn không biến cố 3 năm 61,6% sau ghép hai lần liên tiếp và 48,4% sau ghép một lần ở 355 bệnh nhân; các tác giả lưu ý cần thận trọng vì nhiều bệnh nhân đủ điều kiện không được phân ngẫu nhiên. Điều trị bằng kháng thể cũng ra đời sau đó (SANA-HIS-D02-0009)."
     }
    }
   },
@@ -563,7 +678,7 @@
     },
     "people_as_listed": [
      "Cohn SL",
-     "Pearson ADJ",
+     "Pearson AD",
      "London WB",
      "et al."
     ],
@@ -846,7 +961,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -867,7 +982,7 @@
      "et al."
     ],
     "evidence_design": "rct",
-    "milestone_status": "current",
+    "milestone_status": "historical",
     "replaced_by": [],
     "key_milestone": true,
     "imaging_thread": false,
@@ -877,8 +992,13 @@
       "PubMed"
      ],
      "unverified": []
+    },
+    "status_note": {
+     "en": "Later trials followed. In IRS-IV (2001, SANA-HIS-D02-0042) the authors reported that embryonal tumours did better with three-drug chemotherapy than in the preceding study, IRS-III.",
+     "vi": "Đã có các thử nghiệm tiếp theo. Trong IRS-IV (2001, SANA-HIS-D02-0042), các tác giả ghi nhận u thể phôi có kết quả tốt hơn với hóa trị ba thuốc so với nghiên cứu ngay trước đó là IRS-III."
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): patients were younger than 21 in a pediatric cooperative-group trial, so a few young adults may be included."
   },
   {
    "id": "SANA-HIS-D02-0042",
@@ -917,8 +1037,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today.",
-    "Not specific to the retroperitoneum: results cover every primary site."
+    "Historical milestone: describes what changed, not what to do today."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -932,7 +1051,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "In 883 patients with nonmetastatic rhabdomyosarcoma, VAC, VAI and VIE gave similar 3-year failure-free survival (75%, 77% and 77%), and hyperfractionated radiotherapy was no better than conventional radiotherapy.",
-     "vi": "Ở 883 bệnh nhân sarcoma cơ vân chưa di căn, các phác đồ VAC, VAI và VIE cho sống còn không thất bại 3 năm tương tự (75%, 77% và 77%), và xạ trị phân liều tăng tốc không tốt hơn xạ trị thông thường."
+     "vi": "Ở 883 bệnh nhân sarcoma cơ vân chưa di căn, các phác đồ VAC, VAI và VIE cho sống còn không thất bại 3 năm tương tự (75%, 77% và 77%), và xạ trị tăng phân liều (hyperfractionated) không tốt hơn xạ trị thông thường."
     },
     "people_as_listed": [
      "Crist WM",
@@ -950,7 +1069,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract gives no upper age limit, so a few young adults may be included."
+     ]
     }
    }
   },
@@ -1065,8 +1186,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today.",
-    "Not specific to the retroperitoneum: results cover every primary site."
+    "Historical milestone: describes what changed, not what to do today."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -1145,7 +1265,6 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Not specific to the retroperitoneum: results cover every primary site.",
     "European consensus; North American practice may differ."
    ],
    "evidence_population": "pediatric",
@@ -1181,6 +1300,83 @@
      "unverified": []
     }
    }
+  },
+  {
+   "id": "SANA-HIS-D02-0070",
+   "title": "PAX-FOXO1 fusion status and outcome in rhabdomyosarcoma (2013)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Children's Oncology Group analysis of fusion status and outcome in the D9803 trial.",
+   "claims": [
+    {
+     "text": "In 434 patients with intermediate-risk rhabdomyosarcoma, 5-year event-free survival was 54% with a PAX3-FOXO1 fusion, 65% with PAX7-FOXO1 and 77% in embryonal tumours. Alveolar tumours without a fusion had 90%, not statistically different from embryonal tumours, and the authors concluded that the data support using fusion status to set risk groups.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-23526739"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-23526739",
+     "title": "PAX-FOXO1 fusion status drives unfavorable outcome for children with rhabdomyosarcoma: a children's oncology group report.",
+     "pmid": "23526739",
+     "year": 2013,
+     "journal": "Pediatr Blood Cancer",
+     "first_author": "Skapek SX",
+     "publication_type": "journal_article",
+     "doi": "10.1002/pbc.24532"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "434 of 616 eligible patients had enough data to be classified.",
+    "The 90% figure rests on 21 patients (95% confidence interval 65% to 97%)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "sarcoma",
+    "event_date": "2013-09",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 434 patients with intermediate-risk rhabdomyosarcoma, 5-year event-free survival was 54% with a PAX3-FOXO1 fusion, 65% with PAX7-FOXO1 and 77% in embryonal tumours. Alveolar tumours without a fusion had 90%, not statistically different from embryonal tumours, and the authors concluded that the data support using fusion status to set risk groups.",
+     "vi": "Ở 434 bệnh nhân sarcoma cơ vân nguy cơ trung bình, sống còn không biến cố 5 năm là 54% khi có dung hợp PAX3-FOXO1, 65% với PAX7-FOXO1 và 77% ở u thể phôi. U thể hốc không có dung hợp đạt 90%, khác biệt không có ý nghĩa thống kê so với u thể phôi, và các tác giả kết luận dữ liệu ủng hộ dùng tình trạng dung hợp để xếp nhóm nguy cơ."
+    },
+    "people_as_listed": [
+     "Skapek SX",
+     "Anderson J",
+     "Barr FG",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the full text says the samples came from children and young adults in a pediatric cooperative-group trial."
   },
   {
    "id": "SANA-TRN-D02-0008",
@@ -1281,8 +1477,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Drawn from one review; not a systematic search.",
-    "Not specific to the retroperitoneum: results cover every primary site."
+    "Drawn from one review; not a systematic search."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,

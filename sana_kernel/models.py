@@ -8,6 +8,8 @@ import re
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
+from .advice import advice_in
+
 _TAXONOMY = json.loads(Path(__file__).with_name("taxonomy.json").read_text(encoding="utf-8"))
 RECORD_TYPES = set(_TAXONOMY["record_types"])
 DOMAINS = {item["id"] for item in _TAXONOMY["domains"]}
@@ -62,7 +64,10 @@ OBJECT_LIST_FIELDS = ("claims", "sources", "change_history")
 
 TIMELINE_RECORD_TYPES = {"HISTORY_MILESTONE", "TREND_NOTE"}
 MILESTONE_TYPES = {"classification", "imaging_method", "discovery", "treatment_trial", "safety", "guideline"}
-MILESTONE_STATUSES = {"current", "replaced", "abandoned", "emerging"}
+# "current" says only that nothing in this timeline replaced the milestone, never that it is
+# valid practice today. "historical" is for a step that later work moved on from without one
+# milestone replacing it; its status_note says what came after.
+MILESTONE_STATUSES = {"current", "replaced", "historical", "abandoned", "emerging"}
 EVIDENCE_DESIGNS = {
     "rct", "non_randomised_trial", "cohort", "case_series", "laboratory", "consensus",
     "technical_report", "workshop_report", "editorial", "review",
@@ -122,7 +127,7 @@ def _valid_date(value: Any) -> bool:
 MILESTONE_KEYS = {
     "disease_id", "entity", "event_date", "date_precision", "milestone_type", "what_changed",
     "people_as_listed", "evidence_design", "milestone_status", "replaced_by", "key_milestone",
-    "imaging_thread", "verification", "priority_claim_source_id",
+    "imaging_thread", "verification", "priority_claim_source_id", "status_note",
 }
 TREND_KEYS = {"disease_id", "statement", "as_of", "verification", "entity"}
 MILESTONE_ID = re.compile(r"SANA-HIS-D\d{2}-\d{4}")
@@ -131,6 +136,30 @@ MILESTONE_ID = re.compile(r"SANA-HIS-D\d{2}-\d{4}")
 def _bilingual(value: Any) -> bool:
     return (isinstance(value, dict) and set(value) == {"en", "vi"}
             and all(isinstance(v, str) and v.strip() for v in value.values()))
+
+
+def _one_of(value: Any, allowed: Any) -> bool:
+    """Is it one of the allowed words? A list or object in its place is a plain no, not a crash."""
+    return isinstance(value, str) and value in allowed
+
+
+def _advice_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List[str]:
+    """History reports what a source said; wording that tells the reader what to do is refused."""
+    verification = data.get("verification")
+    unverified = verification.get("unverified", []) if isinstance(verification, dict) else []
+    places = [("title", record.title), ("summary", record.summary), ("pediatric_appraisal", record.pediatric_appraisal)]
+    places += [("claims", claim.get("text")) for claim in record.claims]
+    places += [("limitations", text) for text in record.limitations]
+    places += [("unverified", text) for text in (unverified if isinstance(unverified, list) else [])]
+    for name in ("what_changed", "statement", "status_note"):
+        if isinstance(data.get(name), dict):
+            places += [(name, text) for text in data[name].values()]
+    problems = []
+    for name, text in places:
+        words = advice_in(text, title=name == "title") if isinstance(text, str) else None
+        if words:
+            problems.append(f"{name} reads as advice ({words!r}); a timeline reports who found or recommended it")
+    return problems
 
 
 def _utc_today() -> date:
@@ -169,6 +198,9 @@ def timeline_problems(record: "KnowledgeRecord", today: Optional[date] = None) -
     for source in record.sources:
         if not (source.get("doi") or source.get("pmid")):
             problems.append(f"timeline source {source.get('id')} needs a DOI or PMID")
+        year = source.get("year")
+        if year is not None and (type(year) is not int or not 1800 <= year <= today.year + 1):
+            problems.append(f"timeline source {source.get('id')} year must be a whole number such as 2021")
         correction = source.get("correction")
         if correction is not None and not (
                 isinstance(correction, dict) and (correction.get("pmid") or correction.get("doi"))
@@ -189,6 +221,7 @@ def timeline_problems(record: "KnowledgeRecord", today: Optional[date] = None) -
             problems.append("timeline.verification.unverified must be an array of notes")
         if set(verification) - {"checked_at", "checked_in", "unverified"}:
             problems.append("unknown timeline.verification fields")
+    problems.extend(_advice_problems(record, data))
     if record.record_type == "HISTORY_MILESTONE":
         problems.extend(_milestone_problems(record, data, today))
     else:
@@ -199,7 +232,7 @@ def timeline_problems(record: "KnowledgeRecord", today: Optional[date] = None) -
 def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: date) -> List[str]:
     problems: List[str] = []
     precision = data.get("date_precision")
-    if precision not in DATE_PRECISIONS:
+    if not _one_of(precision, DATE_PRECISIONS):
         problems.append(f"timeline.date_precision must be one of: {', '.join(sorted(DATE_PRECISIONS))}")
     elif not isinstance(data.get("event_date"), str) or not re.fullmatch(DATE_PRECISIONS[precision], data["event_date"]):
         problems.append(f"timeline.event_date does not match date_precision {precision}")
@@ -209,9 +242,9 @@ def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: 
         problems.append("timeline.event_date cannot be in the future")
     if not isinstance(data.get("entity"), str) or not data["entity"].strip():
         problems.append("timeline.entity is required")
-    if data.get("milestone_type") not in MILESTONE_TYPES:
+    if not _one_of(data.get("milestone_type"), MILESTONE_TYPES):
         problems.append(f"timeline.milestone_type must be one of: {', '.join(sorted(MILESTONE_TYPES))}")
-    if data.get("evidence_design") not in EVIDENCE_DESIGNS:
+    if not _one_of(data.get("evidence_design"), EVIDENCE_DESIGNS):
         problems.append(f"timeline.evidence_design must be one of: {', '.join(sorted(EVIDENCE_DESIGNS))}")
     if not _bilingual(data.get("what_changed")):
         problems.append("timeline.what_changed needs non-empty en and vi text")
@@ -223,7 +256,7 @@ def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: 
             problems.append(f"timeline.{flag} must be true or false")
     status = data.get("milestone_status")
     replaced_by = data.get("replaced_by", [])
-    if status not in MILESTONE_STATUSES:
+    if not _one_of(status, MILESTONE_STATUSES):
         problems.append(f"timeline.milestone_status must be one of: {', '.join(sorted(MILESTONE_STATUSES))}")
     if not isinstance(replaced_by, list) or any(not isinstance(x, str) or not MILESTONE_ID.fullmatch(x) for x in replaced_by):
         problems.append("timeline.replaced_by must list HISTORY_MILESTONE record IDs")
@@ -235,11 +268,17 @@ def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: 
         problems.append("a replaced milestone must name what replaced it")
     elif status != "replaced" and replaced_by:
         problems.append("only a replaced milestone names what replaced it")
+    if "status_note" in data and not _bilingual(data["status_note"]):
+        problems.append("timeline.status_note needs non-empty en and vi text")
+    elif status == "historical" and "status_note" not in data:
+        problems.append("a historical milestone needs a status_note saying what came after it")
     texts = [record.title, record.summary] + [c.get("text", "") for c in record.claims if isinstance(c.get("text"), str)]
     if _bilingual(data.get("what_changed")):
         texts += list(data["what_changed"].values())
+    if _bilingual(data.get("status_note")):
+        texts += list(data["status_note"].values())
     claim = data.get("priority_claim_source_id")
-    if PRIORITY_WORDS.search(" ".join(texts)) and claim not in {s.get("id") for s in record.sources}:
+    if PRIORITY_WORDS.search(" ".join(texts)) and claim not in [s.get("id") for s in record.sources]:
         problems.append("a priority word ('first', 'đầu tiên', 'lần đầu'...) needs priority_claim_source_id naming the source that says so")
     return problems
 
@@ -262,7 +301,7 @@ def _trend_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: date
         if not 0 < days <= TREND_MAX_REVIEW_DAYS:
             problems.append(f"a trend's review_due must fall within {TREND_MAX_REVIEW_DAYS} days after as_of")
     for source in record.sources:
-        if source.get("publication_type") not in TREND_SOURCE_TYPES:
+        if not _one_of(source.get("publication_type"), TREND_SOURCE_TYPES):
             problems.append(f"trend source {source.get('id')} must be a {', '.join(sorted(TREND_SOURCE_TYPES))}")
     return problems
 
@@ -454,7 +493,7 @@ class KnowledgeRecord:
             if linked - source_ids:
                 raise ValidationError(f"claim references unknown source IDs: {', '.join(sorted(linked - source_ids))}")
             kind = claim.get("kind", "evidence")
-            if kind not in CLAIM_KINDS:
+            if not _one_of(kind, CLAIM_KINDS):
                 raise ValidationError(f"claim kind must be one of: {', '.join(sorted(CLAIM_KINDS))}")
             if not linked and kind not in UNSOURCED_CLAIM_KINDS:
                 raise ValidationError(f"a claim of kind {kind} must link to at least one source")

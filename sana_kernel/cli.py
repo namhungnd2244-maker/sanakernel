@@ -34,7 +34,8 @@ def _write_utf8(text):
 
 
 def _read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    # utf-8-sig: Notepad and Windows PowerShell save UTF-8 with a byte-order mark.
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
 def build_parser():

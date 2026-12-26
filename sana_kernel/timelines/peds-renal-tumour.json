@@ -30,24 +30,40 @@
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0003",
-   "entity": "all renal"
+   "entity": "all renal",
+   "key_milestone": true
   },
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0006",
-   "entity": "all renal"
+   "entity": "all renal",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0010",
-   "entity": "all renal"
+   "entity": "all renal",
+   "key_milestone": false
   },
   {
    "from": "peds-mediastinal-tumour",
    "id": "SANA-HIS-D02-0013",
-   "entity": "all renal"
+   "entity": "all renal",
+   "key_milestone": true
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0069",
+   "entity": "all renal",
+   "key_milestone": false
   }
  ],
+ "local_caveats": {
+  "SANA-HIS-D02-0069": {
+   "en": "CT of any body part was counted, not abdominal CT alone.",
+   "vi": "Tính CT ở mọi vùng cơ thể, không riêng CT bụng."
+  }
+ },
  "current_practice": [
   {
    "topic": {
@@ -69,6 +85,12 @@
     "vi": "Điều trị trước mổ (truyền thống SIOP-RTSG)"
    },
    "links": [
+    {
+     "title": "Position paper: Rationale for the treatment of Wilms tumour in the UMBRELLA SIOP-RTSG 2016 protocol.",
+     "pmid": "29089605",
+     "year": 2017,
+     "doi": "10.1038/nrurol.2017.163"
+    },
     {
      "title": "Omission of doxorubicin from the treatment of stage II-III, intermediate-risk Wilms' tumour (SIOP WT 2001): an open-label, non-inferiority, randomised controlled trial.",
      "pmid": "26164096",
@@ -98,10 +120,28 @@
    },
    "links": [
     {
-     "title": "Surveillance Recommendations for Children with Overgrowth Syndromes and Predisposition to Wilms Tumors and Hepatoblastoma.",
-     "pmid": "28674120",
-     "year": 2017,
-     "doi": "10.1158/1078-0432.CCR-17-0710"
+     "title": "Update on Surveillance for Wilms Tumor and Hepatoblastoma in Beckwith-Wiedemann Syndrome and Other Predisposition Syndromes.",
+     "pmid": "39320341",
+     "year": 2024,
+     "doi": "10.1158/1078-0432.CCR-24-2100"
+    },
+    {
+     "title": "Update on Surveillance Guidelines in Emerging Wilms Tumor Predisposition Syndromes.",
+     "pmid": "39466169",
+     "year": 2025,
+     "doi": "10.1158/1078-0432.CCR-24-2488"
+    },
+    {
+     "title": "Wilms tumour surveillance in at-risk children: Literature review and recommendations from the SIOP-Europe Host Genome Working Group and SIOP Renal Tumour Study Group.",
+     "pmid": "34134020",
+     "year": 2021,
+     "doi": "10.1016/j.ejca.2021.05.014"
+    },
+    {
+     "title": "Beckwith-Wiedemann spectrum (BWSp): an update on diagnosis, management, and follow-up from the scientific committee of the Italian BWSp association.",
+     "pmid": "41126215",
+     "year": 2025,
+     "doi": "10.1186/s13052-025-02131-3"
     }
    ]
   },
@@ -122,8 +162,8 @@
  ],
  "gaps": [
   {
-   "en": "The SIOP-RTSG UMBRELLA protocol and the COG AREN03B2 classification study are not yet sourced.",
-   "vi": "Phác đồ UMBRELLA của SIOP-RTSG và nghiên cứu phân loại AREN03B2 của COG chưa có nguồn."
+   "en": "The COG AREN03B2 classification study is not yet sourced, and the UMBRELLA protocol was read as an abstract only.",
+   "vi": "Nghiên cứu phân loại AREN03B2 của COG chưa có nguồn, và phác đồ UMBRELLA mới chỉ được đọc phần tóm tắt."
   },
   {
    "en": "No milestone yet on nephron-sparing surgery for unilateral tumours, diffusion-weighted MRI or very-low-risk observation.",
@@ -138,8 +178,8 @@
    "vi": "Chưa có xu hướng dựa trên tổng quan về điều trị u Wilms; hai xu hướng hiện có nói về hình ảnh và yếu tố dễ mắc."
   },
   {
-   "en": "Current-practice links were not checked for newer versions.",
-   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn."
+   "en": "Only the surveillance links were checked for newer versions (2026-12-26); the European 2021 guideline and the Italian 2025 update were read as abstracts only.",
+   "vi": "Chỉ các liên kết về theo dõi trẻ nguy cơ được kiểm tra phiên bản mới hơn (2026-12-26); hướng dẫn châu Âu 2021 và bản cập nhật của Ý 2025 mới chỉ được đọc phần tóm tắt."
   },
   {
    "en": "No Vietnamese or regional milestone yet.",
@@ -149,13 +189,13 @@
  "records": [
   {
    "id": "SANA-HIS-D02-0046",
-   "title": "National Wilms Tumor Study 1: nephrectomy, then treatment by group (1976)",
+   "title": "National Wilms Tumor Study 1: treatment by tumour group after surgery (1976)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
-   "summary": "Randomised results of the North American group's opening trial, with immediate nephrectomy.",
+   "summary": "Randomised results of the North American group's opening trial, with treatment by tumour group.",
    "claims": [
     {
-     "text": "In the National Wilms Tumor Study, begun in 1969 with nephrectomy before other treatment, children under 2 with group I tumours did well with or without postoperative radiotherapy, and actinomycin D with vincristine worked better than either drug alone for groups II and III; 5% of cases had a wrong preoperative diagnosis of Wilms tumour.",
+     "text": "In the National Wilms' Tumor Study, begun in 1969, children under 2 with group I tumours (confined to the kidney and fully removed) did well with or without postoperative radiotherapy, and actinomycin D with vincristine worked better than either drug alone for groups II and III; 5% of cases had a wrong preoperative diagnosis of Wilms tumour.",
      "kind": "evidence",
      "source_ids": [
       "PMID-184912"
@@ -196,8 +236,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In the National Wilms Tumor Study, begun in 1969 with nephrectomy before other treatment, children under 2 with group I tumours did well with or without postoperative radiotherapy, and actinomycin D with vincristine worked better than either drug alone for groups II and III; 5% of cases had a wrong preoperative diagnosis of Wilms tumour.",
-     "vi": "Trong National Wilms Tumor Study, bắt đầu năm 1969 với cắt thận trước các điều trị khác, trẻ dưới 2 tuổi nhóm I đáp ứng tốt dù có hay không xạ trị sau mổ, và actinomycin D phối hợp vincristine tốt hơn từng thuốc riêng ở nhóm II và III; 5% ca bị chẩn đoán nhầm là u Wilms trước mổ."
+     "en": "In the National Wilms' Tumor Study, begun in 1969, children under 2 with group I tumours (confined to the kidney and fully removed) did well with or without postoperative radiotherapy, and actinomycin D with vincristine worked better than either drug alone for groups II and III; 5% of cases had a wrong preoperative diagnosis of Wilms tumour.",
+     "vi": "Trong National Wilms' Tumor Study, bắt đầu năm 1969, trẻ dưới 2 tuổi nhóm I (u khu trú ở thận và cắt trọn) có kết quả tốt dù có hay không xạ trị sau mổ, và actinomycin D phối hợp vincristine tốt hơn từng thuốc riêng ở nhóm II và III; 5% ca bị chẩn đoán nhầm là u Wilms trước mổ."
     },
     "people_as_listed": [
      "D'Angio GJ",
@@ -206,7 +246,7 @@
      "et al."
     ],
     "evidence_design": "rct",
-    "milestone_status": "current",
+    "milestone_status": "historical",
     "replaced_by": [],
     "key_milestone": true,
     "imaging_thread": false,
@@ -215,7 +255,13 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract does not say that every child had nephrectomy before other treatment: group IV patients could receive vincristine before surgery."
+     ]
+    },
+    "status_note": {
+     "en": "Later North American studies linked chromosome 1p and 16q loss in the tumour to a worse outlook (2005, SANA-HIS-D02-0053) and tested three-drug chemotherapy before surgery for tumours in both kidneys (2017, SANA-HIS-D02-0056).",
+     "vi": "Các nghiên cứu Bắc Mỹ về sau cho thấy mất đoạn nhiễm sắc thể 1p và 16q ở u đi kèm tiên lượng xấu hơn (2005, SANA-HIS-D02-0053) và thử hóa trị ba thuốc trước mổ cho u ở cả hai thận (2017, SANA-HIS-D02-0056)."
     }
    }
   },
@@ -227,10 +273,18 @@
    "summary": "Randomised trial of the International Society of Paediatric Oncology comparing preoperative and postoperative radiotherapy.",
    "claims": [
     {
-     "text": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival; this preoperative approach became the European tradition, while North American trials kept immediate surgery.",
+     "text": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival.",
      "kind": "evidence",
      "source_ids": [
       "PMID-184913"
+     ]
+    },
+    {
+     "text": "The society's next trial (1977 to 1979) found preoperative chemotherapy as good as preoperative radiotherapy in preventing rupture, and its 2016 protocol still refers to chemotherapy before surgery.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6321673",
+      "PMID-29089605"
      ]
     }
    ],
@@ -251,6 +305,26 @@
      "first_author": "Lemerle J",
      "publication_type": "randomized_controlled_trial",
      "doi": "10.1002/1097-0142(197608)38:2<647::aid-cncr2820380204>3.0.co;2-c"
+    },
+    {
+     "id": "PMID-6321673",
+     "title": "Effectiveness of preoperative chemotherapy in Wilms' tumor: results of an International Society of Paediatric Oncology (SIOP) clinical trial.",
+     "pmid": "6321673",
+     "year": 1983,
+     "journal": "J Clin Oncol",
+     "first_author": "Lemerle J",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.1983.1.10.604"
+    },
+    {
+     "id": "PMID-29089605",
+     "title": "Position paper: Rationale for the treatment of Wilms tumour in the UMBRELLA SIOP-RTSG 2016 protocol.",
+     "pmid": "29089605",
+     "year": 2017,
+     "journal": "Nat Rev Urol",
+     "first_author": "van den Heuvel-Eibrink MM",
+     "publication_type": "consensus_statement",
+     "doi": "10.1038/nrurol.2017.163"
     }
    ],
    "certainty": "not_assessed",
@@ -268,8 +342,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival; this preoperative approach became the European tradition, while North American trials kept immediate surgery.",
-     "vi": "Trong thử nghiệm của Hội Ung thư Nhi khoa Quốc tế SIOP (1971 đến 1974), thêm xạ trị trước mổ làm giảm vỡ u khi mổ (3 trên 73 so với 20 trên 64 bệnh nhân) mà không khác biệt sống còn; cách điều trị trước mổ này thành truyền thống châu Âu, còn các thử nghiệm Bắc Mỹ giữ phẫu thuật trước."
+     "en": "In the International Society of Paediatric Oncology trial (1971 to 1974), adding preoperative radiotherapy reduced tumour rupture at surgery (3 of 73 versus 20 of 64 patients) without a difference in survival. The society's next trial (1977 to 1979) found preoperative chemotherapy as good as preoperative radiotherapy in preventing rupture, and its 2016 protocol still refers to chemotherapy before surgery.",
+     "vi": "Trong thử nghiệm của Hội Ung thư Nhi khoa Quốc tế SIOP (1971 đến 1974), thêm xạ trị trước mổ làm giảm vỡ u khi mổ (3 trên 73 so với 20 trên 64 bệnh nhân) mà không khác biệt sống còn. Thử nghiệm kế tiếp của hội (1977 đến 1979) cho thấy hóa trị trước mổ phòng vỡ u tốt ngang xạ trị trước mổ, và phác đồ 2016 của hội vẫn nói đến hóa trị trước mổ."
     },
     "people_as_listed": [
      "Lemerle J",
@@ -278,9 +352,11 @@
      "et al."
     ],
     "evidence_design": "rct",
-    "milestone_status": "current",
-    "replaced_by": [],
-    "key_milestone": true,
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0063"
+    ],
+    "key_milestone": false,
     "imaging_thread": false,
     "verification": {
      "checked_at": "2026-12-26",
@@ -288,7 +364,7 @@
       "PubMed"
      ],
      "unverified": [
-      "The abstract gives preliminary results; that preoperative treatment then became the European tradition is the editor's summary, supported by the 2023 SIOP-RTSG and COG review in this timeline."
+      "The abstract gives preliminary results only."
      ]
     }
    }
@@ -425,7 +501,7 @@
      "Bove KE"
     ],
     "evidence_design": "review",
-    "milestone_status": "current",
+    "milestone_status": "historical",
     "replaced_by": [],
     "key_milestone": false,
     "imaging_thread": true,
@@ -435,6 +511,10 @@
       "PubMed"
      ],
      "unverified": []
+    },
+    "status_note": {
+     "en": "Updated surveillance guidelines for children at risk of Wilms tumour have since come from a European group (2021, SANA-HIS-D02-0064) and a North American one (2024, SANA-HIS-D02-0065).",
+     "vi": "Về sau đã có hướng dẫn cập nhật về theo dõi trẻ có nguy cơ u Wilms của một nhóm châu Âu (2021, SANA-HIS-D02-0064) và một nhóm Bắc Mỹ (2024, SANA-HIS-D02-0065)."
     }
    }
   },
@@ -520,7 +600,7 @@
    "summary": "Outcome of children whose lung nodules showed on chest CT but not on the radiograph, in NWTS-3 and NWTS-4.",
    "claims": [
     {
-     "text": "Among 90 children with favourable-histology Wilms tumour and lung nodules seen only on CT, 4-year event-free survival was 89% when treated as stage IV with whole-lung irradiation and 80% when treated by local stage, a difference that was not significant; irradiation brought fewer lung relapses but more deaths from lung toxicity.",
+     "text": "Among 90 children with favourable-histology Wilms tumour and lung nodules seen only on CT, 4-year event-free survival was 89% when treated as stage IV with whole-lung irradiation and 80% when treated by local stage, a difference that was not significant. The authors wrote that the data raise the possibility of fewer lung relapses but more deaths from treatment toxicity after irradiation, and that its role could not be determined.",
      "kind": "evidence",
      "source_ids": [
       "PMID-10348287"
@@ -565,8 +645,8 @@
     "date_precision": "month",
     "milestone_type": "imaging_method",
     "what_changed": {
-     "en": "Among 90 children with favourable-histology Wilms tumour and lung nodules seen only on CT, 4-year event-free survival was 89% when treated as stage IV with whole-lung irradiation and 80% when treated by local stage, a difference that was not significant; irradiation brought fewer lung relapses but more deaths from lung toxicity.",
-     "vi": "Ở 90 trẻ u Wilms mô học thuận lợi có nốt phổi chỉ thấy trên CT, sống còn không biến cố 4 năm là 89% khi điều trị như giai đoạn IV có xạ toàn phổi và 80% khi điều trị theo giai đoạn tại chỗ, khác biệt không có ý nghĩa; xạ trị giảm tái phát ở phổi nhưng tăng tử vong do độc tính phổi."
+     "en": "Among 90 children with favourable-histology Wilms tumour and lung nodules seen only on CT, 4-year event-free survival was 89% when treated as stage IV with whole-lung irradiation and 80% when treated by local stage, a difference that was not significant. The authors wrote that the data raise the possibility of fewer lung relapses but more deaths from treatment toxicity after irradiation, and that its role could not be determined.",
+     "vi": "Ở 90 trẻ u Wilms mô học thuận lợi có nốt phổi chỉ thấy trên CT, sống còn không biến cố 4 năm là 89% khi điều trị như giai đoạn IV có xạ toàn phổi và 80% khi điều trị theo giai đoạn tại chỗ, khác biệt không có ý nghĩa. Các tác giả viết rằng dữ liệu gợi ý khả năng xạ trị làm giảm tái phát ở phổi nhưng tăng tử vong do độc tính điều trị, và chưa thể xác định vai trò của xạ trị."
     },
     "people_as_listed": [
      "Meisel JA",
@@ -575,7 +655,7 @@
      "et al."
     ],
     "evidence_design": "cohort",
-    "milestone_status": "current",
+    "milestone_status": "historical",
     "replaced_by": [],
     "key_milestone": false,
     "imaging_thread": true,
@@ -584,7 +664,13 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract gives no upper age limit, so a few young adults may be included."
+     ]
+    },
+    "status_note": {
+     "en": "The question was studied again in a larger analysis of NWTS-4 and NWTS-5 (2012, SANA-HIS-D02-0054) and in AREN0533 (2018, SANA-HIS-D02-0058).",
+     "vi": "Câu hỏi này được nghiên cứu lại trong một phân tích lớn hơn của NWTS-4 và NWTS-5 (2012, SANA-HIS-D02-0054) và trong AREN0533 (2018, SANA-HIS-D02-0058)."
     }
    }
   },
@@ -728,19 +814,21 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract gives no upper age limit, so a few young adults may be included."
+     ]
     }
    }
   },
   {
    "id": "SANA-HIS-D02-0054",
-   "title": "NWTS-4/5: CT-only nodules, better event-free survival with doxorubicin and no clear gain from lung radiation (2012)",
+   "title": "NWTS-4/5: in CT-only nodules, better event-free survival with doxorubicin and no clear gain from lung radiation (2012)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Outcome of 417 children with lung metastases by method of detection in NWTS-4 and NWTS-5.",
    "claims": [
     {
-     "text": "Among 417 children with favourable-histology Wilms tumour and lung metastases (186 seen only on CT), three-drug chemotherapy with doxorubicin gave better 5-year event-free survival than two drugs (80% versus 56%) but not better overall survival; the authors concluded that children with CT-only nodules may gain event-free survival from doxorubicin and did not appear to benefit from lung radiation.",
+     "text": "Among 417 children with favourable-histology Wilms tumour and lung metastases, 186 had nodules seen only on CT. In those CT-only patients, three drugs including doxorubicin gave better 5-year event-free survival than two drugs (80% versus 56%) but the same overall survival (87% versus 86%); the authors concluded that children with CT-only nodules may gain event-free survival from doxorubicin and did not appear to benefit from lung radiation.",
      "kind": "evidence",
      "source_ids": [
       "PMID-22422736"
@@ -772,7 +860,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Treatment groups were not randomised by detection method."
+    "Retrospective comparison: drugs and lung radiation were not randomised by detection method, and only 37 of the CT-only patients received two drugs."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -785,8 +873,8 @@
     "date_precision": "month",
     "milestone_type": "imaging_method",
     "what_changed": {
-     "en": "Among 417 children with favourable-histology Wilms tumour and lung metastases (186 seen only on CT), three-drug chemotherapy with doxorubicin gave better 5-year event-free survival than two drugs (80% versus 56%) but not better overall survival; the authors concluded that children with CT-only nodules may gain event-free survival from doxorubicin and did not appear to benefit from lung radiation.",
-     "vi": "Ở 417 trẻ u Wilms mô học thuận lợi có di căn phổi (186 trẻ chỉ thấy trên CT), hóa trị ba thuốc có doxorubicin cho sống còn không biến cố 5 năm tốt hơn hai thuốc (80% so với 56%) nhưng không tốt hơn về sống còn chung; các tác giả kết luận trẻ có nốt chỉ thấy trên CT có thể được lợi về sống còn không biến cố nhờ doxorubicin và dường như không được lợi từ xạ phổi."
+     "en": "Among 417 children with favourable-histology Wilms tumour and lung metastases, 186 had nodules seen only on CT. In those CT-only patients, three drugs including doxorubicin gave better 5-year event-free survival than two drugs (80% versus 56%) but the same overall survival (87% versus 86%); the authors concluded that children with CT-only nodules may gain event-free survival from doxorubicin and did not appear to benefit from lung radiation.",
+     "vi": "Trong 417 trẻ u Wilms mô học thuận lợi có di căn phổi, 186 trẻ có nốt chỉ thấy trên CT. Ở nhóm chỉ thấy trên CT này, ba thuốc có doxorubicin cho sống còn không biến cố 5 năm tốt hơn hai thuốc (80% so với 56%) nhưng sống còn chung như nhau (87% so với 86%); các tác giả kết luận trẻ có nốt chỉ thấy trên CT có thể được lợi về sống còn không biến cố nhờ doxorubicin và dường như không được lợi từ xạ phổi."
     },
     "people_as_listed": [
      "Grundy PE",
@@ -804,7 +892,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The paper gives no upper age limit, so a few young adults may be included."
+     ]
     }
    }
   },
@@ -888,7 +978,7 @@
    "summary": "COG AREN0534 study of children with bilateral Wilms tumour.",
    "claims": [
     {
-     "text": "In 189 children with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
+     "text": "In 189 patients with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
      "kind": "evidence",
      "source_ids": [
       "PMID-28795993"
@@ -924,7 +1014,7 @@
     "Historical milestone: describes what changed, not what to do today.",
     "Compared with historical results, not randomised."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -935,8 +1025,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In 189 children with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
-     "vi": "Ở 189 trẻ u Wilms hai bên, hình ảnh được đọc tập trung, hóa trị ba thuốc 6 hoặc 12 tuần theo đáp ứng trên hình ảnh và phẫu thuật trong 12 tuần cho sống còn không biến cố 4 năm 82,1% (56% trong NWTS-5), và 39% giữ được một phần cả hai thận."
+     "en": "In 189 patients with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
+     "vi": "Ở 189 bệnh nhân u Wilms hai bên, hình ảnh được đọc tập trung, hóa trị ba thuốc 6 hoặc 12 tuần theo đáp ứng trên hình ảnh và phẫu thuật trong 12 tuần cho sống còn không biến cố 4 năm 82,1% (56% trong NWTS-5), và 39% giữ được một phần cả hai thận."
     },
     "people_as_listed": [
      "Ehrlich P",
@@ -954,9 +1044,12 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "A published correction (PMID 29401136) has no abstract in PubMed and was not read; the figures quoted here may be affected."
+     ]
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the trial took patients under 30 years old, so it may include some young adults; bilateral Wilms tumour is mostly a disease of young children."
   },
   {
    "id": "SANA-HIS-D02-0057",
@@ -1020,9 +1113,11 @@
      "et al."
     ],
     "evidence_design": "consensus",
-    "milestone_status": "current",
-    "replaced_by": [],
-    "key_milestone": true,
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0065"
+    ],
+    "key_milestone": false,
     "imaging_thread": true,
     "verification": {
      "checked_at": "2026-12-26",
@@ -1043,7 +1138,7 @@
    "summary": "COG AREN0533 study in stage IV favourable-histology Wilms tumour with lung metastases.",
    "claims": [
     {
-     "text": "In 292 children with favourable-histology Wilms tumour and lung metastases, those whose lung nodules fully responded after 6 weeks continued without lung radiation (4-year overall survival 96.1%), and those with incomplete response or loss of 1p/16q received lung radiation and more chemotherapy (4-year event-free survival 88.5%).",
+     "text": "In 292 children with favourable-histology Wilms tumour and lung metastases, 133 whose lung nodules fully responded after 6 weeks continued without lung radiation (4-year event-free survival 79.5%, overall survival 96.1%); 159 with incomplete response, or with loss of 1p/16q, received lung radiation and more chemotherapy (event-free survival 88.5%, overall survival 95.4%). The group without radiation had more events than the study expected.",
      "kind": "evidence",
      "source_ids": [
       "PMID-29659330"
@@ -1079,7 +1174,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Event-free survival in the complete-response group fell short of its 85% target (79.5%)."
+    "The two groups were chosen by response, not randomised. Event-free survival in the complete-response group fell short of its 85% target (79.5%)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1092,8 +1187,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In 292 children with favourable-histology Wilms tumour and lung metastases, those whose lung nodules fully responded after 6 weeks continued without lung radiation (4-year overall survival 96.1%), and those with incomplete response or loss of 1p/16q received lung radiation and more chemotherapy (4-year event-free survival 88.5%).",
-     "vi": "Ở 292 trẻ u Wilms mô học thuận lợi có di căn phổi, trẻ có nốt phổi đáp ứng hoàn toàn sau 6 tuần tiếp tục điều trị không xạ phổi (sống còn chung 4 năm 96,1%), còn trẻ đáp ứng không hoàn toàn hoặc mất 1p/16q được xạ phổi và thêm hóa trị (sống còn không biến cố 4 năm 88,5%)."
+     "en": "In 292 children with favourable-histology Wilms tumour and lung metastases, 133 whose lung nodules fully responded after 6 weeks continued without lung radiation (4-year event-free survival 79.5%, overall survival 96.1%); 159 with incomplete response, or with loss of 1p/16q, received lung radiation and more chemotherapy (event-free survival 88.5%, overall survival 95.4%). The group without radiation had more events than the study expected.",
+     "vi": "Ở 292 trẻ u Wilms mô học thuận lợi có di căn phổi, 133 trẻ có nốt phổi đáp ứng hoàn toàn sau 6 tuần tiếp tục điều trị không xạ phổi (sống còn không biến cố 4 năm 79,5%, sống còn chung 96,1%); 159 trẻ đáp ứng không hoàn toàn hoặc mất 1p/16q được xạ phổi và thêm hóa trị (sống còn không biến cố 88,5%, sống còn chung 95,4%). Nhóm không xạ có nhiều biến cố hơn mức nghiên cứu dự kiến."
     },
     "people_as_listed": [
      "Dix DB",
@@ -1112,7 +1207,8 @@
       "PubMed"
      ],
      "unverified": [
-      "An erratum was published in 2026 (PMID 42912888) and has no abstract in PubMed; until it is read, the survival figures quoted here may be affected."
+      "An erratum was published in 2026 (PMID 42912888) and has no abstract in PubMed; until it is read, the survival figures quoted here may be affected.",
+      "The abstract gives no upper age limit, so a few young adults may be included."
      ]
     }
    }
@@ -1208,13 +1304,13 @@
   },
   {
    "id": "SANA-HIS-D02-0060",
-   "title": "Clear cell sarcoma of the kidney set apart (2000)",
+   "title": "Clear cell sarcoma of the kidney: patterns and prognostic factors in 351 cases (2000)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Pathology review of 351 clear cell sarcomas of the kidney from the NWTS Pathology Center.",
    "claims": [
     {
-     "text": "A review of 351 clear cell sarcomas of the kidney (mean age 36 months) described nine histological patterns, some mimicking Wilms tumour, and found treatment with doxorubicin, stage, age and tumour necrosis to predict survival (69% overall).",
+     "text": "A review of 351 clear cell sarcomas of the kidney described nine histological patterns, some mimicking Wilms tumour. In the 182 trial patients with follow-up (mean age 36 months), overall survival was 69%, and treatment with doxorubicin, stage, age and tumour necrosis independently predicted survival.",
      "kind": "evidence",
      "source_ids": [
       "PMID-10632483"
@@ -1255,8 +1351,8 @@
     "date_precision": "month",
     "milestone_type": "classification",
     "what_changed": {
-     "en": "A review of 351 clear cell sarcomas of the kidney (mean age 36 months) described nine histological patterns, some mimicking Wilms tumour, and found treatment with doxorubicin, stage, age and tumour necrosis to predict survival (69% overall).",
-     "vi": "Xem lại 351 ca sarcoma tế bào sáng của thận (tuổi trung bình 36 tháng) mô tả chín dạng mô học, một số giống u Wilms, và thấy điều trị doxorubicin, giai đoạn, tuổi và hoại tử u dự báo sống còn (chung 69%)."
+     "en": "A review of 351 clear cell sarcomas of the kidney described nine histological patterns, some mimicking Wilms tumour. In the 182 trial patients with follow-up (mean age 36 months), overall survival was 69%, and treatment with doxorubicin, stage, age and tumour necrosis independently predicted survival.",
+     "vi": "Xem lại 351 ca sarcoma tế bào sáng của thận mô tả chín dạng mô học, một số giống u Wilms. Ở 182 bệnh nhân thử nghiệm có theo dõi (tuổi trung bình 36 tháng), sống còn chung là 69%, và điều trị doxorubicin, giai đoạn, tuổi và hoại tử u là các yếu tố dự báo sống còn độc lập."
     },
     "people_as_listed": [
      "Argani P",
@@ -1280,13 +1376,13 @@
   },
   {
    "id": "SANA-HIS-D02-0061",
-   "title": "Rhabdoid tumour of the kidney: age was the strongest prognostic factor (2005)",
+   "title": "Rhabdoid tumour of the kidney: age was a highly significant prognostic factor (2005)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Analysis of 142 children with rhabdoid tumour of the kidney in NWTS-1 to NWTS-5.",
    "claims": [
     {
-     "text": "Among 142 children with rhabdoid tumour of the kidney, 4-year survival was 8.8% in infants under 6 months and 41.1% at 2 years or older, and nearly all children with a brain lesion died.",
+     "text": "Among 142 children with rhabdoid tumour of the kidney, 4-year survival was 8.8% in infants under 6 months and 41.1% at 2 years or older, and all but one of the children with a central nervous system lesion died.",
      "kind": "evidence",
      "source_ids": [
       "PMID-16234525"
@@ -1327,8 +1423,8 @@
     "date_precision": "month",
     "milestone_type": "discovery",
     "what_changed": {
-     "en": "Among 142 children with rhabdoid tumour of the kidney, 4-year survival was 8.8% in infants under 6 months and 41.1% at 2 years or older, and nearly all children with a brain lesion died.",
-     "vi": "Ở 142 trẻ u dạng cơ vân (rhabdoid) của thận, sống còn 4 năm là 8,8% ở trẻ dưới 6 tháng và 41,1% ở trẻ từ 2 tuổi, và gần như mọi trẻ có tổn thương não đều tử vong."
+     "en": "Among 142 children with rhabdoid tumour of the kidney, 4-year survival was 8.8% in infants under 6 months and 41.1% at 2 years or older, and all but one of the children with a central nervous system lesion died.",
+     "vi": "Ở 142 trẻ u dạng cơ vân (rhabdoid) của thận, sống còn 4 năm là 8,8% ở trẻ dưới 6 tháng và 41,1% ở trẻ từ 2 tuổi, và mọi trẻ có tổn thương hệ thần kinh trung ương đều tử vong, trừ một trẻ."
     },
     "people_as_listed": [
      "Tomlinson GE",
@@ -1358,7 +1454,7 @@
    "summary": "Single-centre review of pediatric renal cell carcinoma by TFE3/TFEB status.",
    "claims": [
     {
-     "text": "In a 30-year single-centre review, 8 of 11 pediatric renal cell carcinomas had translocation morphology, most presented at stage III or IV, and in a literature review 14 of 15 children with nodal spread without distant metastases remained disease free after surgery alone.",
+     "text": "In a 30-year single-centre review, 8 of 11 pediatric renal cell carcinomas had translocation morphology, most presented at stage III or IV, and in a literature review 14 of 15 patients with nodal spread but no distant metastases remained disease free at a median follow-up of 4.4 years; the authors called this a favourable short-term prognosis after surgery alone.",
      "kind": "evidence",
      "source_ids": [
       "PMID-18278810"
@@ -1398,8 +1494,8 @@
     "date_precision": "month",
     "milestone_type": "classification",
     "what_changed": {
-     "en": "In a 30-year single-centre review, 8 of 11 pediatric renal cell carcinomas had translocation morphology, most presented at stage III or IV, and in a literature review 14 of 15 children with nodal spread without distant metastases remained disease free after surgery alone.",
-     "vi": "Trong hồi cứu 30 năm tại một trung tâm, 8 trên 11 ca ung thư biểu mô tế bào thận ở trẻ em có hình thái chuyển đoạn, phần lớn ở giai đoạn III hoặc IV, và trong tổng hợp y văn 14 trên 15 trẻ có lan hạch nhưng chưa di căn xa vẫn sạch bệnh sau phẫu thuật đơn thuần."
+     "en": "In a 30-year single-centre review, 8 of 11 pediatric renal cell carcinomas had translocation morphology, most presented at stage III or IV, and in a literature review 14 of 15 patients with nodal spread but no distant metastases remained disease free at a median follow-up of 4.4 years; the authors called this a favourable short-term prognosis after surgery alone.",
+     "vi": "Trong hồi cứu 30 năm tại một trung tâm, 8 trên 11 ca ung thư biểu mô tế bào thận ở trẻ em có hình thái chuyển đoạn, phần lớn ở giai đoạn III hoặc IV, và trong tổng hợp y văn 14 trên 15 bệnh nhân có lan hạch nhưng chưa di căn xa vẫn sạch bệnh với thời gian theo dõi trung vị 4,4 năm; các tác giả gọi đây là tiên lượng ngắn hạn thuận lợi sau phẫu thuật đơn thuần."
     },
     "people_as_listed": [
      "Geller JI",
@@ -1418,6 +1514,387 @@
       "PubMed"
      ],
      "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0063",
+   "title": "SIOP: preoperative chemotherapy prevented tumour rupture as well as radiotherapy (1983)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised SIOP trial of chemotherapy alone against radiotherapy with chemotherapy before surgery.",
+   "claims": [
+    {
+     "text": "In 164 randomised children (1977 to 1979), preoperative chemotherapy alone was as good as preoperative radiotherapy with chemotherapy in preventing tumour rupture; stage I tumours made up 43% and 52% of the two groups. The authors reported that 43% of an unselected population could be treated without any radiotherapy when chemotherapy came before surgery.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6321673"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6321673",
+     "title": "Effectiveness of preoperative chemotherapy in Wilms' tumor: results of an International Society of Paediatric Oncology (SIOP) clinical trial.",
+     "pmid": "6321673",
+     "year": 1983,
+     "journal": "J Clin Oncol",
+     "first_author": "Lemerle J",
+     "publication_type": "journal_article",
+     "doi": "10.1200/JCO.1983.1.10.604"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "164 of 397 registered children were eligible and randomised."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-renal-tumour",
+    "entity": "wilms",
+    "event_date": "1983-10",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 164 randomised children (1977 to 1979), preoperative chemotherapy alone was as good as preoperative radiotherapy with chemotherapy in preventing tumour rupture; stage I tumours made up 43% and 52% of the two groups. The authors reported that 43% of an unselected population could be treated without any radiotherapy when chemotherapy came before surgery.",
+     "vi": "Ở 164 trẻ được phân ngẫu nhiên (1977 đến 1979), chỉ hóa trị trước mổ phòng vỡ u tốt ngang xạ trị kèm hóa trị trước mổ; u giai đoạn I chiếm 43% và 52% ở hai nhóm. Các tác giả báo cáo 43% bệnh nhân trong quần thể không chọn lọc có thể điều trị mà không cần xạ trị khi hóa trị được cho trước mổ."
+    },
+    "people_as_listed": [
+     "Lemerle J",
+     "Voute PA",
+     "Tournade MF",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Only the abstract was read."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0066",
+   "title": "Nephrogenic rests: perilobar and intralobar (1990)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Classification of the precursor lesions of Wilms tumour, the basis of later imaging and screening work.",
+   "claims": [
+    {
+     "text": "A new classification named the precursor lesions of Wilms tumour nephrogenic rests and split them into perilobar and intralobar types. Of 282 unilateral Wilms tumour specimens, 28.4% definitely held rests. Perilobar rests went with tumours in both kidneys at once, hemihypertrophy and Beckwith-Wiedemann syndrome; intralobar rests went with a later tumour in the other kidney, aniridia and Drash syndrome.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2156243"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-2156243",
+     "title": "Nephrogenic rests, nephroblastomatosis, and the pathogenesis of Wilms' tumor.",
+     "pmid": "2156243",
+     "year": 1990,
+     "journal": "Pediatr Pathol",
+     "first_author": "Beckwith JB",
+     "publication_type": "journal_article",
+     "doi": "10.3109/15513819009067094"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-renal-tumour",
+    "entity": "wilms",
+    "event_date": "1990",
+    "date_precision": "year",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "A new classification named the precursor lesions of Wilms tumour nephrogenic rests and split them into perilobar and intralobar types. Of 282 unilateral Wilms tumour specimens, 28.4% definitely held rests. Perilobar rests went with tumours in both kidneys at once, hemihypertrophy and Beckwith-Wiedemann syndrome; intralobar rests went with a later tumour in the other kidney, aniridia and Drash syndrome.",
+     "vi": "Một phân loại mới gọi các tổn thương tiền thân của u Wilms là phần sót mầm thận (nephrogenic rests) và chia thành loại quanh thùy (perilobar) và trong thùy (intralobar). Trong 282 mẫu u Wilms một bên, 28,4% chắc chắn có phần sót. Loại quanh thùy đi cùng u hai thận đồng thời, phì đại nửa người và hội chứng Beckwith-Wiedemann; loại trong thùy đi cùng u thận đối bên xuất hiện sau, không mống mắt và hội chứng Drash."
+    },
+    "people_as_listed": [
+     "Beckwith JB",
+     "Kiviat NB",
+     "Bonadio JF"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives only the year of this issue."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0067",
+   "title": "UMBRELLA SIOP-RTSG 2016 protocol (2017)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Position paper on the SIOP-RTSG protocol for diagnosis and treatment of childhood renal tumours.",
+   "claims": [
+    {
+     "text": "The SIOP Renal Tumour Study Group published the rationale of its UMBRELLA protocol for childhood renal tumours. It covers localised, metastatic, bilateral and relapsed Wilms tumour at all ages, and sets up research on imaging, on genomic changes and on the volume of blastema that survives preoperative chemotherapy.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-29089605"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-29089605",
+     "title": "Position paper: Rationale for the treatment of Wilms tumour in the UMBRELLA SIOP-RTSG 2016 protocol.",
+     "pmid": "29089605",
+     "year": 2017,
+     "journal": "Nat Rev Urol",
+     "first_author": "van den Heuvel-Eibrink MM",
+     "publication_type": "consensus_statement",
+     "doi": "10.1038/nrurol.2017.163"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-renal-tumour",
+    "entity": "all renal",
+    "event_date": "2017-12",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The SIOP Renal Tumour Study Group published the rationale of its UMBRELLA protocol for childhood renal tumours. It covers localised, metastatic, bilateral and relapsed Wilms tumour at all ages, and sets up research on imaging, on genomic changes and on the volume of blastema that survives preoperative chemotherapy.",
+     "vi": "Nhóm Nghiên cứu U thận của SIOP công bố cơ sở của phác đồ UMBRELLA cho u thận trẻ em. Phác đồ bao gồm u Wilms khu trú, di căn, hai bên và tái phát ở mọi lứa tuổi, và đặt ra các nghiên cứu về hình ảnh, biến đổi gen và thể tích thành phần mầm (blastema) còn sống sau hóa trị trước mổ."
+    },
+    "people_as_listed": [
+     "van den Heuvel-Eibrink MM",
+     "Hol JA",
+     "Pritchard-Jones K",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Only the abstract was read."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0064",
+   "title": "European surveillance guideline for children at risk of Wilms tumour (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "European consensus on surveillance of children at risk of Wilms tumour.",
+   "claims": [
+    {
+     "text": "The SIOP-Europe Host Genome Working Group and the SIOP Renal Tumour Study Group published updated surveillance recommendations for children at risk of Wilms tumour after a literature review and international consensus meetings, because new predisposing genes had been found and genetic tests had improved.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-34134020"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-34134020",
+     "title": "Wilms tumour surveillance in at-risk children: Literature review and recommendations from the SIOP-Europe Host Genome Working Group and SIOP Renal Tumour Study Group.",
+     "pmid": "34134020",
+     "year": 2021,
+     "journal": "Eur J Cancer",
+     "first_author": "Hol JA",
+     "publication_type": "guideline",
+     "doi": "10.1016/j.ejca.2021.05.014"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-renal-tumour",
+    "entity": "wilms",
+    "event_date": "2021-08",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The SIOP-Europe Host Genome Working Group and the SIOP Renal Tumour Study Group published updated surveillance recommendations for children at risk of Wilms tumour after a literature review and international consensus meetings, because new predisposing genes had been found and genetic tests had improved.",
+     "vi": "Nhóm Host Genome của SIOP châu Âu và Nhóm Nghiên cứu U thận của SIOP công bố khuyến nghị cập nhật về theo dõi trẻ có nguy cơ u Wilms sau khi tổng quan y văn và họp đồng thuận quốc tế, vì đã tìm thêm gen gây nguy cơ và xét nghiệm di truyền tốt hơn."
+    },
+    "people_as_listed": [
+     "Hol JA",
+     "Jewell R",
+     "Chowdhury T",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Only the abstract was read; it does not give the screening schedule or name the imaging method."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0065",
+   "title": "AACR update of Wilms tumour and hepatoblastoma surveillance (2024)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "2024 update of the North American surveillance recommendations for predisposition syndromes.",
+   "claims": [
+    {
+     "text": "An American Association for Cancer Research working group updated the 2017 surveillance recommendations for the North American and Australian context. The group kept renal ultrasound every 3 months from birth or diagnosis to the seventh birthday for syndromes with at least a 1% risk of Wilms tumour, noted that European groups typically use 5%, and shortened hepatoblastoma screening from 48 to 36 months.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-39320341"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-39320341",
+     "title": "Update on Surveillance for Wilms Tumor and Hepatoblastoma in Beckwith-Wiedemann Syndrome and Other Predisposition Syndromes.",
+     "pmid": "39320341",
+     "year": 2024,
+     "journal": "Clin Cancer Res",
+     "first_author": "Kalish JM",
+     "publication_type": "guideline",
+     "doi": "10.1158/1078-0432.CCR-24-2100"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Some syndromes have their own schedule in the full text, for example trisomy 18; this summary does not list them."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-renal-tumour",
+    "entity": "wilms",
+    "event_date": "2024-12",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "An American Association for Cancer Research working group updated the 2017 surveillance recommendations for the North American and Australian context. The group kept renal ultrasound every 3 months from birth or diagnosis to the seventh birthday for syndromes with at least a 1% risk of Wilms tumour, noted that European groups typically use 5%, and shortened hepatoblastoma screening from 48 to 36 months.",
+     "vi": "Một nhóm công tác của Hiệp hội Nghiên cứu Ung thư Hoa Kỳ (AACR) cập nhật khuyến nghị theo dõi năm 2017 cho bối cảnh Bắc Mỹ và Úc. Nhóm giữ siêu âm thận mỗi 3 tháng từ lúc sinh hoặc lúc chẩn đoán đến sinh nhật thứ bảy với các hội chứng có nguy cơ u Wilms từ 1% trở lên, ghi nhận các nhóm châu Âu thường dùng ngưỡng 5%, và rút ngắn sàng lọc u nguyên bào gan từ 48 xuống 36 tháng."
+    },
+    "people_as_listed": [
+     "Kalish JM",
+     "Becktell KD",
+     "Bougeard G",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed tags this article as a review; its content is a set of recommendations from an AACR working group."
+     ]
     }
    }
   },
@@ -1512,7 +1989,7 @@
      "pmid": "40028679",
      "year": 2025,
      "journal": "J Paediatr Child Health",
-     "first_author": "Trinder S",
+     "first_author": "Trinder SM",
      "publication_type": "review",
      "doi": "10.1111/jpc.70021"
     }
