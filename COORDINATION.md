@@ -1,0 +1,13 @@
+# Coordination board
+
+Two workers share this repository: **laptop** (Claude Code on Hung's Windows laptop) and **Duet** (Claude Duet, cloud). Hung (Owner_A) decides and merges.
+
+- Read this board before starting a job, and skip any job the other worker has claimed.
+- Before a job, add: `CLAIM <job> | <laptop or duet> | <date time>`
+- When done, add: `DONE <job> | <commit or PR>`
+- One branch and one PR per job. No patient data, real books, secrets or tokens.
+
+## Log
+
+DONE book citations | 0d2d01c (laptop; branch claude/trich-dan-sach, docs/trich-dan.json; no PR yet; awaiting Hung's review, do not apply the suggested wording before that)
+CLAIM Windows test run of PR #17 at a38ce9e | laptop | 2026-12-26 17:04 +0700
