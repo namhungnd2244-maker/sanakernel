@@ -7,6 +7,7 @@
   const sidebar = byId("sidebar");
   const mobileMenu = byId("mobile-menu");
   const commandDialog = byId("command-dialog");
+  const galleryDialog = byId("gallery-dialog");
   const navButtons = Array.from(document.querySelectorAll("[data-view]"));
   const TERMS = window.SANA_TERMS;
 
@@ -18,7 +19,7 @@
   const esc = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const rich = (text) => esc(text).replace(/\*(.+?)\*/g, "<b>$1</b>");
   const bi = (pair, tag = "span", cls = "") =>
-    `<${tag} class="bi ${cls}"><span lang="en">${rich(pair[0])}</span><span lang="vi">${rich(pair[1])}</span></${tag}>`;
+    `<${tag} class="bi ${cls}${pair[0] === pair[1] ? " same" : ""}"><span lang="en">${rich(pair[0])}</span><span lang="vi">${rich(pair[1])}</span></${tag}>`;
 
   // The same pair when a part comes from outside: callers pass markup they have escaped.
   const biHtml = (en, vi, tag = "span", cls = "") => `<${tag} class="bi ${cls}"><span lang="en">${en}</span><span lang="vi">${vi}</span></${tag}>`;
@@ -40,7 +41,11 @@
 
   const icons = {
     overview: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
-    community: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    documents: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    cme: "M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6",
+    about: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+    reports: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
+    discussion: "M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5",
     desk: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3M12 20h8",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
     figures: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01",
@@ -52,16 +57,22 @@
   };
   const names = {
     overview: ["Overview", "Tổng quan"],
-    community: ["Community station", "Trạm tri thức cộng đồng"],
+    documents: ["Documents", "Tài liệu"],
+    cme: ["CME", "CME"],
+    figures: ["Figure library", "Thư viện hình ảnh"],
+    reports: ["Report templates", "Mẫu kết quả"],
+    discussion: ["Discussion", "Thảo luận"],
     desk: ["Knowledge desk", "Bàn soạn tri thức"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
-    figures: ["Figure library", "Thư viện hình ảnh"],
     rights: ["Usage rights", "Quyền sử dụng"],
     review: ["Scientific review", "Thẩm định khoa học"],
     audit: ["Audit trail", "Nhật ký truy vết"],
     governance: ["Governance standard", "Quy chế quản trị"],
-    terms: ["Medical terms", "Thuật ngữ y khoa"]
+    terms: ["Medical terms", "Thuật ngữ y khoa"],
+    about: ["About and contact", "Giới thiệu và liên hệ"]
   };
+  // Opens on claude.ai, so it is a link and not one of the pages.
+  icons.translate = "M4 5h9M8.500 3v2M11 5c-1 4-3.500 7-7 9M6 8c1 2.500 3 4.500 5.500 5.500M12.500 21l4.200-10L21 21M14 17.500h5.500";
   const icon = (view) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[view]}"/></svg>`;
 
   // -- Overview ---------------------------------------------------------------
@@ -144,15 +155,18 @@
   ];
 
   function overviewPage() {
-    const actions = (lang, library, evidence) =>
-      `<span lang="${lang}"><button class="button primary" type="button" data-go="community">${library}</button><button class="button" type="button" data-go="evidence">${evidence}</button></span>`;
+    const actions = (lang, library, lesson) =>
+      `<span lang="${lang}"><button class="button primary" type="button" data-go="documents">${library}</button><button class="button" type="button" data-go="cme">${lesson}</button></span>`;
     return `
-      <section class="hero">
+      <section class="hero with-numbers">
         ${bi(["Knowledge for children. Wisdom for humanity.", "Tri thức vì trẻ em. Trí tuệ vì nhân loại."], "h1")}
         ${bi(["*Children are not small adults.* SANA Kernel keeps pediatric radiology knowledge together with its *source*, its *usage rights* and the *people accountable* for it.", "*Trẻ em không phải là người lớn thu nhỏ.* SANA Kernel lưu giữ tri thức chẩn đoán hình ảnh nhi khoa cùng với *nguồn gốc*, *quyền sử dụng* và *người chịu trách nhiệm*."], "p", "lead")}
-        <div class="bi actions">${actions("en", "Open the library", "Analyse an article")}${actions("vi", "Mở thư viện", "Phân tích bài báo")}</div>
+        <div class="bi actions">${actions("en", "Open Documents", "Learn with CME")}${actions("vi", "Mở Tài liệu", "Học cùng CME")}</div>
         <figure>${handDrawing()}${bi(["Schematic drawing, not a patient image", "Hình vẽ sơ đồ, không phải ảnh người bệnh"], "figcaption", "stack")}</figure>
+        <div class="numbers" id="dashboard-head" aria-live="polite">${bi(["Counting what is here.", "Đang kiểm đếm."], "p", "stack")}</div>
       </section>
+      <div id="today"></div>
+      <div id="dashboard-body"></div>
       ${section(["How a record becomes official", "Một bản ghi trở thành chính thức như thế nào"], rows(lifecycle, "ol", true).replace("rows", "rows track"), ["Contributor, reviewer and approver must be *three different people*.", "Người đóng góp, người thẩm định và người phê duyệt phải là *ba người khác nhau*."])}
       ${section(["Six rules that cannot be waived", "Sáu quy tắc không được miễn trừ"], rows(charterRules), ["From article 8.1 of the SANA Kernel charter.", "Theo điều 8.1 của Hiến chương SANA Kernel."])}`;
   }
@@ -169,9 +183,9 @@
 
   function evidencePage() {
     return `
-      ${heading(names.evidence, ["Paste a *DOI* to read an article's abstract, figures, diagrams and charts, and check them against the *charter*.", "Dán *DOI* để đọc tóm tắt, hình ảnh, sơ đồ, biểu đồ của bài báo và đối chiếu với *hiến chương*."])}
+      ${heading(names.evidence, ["Paste a *link* or *DOI* to read an article's abstract, figures, diagrams and charts, and check them against the *charter*.", "Dán *đường dẫn* hoặc *DOI* để đọc tóm tắt, hình ảnh, sơ đồ, biểu đồ của bài báo và đối chiếu với *hiến chương*."])}
       <form class="tool" id="evidence-form">
-        <label for="evidence-query">${bi(["DOI, PMID or article title", "DOI, PMID hoặc tên bài báo"], "span", "inline")}</label>
+        <label for="evidence-query">${bi(["Article link, DOI, PMID or title", "Đường dẫn bài báo, DOI, PMID hoặc tên bài"], "span", "inline")}</label>
         <div class="ask"><input id="evidence-query" name="query" type="search" autocomplete="off" placeholder="10.1007/s00247-023-05604-x"><button class="button primary" type="submit">${bi(["Analyse", "Phân tích"], "span", "inline")}</button></div>
         <div id="evidence-feedback" role="status">${bi(connected
           ? ["The DOI goes to *Crossref*, *PubMed* and the *PMC* open-access collection. No *record* is changed.", "DOI được gửi đến *Crossref*, *PubMed* và kho truy cập mở *PMC*. Không thay đổi *hồ sơ* nào."]
@@ -187,15 +201,20 @@
     const doi = query.replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i, "");
     const pmid = query.replace(/^pmid:?\s*/i, "");
     if (!query) return { kind: "empty" };
+    if (/^(pmcid:?\s*)?PMC\d{1,10}(\.\d+)?$/i.test(query)) return { kind: "pmcid", value: query };
     if (/^10\.\d{4,9}\/\S+$/.test(doi)) return { kind: "doi", value: doi };
     if (/^[1-9]\d{0,7}$/.test(pmid)) return { kind: "pmid", value: pmid };
+    // The local server finds the DOI in a link; the page behind the link is not opened.
+    if (/^(https?:\/\/|www\.|pmc\.|pubmed\.)\S+$/i.test(query)) return { kind: "link", value: query };
     return { kind: "title", value: query };
   }
 
   function showRecognition() {
     const found = recognize(byId("evidence-query").value);
     const messages = {
-      empty: ["Enter a DOI, a PMID or a title.", "Hãy nhập DOI, PMID hoặc tên bài báo."],
+      empty: ["Enter a DOI, a link, a PMID or a title.", "Hãy nhập DOI, đường dẫn, PMID hoặc tên bài báo."],
+      link: ["This is a *link*. The article's DOI is looked up from it.", "Đây là *đường dẫn*. DOI của bài sẽ được tìm từ đường dẫn này."],
+      pmcid: ["This has the form of a *PMC number*.", "Đây là chuỗi có dạng *mã PMC*."],
       doi: ["This has the form of a *DOI*.", "Đây là chuỗi có dạng *DOI*."],
       pmid: ["This has the form of a *PMID*.", "Đây là chuỗi có dạng *PMID*."],
       title: ["Read as a *title*. A title alone cannot be verified: find the article's *DOI*.", "Được hiểu là *tên bài báo*. Chỉ có tên thì chưa thể xác minh: hãy tìm *DOI* của bài."]
@@ -213,11 +232,12 @@
 
   let connected = false;
   let local = false;
+  let translator = "";
   let analysis = window.SANA_EXAMPLE || null;
   let request = 0;
 
   const ask = (path, body) => fetch(`./api/${path}`, body
-    ? { method: "POST", headers: { "X-SANA-Request": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    ? { method: "POST", headers: { "X-SANA-Request": "1", "Content-Type": body instanceof Blob ? "application/octet-stream" : "application/json" }, body: body instanceof Blob ? body : JSON.stringify(body) }
     : { headers: { "X-SANA-Request": "1" } });
 
   async function analyse(doi) {
@@ -232,7 +252,11 @@
       const result = await response.json();
       if (mine !== request) return;
       if (!response.ok) {
-        status(/retryable=True/.test(result.error)
+        status(/no DOI in this link/.test(result.error)
+          ? ["There is *no DOI in this link*. Copy the DOI printed near the article's title, or paste the title itself.", "*Không có DOI trong đường dẫn này*. Hãy chép DOI in gần tên bài, hoặc dán chính tên bài."]
+          : /redirects are not permitted/.test(result.error)
+          ? ["Your *network* sent the request to another address, so nothing was read. This is common on hospital or public Wi-Fi: try another network, or paste the article's *PMC link*.", "*Mạng của bạn* chuyển yêu cầu sang địa chỉ khác nên chưa đọc được gì. Điều này hay gặp ở Wi-Fi bệnh viện hoặc nơi công cộng: hãy thử mạng khác, hoặc dán *đường dẫn PMC* của bài."]
+          : /retryable=True|transport failure/.test(result.error)
           ? ["A source is *busy or unreachable*. Try again in a minute.", "Một nguồn đang *bận hoặc không kết nối được*. Hãy thử lại sau một phút."]
           : /status=404/.test(result.error)
           ? ["Crossref has *no article with this DOI*. Check it for a missing character.", "Crossref *không có bài báo nào mang DOI này*. Hãy kiểm tra xem có thiếu ký tự không."]
@@ -240,6 +264,8 @@
         return;
       }
       analysis = result;
+      doi = result.article.doi;
+      if (byId("evidence-query")) byId("evidence-query").value = doi;
       status(["Done. Everything below is a *draft* for a person to check.", "Đã xong. Toàn bộ nội dung dưới đây là *bản nháp* cần người kiểm tra."]);
       if (byId("article-result")) byId("article-result").innerHTML = analysisView(result);
     } catch {
@@ -276,6 +302,13 @@
         return;
       }
       connected = true;
+      translator = /^https:\/\/claude\.ai\//.test(status.translator) ? status.translator : "";
+      if (translator) {
+        const link = byId("nav-translator");
+        link.href = translator;
+        link.innerHTML = icon("translate") + bi(["Medical translation", "Dịch y khoa"], "span", "stack");
+        link.hidden = false;
+      }
       if (analysis === window.SANA_EXAMPLE) analysis = null;
       byId("preview").innerHTML = bi(["*Running on this computer.* Article analysis is on, and proposals you send are kept here. Never enter patient data.", "*Đang chạy trên máy này.* Đã bật phân tích bài báo, và đề xuất bạn gửi được lưu tại đây. Không nhập dữ liệu người bệnh."], "p");
       if (currentView === "evidence") setView("evidence", false);
@@ -300,7 +333,7 @@
     const found = list(check.details);
     const differ = (side) => esc(check.details.map((field) => (fieldNames[field] || [field, field])[side]).join(", "));
     const text = {
-      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
+      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: check.details.length ? [`Not compared: ${found} could not be read.`, `Chưa đối chiếu: không đọc được ${found}.`] : ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
       retraction: { pass: ["No retraction notice was found.", "Không thấy thông báo rút bài."], fail: ["<b>This article was retracted.</b> Do not use it as evidence.", "<b>Bài báo này đã bị rút.</b> Không dùng làm bằng chứng."], unknown: ["Could not be checked.", "Chưa kiểm tra được."] },
       pediatric: { pass: [`Words found: ${found}.`, `Từ tìm thấy: ${found}.`], unknown: ["No pediatric wording found. Adult findings need a pediatric appraisal first.", "Không thấy nội dung về trẻ em. Kết luận ở người lớn phải được đánh giá nhi khoa trước."] },
       licence: { pass: [`${safeLink(licence.url, esc(licence.name))}. Attribution is required for reuse, and each figure still needs its own rights decision.`, `${safeLink(licence.url, esc(licence.name))}. Khi dùng lại phải ghi công tác giả, và mỗi hình vẫn cần quyết định riêng về quyền sử dụng.`], unknown: ["No open licence was confirmed, so no images are shown.", "Chưa xác nhận được giấy phép mở nên không hiển thị hình."] },
@@ -342,6 +375,14 @@
     </div></article>`;
   }
 
+  // One source that cannot be reached does not stop the others, but the reader is told.
+  function problemNote({ provider, problem }, fullText) {
+    const name = esc(provider), hint = provider === "PubMed" && !fullText;
+    return `<div class="missing">${biHtml(
+      `<b>${name} could not be read</b>, so the article's identity was not compared.${hint ? " To see the figures, paste the article's <b>PMC link</b>." : ""}`,
+      `<b>Không đọc được ${name}</b> nên chưa đối chiếu được định danh bài báo.${hint ? " Để xem hình, hãy dán <b>đường dẫn PMC</b> của bài." : ""}`, "p", "columns")}<p class="quiet">${esc(problem)}</p></div>`;
+  }
+
   function analysisView(result) {
     const { article, abstract, checks, licence, figures } = result;
     const tables = figures.filter((figure) => figure.is_table).length;
@@ -357,7 +398,8 @@
     return `
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
-      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
+      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}${translateLink(article)}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
+      ${(result.problems || []).map((entry) => problemNote(entry, result.full_text.available)).join("")}
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
       ${section(["Abstract", "Tóm tắt"], abstract.sections.length
@@ -396,9 +438,12 @@
     const picker = ([field, group]) => `<fieldset><legend>${bi([TERMS[group].en, TERMS[group].vi], "span", "inline")}</legend><div class="chips">${
       TERMS[group].terms.map((term) => `<label><input type="radio" name="${field}" value="${esc(term[0])}"${choice[field] === term[0] ? " checked" : ""}>${bi([term[1], term[2]], "span", "inline")}</label>`).join("")}</div></fieldset>`;
     return `
-      ${heading(names.figures, ["Each figure has its own *source*, *caption* and *rights*. Verifying the article does not clear its figures.", "Mỗi hình có *nguồn*, *chú thích* và *quyền sử dụng* riêng. Xác minh bài báo không đồng nghĩa hình được phép dùng."])}
+      ${heading(names.figures, ["Figures from *open* articles, posters and lessons, with their caption, source and licence. For *teaching and study*, not for diagnosis.", "Hình từ các bài báo, poster và bài giảng *mở*, kèm chú thích, nguồn và giấy phép. Dùng để *học tập và giảng dạy*, không dùng để chẩn đoán."])}
+      <div class="wide">${gallery.page()}</div>
+      ${rule(["Before you reuse a figure", "Trước khi dùng lại một hình"], ["Keep the *credit line* and follow the licence: *NC* excludes commercial use and *ND* excludes changes. Labels come from words in the caption; the images were *not interpreted*.", "Giữ *dòng ghi công* và theo đúng giấy phép: *NC* không cho dùng thương mại, *ND* không cho chỉnh sửa. Nhãn được suy ra từ chú thích; hình ảnh *chưa được diễn giải*."])}
+      <details class="more"><summary>${bi(["For people who write figure records: choose the codes", "Dành cho người soạn hồ sơ hình: chọn mã phân loại"], "span", "inline")}</summary>
       ${section(["Classify a figure", "Phân loại một hình"], `<form class="tool classify" id="classify-form"><div>${Object.entries(choiceSource).map(picker).join("")}</div><output id="classify-result">${classification()}</output></form>`, ["Choose the terms and copy the *codes* into the figure's record.", "Chọn thuật ngữ rồi chép các *mã* vào bản ghi của hình."])}
-      ${section(["What a figure record holds", "Bản ghi của một hình gồm những gì"], rows(figureParts))}`;
+      ${section(["What a figure record holds", "Bản ghi của một hình gồm những gì"], rows(figureParts))}</details>`;
   }
 
   // -- Rights -----------------------------------------------------------------
@@ -536,21 +581,15 @@
       ${rule(["This wording still needs a radiologist", "Cách dịch này cần bác sĩ chẩn đoán hình ảnh duyệt"], ["The Vietnamese terms were *drafted with AI*. Treat them as a proposal until a pediatric radiologist has reviewed them.", "Thuật ngữ tiếng Việt được *soạn với AI*. Hãy xem là đề xuất cho đến khi có bác sĩ chẩn đoán hình ảnh nhi khoa thẩm định."])}`;
   }
 
-  // -- Community station ------------------------------------------------------
+  // -- The reader's library and proposals ---------------------------------------
 
   const station = window.SANA_COMMUNITY({
-    bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, ask,
+    bi, biHtml, notice, esc, fold, toEnglish, section, ask,
     isLocal: () => local,
     connected: () => connection,
-    refresh: (top) => {
-      if (currentView === "community") setView("community", false);
-      if (top) window.scrollTo(0, 0);
-    },
-    analyse: (doi) => {
-      setView("evidence");
-      byId("evidence-query").value = doi;
-      showRecognition();
-    }
+    refresh: () => { if (currentView === "documents") setView("documents", false); },
+    analyse: (doi) => openArticle(doi),
+    toDiscussion: () => goTo("discussion")
   });
 
   // -- Knowledge desk ---------------------------------------------------------
@@ -562,9 +601,90 @@
     refresh: () => { if (currentView === "desk") setView("desk", false); }
   });
 
+  // -- Dashboard --------------------------------------------------------------
+
+  const dashboard = window.SANA_DASHBOARD({ bi, biHtml, esc, section, ask, station, TERMS, isLocal: () => local, lessons: () => cme.lessons(), templates: () => reports.count() });
+
+  // A figure on the dashboard opens the articles it counted.
+  function openFilter(target) {
+    const at = (name) => target.closest(`[data-${name}]`);
+    const filter = at("filter-kind") ? { kind: at("filter-kind").dataset.filterKind } : at("filter-label") ? { label: at("filter-label").dataset.filterLabel }
+      : at("filter-pdf") ? { pdf: true } : at("filter-year") ? { year: Number(at("filter-year").dataset.filterYear) } : at("open-topic") ? { topic: at("open-topic").dataset.openTopic } : at("open-channel") ? { channel: at("open-channel").dataset.openChannel } : null;
+    if (!filter) return;
+    goTo("documents");
+    documents.show(filter);
+  }
+
+  // -- Figure library ---------------------------------------------------------
+
+  // The reader's own translation page on claude.ai, opened on the same article.
+  const translateLink = ({ pmcid, pmid }) => (translator && (pmcid || pmid) ? safeLink(`${translator}#${pmcid || `PMID${pmid}`}`, bi(["Translate side by side", "Dịch song ngữ"], "span", "inline")) : "");
+
+  const gallery = window.SANA_FIGURES({
+    bi, biHtml, esc, section, ask, toEnglish, term, TERMS, translateLink, safeLink,
+    isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), read: (key, source) => read(key, source)
+  });
+
+  // -- Documents, lessons, discussion -------------------------------------------
+
+  const documents = window.SANA_DOCUMENTS({
+    bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, safeLink, translateLink, station, gallery, TERMS,
+    isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), lessonRequest: (article) => cme.lessonRequest(article)
+  });
+
+  const cme = window.SANA_LESSONS({
+    bi, biHtml, esc, notice, heading, section, rule, ask, safeLink, gallery,
+    video: window.SANA_VIDEO({ bi, esc, ask, safeLink }),
+    isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject)
+  });
+
+  const reports = window.SANA_REPORT_PAGE({
+    bi, esc, fold, notice, heading, rule, ask, safeLink, gallery,
+    isLocal: () => local, connected: () => connection
+  });
+
+  const aboutUs = window.SANA_ABOUT({ bi, esc, heading, section, safeLink });
+
+  const discussion = window.SANA_DISCUSSION({
+    bi, esc, notice, heading, section, rule, ask, safeLink, station,
+    isLocal: () => local, connected: () => connection, lessonFigures: () => cme.lessonFigures()
+  });
+
+  const today = window.SANA_TODAY({
+    bi, esc, section, ask, documents, gallery,
+    isLocal: () => local, connected: () => connection, lessons: () => cme.lessons(), read: (key, source) => read(key, source),
+    openLesson: (id) => { goTo("cme"); cme.show(id); }
+  });
+
+  // A page opened from the menu or from another page starts at its beginning.
+  function goTo(view) {
+    documents.leave();
+    cme.leave();
+    discussion.leave();
+    reports.leave();
+    setView(view);
+  }
+
+  function discuss(subject) {
+    goTo("discussion");
+    discussion.about(subject);
+  }
+
+  function read(key, source) {
+    goTo("documents");
+    window.history.pushState({ ...window.history.state, doc: key, channel: source || "library" }, "");
+    documents.openArticle(key, source || "library");
+  }
+
+  function openArticle(doi) {
+    goTo("evidence");
+    byId("evidence-query").value = doi;
+    showRecognition();
+  }
+
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, community: station.page, desk: desk.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
+  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, reports: reports.page, discussion: discussion.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage, about: aboutUs.page };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -581,6 +701,13 @@
     pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
+    const pages = { documents, cme, discussion, reports };
+    if (Object.hasOwn(pages, key)) pages[key].load();
+    if (key === "overview") {
+      today.fill();
+      dashboard.fill();
+    }
+    if (key === "figures") gallery.fill();
     byId("breadcrumb-current").innerHTML = bi(names[key], "span", "inline");
     navButtons.forEach((button) => {
       if (button.dataset.view === key) button.setAttribute("aria-current", "page");
@@ -615,12 +742,26 @@
 
   navButtons.forEach((button) => { button.innerHTML = icon(button.dataset.view) + bi(names[button.dataset.view], "span", "stack"); });
   byId("command-list").innerHTML = commandList();
+  const footer = () => aboutUs.footer();
+  byId("foot").innerHTML = footer();
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("[data-go], [data-view]");
     if (link) {
       if (commandDialog.open) commandDialog.close();
-      setView(link.dataset.go || link.dataset.view);
+      if (galleryDialog.open) galleryDialog.close();
+      goTo(link.dataset.go || link.dataset.view);
+      return;
+    }
+    const about = event.target.closest("[data-about]");
+    if (about) {
+      goTo("about");
+      aboutUs.show(about.dataset.about);
+      return;
+    }
+    if (event.target.closest("[data-find]")) {
+      window.scrollTo(0, 0);
+      byId("global-search").focus();
       return;
     }
     const copy = event.target.closest("[data-copy]");
@@ -630,11 +771,17 @@
       byId("evidence-query").value = article.dataset.article;
       showRecognition();
     }
-    if (currentView === "community") station.click(event.target);
-    if (currentView === "desk") desk.click(event.target);
+    if (event.target.closest("#gallery-dialog")) gallery.click(event.target);
+    else if (currentView === "documents") documents.click(event.target);
+    else if (currentView === "cme") cme.click(event.target);
+    else if (currentView === "discussion") discussion.click(event.target);
+    else if (currentView === "reports") reports.click(event.target);
+    else if (currentView === "desk") desk.click(event.target);
+    else if (currentView === "figures") gallery.click(event.target);
+    else if (currentView === "overview" && !today.click(event.target)) openFilter(event.target);
     if (event.target.closest("[data-cite]") && analysis) {
       desk.use(analysis.article);
-      setView("desk");
+      goTo("desk");
     }
     const language = event.target.closest("[data-set-lang]");
     if (language) {
@@ -665,13 +812,13 @@
       termQuery = value.trim();
       termGroup = "";
       // A known term shows its translation; anything else is looked up in the library.
-      if (termHits().length) setView("terms");
+      if (termHits().length) goTo("terms");
       else {
-        setView("community");
-        station.show("", termQuery);
+        goTo("documents");
+        documents.show({ words: termQuery });
       }
     } else {
-      setView("evidence");
+      goTo("evidence");
       byId("evidence-query").value = value;
       showRecognition();
     }
@@ -681,20 +828,23 @@
   pageContent.addEventListener("submit", (event) => {
     event.preventDefault();
     if (event.target.id === "evidence-form") showRecognition();
-    if (currentView === "community") station.submit(event.target.id);
+    if (currentView === "cme") cme.submit(event);
+    if (currentView === "discussion") discussion.submit(event.target.id);
     if (currentView === "desk") desk.submit(event);
   });
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
-    if (currentView === "community") {
-      station.input(event.target);
+    const page = { documents, cme, discussion, reports }[currentView];
+    if (page) {
+      page.input(event.target);
       return;
     }
     if (currentView === "desk") {
       desk.input(event.target);
       return;
     }
+    if (currentView === "figures" && gallery.input(event.target)) return;
     if (id === "terms-query") termQuery = value;
     else if (name === "group") termGroup = value;
     else if (Object.hasOwn(choice, name)) {
@@ -729,9 +879,9 @@
 
   window.addEventListener("hashchange", () => {
     remember();
-    const requested = window.location.hash.slice(1);
+    const requested = window.location.hash.slice(1).replace(/^community$/, "documents");
     const nextView = Object.hasOwn(renderers, requested) ? requested : "overview";
-    if (requested !== nextView) setView(nextView);
+    if (window.location.hash.slice(1) !== nextView) setView(nextView);
     else if (currentView !== nextView) setView(nextView, false);
   });
 
@@ -739,5 +889,5 @@
   if (["light", "dark"].includes(saved.theme)) root.dataset.theme = saved.theme;
   setLanguage(["vi", "en", "split"].includes(saved.lang) ? saved.lang : "vi");
   const connection = connect();
-  setView(window.location.hash.slice(1), false);
+  setView(window.location.hash.slice(1).replace(/^community$/, "documents"), false);
 })();

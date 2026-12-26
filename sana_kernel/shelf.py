@@ -21,7 +21,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from .article_intake import EUTILS, PMC_BUCKET, IntakeError, _json, _licence, _open_full_text, open_pdf
+from . import gallery
+from .article_intake import EUTILS, PMC_BUCKET, IntakeError, _json, _licence, _open_full_text, open_pdf, read_figures
 from .provenance import USER_AGENT, ProvenanceError, _NoRedirectHandler, _http_get, _now, _provider_params
 from .store import secure_database_file
 
@@ -104,6 +105,7 @@ class Shelf:
                 pmid TEXT PRIMARY KEY, pmcid TEXT NOT NULL, notice TEXT NOT NULL, checked_at TEXT NOT NULL)""")
             db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS texts USING fts5(
                 key UNINDEXED, body, tokenize = 'porter unicode61 remove_diacritics 2')""")
+            gallery.create(db)
 
     @contextmanager
     def _connect(self):
@@ -134,7 +136,8 @@ class Shelf:
                 COALESCE(SUM(CASE WHEN state = 'saved' THEN bytes END), 0) AS bytes
                 FROM articles WHERE state <> 'closed'""").fetchone()
             checked = db.execute("SELECT COUNT(*), MIN(checked_at) FROM pubmed").fetchone()
-        return {"found": row["found"], "saved": row["saved"], "bytes": row["bytes"], "activity": self.activity,
+            figures = gallery.count(db)
+        return {"found": row["found"], "saved": row["saved"], "bytes": row["bytes"], "activity": self.activity, "figures": figures,
                 "notices_checked": checked[0], "notices_checked_at": checked[1] or ""}
 
     def _file(self, source: str) -> Path:
@@ -177,8 +180,12 @@ class Shelf:
         full = _open_full_text(pmcid, (item.get("doi") or "").lower(), self.fetch)[0]
         if full is not None and not item.get("doi") and str(full["info"].get("pmid") or "") != str(item.get("pmid")):
             full = None  # The dataset holds another article under this number.
-        pdf = open_pdf(full, _licence(full))
+        licence = _licence(full)
+        pdf = open_pdf(full, licence)
         self.record(item_key(item), pmcid, pdf, self._text(full) if pdf else "")
+        if pdf:
+            with self._connect() as db:
+                gallery.keep(db, item_key(item), read_figures(full, licence))
 
     def _text(self, full: Dict[str, Any]) -> str:
         """The article's own words, for searching. Reference lists would match other articles' titles."""
@@ -205,6 +212,8 @@ class Shelf:
                 _now() if text is not None else before["checked_at"] if before else "", before["saved_at"] if kept else ""))
             if text or not pdf["source"]:
                 db.execute("DELETE FROM texts WHERE key = ?", (key,))
+            if not pdf["source"]:
+                gallery.drop(db, key)
             if text:
                 db.execute("INSERT INTO texts(key, body) VALUES(?, ?)", (key, text))
 
@@ -213,16 +222,39 @@ class Shelf:
 
         The words that matched are marked with \\x02 and \\x03.
         """
-        words = re.findall(r"\w+", query)[:12]
-        if not words:
+        phrase = self._phrase(query)
+        if not phrase:
             return []
-        # Quoted, so that nothing a reader types is taken as search syntax. The last word may be unfinished.
-        phrase = " AND ".join("(" + " OR ".join(
-            f'"{form}"' + ("*" if position == len(words) and len(form) > 2 else "") for form in _spellings(word)) + ")"
-            for position, word in enumerate(words, 1))
         with self._connect() as db:
             return [dict(row) for row in db.execute("""SELECT key, snippet(texts, 1, char(2), char(3), ' … ', 28) AS quote
                 FROM texts WHERE texts MATCH ? ORDER BY rank LIMIT ?""", (phrase, limit))]
+
+    @staticmethod
+    def _phrase(query: str) -> str:
+        # Quoted, so that nothing a reader types is taken as search syntax. The last word may be unfinished.
+        words = re.findall(r"\w+", query)[:12]
+        return " AND ".join("(" + " OR ".join(
+            f'"{form}"' + ("*" if position == len(words) and len(form) > 2 else "") for form in _spellings(word)) + ")"
+            for position, word in enumerate(words, 1))
+
+    def figures(self, query: str, wanted: Dict[str, str], articles: Dict[str, int], hidden: Iterable[str] = (),
+                titles: Optional[Dict[str, str]] = None, start: int = 0) -> Dict[str, Any]:
+        """One page of the figure library. See gallery.find."""
+        words = [_spellings(word) for word in re.findall(r"\w+", query)[:12]]
+        titled = [key for key, title in (titles or {}).items()
+                  if words and all(any(form in title.lower() for form in forms) for forms in words)]
+        with self._connect() as db:
+            return {**gallery.find(db, self._phrase(query), wanted, articles, hidden, titled, start),
+                    "unread": len(gallery.unread(db)), "activity": self.activity}
+
+    def covers(self) -> Dict[str, List[Any]]:
+        with self._connect() as db:
+            return gallery.covers(db)
+
+    def pmcid_of(self, key: str) -> str:
+        with self._connect() as db:
+            row = db.execute("SELECT pmcid FROM articles WHERE key = ?", (key,)).fetchone()
+        return row["pmcid"] if row else ""
 
     # -- Keeping PDFs ----------------------------------------------------------------
 
@@ -272,6 +304,9 @@ class Shelf:
                 self._check_all(items)
             except (ProvenanceError, IntakeError) as exc:
                 problem = str(exc)
+            with self._connect() as db:
+                waiting = gallery.unread(db)
+            self._each(self._list_figures_quietly, waiting, workers=12, name="figures")
             if save:
                 entries = self.entries()
                 waiting = [entries[key] for key in map(item_key, items) if key in entries and not entries[key]["saved"]]
@@ -302,6 +337,19 @@ class Shelf:
                 self.check(*pair)
             except (ProvenanceError, IntakeError):
                 pass  # Tried again at the next start.
+
+    def _list_figures_quietly(self, article) -> None:
+        """For articles that were checked before the figure library existed."""
+        if self.stopping.is_set():
+            return
+        key = article["key"]
+        try:
+            full = _open_full_text(article["pmcid"], "" if key.startswith("pmid:") else key, self.fetch)[0]
+        except (ProvenanceError, IntakeError):
+            return  # Tried again at the next start.
+        licence = _licence(full)
+        with self._connect() as db:
+            gallery.keep(db, key, read_figures(full, licence) if open_pdf(full, licence) else [])
 
     def _save_quietly(self, entry) -> None:
         if not self.stopping.is_set() and entry["bytes"] <= MAX_AUTOMATIC_BYTES and self._room_for(entry["bytes"]):

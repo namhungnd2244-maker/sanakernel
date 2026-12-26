@@ -95,6 +95,16 @@ class ProviderTransportPolicyTests(unittest.TestCase):
         request = urllib.request.Request("https://eutils.ncbi.nlm.nih.gov/efetch.fcgi?api_key=secret")
         with self.assertRaisesRegex(ProvenanceError, "redirects are not permitted"):
             handler.redirect_request(request, None, 302, "Found", {}, "https://attacker.example/collect")
+        for elsewhere in ("http://eutils.ncbi.nlm.nih.gov/x", "https://eutils.ncbi.nlm.nih.gov:8443/x", "https://eutils.ncbi.nlm.nih.gov.evil.example/x"):
+            with self.subTest(elsewhere), self.assertRaises(ProvenanceError) as refused:
+                handler.redirect_request(request, None, 302, "Found", {}, elsewhere)
+            self.assertNotIn("secret", str(refused.exception))
+
+    def test_a_redirect_within_the_provider_is_followed(self):
+        import urllib.request
+        request = urllib.request.Request("https://api.crossref.org/works/10.1%2Fold?mailto=ops%40example.org")
+        moved = _NoRedirectHandler().redirect_request(request, None, 301, "Moved", {}, "https://api.crossref.org/works/10.1/new")
+        self.assertEqual(moved.full_url, "https://api.crossref.org/works/10.1/new")
 
     def test_crossref_uses_online_year_and_preserves_print_date(self):
         payload = {"message": {
@@ -120,15 +130,16 @@ class ProviderTransportPolicyTests(unittest.TestCase):
         xml = b"""<PubmedArticleSet><PubmedArticle>
         <MedlineCitation><PMID>12345678</PMID><Article>
         <ArticleTitle>Example article</ArticleTitle><Journal><Title>Example Journal</Title>
-        <JournalIssue><PubDate><Year>2023</Year></PubDate></JournalIssue></Journal>
+        <ISSN IssnType="Electronic">2049-3630</ISSN><JournalIssue><PubDate><Year>2023</Year></PubDate></JournalIssue></Journal>
         <ArticleDate DateType="Electronic"><Year>2022</Year><Month>11</Month><Day>4</Day></ArticleDate>
         <ELocationID EIdType="doi">10.0000/example</ELocationID>
-        </Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
+        </Article><MedlineJournalInfo><ISSNLinking>1234-5679</ISSNLinking></MedlineJournalInfo></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
         with patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), \
              patch("sana_kernel.provenance._http_get", return_value=(
                  xml, "https://eutils.ncbi.nlm.nih.gov/efetch.fcgi", "application/xml"
              )):
             record, snap = _pubmed_record(pmid="12345678")
+        self.assertEqual(record["issn"], ["2049-3630", "1234-5679"])
         self.assertEqual(record["publication_year"], 2022)
         self.assertEqual(record["publication_dates"]["journal_issue_date"]["year"], 2023)
         self.assertEqual(record["publication_dates"]["article_date_electronic"]["precision"], "day")
