@@ -72,7 +72,9 @@ TREND_SOURCE_TYPES = {"review", "guideline", "consensus_statement"}
 # A trend older than this is stale history, not a trend.
 TREND_MAX_REVIEW_DAYS = 731
 # Priority words need the source's own words behind them: "firsts" are often mis-credited.
-PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|tiên phong|phát minh", re.IGNORECASE)
+PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|lần đầu|tiên phong|phát minh", re.IGNORECASE)
+# A history entry is never clinical sign-off, whatever its review state.
+TIMELINE_BLOCKED_STATUSES = {"CLINICALLY_APPROVED"}
 
 
 class ValidationError(ValueError):
@@ -131,7 +133,16 @@ def _bilingual(value: Any) -> bool:
             and all(isinstance(v, str) and v.strip() for v in value.values()))
 
 
-def timeline_problems(record: "KnowledgeRecord") -> List[str]:
+def _utc_today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def _in_future(value: str, today: date) -> bool:
+    """True when a YYYY, YYYY-MM or YYYY-MM-DD value lies after today."""
+    return value > today.isoformat()[:len(value)]
+
+
+def timeline_problems(record: "KnowledgeRecord", today: Optional[date] = None) -> List[str]:
     """What keeps a HISTORY_MILESTONE or TREND_NOTE from being a sound timeline entry.
 
     A timeline tells how practice got here; it never recommends. So every entry rests on a
@@ -139,9 +150,14 @@ def timeline_problems(record: "KnowledgeRecord") -> List[str]:
     its historical status apart from the record's governance status.
     """
     problems: List[str] = []
+    today = today or _utc_today()
     data = record.timeline
     if not isinstance(data, dict):
         return [f"{record.record_type} requires a timeline object"]
+    if record.status in TIMELINE_BLOCKED_STATUSES:
+        problems.append("a timeline entry tells history and can be approved as reference, never clinically approved")
+    if record.indications:
+        problems.append("a timeline entry gives no indications; link current practice instead")
     allowed = MILESTONE_KEYS if record.record_type == "HISTORY_MILESTONE" else TREND_KEYS
     unknown = set(data) - allowed
     if unknown:
@@ -153,9 +169,17 @@ def timeline_problems(record: "KnowledgeRecord") -> List[str]:
     for source in record.sources:
         if not (source.get("doi") or source.get("pmid")):
             problems.append(f"timeline source {source.get('id')} needs a DOI or PMID")
+        correction = source.get("correction")
+        if correction is not None and not (
+                isinstance(correction, dict) and (correction.get("pmid") or correction.get("doi"))
+                and (not correction.get("pmid") or re.fullmatch(r"[1-9]\d{0,8}", str(correction["pmid"])))
+                and (not correction.get("doi") or re.fullmatch(r"10\.\d{4,9}/\S+", str(correction["doi"])))):
+            problems.append(f"timeline source {source.get('id')} correction needs a valid PMID or DOI")
     verification = data.get("verification")
     if not isinstance(verification, dict) or not _valid_date(verification.get("checked_at")):
         problems.append("timeline.verification.checked_at must be YYYY-MM-DD")
+    elif _in_future(verification["checked_at"], today):
+        problems.append("timeline.verification.checked_at cannot be in the future")
     else:
         checked_in = verification.get("checked_in")
         if not isinstance(checked_in, list) or not checked_in or any(not isinstance(x, str) or not x.strip() for x in checked_in):
@@ -166,13 +190,13 @@ def timeline_problems(record: "KnowledgeRecord") -> List[str]:
         if set(verification) - {"checked_at", "checked_in", "unverified"}:
             problems.append("unknown timeline.verification fields")
     if record.record_type == "HISTORY_MILESTONE":
-        problems.extend(_milestone_problems(record, data))
+        problems.extend(_milestone_problems(record, data, today))
     else:
-        problems.extend(_trend_problems(record, data))
+        problems.extend(_trend_problems(record, data, today))
     return problems
 
 
-def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List[str]:
+def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: date) -> List[str]:
     problems: List[str] = []
     precision = data.get("date_precision")
     if precision not in DATE_PRECISIONS:
@@ -181,6 +205,8 @@ def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List
         problems.append(f"timeline.event_date does not match date_precision {precision}")
     elif precision in {"month", "day"} and not _valid_date(data["event_date"] + ("-01" if precision == "month" else "")):
         problems.append("timeline.event_date is not a real date")
+    elif _in_future(data["event_date"], today):
+        problems.append("timeline.event_date cannot be in the future")
     if not isinstance(data.get("entity"), str) or not data["entity"].strip():
         problems.append("timeline.entity is required")
     if data.get("milestone_type") not in MILESTONE_TYPES:
@@ -201,27 +227,32 @@ def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List
         problems.append(f"timeline.milestone_status must be one of: {', '.join(sorted(MILESTONE_STATUSES))}")
     if not isinstance(replaced_by, list) or any(not isinstance(x, str) or not MILESTONE_ID.fullmatch(x) for x in replaced_by):
         problems.append("timeline.replaced_by must list HISTORY_MILESTONE record IDs")
+    elif len(set(replaced_by)) != len(replaced_by):
+        problems.append("timeline.replaced_by lists the same milestone twice")
     elif record.id in replaced_by:
         problems.append("a milestone cannot replace itself")
     elif status == "replaced" and not replaced_by:
         problems.append("a replaced milestone must name what replaced it")
     elif status != "replaced" and replaced_by:
         problems.append("only a replaced milestone names what replaced it")
+    texts = [record.title, record.summary] + [c.get("text", "") for c in record.claims if isinstance(c.get("text"), str)]
     if _bilingual(data.get("what_changed")):
-        text = " ".join(data["what_changed"].values())
-        claim = data.get("priority_claim_source_id")
-        if PRIORITY_WORDS.search(text) and claim not in {s.get("id") for s in record.sources}:
-            problems.append("a priority word ('first', 'đầu tiên'...) needs priority_claim_source_id naming the source that says so")
+        texts += list(data["what_changed"].values())
+    claim = data.get("priority_claim_source_id")
+    if PRIORITY_WORDS.search(" ".join(texts)) and claim not in {s.get("id") for s in record.sources}:
+        problems.append("a priority word ('first', 'đầu tiên', 'lần đầu'...) needs priority_claim_source_id naming the source that says so")
     return problems
 
 
-def _trend_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List[str]:
+def _trend_problems(record: "KnowledgeRecord", data: Dict[str, Any], today: date) -> List[str]:
     problems: List[str] = []
     if not _bilingual(data.get("statement")):
         problems.append("timeline.statement needs non-empty en and vi text")
     as_of = data.get("as_of")
     if not _valid_date(as_of):
         problems.append("timeline.as_of must be YYYY-MM-DD")
+    elif _in_future(as_of, today):
+        problems.append("timeline.as_of cannot be in the future")
     elif not _valid_date(record.review_due):
         problems.append("a TREND_NOTE needs review_due")
     else:

@@ -114,6 +114,10 @@
   {
    "en": "No Vietnamese or regional milestone yet.",
    "vi": "Chưa có mốc của Việt Nam hay khu vực."
+  },
+  {
+   "en": "A trend on structured anterior mediastinal mass protocols was left out: its only source is one hospital's chart review of 18 patients.",
+   "vi": "Đã bỏ xu hướng về quy trình chuẩn hóa cho u trung thất trước: nguồn duy nhất là hồi cứu 18 ca ở một bệnh viện."
   }
  ],
  "records": [
@@ -625,7 +629,8 @@
      "Holzman RS",
      "Griscom NT",
      "Tarbell NJ",
-     "Weinstein HJ"
+     "Weinstein HJ",
+     "Wohl ME (1995)"
     ],
     "evidence_design": "case_series",
     "milestone_status": "current",
@@ -950,15 +955,16 @@
   },
   {
    "id": "SANA-HIS-D02-0012",
-   "title": "Five-point Deauville scale for interim PET (2010)",
+   "title": "Five-point Deauville scale for interim PET (2009, 2010)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
-   "summary": "Menton workshop report on five-point visual criteria for interim PET in lymphoma.",
+   "summary": "Interim PET reading criteria agreed at the 2009 Deauville workshop; the 2010 Menton report set out the five-point scale.",
    "claims": [
     {
-     "text": "The Menton workshop report set out the advantages of the five-point Deauville scale for interim PET reporting; validation studies had started in 2009.",
+     "text": "At the First International Workshop on Interim-PET-Scan in Lymphoma (Deauville, April 2009), experts sought consensus on simple, reproducible criteria for reading interim PET in Hodgkin lymphoma and diffuse large B-cell lymphoma and launched validation studies. The 2010 Menton report set out the advantages of the five-point Deauville scale.",
      "kind": "fact",
      "source_ids": [
+      "PMID-19544140",
       "PMID-21077737"
      ]
     }
@@ -971,6 +977,16 @@
     "PET/CT"
    ],
    "sources": [
+    {
+     "id": "PMID-19544140",
+     "title": "Report on the First International Workshop on Interim-PET-Scan in Lymphoma.",
+     "pmid": "19544140",
+     "year": 2009,
+     "journal": "Leuk Lymphoma",
+     "first_author": "Meignan M",
+     "publication_type": "conference_proceedings",
+     "doi": "10.1080/10428190903040048"
+    },
     {
      "id": "PMID-21077737",
      "title": "Report on the Second International Workshop on interim positron emission tomography in lymphoma held in Menton, France, 8-9 April 2010.",
@@ -993,18 +1009,18 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "entity": "lymphoma",
-    "event_date": "2010-12",
+    "event_date": "2009-08",
     "date_precision": "month",
     "milestone_type": "classification",
     "what_changed": {
-     "en": "The Menton workshop report set out the advantages of the five-point Deauville scale for interim PET reporting; validation studies had started in 2009.",
-     "vi": "Báo cáo hội thảo Menton nêu ưu điểm của thang 5 điểm Deauville khi đọc PET giữa liệu trình; các nghiên cứu xác nhận bắt đầu năm 2009."
+     "en": "At the First International Workshop on Interim-PET-Scan in Lymphoma (Deauville, April 2009), experts sought consensus on simple, reproducible criteria for reading interim PET in Hodgkin lymphoma and diffuse large B-cell lymphoma and launched validation studies. The 2010 Menton report set out the advantages of the five-point Deauville scale.",
+     "vi": "Tại Hội thảo quốc tế về PET giữa liệu trình trong lymphoma (Deauville, tháng 4/2009), các chuyên gia tìm đồng thuận về tiêu chí đơn giản, lặp lại được để đọc PET giữa liệu trình trong Hodgkin và lymphoma lan tỏa tế bào B lớn, và khởi động các nghiên cứu xác nhận. Báo cáo Menton 2010 nêu ưu điểm của thang 5 điểm Deauville."
     },
     "people_as_listed": [
      "Meignan M",
      "Gallamini A",
      "Haioun C",
-     "Polliack A"
+     "Polliack A (2010)"
     ],
     "evidence_design": "workshop_report",
     "milestone_status": "current",
@@ -1016,8 +1032,11 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
-    }
+     "unverified": [
+      "The 2009 abstract does not itself name the five-point scale; the 2010 Menton report calls the five-point scale the Deauville criteria."
+     ]
+    },
+    "priority_claim_source_id": "PMID-19544140"
    },
    "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): developed in mixed or adult cohorts; pediatric Hodgkin trials (SANA-HIS-D02-0018, -0019) grade PET response this way."
   },
@@ -1075,7 +1094,7 @@
     "milestone_type": "safety",
     "what_changed": {
      "en": "In a UK cohort of children and young people who had CT scans between 1985 and 2002, CT radiation dose was associated with later leukaemia and brain tumours; the absolute risk was small.",
-     "vi": "Trong đoàn hệ Anh gồm trẻ em và người trẻ chụp CT lần đầu từ 1985 đến 2002, liều bức xạ CT liên quan tới bệnh bạch cầu và u não về sau; nguy cơ tuyệt đối nhỏ."
+     "vi": "Trong đoàn hệ Anh gồm trẻ em và người trẻ được chụp CT từ 1985 đến 2002, liều bức xạ CT liên quan tới bệnh bạch cầu và u não về sau; nguy cơ tuyệt đối nhỏ."
     },
     "people_as_listed": [
      "Pearce MS",
@@ -1145,7 +1164,7 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "entity": "neuroblastic",
-    "event_date": "2011-07",
+    "event_date": "2011-10",
     "date_precision": "month",
     "milestone_type": "guideline",
     "what_changed": {
@@ -1290,7 +1309,12 @@
      "journal": "J Clin Oncol",
      "first_author": "Barrington SF",
      "publication_type": "consensus_statement",
-     "doi": "10.1200/JCO.2013.53.5229"
+     "doi": "10.1200/JCO.2013.53.5229",
+     "correction": {
+      "pmid": "27411915",
+      "doi": "10.1200/JCO.2016.68.9265",
+      "year": 2016
+     }
     }
    ],
    "certainty": "not_assessed",
@@ -1375,7 +1399,7 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "entity": "lymphoma",
-    "event_date": "2015-07",
+    "event_date": "2015-06",
     "date_precision": "month",
     "milestone_type": "classification",
     "what_changed": {
@@ -1502,7 +1526,12 @@
      "journal": "Lancet Oncol",
      "first_author": "Mauz-Körholz C",
      "publication_type": "randomized_controlled_trial",
-     "doi": "10.1016/S1470-2045(21)00470-8"
+     "doi": "10.1016/S1470-2045(21)00470-8",
+     "correction": {
+      "pmid": "35114129",
+      "doi": "10.1016/S1470-2045(22)00029-8",
+      "year": 2022
+     }
     },
     {
      "id": "PMID-36858722",
@@ -1628,10 +1657,10 @@
    "title": "MRI in pediatric mediastinal masses",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "MRI has a growing role for pediatric mediastinal masses within the ITMIG compartments; up to half of pediatric mediastinal tumours are malignant.",
+   "summary": "A 2022 pediatric review describes the role and advantages of MRI for pediatric mediastinal masses within the ITMIG compartments, and notes that up to half of pediatric mediastinal tumours are malignant.",
    "claims": [
     {
-     "text": "MRI has a growing role for pediatric mediastinal masses within the ITMIG compartments; up to half of pediatric mediastinal tumours are malignant.",
+     "text": "A 2022 pediatric review describes the role and advantages of MRI for pediatric mediastinal masses within the ITMIG compartments, and notes that up to half of pediatric mediastinal tumours are malignant.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-35674800"
@@ -1670,8 +1699,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "statement": {
-     "en": "MRI has a growing role for pediatric mediastinal masses within the ITMIG compartments; up to half of pediatric mediastinal tumours are malignant.",
-     "vi": "MRI ngày càng có vai trò với u trung thất trẻ em trong khung ITMIG; tới một nửa u trung thất trẻ em là ác tính."
+     "en": "A 2022 pediatric review describes the role and advantages of MRI for pediatric mediastinal masses within the ITMIG compartments, and notes that up to half of pediatric mediastinal tumours are malignant.",
+     "vi": "Một tổng quan nhi khoa năm 2022 mô tả vai trò và ưu điểm của MRI với u trung thất trẻ em trong khung ITMIG, và ghi nhận tới một nửa u trung thất trẻ em là ác tính."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1688,10 +1717,10 @@
    "title": "CT first, MRI to solve problems in the prevascular mediastinum",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "For prevascular masses CT remains the method of choice; MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound; the role of PET/CT outside lymphoma is still debated.",
+   "summary": "A 2020 review states that for prevascular masses CT remains the method of choice, MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound, and the role of PET/CT outside lymphoma is still debated.",
    "claims": [
     {
-     "text": "For prevascular masses CT remains the method of choice; MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound; the role of PET/CT outside lymphoma is still debated.",
+     "text": "A 2020 review states that for prevascular masses CT remains the method of choice, MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound, and the role of PET/CT outside lymphoma is still debated.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-33447449"
@@ -1731,8 +1760,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "statement": {
-     "en": "For prevascular masses CT remains the method of choice; MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound; the role of PET/CT outside lymphoma is still debated.",
-     "vi": "Với u khoang trước mạch máu, CT vẫn là lựa chọn chính; MRI giải quyết vấn đề nang hay đặc và mỡ ít trong u quái và tăng sản tuyến ức hồi ứng; vai trò PET/CT ngoài lymphoma còn tranh luận."
+     "en": "A 2020 review states that for prevascular masses CT remains the method of choice, MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound, and the role of PET/CT outside lymphoma is still debated.",
+     "vi": "Một tổng quan năm 2020 cho biết với u khoang trước mạch máu, CT vẫn là lựa chọn chính, MRI giải quyết vấn đề nang hay đặc và mỡ ít trong u quái và tăng sản tuyến ức hồi ứng, và vai trò PET/CT ngoài lymphoma còn tranh luận."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1749,10 +1778,10 @@
    "title": "Anaesthesia risk in anterior mediastinal masses",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "Symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; general anaesthesia is avoided when possible, and otherwise spontaneous breathing is kept.",
+   "summary": "A 2022 review reports that symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; the review advises avoiding general anaesthesia when possible and otherwise keeping spontaneous breathing.",
    "claims": [
     {
-     "text": "Symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; general anaesthesia is avoided when possible, and otherwise spontaneous breathing is kept.",
+     "text": "A 2022 review reports that symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; the review advises avoiding general anaesthesia when possible and otherwise keeping spontaneous breathing.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-34714957"
@@ -1791,68 +1820,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "statement": {
-     "en": "Symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; general anaesthesia is avoided when possible, and otherwise spontaneous breathing is kept.",
-     "vi": "Triệu chứng như khó thở khi nằm, thở rít, tràn dịch màng phổi và khối lớn trên hình ảnh dự báo biến chứng quanh mổ; tránh gây mê toàn thân khi có thể, nếu không thì giữ tự thở."
-    },
-    "as_of": "2026-12-26",
-    "verification": {
-     "checked_at": "2026-12-26",
-     "checked_in": [
-      "PubMed"
-     ],
-     "unverified": []
-    }
-   }
-  },
-  {
-   "id": "SANA-TRN-D02-0004",
-   "title": "Structured anterior mediastinal mass protocols",
-   "record_type": "TREND_NOTE",
-   "domain": "D02",
-   "summary": "Hospitals are adopting structured multidisciplinary anterior mediastinal mass protocols to shorten time to diagnosis safely (single-centre review of 18 patients).",
-   "claims": [
-    {
-     "text": "Hospitals are adopting structured multidisciplinary anterior mediastinal mass protocols to shorten time to diagnosis safely (single-centre review of 18 patients).",
-     "kind": "interpretation",
-     "source_ids": [
-      "PMID-35920632"
-     ]
-    }
-   ],
-   "age_groups": [
-    "neonate",
-    "infant",
-    "toddler",
-    "preschool",
-    "school_age",
-    "adolescent"
-   ],
-   "sources": [
-    {
-     "id": "PMID-35920632",
-     "title": "Timely diagnostics and safe procedures in children with anterior mediastinal masses (AMMs): a qualitative review of the AMM protocol at BC Children's Hospital in Vancouver BC.",
-     "pmid": "35920632",
-     "year": 2023,
-     "journal": "Pediatr Hematol Oncol",
-     "first_author": "Bohm A",
-     "publication_type": "review",
-     "doi": "10.1080/08880018.2022.2072985"
-    }
-   ],
-   "certainty": "not_assessed",
-   "limitations": [
-    "Drawn from one review; not a systematic search."
-   ],
-   "evidence_population": "pediatric",
-   "ai_assisted": true,
-   "status": "DRAFT",
-   "rights": "unknown",
-   "review_due": "2027-12-26",
-   "timeline": {
-    "disease_id": "peds-mediastinal-tumour",
-    "statement": {
-     "en": "Hospitals are adopting structured multidisciplinary anterior mediastinal mass protocols to shorten time to diagnosis safely (single-centre review of 18 patients).",
-     "vi": "Bệnh viện áp dụng quy trình đa chuyên khoa chuẩn hóa cho u trung thất trước để rút ngắn thời gian chẩn đoán an toàn (tổng quan một trung tâm, 18 bệnh nhân)."
+     "en": "A 2022 review reports that symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; the review advises avoiding general anaesthesia when possible and otherwise keeping spontaneous breathing.",
+     "vi": "Một tổng quan năm 2022 ghi nhận các triệu chứng như khó thở khi nằm, thở rít, tràn dịch màng phổi và khối lớn trên hình ảnh dự báo biến chứng quanh mổ; tổng quan này khuyên tránh gây mê toàn thân khi có thể, nếu không thì giữ tự thở."
     },
     "as_of": "2026-12-26",
     "verification": {

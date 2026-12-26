@@ -36,11 +36,25 @@ No registry or login is needed: the command only validates and shows a bundle fi
 - A `replaced` milestone names the milestone that replaced it; that milestone is in the same timeline, is not older, and the chain does not loop.
 - Priority words ("first", "đầu tiên", "invented"…) need `priority_claim_source_id`: famous "firsts" are often mis-credited.
 - A trend needs `as_of` and a `review_due` within 731 days, and rests only on reviews, guidelines or consensus statements.
+- Priority words are read in the title, summary, claims and `what_changed`. `priority_claim_source_id` only says which source carries the word (for example a meeting's own name, "First International Workshop…"); the validator cannot read the source, so a reviewer checks that it really says so.
+- `event_date`, `verification.checked_at` and a trend's `as_of` cannot be in the future.
+- A timeline entry is never `CLINICALLY_APPROVED` and carries no `indications`: it tells history, it does not direct care.
+- `replaced_by` may not repeat an ID. A source may note a published `correction` (PMID or DOI).
 - Milestone status (history) is kept apart from the record's governance `status` (DRAFT → APPROVED…).
+
+## Data rules for editors / Quy tắc dữ liệu cho người biên soạn
+
+- **Dates:** `event_date` is the print-issue date PubMed gives for the earliest source of the milestone (not the online-first date). For a meeting, cite the meeting's own report.
+- **Trend sources:** `publication_type` describes the study design, not the PubMed tag. A single-centre chart review tagged "Review" by PubMed is not a review and cannot carry a trend.
+- **Wording:** a trend is told as its source's finding ("A 2022 review reports…"), never as the timeline's own advice.
+
+## What every view shows / Mọi cách xem đều hiển thị
+
+Both views, in JSON and Markdown, carry a `content_status` summary and a banner while any record is not approved, AI-assisted or has unverified notes; each entry shows its governance status, the AI-assisted marker, its unverified notes and, for adult or mixed evidence, a caveat with the record's pediatric appraisal. Trends past their `review_due` are marked overdue.
 
 ## Pilot / Bản thử
 
 `sana_kernel/timelines/peds-mediastinal-tumour.json`: pediatric mediastinal tumours, 20
-milestones (1971–2023) and 4 trends, every source checked on PubMed on 2026-12-26. All records
+milestones (1971–2023) and 3 trends, every source checked on PubMed on 2026-12-26. All records
 are DRAFT and marked AI-assisted; they still need a reviewer, a certainty appraisal and an owner
 before approval. Germ cell tumours and thymic lesions are not covered yet.

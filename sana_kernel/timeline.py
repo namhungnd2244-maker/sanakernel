@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
 from .models import KnowledgeRecord, ValidationError, _bilingual, _valid_date
@@ -31,6 +32,14 @@ _LABELS = {
     "replaced_by": {"en": "replaced by", "vi": "đã thay bởi"},
     "review_due": {"en": "review due", "vi": "rà soát lại"},
     "as_of": {"en": "as of", "vi": "tính đến"},
+    "draft": {"en": "draft", "vi": "bản nháp"},
+    "ai": {"en": "AI-assisted", "vi": "có AI hỗ trợ"},
+    "overdue": {"en": "review overdue", "vi": "quá hạn rà soát"},
+    "population": {"en": "Evidence from {pop} populations, not children alone", "vi": "Bằng chứng từ quần thể {pop}, không riêng trẻ em"},
+    "pop_mixed": {"en": "mixed", "vi": "hỗn hợp"},
+    "pop_adult": {"en": "adult", "vi": "người lớn"},
+    "limitations": {"en": "Limitations", "vi": "Hạn chế"},
+    "correction": {"en": "correction", "vi": "đính chính"},
     "no_advice": {"en": "This timeline explains how practice got here. It gives no recommendation.",
                   "vi": "Trục thời gian này giải thích vì sao thực hành ngày nay như vậy. Nó không đưa ra khuyến cáo."},
 }
@@ -162,46 +171,89 @@ def load_bundle(path: Optional[Union[str, Path]] = None) -> TimelineBundle:
 
 
 def _source_refs(record: KnowledgeRecord) -> List[Dict[str, Any]]:
-    keep = ("id", "first_author", "year", "journal", "pmid", "doi", "title")
+    keep = ("id", "first_author", "year", "journal", "pmid", "doi", "title", "correction")
     return [{k: s[k] for k in keep if s.get(k)} for s in record.sources]
 
 
-def _milestone_entry(record: KnowledgeRecord, full: bool) -> Dict[str, Any]:
+def _population_caveat(record: KnowledgeRecord) -> Optional[Dict[str, Any]]:
+    """Adult or mixed evidence is flagged in every view, with the record's own appraisal."""
+    if record.evidence_population not in {"adult", "mixed"}:
+        return None
+    pop = _LABELS["pop_" + record.evidence_population]
+    return {"label": {code: _LABELS["population"][code].format(pop=pop[code]) for code in ("en", "vi")},
+            "appraisal": (record.pediatric_appraisal or "").strip() or None}
+
+
+def _milestone_entry(record: KnowledgeRecord, full: bool, titles: Dict[str, str]) -> Dict[str, Any]:
     t = record.timeline
     entry = {
         "id": record.id, "title": record.title, "event_date": t["event_date"],
         "date_precision": t["date_precision"], "milestone_type": t["milestone_type"], "entity": t["entity"],
         "what_changed": t["what_changed"], "milestone_status": t["milestone_status"],
-        "replaced_by": t.get("replaced_by", []), "sources": _source_refs(record),
+        "replaced_by": [{"id": rid, "title": titles.get(rid, "")} for rid in t.get("replaced_by", [])],
+        "sources": _source_refs(record),
+        # Provenance travels with every entry, in every view: a trainee view that drops it
+        # would let draft, AI-assisted history read like settled guidance.
+        "governance_status": record.status, "ai_assisted": record.ai_assisted,
+        "evidence_population": record.evidence_population,
+        "population_caveat": _population_caveat(record),
+        "unverified": t["verification"].get("unverified", []),
     }
     if full:
         entry.update({
             "people_as_listed": t["people_as_listed"], "evidence_design": t["evidence_design"],
-            "evidence_population": record.evidence_population, "pediatric_appraisal": record.pediatric_appraisal,
+            "pediatric_appraisal": record.pediatric_appraisal,
             "key_milestone": t["key_milestone"], "imaging_thread": t["imaging_thread"],
             "limitations": record.limitations, "verification": t["verification"],
-            "governance_status": record.status,
         })
     return entry
 
 
-def build_view(bundle: TimelineBundle, view: str = "resident") -> Dict[str, Any]:
+def content_status(records: List[KnowledgeRecord]) -> Dict[str, Any]:
+    """How much of what a view shows is still unreviewed, so the view can say so up front."""
+    counts: Dict[str, int] = {}
+    for record in records:
+        counts[record.status] = counts.get(record.status, 0) + 1
+    unofficial = sum(1 for r in records if not r.is_official)
+    ai = sum(1 for r in records if r.ai_assisted)
+    unverified = sum(1 for r in records if r.timeline["verification"].get("unverified"))
+    status = {"records": len(records), "by_status": counts, "not_approved": unofficial,
+              "ai_assisted": ai, "with_unverified_notes": unverified, "banner": None}
+    if unofficial or ai or unverified:
+        status["banner"] = {
+            "en": (f"Not reviewed: {unofficial} of {len(records)} records are not approved, "
+                   f"{ai} were drafted with AI help and {unverified} carry unverified notes. "
+                   "Check each source before relying on it."),
+            "vi": (f"Chưa duyệt: {unofficial} trên {len(records)} bản ghi chưa được phê duyệt, "
+                   f"{ai} bản ghi soạn có AI hỗ trợ và {unverified} bản ghi có ghi chú chưa kiểm chứng. "
+                   "Hãy kiểm tra từng nguồn trước khi dựa vào."),
+        }
+    return status
+
+
+def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[date] = None) -> Dict[str, Any]:
     """The resident view keeps the key milestones; the specialist view keeps everything."""
     if view not in VIEWS:
         raise ValidationError(f"view must be one of: {', '.join(VIEWS)}")
+    today = today or datetime.now(timezone.utc).date()
     full = view == "specialist"
     milestones = bundle.milestones if full else [r for r in bundle.milestones if r.timeline["key_milestone"]]
+    trends = bundle.trends if full else []
+    titles = {r.id: r.title for r in bundle.milestones}
     result = {
         "disease_id": bundle.disease_id, "view": view, "title": bundle.raw["title"],
         "scope": bundle.raw["scope"], "prepared_at": bundle.raw["prepared_at"],
         "notice": _LABELS["no_advice"],
-        "milestones": [_milestone_entry(r, full) for r in milestones],
+        "content_status": content_status(milestones + trends),
+        "milestones": [_milestone_entry(r, full, titles) for r in milestones],
     }
     if full:
         result["trends"] = [{
             "id": r.id, "title": r.title, "statement": r.timeline["statement"], "as_of": r.timeline["as_of"],
-            "review_due": r.review_due, "sources": _source_refs(r),
-        } for r in bundle.trends]
+            "review_due": r.review_due, "review_overdue": r.review_overdue(today),
+            "governance_status": r.status, "ai_assisted": r.ai_assisted,
+            "population_caveat": _population_caveat(r), "sources": _source_refs(r),
+        } for r in trends]
         result["current_practice"] = bundle.raw.get("current_practice", [])
         result["gaps"] = bundle.raw.get("gaps", [])
     return result
@@ -211,13 +263,32 @@ def _text(pair: Dict[str, str], lang: str) -> str:
     return f"{pair['en']} / {pair['vi']}" if lang == "both" else pair[lang]
 
 
-def _cite(ref: Dict[str, Any]) -> str:
+def _cite(ref: Dict[str, Any], lang: str = "en") -> str:
     parts = [f"{ref.get('first_author', '')} {ref.get('year', '')}".strip()]
     if ref.get("pmid"):
         parts.append(f"PMID {ref['pmid']}")
     if ref.get("doi"):
         parts.append(f"https://doi.org/{ref['doi']}")
+    correction = ref.get("correction")
+    if isinstance(correction, dict):
+        fix = ", ".join(x for x in (f"PMID {correction['pmid']}" if correction.get("pmid") else "",
+                                    f"https://doi.org/{correction['doi']}" if correction.get("doi") else "") if x)
+        parts.append(f"{_text(_LABELS['correction'], lang)}: {fix}")
     return ", ".join(p for p in parts if p)
+
+
+def _caveat(caveat: Dict[str, Any], lang: str) -> str:
+    text = f"⚠ {_text(caveat['label'], lang)}"
+    return text + (f": {caveat['appraisal']}" if caveat["appraisal"] else "")
+
+
+def _provenance(entry: Dict[str, Any], lang: str) -> str:
+    bits = [entry["governance_status"]]
+    if entry["governance_status"] == "DRAFT" and lang != "en":
+        bits[0] = f"DRAFT ({_LABELS['draft']['vi']})"
+    if entry["ai_assisted"]:
+        bits.append(_text(_LABELS["ai"], lang))
+    return " · ".join(bits)
 
 
 def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
@@ -226,38 +297,52 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
         raise ValidationError(f"lang must be one of: {', '.join(LANGS)}")
     langs = ("en", "vi") if lang == "both" else (lang,)
     lines = [f"# {_text(view['title'], lang)}: {_text(_LABELS[view['view']], lang)}", ""]
+    banner = view["content_status"]["banner"]
+    if banner:
+        for code in langs:
+            lines.append(f"> **{banner[code]}**")
+        lines.append("")
     for code in langs:
         lines.append(f"_{view['notice'][code]}_")
     lines.append("")
     for m in view["milestones"]:
         status = m["milestone_status"]
         if m["replaced_by"]:
-            status += f" ({_text(_LABELS['replaced_by'], lang)} {', '.join(m['replaced_by'])})"
+            names = ", ".join(f"{r['title']} ({r['id']})" if r["title"] else r["id"] for r in m["replaced_by"])
+            status += f" ({_text(_LABELS['replaced_by'], lang)} {names})"
         lines.append(f"## {m['event_date']} · {m['title']}")
-        lines.append(f"`{m['id']}` · {m['milestone_type']} · {m['entity']} · {status}")
+        lines.append(f"`{m['id']}` · {m['milestone_type']} · {m['entity']} · {status} · {_provenance(m, lang)}")
         for code in langs:
             lines.append(f"- **{code.upper()}:** {m['what_changed'][code]}")
+        if m["population_caveat"]:
+            lines.append(f"- {_caveat(m['population_caveat'], lang)}")
         if "people_as_listed" in m:
             lines.append(f"- {', '.join(m['people_as_listed'])} · {m['evidence_design']} · {m['evidence_population']}")
+            for item in m["limitations"]:
+                lines.append(f"- {_text(_LABELS['limitations'], lang)}: {item}")
         for ref in m["sources"]:
-            lines.append(f"- {_cite(ref)}")
-        for note in m.get("verification", {}).get("unverified", []):
+            lines.append(f"- {_cite(ref, lang)}")
+        for note in m["unverified"]:
             lines.append(f"- {_text(_LABELS['unverified'], lang)}: {note}")
         lines.append("")
     if view["view"] == "specialist":
         lines += [f"## {_text(_LABELS['trends'], lang)}", ""]
         for t in view["trends"]:
-            lines.append(f"- **{t['title']}** ({_text(_LABELS['as_of'], lang)} {t['as_of']}, "
-                         f"{_text(_LABELS['review_due'], lang)} {t['review_due']})")
+            due = f"{_text(_LABELS['review_due'], lang)} {t['review_due']}"
+            if t["review_overdue"]:
+                due += f", **{_text(_LABELS['overdue'], lang)}**"
+            lines.append(f"- **{t['title']}** ({_text(_LABELS['as_of'], lang)} {t['as_of']}, {due}) · {_provenance(t, lang)}")
             for code in langs:
                 lines.append(f"    - **{code.upper()}:** {t['statement'][code]}")
+            if t["population_caveat"]:
+                lines.append(f"    - {_caveat(t['population_caveat'], lang)}")
             for ref in t["sources"]:
-                lines.append(f"    - {_cite(ref)}")
+                lines.append(f"    - {_cite(ref, lang)}")
         lines += ["", f"## {_text(_LABELS['current'], lang)}", ""]
         for group in view["current_practice"]:
             lines.append(f"- **{_text(group['topic'], lang)}**")
             for link in group["links"]:
-                lines.append(f"    - {link['title']} ({_cite(link)})")
+                lines.append(f"    - {link['title']} ({_cite(link, lang)})")
         lines += ["", f"## {_text(_LABELS['gaps'], lang)}", ""]
         for gap in view["gaps"]:
             lines.append(f"- {_text(gap, lang)}")

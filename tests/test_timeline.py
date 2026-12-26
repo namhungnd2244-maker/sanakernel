@@ -1,5 +1,6 @@
 import contextlib
 import copy
+from datetime import date
 import io
 import json
 from pathlib import Path
@@ -10,10 +11,22 @@ import unittest
 from sana_kernel import cli
 from sana_kernel.models import KnowledgeRecord, ValidationError
 from sana_kernel.store import SQLiteStore, verify_history
-from sana_kernel.timeline import (MAX_KEY_MILESTONES, PILOT, TimelineBundle, build_view, load_bundle,
-                                  render_markdown)
+from sana_kernel.timeline import (MAX_KEY_MILESTONES, PILOT, TimelineBundle, build_view, content_status,
+                                  load_bundle, render_markdown)
 
 from test_core import sample_record
+
+
+# Print-issue dates as PubMed gave them on 2026-12-26 (the pilot's dating rule).
+PUBMED_PRINT_DATES = {
+    "5121694": "1971-11", "5100400": "1971-02", "4757352": "1973-12", "7414342": "1980-09",
+    "6719137": "1984-06", "2353088": "1990-07", "2023069": "1991-02", "7652680": "1995-09",
+    "8336186": "1993-08", "20879881": "2010-09", "18212208": "2008-02", "18202842": "2008-03",
+    "19047290": "2009-01", "19544140": "2009-08", "21077737": "2010-12", "22681860": "2012-08",
+    "21586679": "2011-10", "25396318": "2014-09", "25113753": "2014-09", "25113771": "2014-09",
+    "25940716": "2015-06", "36322844": "2022-11", "34895479": "2022-01", "36858722": "2023-03",
+    "24559803": "2014-03",
+}
 
 
 def pilot_raw():
@@ -47,9 +60,32 @@ class PilotTimelineTests(unittest.TestCase):
         self.assertTrue(PILOT.is_file())
         self.assertEqual(self.bundle.disease_id, "peds-mediastinal-tumour")
 
-    def test_pilot_holds_twenty_milestones_and_four_trends(self):
+    def test_pilot_holds_twenty_milestones_and_three_trends(self):
         self.assertEqual(len(self.bundle.milestones), 20)
-        self.assertEqual(len(self.bundle.trends), 4)
+        self.assertEqual(len(self.bundle.trends), 3)
+
+    def test_milestone_dates_follow_pubmed_print_dates(self):
+        for record in self.bundle.milestones:
+            t = record.timeline
+            earliest = min(PUBMED_PRINT_DATES[s["pmid"]] for s in record.sources)
+            self.assertEqual(t["event_date"], earliest[:len(t["event_date"])], record.id)
+
+    def test_deauville_scale_is_credited_to_the_2009_workshop(self):
+        deauville = next(r for r in self.bundle.milestones if r.id == "SANA-HIS-D02-0012")
+        self.assertEqual(deauville.timeline["event_date"], "2009-08")
+        self.assertIn("19544140", [s["pmid"] for s in deauville.sources])
+
+    def test_single_centre_chart_review_is_not_a_trend_source(self):
+        pmids = {s["pmid"] for r in self.bundle.trends for s in r.sources}
+        self.assertNotIn("35920632", pmids)
+        for record in self.bundle.trends:
+            # A trend is told as its review's finding, not as the timeline's own advice.
+            self.assertIn("review", record.timeline["statement"]["en"])
+            self.assertIn("tổng quan", record.timeline["statement"]["vi"])
+
+    def test_every_author_of_a_cited_paper_is_listed(self):
+        airway = next(r for r in self.bundle.milestones if r.id == "SANA-HIS-D02-0007")
+        self.assertIn("Wohl ME (1995)", airway.timeline["people_as_listed"])
 
     def test_every_pilot_source_is_citable(self):
         for record in self.bundle.records:
@@ -79,7 +115,7 @@ class PilotTimelineTests(unittest.TestCase):
     def test_specialist_view_holds_everything(self):
         view = build_view(self.bundle, "specialist")
         self.assertEqual(len(view["milestones"]), 20)
-        self.assertEqual(len(view["trends"]), 4)
+        self.assertEqual(len(view["trends"]), 3)
         self.assertTrue(view["current_practice"])
         self.assertTrue(view["gaps"])
         first = view["milestones"][0]
@@ -87,6 +123,61 @@ class PilotTimelineTests(unittest.TestCase):
         self.assertEqual(first["governance_status"], "DRAFT")
         self.assertEqual([m["event_date"] for m in view["milestones"]],
                          sorted(m["event_date"] for m in view["milestones"]))
+
+    def test_both_views_say_the_content_is_draft_and_ai_assisted(self):
+        for name in ("resident", "specialist"):
+            view = build_view(self.bundle, name)
+            status = view["content_status"]
+            self.assertEqual(status["not_approved"], status["records"])
+            self.assertEqual(status["ai_assisted"], status["records"])
+            self.assertTrue(status["banner"])
+            for entry in view["milestones"]:
+                self.assertEqual(entry["governance_status"], "DRAFT")
+                self.assertTrue(entry["ai_assisted"])
+            for lang in ("en", "vi", "both"):
+                text = render_markdown(view, lang)
+                self.assertIn("DRAFT", text)
+                self.assertIn("Not reviewed" if lang != "vi" else "Chưa duyệt", text)
+
+    def test_resident_view_keeps_caveats_and_unverified_notes(self):
+        view = build_view(self.bundle, "resident")
+        lugano = next(m for m in view["milestones"] if m["id"] == "SANA-HIS-D02-0016")
+        self.assertEqual(lugano["evidence_population"], "mixed")
+        self.assertIn("adult-focused", lugano["population_caveat"]["appraisal"])
+        ct = next(m for m in view["milestones"] if m["id"] == "SANA-HIS-D02-0003")
+        self.assertTrue(ct["unverified"])
+        text = render_markdown(view, "en")
+        self.assertIn("Evidence from mixed populations, not children alone", text)
+        self.assertIn("adult-focused", text)
+        self.assertIn("Unverified: No abstract in PubMed", text)
+        self.assertIn("Bằng chứng từ quần thể hỗn hợp", render_markdown(view, "vi"))
+
+    def test_specialist_markdown_prints_appraisals_limitations_and_corrections(self):
+        text = render_markdown(build_view(self.bundle, "specialist"), "en")
+        self.assertIn("Limitations: Single-centre series", text)
+        self.assertIn("Draft appraisal (AI-assisted, needs reviewer)", text)
+        self.assertIn("correction: PMID 27411915", text)
+
+    def test_banner_goes_once_everything_is_approved(self):
+        records = copy.deepcopy(self.bundle.milestones[:2])
+        for record in records:
+            record.status, record.ai_assisted = "APPROVED_REFERENCE", False
+            record.timeline["verification"]["unverified"] = []
+        self.assertIsNone(content_status(records)["banner"])
+
+    def test_overdue_trends_are_flagged(self):
+        view = build_view(self.bundle, "specialist", today=date(2028, 1, 1))
+        self.assertTrue(all(t["review_overdue"] for t in view["trends"]))
+        self.assertIn("review overdue", render_markdown(view, "en"))
+        fresh = build_view(self.bundle, "specialist", today=date(2027, 1, 1))
+        self.assertFalse(any(t["review_overdue"] for t in fresh["trends"]))
+
+    def test_replacements_are_named_by_title(self):
+        view = build_view(self.bundle, "specialist")
+        ann_arbor = next(m for m in view["milestones"] if m["id"] == "SANA-HIS-D02-0001")
+        self.assertEqual(ann_arbor["replaced_by"][0]["id"], "SANA-HIS-D02-0016")
+        self.assertIn("Lugano", ann_arbor["replaced_by"][0]["title"])
+        self.assertIn("replaced by Lugano classification", render_markdown(view, "en"))
 
     def test_unknown_view_is_refused(self):
         with self.assertRaisesRegex(ValidationError, "view must be"):
@@ -139,6 +230,40 @@ class MilestoneValidationTests(unittest.TestCase):
                            "cannot replace itself")
         self.assertRefused(milestone(milestone_status="replaced", replaced_by=["SANA-CON-D01-0001"]),
                            "must list HISTORY_MILESTONE")
+
+    def test_priority_words_are_read_everywhere(self):
+        self.assertRefused(dict(milestone(), title="First CT scanner ever invented"), "priority word")
+        self.assertRefused(dict(milestone(), summary="Hounsfield invented CT."), "priority word")
+        raw = milestone()
+        raw["claims"][0]["text"] = "Hounsfield was the first to describe CT."
+        self.assertRefused(raw, "priority word")
+        self.assertRefused(milestone(what_changed={"en": "CT system.", "vi": "Lần đầu mô tả hệ thống CT."}),
+                           "priority word")
+
+    def test_dates_cannot_be_in_the_future(self):
+        self.assertRefused(milestone(event_date="2099-01"), "event_date cannot be in the future")
+        self.assertRefused(milestone(event_date="2099", date_precision="year"), "event_date cannot be in the future")
+        self.assertRefused(milestone(verification={"checked_at": "2099-01-01", "checked_in": ["PubMed"]}),
+                           "checked_at cannot be in the future")
+        raw = trend(review_due="2099-06-01")
+        raw["timeline"]["as_of"] = "2099-01-01"
+        self.assertRefused(raw, "as_of cannot be in the future")
+
+    def test_history_is_never_clinical_sign_off(self):
+        raw = milestone()
+        raw.update(status="CLINICALLY_APPROVED", reviewer="r", reviewed_at="2026-12-26", rights="open",
+                   approval_authority="board", clinical_approval_ref="REF-1", local_applicability="approved")
+        self.assertRefused(raw, "never clinically approved")
+        self.assertRefused(dict(milestone(), indications=["anterior mediastinal mass"]), "gives no indications")
+
+    def test_same_replacement_cannot_be_listed_twice(self):
+        self.assertRefused(milestone(milestone_status="replaced",
+                                     replaced_by=["SANA-HIS-D02-0016", "SANA-HIS-D02-0016"]), "twice")
+
+    def test_correction_needs_a_valid_identifier(self):
+        raw = milestone()
+        raw["sources"][0]["correction"] = {"note": "erratum somewhere"}
+        self.assertRefused(raw, "correction needs")
 
     def test_priority_words_need_a_source_that_says_so(self):
         claim = {"en": "The first CT system was described.", "vi": "Mô tả hệ thống CT đầu tiên."}
