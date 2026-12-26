@@ -11,3 +11,4 @@ Two workers share this repository: **laptop** (Claude Code on Hung's Windows lap
 
 DONE book citations | 0d2d01c (laptop; branch claude/trich-dan-sach, docs/trich-dan.json; no PR yet; awaiting Hung's review, do not apply the suggested wording before that)
 CLAIM Windows test run of PR #17 at a38ce9e | laptop | 2026-12-26 17:04 +0700
+NOTE Windows test run of PR #17 at a38ce9e | laptop | incomplete: 5 of 387 tests ran and passed; PyJWT, PyMuPDF and Tesseract missing; waiting for Hung's OK to install; claim still held; evidence on branch evidence/windows-pr17-a38ce9e
