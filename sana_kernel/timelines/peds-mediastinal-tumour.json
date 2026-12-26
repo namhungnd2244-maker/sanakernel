@@ -1605,7 +1605,7 @@
    "summary": "Response-adapted omission of radiotherapy in pediatric classical Hodgkin lymphoma.",
    "claims": [
     {
-     "text": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded radiotherapy could be omitted, with more treatment for patients with risk factors.",
+     "text": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded that radiotherapy could be omitted, though patients with risk factors might need stronger treatment.",
      "kind": "evidence",
      "source_ids": [
       "PMID-34895479",
@@ -1662,8 +1662,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded radiotherapy could be omitted, with more treatment for patients with risk factors.",
-     "vi": "EuroNet-PHL-C1 bỏ xạ trị ở trẻ có đáp ứng hình thái và PET đầy đủ. Ở giai đoạn trung gian và tiến triển, sống không biến cố 5 năm khi không xạ trị là 90,1%. Ở giai đoạn sớm là 86,5%, thấp hơn mục tiêu 90%; tác giả vẫn kết luận rằng có thể bỏ xạ trị và cần điều trị mạnh hơn cho trẻ có yếu tố nguy cơ."
+     "en": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded that radiotherapy could be omitted, though patients with risk factors might need stronger treatment.",
+     "vi": "EuroNet-PHL-C1 bỏ xạ trị ở trẻ có đáp ứng hình thái và PET đầy đủ. Ở giai đoạn trung gian và tiến triển, sống không biến cố 5 năm khi không xạ trị là 90,1%. Ở giai đoạn sớm là 86,5%, thấp hơn mục tiêu 90%; tác giả vẫn kết luận rằng có thể bỏ xạ trị, còn trẻ có yếu tố nguy cơ có thể cần điều trị mạnh hơn."
     },
     "people_as_listed": [
      "Mauz-Körholz C",
