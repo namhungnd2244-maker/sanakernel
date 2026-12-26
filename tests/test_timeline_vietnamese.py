@@ -107,6 +107,13 @@ class CheckTests(unittest.TestCase):
                 ("In 21 patients.", "Ở 12 bệnh nhân.", "figures"),
                 ("Figures may be affected.", "Số liệu bị ảnh hưởng.", "hedges"),
                 ("Treatment was not randomised.", "Điều trị được phân ngẫu nhiên.", "'not'"),
+                ("Preoperative radiotherapy reduced tumour rupture.", "Xạ trị trước mổ không làm giảm vỡ u.", "'not'"),
+                ("Neither trial showed a benefit.", "Cả hai thử nghiệm cho thấy lợi ích.", "'not'"),
+                ("The drug didn't help.", "Thuốc có ích.", "'not'"),
+                ("Preoperative radiotherapy reduced tumour rupture.", "Xạ trị trước mổ có thể làm giảm vỡ u.", "hedges"),
+                ("This possibly reduced relapse.", "Điều này làm giảm tái phát.", "hedges"),
+                ("The data suggest a benefit.", "Dữ liệu cho thấy lợi ích.", "hedges"),
+                ("A study of radiotherapy.", "Nghiên cứu sớm nhất về xạ trị.", "priority"),
                 ("CT system (1973)", "Hệ thống CT đầu tiên (1973)", "priority"),
                 ("MRI was used.", "Nên chụp MRI.", "advice")):
             self.assertTrue(any(problem in p for p in translation_problems(english, vietnamese)), vietnamese)

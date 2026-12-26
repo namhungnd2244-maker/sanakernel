@@ -87,8 +87,8 @@ back to the English marked "(chưa dịch)" until a new translation is added; `t
 counts these. A timeline without a translation file still works the same way. A shared record brings the
 translation from the timeline it comes from.
 
-The validator refuses a translation whose numbers or Roman stages differ from the English, that drops a
-"may/might/could" or a "not", that adds a priority word, or that reads as advice. It cannot judge the
+The validator refuses a translation whose numbers or Roman stages differ from the English, that drops or
+adds a "may/might/could" or a "not", that adds a priority word, or that reads as advice. It cannot judge the
 wording: a Vietnamese-speaking clinician still has to.
 
 `--lang vi` hiện tiêu đề, hạn chế, nhận định và ghi chú bằng tiếng Việt, kèm tiêu đề gốc tiếng Anh. Bản
