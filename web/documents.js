@@ -23,7 +23,7 @@ window.SANA_DOCUMENTS = (ui) => {
     assistant: ["Paediatric lessons. *Images* may be reused for education with credit; the *text* is read on the original site.", "Các bài giảng nhi khoa. *Hình ảnh* được dùng cho giáo dục khi ghi nguồn; *phần chữ* đọc tại trang gốc."],
     cirse: ["CIRSE's journals on children, and *open-access* articles on paediatric intervention from *other journals*.", "Các bài về trẻ em của tạp chí CIRSE, cùng những bài *truy cập mở* về can thiệp nhi khoa từ *tạp chí khác*."]
   };
-  const access = { open: ["Full text and figures", "Có toàn văn và hình"], abstract: ["Abstract", "Có tóm tắt"] };
+  const access = { open: ["Full text and figures", "Có toàn văn và hình"], abstract: ["No open full text", "Chưa có toàn văn mở"] };
   const posterKinds = { "Educational Exhibit": ["Educational exhibit", "Poster giáo dục"], "Scientific Exhibit": ["Scientific exhibit", "Poster khoa học"] };
   const awardNames = { MCL: "Magna Cum Laude", CL: "Cum Laude", COM: "Certificate of Merit", CERTIFICATE: "Certificate of Merit" };
 
