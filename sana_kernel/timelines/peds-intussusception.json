@@ -135,7 +135,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2026 European paediatric radiology paper still treats enema reduction as a standard procedure to be done (PMID 41364218, read as an abstract)."
+    "Status 'current': a 2026 European paediatric radiology paper calls enema reduction a common but very variable procedure (PMID 41364218, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,

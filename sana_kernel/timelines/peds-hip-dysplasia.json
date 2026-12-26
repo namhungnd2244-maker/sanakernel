@@ -853,7 +853,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Dislocatable hips were excluded; outcome at one year only."
+    "Dislocatable hips were excluded; outcome at one year only.",
+    "Status 'current': the 2022 Dutch guideline (part 1) also starts with observation, but for centred dysplasia at 3 months of age, a different group from this trial's newborns (PMID 35900213, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -885,9 +886,7 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
-     ]
+     "unverified": []
     }
    }
   },
@@ -929,7 +928,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2026 paper still uses the 2016 report as the Academy's guidance, and no newer Academy report was found on PubMed (PMID 41630957, read as an abstract)."
+    "Status 'current': a 2026 study testing ChatGPT against guidelines still uses the 2016 report as the Academy's guidance, and no newer Academy report was found on PubMed (PMID 41630957, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
