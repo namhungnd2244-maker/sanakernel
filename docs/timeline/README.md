@@ -130,10 +130,10 @@ bên nào.
 
 ## Top 100 common pediatric diseases / 100 bệnh nhi thường gặp
 
-[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batch 1
-adds three, each with 7 key milestones, all DRAFT, AI-assisted and checked on PubMed (abstracts or
-titles, not full papers) on 2026-12-26. / Danh sách 100 bệnh dự kiến kèm căn cứ; đợt 1 thêm ba trục,
-mỗi trục 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
+[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batches 1
+and 2 add three each, with 6 or 7 key milestones per timeline, all DRAFT, AI-assisted and checked on PubMed
+(abstracts or titles, not full papers, unless a record says otherwise) on 2026-12-26. / Danh sách 100 bệnh dự
+kiến kèm căn cứ; đợt 1 và đợt 2 mỗi đợt thêm ba trục, mỗi trục 6 hoặc 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
 không phải toàn văn).
 
 | Timeline / Trục | Milestones / Mốc | Trends / Xu hướng |
@@ -141,3 +141,6 @@ không phải toàn văn).
 | `peds-intussusception.json`: intussusception / lồng ruột | 12 (1948–2018) | 3 |
 | `peds-pyloric-stenosis.json`: hypertrophic pyloric stenosis / hẹp phì đại môn vị | 9 (1977–2019) | 3 |
 | `peds-hip-dysplasia.json`: developmental dysplasia of the hip / loạn sản phát triển khớp háng | 12 (1957–2019) | 2 |
+| `peds-pneumonia.json`: community-acquired pneumonia / viêm phổi cộng đồng | 20 (1978–2026) | 2 |
+| `peds-appendicitis.json`: acute appendicitis / viêm ruột thừa cấp | 17 (1983–2025), one shared / 1 mốc dùng chung | 3 |
+| `peds-uti-reflux.json`: urinary tract infection and vesicoureteral reflux / nhiễm khuẩn tiết niệu và trào ngược bàng quang - niệu quản | 20 (1960–2026) | 3 |

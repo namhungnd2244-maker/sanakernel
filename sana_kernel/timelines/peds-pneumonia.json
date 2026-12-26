@@ -1,0 +1,1811 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-pneumonia",
+ "title": {
+  "en": "Community-acquired pneumonia in children",
+  "vi": "Viêm phổi cộng đồng ở trẻ em"
+ },
+ "scope": {
+  "en": "Community-acquired pneumonia in infants and children, seen through imaging: what the chest radiograph can and cannot tell, how it became the yardstick of vaccine trials, and how lung ultrasound came in. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Viêm phổi cộng đồng ở nhũ nhi và trẻ em, nhìn từ hình ảnh học: X-quang ngực cho biết và không cho biết điều gì, nó trở thành thước đo của các thử nghiệm vắc xin ra sao, và siêu âm phổi xuất hiện thế nào. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "pneumonia": {
+   "en": "Pneumonia",
+   "vi": "Viêm phổi"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Guidelines on community-acquired pneumonia in children",
+    "vi": "Hướng dẫn về viêm phổi cộng đồng ở trẻ em"
+   },
+   "links": [
+    {
+     "title": "Clinical Practice Guideline by the Infectious Diseases Society of America and the Pediatric Infectious Diseases Society: 2026 Guideline Update on The Management of Community-Acquired Pneumonia in Infants and Children Older than 3 Months of Age.",
+     "pmid": "41839546",
+     "year": 2026,
+     "doi": "10.1093/cid/ciag186"
+    },
+    {
+     "title": "[Guidelines for the management of community-acquired pneumonia in children (2024 revision)].",
+     "pmid": "39327958",
+     "year": 2024,
+     "doi": "10.3760/cma.j.cn112140-20240728-00523"
+    },
+    {
+     "title": "The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guidelines by the Pediatric Infectious Diseases Society and the Infectious Diseases Society of America.",
+     "pmid": "21880587",
+     "year": 2011,
+     "doi": "10.1093/cid/cir531"
+    },
+    {
+     "title": "British Thoracic Society guidelines for the management of community acquired pneumonia in children: update 2011.",
+     "pmid": "21903691",
+     "year": 2011,
+     "doi": "10.1136/thoraxjnl-2011-200598"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Imaging in the immunocompetent child",
+    "vi": "Hình ảnh học ở trẻ có miễn dịch bình thường"
+   },
+   "links": [
+    {
+     "title": "ACR Appropriateness Criteria® Pneumonia in the Immunocompetent Child.",
+     "pmid": "32370966",
+     "year": 2020,
+     "doi": "10.1016/j.jacr.2020.01.033"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Chest ultrasound in parapneumonic effusion",
+    "vi": "Siêu âm ngực trong tràn dịch cạnh viêm phổi"
+   },
+   "links": [
+    {
+     "title": "2026 Clinical Practice Guideline Update by the Infectious Diseases Society of America and the Pediatric Infectious Diseases Society on The Management of Community-Acquired Pneumonia in Infants and Children Older than 3 Months of Age: The Use of Chest Ultrasound in Children with Parapneumonic Effusion.",
+     "pmid": "41839537",
+     "year": 2026,
+     "doi": "10.1093/cid/ciag187"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Radiographic descriptions before 1978, and round pneumonia, are not sourced yet.",
+   "vi": "Các mô tả X-quang trước năm 1978 và viêm phổi hình tròn chưa có nguồn."
+  },
+  {
+   "en": "Antibiotic trials, including shorter courses, are left out because this timeline follows imaging.",
+   "vi": "Các thử nghiệm kháng sinh, gồm cả đợt điều trị ngắn, không được đưa vào vì trục này theo hướng hình ảnh học."
+  },
+  {
+   "en": "Neonatal, hospital-acquired, tuberculous and COVID-19 pneumonia are not covered.",
+   "vi": "Chưa bao gồm viêm phổi sơ sinh, viêm phổi bệnh viện, lao phổi và viêm phổi do COVID-19."
+  },
+  {
+   "en": "World Health Organization documents that are not indexed on PubMed were not searched.",
+   "vi": "Các tài liệu của Tổ chức Y tế Thế giới không có trên PubMed chưa được tìm."
+  },
+  {
+   "en": "The Vietnamese national guideline on childhood pneumonia was not found on PubMed; the Chinese 2024 revision is linked by title only.",
+   "vi": "Hướng dẫn quốc gia của Việt Nam về viêm phổi trẻ em không tìm thấy trên PubMed; bản sửa đổi năm 2024 của Trung Quốc chỉ được dẫn liên kết theo tựa đề."
+  },
+  {
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers, unless a record says otherwise.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn, trừ khi bản ghi nói khác."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0141",
+   "title": "Radiographic appearances of viral lower respiratory disease in 123 children (1978)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Osborne's retrospective review of chest radiographs in hospitalised children with viral disease.",
+   "claims": [
+    {
+     "text": "In 123 hospitalised children with viral respiratory disease, Osborne found bronchial wall thickening, peribronchial shadowing or perihilar streaking in 107, air trapping in 61, and a striking absence of pleural effusion and abscess.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-202157"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-202157",
+     "title": "Radiologic appearance of viral disease of the lower respiratory tract in infants and children.",
+     "pmid": "202157",
+     "year": 1978,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Osborne D",
+     "publication_type": "journal_article",
+     "doi": "10.2214/ajr.130.1.29"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Hospitalised children only, reviewed retrospectively."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "1978-01",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 123 hospitalised children with viral respiratory disease, Osborne found bronchial wall thickening, peribronchial shadowing or perihilar streaking in 107, air trapping in 61, and a striking absence of pleural effusion and abscess.",
+     "vi": "Ở 123 trẻ nằm viện vì bệnh hô hấp do vi rút, Osborne ghi nhận dày thành phế quản, mờ quanh phế quản hoặc dải mờ quanh rốn phổi ở 107 trẻ, ứ khí ở 61 trẻ, và gần như không có tràn dịch màng phổi hay áp xe."
+    },
+    "people_as_listed": [
+     "Osborne D"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0142",
+   "title": "Fast breathing and chest indrawing as signs for treatment and admission (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Shann, Hart and Thomas study clinical signs that could guide health workers.",
+   "claims": [
+    {
+     "text": "In 200 outpatients with cough, 100 controls and 50 children admitted with pneumonia, Shann and colleagues found that a respiratory rate above 40 or 50 per minute was probably the best indicator for starting antibiotics by primary health workers, that chest indrawing was a reliable sign for admission, and that fever was a poor guide.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6334573"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6334573",
+     "title": "Acute lower respiratory tract infections in children: possible criteria for selection of patients for antibiotic therapy and hospital admission.",
+     "pmid": "6334573",
+     "year": 1984,
+     "journal": "Bull World Health Organ",
+     "first_author": "Shann F",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors asked for further prospective studies of whether these signs predict the course of illness."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "1984",
+    "date_precision": "year",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 200 outpatients with cough, 100 controls and 50 children admitted with pneumonia, Shann and colleagues found that a respiratory rate above 40 or 50 per minute was probably the best indicator for starting antibiotics by primary health workers, that chest indrawing was a reliable sign for admission, and that fever was a poor guide.",
+     "vi": "Ở 200 trẻ ngoại trú bị ho, 100 trẻ chứng và 50 trẻ nhập viện vì viêm phổi, Shann và cộng sự ghi nhận nhịp thở trên 40 hoặc 50 lần/phút có lẽ là chỉ dấu tốt nhất để nhân viên y tế cơ sở bắt đầu kháng sinh, rút lõm lồng ngực là dấu hiệu đáng tin cậy để nhập viện, còn sốt là chỉ dấu kém."
+    },
+    "people_as_listed": [
+     "Shann F",
+     "Hart K",
+     "Thomas D"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0143",
+   "title": "Swischuk and Hayden: radiographs tell viral from bacterial infection with about 90% accuracy (1986)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Study of roentgenographic differentiation of viral and bacterial pulmonary infection.",
+   "claims": [
+    {
+     "text": "Swischuk and Hayden sorted children's chest radiographs into viral or bacterial patterns, compared them with clinical results, and reported an overall accuracy of just over 90%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3725443"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3725443",
+     "title": "Viral vs. bacterial pulmonary infections in children (is roentgenographic differentiation possible?).",
+     "pmid": "3725443",
+     "year": 1986,
+     "journal": "Pediatr Radiol",
+     "first_author": "Swischuk LE",
+     "publication_type": "journal_article",
+     "doi": "10.1007/BF02386862"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract does not give the number of children or the reference tests."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "1986",
+    "date_precision": "year",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Swischuk and Hayden sorted children's chest radiographs into viral or bacterial patterns, compared them with clinical results, and reported an overall accuracy of just over 90%.",
+     "vi": "Swischuk và Hayden phân loại X-quang ngực của trẻ thành kiểu vi rút hoặc vi khuẩn, đối chiếu với kết quả lâm sàng, và báo cáo độ chính xác chung hơn 90% một chút."
+    },
+    "people_as_listed": [
+     "Swischuk LE",
+     "Hayden CK"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "A 2000 systematic review (PMID 11110362) found no clinically useful accuracy for this distinction, and a 2002 study (PMID 11978922) saw interstitial infiltrates in both viral and bacterial pneumonia.",
+     "vi": "Một tổng quan hệ thống năm 2000 (PMID 11110362) không thấy độ chính xác đủ dùng trên lâm sàng cho sự phân biệt này, và một nghiên cứu năm 2002 (PMID 11978922) gặp thâm nhiễm mô kẽ ở cả viêm phổi vi rút lẫn vi khuẩn."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0144",
+   "title": "Hib conjugate vaccine reduced radiologically defined pneumonia in The Gambia (1997)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Double-blind randomised trial in 42,848 Gambian infants.",
+   "claims": [
+    {
+     "text": "In 42,848 infants, a conjugate vaccine against Haemophilus influenzae type b reduced radiologically defined pneumonia by 21.1% (95% CI 4.6 to 34.9); the authors took this to suggest that about 20% of pneumonia episodes in young Gambian children were due to the bacterium.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9130939"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9130939",
+     "title": "Randomised trial of Haemophilus influenzae type-b tetanus protein conjugate vaccine [corrected] for prevention of pneumonia and meningitis in Gambian infants.",
+     "pmid": "9130939",
+     "year": 1997,
+     "journal": "Lancet",
+     "first_author": "Mulholland K",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/s0140-6736(96)09267-7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "1997-04-26",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 42,848 infants, a conjugate vaccine against Haemophilus influenzae type b reduced radiologically defined pneumonia by 21.1% (95% CI 4.6 to 34.9); the authors took this to suggest that about 20% of pneumonia episodes in young Gambian children were due to the bacterium.",
+     "vi": "Ở 42.848 nhũ nhi, vắc xin cộng hợp phòng Haemophilus influenzae týp b làm giảm 21,1% viêm phổi xác định bằng X-quang (KTC 95% 4,6 đến 34,9); theo tác giả, điều này gợi ý khoảng 20% số đợt viêm phổi ở trẻ nhỏ Gambia là do vi khuẩn này."
+    },
+    "people_as_listed": [
+     "Mulholland K",
+     "Hilton S",
+     "Adegbola R",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed lists a published correction (Lancet 1997;350:524) that was not read.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0145",
+   "title": "Randomised trial: a chest radiograph did not change recovery in outpatients (1998)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Swingler, Hussey and Zwarenstein randomise children to radiograph or no radiograph.",
+   "claims": [
+    {
+     "text": "Of 522 children aged 2 to 59 months who met the WHO case definition of pneumonia, 295 could be followed for time to recovery: the median was 7 days with or without a chest radiograph (hazard ratio 1.08, 95% CI 0.85 to 1.34), while antibiotic use was higher in the radiograph group (60.8% versus 52.2%).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9482294"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9482294",
+     "title": "Randomised controlled trial of clinical outcome after chest radiograph in ambulatory acute lower-respiratory infection in children.",
+     "pmid": "9482294",
+     "year": 1998,
+     "journal": "Lancet",
+     "first_author": "Swingler GH",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/S0140-6736(97)07013-X"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Outpatients only; the main outcome was measured in the subset reachable by telephone.",
+    "Status 'current': the 2020 American College of Radiology criteria state that imaging has no role in uncomplicated community-acquired pneumonia in immunocompetent children (PMID 32370966, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "1998-02-07",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Of 522 children aged 2 to 59 months who met the WHO case definition of pneumonia, 295 could be followed for time to recovery: the median was 7 days with or without a chest radiograph (hazard ratio 1.08, 95% CI 0.85 to 1.34), while antibiotic use was higher in the radiograph group (60.8% versus 52.2%).",
+     "vi": "Trong 522 trẻ 2 đến 59 tháng tuổi đạt định nghĩa ca viêm phổi của WHO, 295 trẻ được theo dõi thời gian hồi phục: trung vị 7 ngày dù có hay không chụp X-quang ngực (tỉ số nguy cơ 1,08, KTC 95% 0,85 đến 1,34), còn tỉ lệ dùng kháng sinh cao hơn ở nhóm chụp (60,8% so với 52,2%)."
+    },
+    "people_as_listed": [
+     "Swingler GH",
+     "Hussey GD",
+     "Zwarenstein M"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0146",
+   "title": "Systematic review: no clinically useful accuracy for telling bacterial from viral infection (2000)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Swingler's review of chest radiography in lower respiratory infection.",
+   "claims": [
+    {
+     "text": "Five of 13 relevant studies met the inclusion criteria; no clinically useful degree of accuracy was shown for telling bacterial from viral infection on the chest radiograph, and the author urged great caution because the reference standards were weak.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11110362"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-11110362",
+     "title": "Radiologic differentiation between bacterial and viral lower respiratory infection in children: a systematic literature review.",
+     "pmid": "11110362",
+     "year": 2000,
+     "journal": "Clin Pediatr (Phila)",
+     "first_author": "Swingler GH",
+     "publication_type": "review",
+     "doi": "10.1177/000992280003901101"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2000-11",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Five of 13 relevant studies met the inclusion criteria; no clinically useful degree of accuracy was shown for telling bacterial from viral infection on the chest radiograph, and the author urged great caution because the reference standards were weak.",
+     "vi": "Năm trong 13 nghiên cứu liên quan đạt tiêu chuẩn chọn; không chứng minh được mức chính xác đủ dùng trên lâm sàng khi phân biệt nhiễm vi khuẩn với vi rút trên X-quang ngực, và tác giả lưu ý rất thận trọng vì tiêu chuẩn tham chiếu yếu."
+    },
+    "people_as_listed": [
+     "Swingler GH"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0147",
+   "title": "Alveolar infiltrates leaned bacterial; interstitial infiltrates did not discriminate (2002)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Virkki and colleagues compare radiographs with tests for 17 infective agents.",
+   "claims": [
+    {
+     "text": "In 254 children admitted with community-acquired pneumonia, bacterial infection was found in 71% of the 137 with alveolar infiltrates, and half of the 77 with only interstitial infiltrates also had evidence of bacterial infection.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11978922"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-11978922",
+     "title": "Differentiation of bacterial and viral pneumonia in children.",
+     "pmid": "11978922",
+     "year": 2002,
+     "journal": "Thorax",
+     "first_author": "Virkki R",
+     "publication_type": "journal_article",
+     "doi": "10.1136/thorax.57.5.438"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Radiographs were read retrospectively; hospitalised children only."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2002-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 254 children admitted with community-acquired pneumonia, bacterial infection was found in 71% of the 137 with alveolar infiltrates, and half of the 77 with only interstitial infiltrates also had evidence of bacterial infection.",
+     "vi": "Ở 254 trẻ nhập viện vì viêm phổi cộng đồng, nhiễm vi khuẩn được tìm thấy ở 71% trong 137 trẻ có thâm nhiễm phế nang, và một nửa trong 77 trẻ chỉ có thâm nhiễm mô kẽ cũng có bằng chứng nhiễm vi khuẩn."
+    },
+    "people_as_listed": [
+     "Virkki R",
+     "Juven T",
+     "Rikalainen H",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0148",
+   "title": "Nine-valent pneumococcal vaccine: 37% fewer episodes of radiological pneumonia (2005)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Placebo-controlled trial in The Gambia with radiological pneumonia as its primary outcome.",
+   "claims": [
+    {
+     "text": "In the per-protocol analysis, 333 of 8,189 vaccinated children and 513 of 8,151 given placebo had radiological pneumonia, an efficacy of 37% (95% CI 27 to 45); clinical pneumonia fell by only 7% (95% CI 1 to 12).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-15794968"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-15794968",
+     "title": "Efficacy of nine-valent pneumococcal conjugate vaccine against pneumonia and invasive pneumococcal disease in The Gambia: randomised, double-blind, placebo-controlled trial.",
+     "pmid": "15794968",
+     "year": 2005,
+     "journal": "Lancet",
+     "first_author": "Cutts FT",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/S0140-6736(05)71876-6"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2005-03",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In the per-protocol analysis, 333 of 8,189 vaccinated children and 513 of 8,151 given placebo had radiological pneumonia, an efficacy of 37% (95% CI 27 to 45); clinical pneumonia fell by only 7% (95% CI 1 to 12).",
+     "vi": "Trong phân tích theo đề cương, 333 trên 8.189 trẻ được tiêm và 513 trên 8.151 trẻ dùng giả dược bị viêm phổi trên X-quang, hiệu lực 37% (KTC 95% 27 đến 45); viêm phổi lâm sàng chỉ giảm 7% (KTC 95% 1 đến 12)."
+    },
+    "people_as_listed": [
+     "Cutts FT",
+     "Zaman SM",
+     "Enwere G",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed lists a published correction (Lancet 2005;366:28) that was not read.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0149",
+   "title": "WHO working group standardises how children's chest radiographs are read (2005)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Definitions of radiological pneumonia for vaccine trials and epidemiological studies.",
+   "claims": [
+    {
+     "text": "A WHO working group defined radiological pneumonia for epidemiological studies; on 208 interpretable images, 20 readers called primary end-point pneumonia (alveolar consolidation or pleural effusion) in anywhere from 8% to 61%, against 43% in the reference reading, and 13 of the 20 reached a kappa above 0.6.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-15976876"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-15976876",
+     "title": "Standardized interpretation of paediatric chest radiographs for the diagnosis of pneumonia in epidemiological studies.",
+     "pmid": "15976876",
+     "year": 2005,
+     "journal": "Bull World Health Organ",
+     "first_author": "Cherian T",
+     "publication_type": "consensus_statement"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Made for comparing studies, not for deciding treatment in one child (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2005-05",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "A WHO working group defined radiological pneumonia for epidemiological studies; on 208 interpretable images, 20 readers called primary end-point pneumonia (alveolar consolidation or pleural effusion) in anywhere from 8% to 61%, against 43% in the reference reading, and 13 of the 20 reached a kappa above 0.6.",
+     "vi": "Một nhóm công tác của WHO định nghĩa viêm phổi trên X-quang cho nghiên cứu dịch tễ; trên 208 phim đọc được, 20 người đọc xác định viêm phổi theo tiêu chí chính (đông đặc phế nang hoặc tràn dịch màng phổi) với tỉ lệ từ 8% đến 61%, so với 43% ở kết quả tham chiếu, và 13 trong 20 người đạt kappa trên 0,6."
+    },
+    "people_as_listed": [
+     "Cherian T",
+     "Mulholland EK",
+     "Carlin JB",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0150",
+   "title": "Ultrasound describes the parapneumonic effusion before drainage (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Pinotti, Ribeiro and Cataneo's prospective study.",
+   "claims": [
+    {
+     "text": "Among 48 children scanned for parapneumonic effusion, ultrasound showed free-flowing fluid in 38 and loculated fluid in 10; 25 of the 38 and all 10 with loculation received a chest tube.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16906429"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-16906429",
+     "title": "Thorax ultrasound in the management of pediatric pneumonias complicated with empyema.",
+     "pmid": "16906429",
+     "year": 2006,
+     "journal": "Pediatr Surg Int",
+     "first_author": "Pinotti KF",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00383-006-1754-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One small series; a 2022 cohort of 129 children (PMID 35438254) found no association between ultrasound features and repeat intervention.",
+    "Status 'current': a 2026 guideline paper is devoted to chest ultrasound in parapneumonic effusion; its abstract does not give the recommendation itself (PMID 41839537, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2006-10",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 48 children scanned for parapneumonic effusion, ultrasound showed free-flowing fluid in 38 and loculated fluid in 10; 25 of the 38 and all 10 with loculation received a chest tube.",
+     "vi": "Trong 48 trẻ được siêu âm vì tràn dịch cạnh viêm phổi, siêu âm cho thấy dịch tự do ở 38 và dịch khu trú vách hóa ở 10 trẻ; 25 trong 38 trẻ và cả 10 trẻ có vách hóa được đặt dẫn lưu ngực."
+    },
+    "people_as_listed": [
+     "Pinotti KF",
+     "Ribeiro SM",
+     "Cataneo AJ"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0151",
+   "title": "Lung ultrasound compared with the chest radiograph in children (2008)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Copetti and Cattarossi examine 79 children with both methods.",
+   "claims": [
+    {
+     "text": "In 79 children with signs suggesting pneumonia, lung ultrasound was positive in 60 and the chest radiograph in 53; in four children with a negative radiograph and positive ultrasound, CT done for recurrent pneumonia confirmed the disease.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-18386121"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography",
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-18386121",
+     "title": "Ultrasound diagnosis of pneumonia in children.",
+     "pmid": "18386121",
+     "year": 2008,
+     "journal": "Radiol Med",
+     "first_author": "Copetti R",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s11547-008-0247-8"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "No independent reference standard for every child.",
+    "Status 'current': a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children (PMID 39239917, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2008-03",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 79 children with signs suggesting pneumonia, lung ultrasound was positive in 60 and the chest radiograph in 53; in four children with a negative radiograph and positive ultrasound, CT done for recurrent pneumonia confirmed the disease.",
+     "vi": "Ở 79 trẻ có dấu hiệu gợi ý viêm phổi, siêu âm phổi dương tính ở 60 trẻ và X-quang ngực ở 53 trẻ; ở bốn trẻ X-quang âm tính nhưng siêu âm dương tính, CT chụp vì viêm phổi tái diễn đã xác nhận bệnh."
+    },
+    "people_as_listed": [
+     "Copetti R",
+     "Cattarossi L"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0152",
+   "title": "American and British guidelines on childhood pneumonia appear in the same month (2011)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "PIDS/IDSA guideline for children older than 3 months, and the British Thoracic Society update.",
+   "claims": [
+    {
+     "text": "The Pediatric Infectious Diseases Society and the Infectious Diseases Society of America published a guideline for infants and children older than 3 months, and the British Thoracic Society published an update that supersedes its 2002 document.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-21880587",
+      "PMID-21903691"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-21880587",
+     "title": "The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guidelines by the Pediatric Infectious Diseases Society and the Infectious Diseases Society of America.",
+     "pmid": "21880587",
+     "year": 2011,
+     "journal": "Clin Infect Dis",
+     "first_author": "Bradley JS",
+     "publication_type": "guideline",
+     "doi": "10.1093/cid/cir531"
+    },
+    {
+     "id": "PMID-21903691",
+     "title": "British Thoracic Society guidelines for the management of community acquired pneumonia in children: update 2011.",
+     "pmid": "21903691",
+     "year": 2011,
+     "journal": "Thorax",
+     "first_author": "Harris M",
+     "publication_type": "guideline",
+     "doi": "10.1136/thoraxjnl-2011-200598"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': the 2026 update by the same two American societies covers only parapneumonic effusion so far, as its abstract describes; no newer British edition was found on PubMed (PMID 41839546, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2011-10",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The Pediatric Infectious Diseases Society and the Infectious Diseases Society of America published a guideline for infants and children older than 3 months, and the British Thoracic Society published an update that supersedes its 2002 document.",
+     "vi": "Hội Bệnh truyền nhiễm Nhi khoa và Hội Bệnh truyền nhiễm Hoa Kỳ công bố hướng dẫn cho trẻ trên 3 tháng tuổi, và Hội Lồng ngực Anh công bố bản cập nhật thay cho tài liệu năm 2002."
+    },
+    "people_as_listed": [
+     "Bradley JS",
+     "Byington CL",
+     "Shah SS",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstracts do not say what either guideline recommends about imaging, so nothing is quoted here."
+     ]
+    },
+    "status_note": {
+     "en": "The American guideline was partly updated in early 2026, for pneumonia with parapneumonic effusion (PMID 41839546).",
+     "vi": "Hướng dẫn của Hoa Kỳ được cập nhật một phần vào đầu năm 2026, về viêm phổi có tràn dịch cạnh viêm phổi (PMID 41839546)."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0153",
+   "title": "Clinicians with one hour of training use point-of-care lung ultrasound (2013)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Shah, Tunik and Tsung's prospective study in two emergency departments.",
+   "claims": [
+    {
+     "text": "In 200 patients from birth to 21 years, clinicians with one hour of focused training reached a sensitivity of 86% and a specificity of 89% for pneumonia, with the chest radiograph as reference.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-23229753"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-23229753",
+     "title": "Prospective evaluation of point-of-care ultrasonography for the diagnosis of pneumonia in children and young adults.",
+     "pmid": "23229753",
+     "year": 2013,
+     "journal": "JAMA Pediatr",
+     "first_author": "Shah VP",
+     "publication_type": "journal_article",
+     "doi": "10.1001/2013.jamapediatrics.107"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The radiograph is an imperfect reference standard (editor's appraisal).",
+    "Status 'current': a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children, and no effect of operator experience on it (PMID 39239917, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2013-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 200 patients from birth to 21 years, clinicians with one hour of focused training reached a sensitivity of 86% and a specificity of 89% for pneumonia, with the chest radiograph as reference.",
+     "vi": "Ở 200 bệnh nhân từ sơ sinh đến 21 tuổi, bác sĩ lâm sàng được huấn luyện một giờ đạt độ nhạy 86% và độ đặc hiệu 89% đối với viêm phổi, lấy X-quang ngực làm tham chiếu."
+    },
+    "people_as_listed": [
+     "Shah VP",
+     "Tunik MG",
+     "Tsung JW"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): included patients up to 21 years; the median age was 3 years, so the result mostly reflects young children."
+  },
+  {
+   "id": "SANA-HIS-D02-0154",
+   "title": "Nha Trang, Vietnam: radiological pneumonia fell after routine Hib vaccination (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Hospital-based surveillance in Khanh Hoa, 2007 to 2012.",
+   "claims": [
+    {
+     "text": "After Vietnam introduced Hib vaccination in July 2010, the adjusted yearly incidence of radiologically confirmed pneumonia in children under 5 in Nha Trang declined by 39% (95% CI 12 to 58); there was no significant change in children aged 2 to 4 years, who were not eligible for the vaccine.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-25444823"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-25444823",
+     "title": "Early indication for a reduced burden of radiologically confirmed pneumonia in children following the introduction of routine vaccination against Haemophilus influenzae type b in Nha Trang, Vietnam.",
+     "pmid": "25444823",
+     "year": 2014,
+     "journal": "Vaccine",
+     "first_author": "Flasche S",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.vaccine.2014.10.055"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Observational before-and-after comparison, called an early indication by its authors."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2014-12-05",
+    "date_precision": "day",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "After Vietnam introduced Hib vaccination in July 2010, the adjusted yearly incidence of radiologically confirmed pneumonia in children under 5 in Nha Trang declined by 39% (95% CI 12 to 58); there was no significant change in children aged 2 to 4 years, who were not eligible for the vaccine.",
+     "vi": "Sau khi Việt Nam đưa vắc xin Hib vào tiêm chủng tháng 7 năm 2010, tỉ lệ mới mắc hằng năm đã hiệu chỉnh của viêm phổi xác nhận trên X-quang ở trẻ dưới 5 tuổi tại Nha Trang giảm 39% (KTC 95% 12 đến 58); không có thay đổi có ý nghĩa ở trẻ 2 đến 4 tuổi, nhóm không thuộc diện tiêm."
+    },
+    "people_as_listed": [
+     "Flasche S",
+     "Takahashi K",
+     "Vu DT",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstract prints the interval as '12-58%' without naming its level; 95% is assumed.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0155",
+   "title": "EPIC study: viruses found far more often than bacteria in hospitalised US children (2015)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Population-based surveillance in Memphis, Nashville and Salt Lake City.",
+   "claims": [
+    {
+     "text": "Among 2,222 hospitalised children with radiographic pneumonia and specimens for both kinds of test, one or more viruses were detected in 66%, bacteria in 8%, and both in 7%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-25714161"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-25714161",
+     "title": "Community-acquired pneumonia requiring hospitalization among U.S. children.",
+     "pmid": "25714161",
+     "year": 2015,
+     "journal": "N Engl J Med",
+     "first_author": "Jain S",
+     "publication_type": "journal_article",
+     "doi": "10.1056/NEJMoa1405870"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Detection in a respiratory specimen does not prove the cause of pneumonia (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2015-02-26",
+    "date_precision": "day",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Among 2,222 hospitalised children with radiographic pneumonia and specimens for both kinds of test, one or more viruses were detected in 66%, bacteria in 8%, and both in 7%.",
+     "vi": "Trong 2.222 trẻ nằm viện có viêm phổi trên X-quang và có mẫu cho cả hai loại xét nghiệm, một hoặc nhiều vi rút được phát hiện ở 66%, vi khuẩn ở 8%, và cả hai ở 7%."
+    },
+    "people_as_listed": [
+     "Jain S",
+     "Williams DJ",
+     "Arnold SR",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The study name EPIC is not in the PubMed abstract.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0156",
+   "title": "Randomised trial: lung ultrasound in place of the chest radiograph (2016)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Jones and colleagues randomise 191 patients in an emergency department.",
+   "claims": [
+    {
+     "text": "In 191 patients from birth to 21 years, starting with lung ultrasound reduced chest radiographs by 38.8% (95% CI 30.0 to 48.9) with no missed pneumonia in either group; the authors wrote that the substitution may be feasible and safe.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-26923626"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-26923626",
+     "title": "Feasibility and Safety of Substituting Lung Ultrasonography for Chest Radiography When Diagnosing Pneumonia in Children: A Randomized Controlled Trial.",
+     "pmid": "26923626",
+     "year": 2016,
+     "journal": "Chest",
+     "first_author": "Jones BP",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/j.chest.2016.02.643"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Small trial; the upper confidence limit for missed pneumonia was about 3% in each group.",
+    "Status 'current': a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children; it did not test replacing the radiograph (PMID 39239917, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2016-07",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 191 patients from birth to 21 years, starting with lung ultrasound reduced chest radiographs by 38.8% (95% CI 30.0 to 48.9) with no missed pneumonia in either group; the authors wrote that the substitution may be feasible and safe.",
+     "vi": "Ở 191 bệnh nhân từ sơ sinh đến 21 tuổi, bắt đầu bằng siêu âm phổi làm giảm 38,8% số lần chụp X-quang ngực (KTC 95% 30,0 đến 48,9), không bỏ sót viêm phổi ở cả hai nhóm; tác giả viết rằng việc thay thế này có thể khả thi và an toàn."
+    },
+    "people_as_listed": [
+     "Jones BP",
+     "Tay ET",
+     "Elikashvili I",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the trial took patients up to 21 years of age; the abstract gives no separate result for children."
+  },
+  {
+   "id": "SANA-HIS-D02-0157",
+   "title": "PERCH: readers agree on consolidation, poorly on other infiltrates (2017)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Standardised reading of 4,172 radiographs from seven countries.",
+   "claims": [
+    {
+     "text": "On 4,172 chest radiographs of children aged 1 to 59 months, trained primary readers agreed on consolidation in 78% (kappa 0.50) but on the five conclusion categories in only 43.5% (kappa 0.25).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-28575359"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-28575359",
+     "title": "Standardized Interpretation of Chest Radiographs in Cases of Pediatric Pneumonia From the PERCH Study.",
+     "pmid": "28575359",
+     "year": 2017,
+     "journal": "Clin Infect Dis",
+     "first_author": "Fancourt N",
+     "publication_type": "journal_article",
+     "doi": "10.1093/cid/cix082"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2017-06-15",
+    "date_precision": "day",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "On 4,172 chest radiographs of children aged 1 to 59 months, trained primary readers agreed on consolidation in 78% (kappa 0.50) but on the five conclusion categories in only 43.5% (kappa 0.25).",
+     "vi": "Trên 4.172 phim X-quang ngực của trẻ 1 đến 59 tháng tuổi, người đọc vòng đầu đã qua huấn luyện đồng thuận về đông đặc ở 78% (kappa 0,50) nhưng chỉ 43,5% về năm nhóm kết luận (kappa 0,25)."
+    },
+    "people_as_listed": [
+     "Fancourt N",
+     "Deloria Knoll M",
+     "Barger-Kamate B",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0158",
+   "title": "A negative radiograph: 5 of 411 children later diagnosed with pneumonia (2018)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Lipsett and colleagues' prospective study in one emergency department.",
+   "claims": [
+    {
+     "text": "Of 411 children with a negative chest radiograph managed without antibiotics, 5 were diagnosed with pneumonia within 2 weeks, a negative predictive value of 98.8% (95% CI 97.0 to 99.6).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-30154120"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-30154120",
+     "title": "Negative Chest Radiography and Risk of Pneumonia.",
+     "pmid": "30154120",
+     "year": 2018,
+     "journal": "Pediatrics",
+     "first_author": "Lipsett SC",
+     "publication_type": "journal_article",
+     "doi": "10.1542/peds.2018-0236"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre; the outcome was a physician's diagnosis, and children with chronic conditions were excluded."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2018-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Of 411 children with a negative chest radiograph managed without antibiotics, 5 were diagnosed with pneumonia within 2 weeks, a negative predictive value of 98.8% (95% CI 97.0 to 99.6).",
+     "vi": "Trong 411 trẻ có X-quang ngực âm tính được theo dõi không kháng sinh, 5 trẻ được chẩn đoán viêm phổi trong vòng 2 tuần, giá trị tiên đoán âm 98,8% (KTC 95% 97,0 đến 99,6)."
+    },
+    "people_as_listed": [
+     "Lipsett SC",
+     "Monuteaux MC",
+     "Bachur RG",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The counts and percentages of all children with negative radiographs do not add up in the abstract, so they are not quoted.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0159",
+   "title": "Fewer chest radiographs in 30 US emergency departments, 2008 to 2018 (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Geanacopoulos and colleagues on trends in radiograph use.",
+   "claims": [
+    {
+     "text": "Between 2008 and 2018, chest radiograph use fell from 86.6% to 80.4% in children discharged with community-acquired pneumonia and from 30.4% to 18.6% in those with fever or respiratory illness, while pneumonia diagnoses fell from 7.8% to 5.9%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32079719"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32079719",
+     "title": "Trends in Chest Radiographs for Pneumonia in Emergency Departments.",
+     "pmid": "32079719",
+     "year": 2020,
+     "journal": "Pediatrics",
+     "first_author": "Geanacopoulos AT",
+     "publication_type": "journal_article",
+     "doi": "10.1542/peds.2019-2816"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Children discharged from US paediatric emergency departments only."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2020-03",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Between 2008 and 2018, chest radiograph use fell from 86.6% to 80.4% in children discharged with community-acquired pneumonia and from 30.4% to 18.6% in those with fever or respiratory illness, while pneumonia diagnoses fell from 7.8% to 5.9%.",
+     "vi": "Từ 2008 đến 2018, tỉ lệ chụp X-quang ngực giảm từ 86,6% xuống 80,4% ở trẻ ra về với chẩn đoán viêm phổi cộng đồng và từ 30,4% xuống 18,6% ở trẻ sốt hoặc bệnh hô hấp, trong khi chẩn đoán viêm phổi giảm từ 7,8% xuống 5,9%."
+    },
+    "people_as_listed": [
+     "Geanacopoulos AT",
+     "Porter JJ",
+     "Monuteaux MC",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0160",
+   "title": "PIDS/IDSA begin updating their guideline, with a paper on chest ultrasound in effusion (2026)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Six updated recommendations on pneumonia with parapneumonic effusion.",
+   "claims": [
+    {
+     "text": "The two American societies published six updated recommendations on pneumonia with parapneumonic effusion, with a companion paper on the role of chest ultrasound in effusion and empyema.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-41839546",
+      "PMID-41839537"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-41839546",
+     "title": "Clinical Practice Guideline by the Infectious Diseases Society of America and the Pediatric Infectious Diseases Society: 2026 Guideline Update on The Management of Community-Acquired Pneumonia in Infants and Children Older than 3 Months of Age.",
+     "pmid": "41839546",
+     "year": 2026,
+     "journal": "Clin Infect Dis",
+     "first_author": "St Peter SD",
+     "publication_type": "guideline",
+     "doi": "10.1093/cid/ciag186"
+    },
+    {
+     "id": "PMID-41839537",
+     "title": "2026 Clinical Practice Guideline Update by the Infectious Diseases Society of America and the Pediatric Infectious Diseases Society on The Management of Community-Acquired Pneumonia in Infants and Children Older than 3 Months of Age: The Use of Chest Ultrasound in Children with Parapneumonic Effusion.",
+     "pmid": "41839537",
+     "year": 2026,
+     "journal": "Clin Infect Dis",
+     "first_author": "St Peter SD",
+     "publication_type": "guideline",
+     "doi": "10.1093/cid/ciag187"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "event_date": "2026-03-16",
+    "date_precision": "day",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The two American societies published six updated recommendations on pneumonia with parapneumonic effusion, with a companion paper on the role of chest ultrasound in effusion and empyema.",
+     "vi": "Hai hội của Hoa Kỳ công bố sáu khuyến cáo cập nhật về viêm phổi có tràn dịch cạnh viêm phổi, kèm một bài riêng về vai trò của siêu âm ngực trong tràn dịch và mủ màng phổi."
+    },
+    "people_as_listed": [
+     "St Peter SD",
+     "Ampofo K",
+     "Brogan T",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Only the abstracts were read; they do not state the recommendations themselves.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0111",
+   "title": "Lung ultrasound and chest radiograph: reviews report high accuracy for both",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2015 meta-analysis of 8 studies (765 children) reports a sensitivity of 96% and a specificity of 93% for lung ultrasound; a 2024 meta-analysis of 30 studies (4,546 children) reports 94.0% and 85.5% for ultrasound against 89.3% and 90.6% for the chest radiograph, and concludes that ultrasound has higher sensitivity and similar specificity. The 2015 authors warn of small and few studies and of heterogeneity.",
+   "claims": [
+    {
+     "text": "A 2015 meta-analysis of 8 studies (765 children) reports a sensitivity of 96% and a specificity of 93% for lung ultrasound; a 2024 meta-analysis of 30 studies (4,546 children) reports 94.0% and 85.5% for ultrasound against 89.3% and 90.6% for the chest radiograph, and concludes that ultrasound has higher sensitivity and similar specificity. The 2015 authors warn of small and few studies and of heterogeneity.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-25780071",
+      "PMID-39239917"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-25780071",
+     "title": "Lung ultrasound for the diagnosis of pneumonia in children: a meta-analysis.",
+     "pmid": "25780071",
+     "year": 2015,
+     "journal": "Pediatrics",
+     "first_author": "Pereda MA",
+     "publication_type": "review",
+     "doi": "10.1542/peds.2014-2833"
+    },
+    {
+     "id": "PMID-39239917",
+     "title": "Systematic review and meta-analysis of the accuracy of lung ultrasound and chest radiography in diagnosing community acquired pneumonia in children.",
+     "pmid": "39239917",
+     "year": 2024,
+     "journal": "Pediatr Pulmonol",
+     "first_author": "Shi C",
+     "publication_type": "review",
+     "doi": "10.1002/ppul.27221"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Reference standards differ between studies, and many include the radiograph itself (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "statement": {
+     "en": "A 2015 meta-analysis of 8 studies (765 children) reports a sensitivity of 96% and a specificity of 93% for lung ultrasound; a 2024 meta-analysis of 30 studies (4,546 children) reports 94.0% and 85.5% for ultrasound against 89.3% and 90.6% for the chest radiograph, and concludes that ultrasound has higher sensitivity and similar specificity. The 2015 authors warn of small and few studies and of heterogeneity.",
+     "vi": "Một phân tích gộp năm 2015 gồm 8 nghiên cứu (765 trẻ) ghi nhận siêu âm phổi có độ nhạy 96% và độ đặc hiệu 93%; một phân tích gộp năm 2024 gồm 30 nghiên cứu (4.546 trẻ) ghi nhận 94,0% và 85,5% với siêu âm so với 89,3% và 90,6% với X-quang ngực, và kết luận siêu âm có độ nhạy cao hơn và độ đặc hiệu tương tự. Các tác giả năm 2015 lưu ý các nghiên cứu còn ít, nhỏ và không đồng nhất."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0112",
+   "title": "Imaging kept for complications and recurrence, according to US radiology criteria",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "The 2020 American College of Radiology criteria state that in uncomplicated community-acquired pneumonia of immunocompetent children the diagnosis is clinical and imaging has no role; they assign radiographs to screening for complications such as effusion and abscess, ultrasound and CT to confirming them, and contrast-enhanced CT to looking for an underlying anatomic cause of recurrent pneumonia.",
+   "claims": [
+    {
+     "text": "The 2020 American College of Radiology criteria state that in uncomplicated community-acquired pneumonia of immunocompetent children the diagnosis is clinical and imaging has no role; they assign radiographs to screening for complications such as effusion and abscess, ultrasound and CT to confirming them, and contrast-enhanced CT to looking for an underlying anatomic cause of recurrent pneumonia.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-32370966"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32370966",
+     "title": "ACR Appropriateness Criteria® Pneumonia in the Immunocompetent Child.",
+     "pmid": "32370966",
+     "year": 2020,
+     "journal": "J Am Coll Radiol",
+     "first_author": "Chan SS",
+     "publication_type": "guideline",
+     "doi": "10.1016/j.jacr.2020.01.033"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "One national guideline, read as an abstract; no newer edition was found on PubMed."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-pneumonia",
+    "entity": "pneumonia",
+    "statement": {
+     "en": "The 2020 American College of Radiology criteria state that in uncomplicated community-acquired pneumonia of immunocompetent children the diagnosis is clinical and imaging has no role; they assign radiographs to screening for complications such as effusion and abscess, ultrasound and CT to confirming them, and contrast-enhanced CT to looking for an underlying anatomic cause of recurrent pneumonia.",
+     "vi": "Tiêu chí năm 2020 của Hội Điện quang Hoa Kỳ nêu rằng trong viêm phổi cộng đồng không biến chứng ở trẻ có miễn dịch bình thường, chẩn đoán dựa vào lâm sàng và hình ảnh học không có vai trò; tiêu chí này dành X-quang cho việc tầm soát biến chứng như tràn dịch và áp xe, siêu âm và CT để xác nhận, và CT có thuốc cản quang để tìm nguyên nhân giải phẫu của viêm phổi tái diễn."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}

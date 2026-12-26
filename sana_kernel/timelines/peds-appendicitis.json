@@ -1,0 +1,1502 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-appendicitis",
+ "title": {
+  "en": "Acute appendicitis in children",
+  "vi": "Viêm ruột thừa cấp ở trẻ em"
+ },
+ "scope": {
+  "en": "Acute appendicitis in children: from graded-compression ultrasound through CT and concern about radiation to MRI, and the trials of antibiotics instead of surgery. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Viêm ruột thừa cấp ở trẻ em: từ siêu âm đè ép dần, qua CT và mối lo về tia xạ, đến MRI, cùng các thử nghiệm dùng kháng sinh thay cho mổ. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "appendicitis": {
+   "en": "Appendicitis",
+   "vi": "Viêm ruột thừa"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Imaging of suspected appendicitis",
+    "vi": "Hình ảnh học khi nghi viêm ruột thừa"
+   },
+   "links": [
+    {
+     "title": "2024 Clinical Practice Guideline Update by the Infectious Diseases Society of America on Complicated Intra-abdominal Infections: Diagnostic Imaging of Suspected Acute Appendicitis in Adults, Children, and Pregnant People.",
+     "pmid": "38963819",
+     "year": 2024,
+     "doi": "10.1093/cid/ciae348"
+    },
+    {
+     "title": "ACR Appropriateness Criteria^®^ Suspected Appendicitis-Child.",
+     "pmid": "31054752",
+     "year": 2019,
+     "doi": "10.1016/j.jacr.2019.02.022"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Diagnosis and treatment guidelines",
+    "vi": "Hướng dẫn chẩn đoán và điều trị"
+   },
+   "links": [
+    {
+     "title": "Swedish national guidelines for diagnosis and management of acute appendicitis in adults and children.",
+     "pmid": "40203150",
+     "year": 2025,
+     "doi": "10.1093/bjsopen/zrae165"
+    },
+    {
+     "title": "Diagnosis and treatment of acute appendicitis: 2020 update of the WSES Jerusalem guidelines.",
+     "pmid": "32295644",
+     "year": 2020,
+     "doi": "10.1186/s13017-020-00306-3"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Rapid MRI protocol",
+    "vi": "Quy trình MRI nhanh"
+   },
+   "links": [
+    {
+     "title": "The Society for Pediatric Radiology Magnetic Resonance Imaging and Emergency and Trauma Imaging Committees' consensus protocol recommendation for rapid MRI for evaluating suspected appendicitis in children.",
+     "pmid": "38049531",
+     "year": 2024,
+     "doi": "10.1007/s00247-023-05819-y"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Nineteenth-century history (Fitz, McBurney) was not found on PubMed and has no milestone.",
+   "vi": "Lịch sử thế kỷ 19 (Fitz, McBurney) không tìm thấy trên PubMed nên chưa có mốc."
+  },
+  {
+   "en": "The adult studies that established CT for appendicitis are not included.",
+   "vi": "Các nghiên cứu ở người lớn đưa CT vào chẩn đoán viêm ruột thừa chưa được đưa vào."
+  },
+  {
+   "en": "Perforated appendicitis, abscess drainage and interval appendectomy have no milestone.",
+   "vi": "Chưa có mốc về viêm ruột thừa thủng, dẫn lưu áp xe và cắt ruột thừa trì hoãn."
+  },
+  {
+   "en": "No Vietnamese milestone was found in the PubMed search.",
+   "vi": "Chưa tìm thấy mốc của Việt Nam khi tìm trên PubMed."
+  },
+  {
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers, unless a record says otherwise.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn, trừ khi bản ghi nói khác."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0161",
+   "title": "Endoscopic removal of the appendix with methods from gynaecology (1983)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Semm's technical paper on endoscopic appendectomy.",
+   "claims": [
+    {
+     "text": "Semm described how endoscopic methods developed in gynaecology, such as loop ligation and suturing inside the body, made it possible to remove the appendix by endoscopy.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6221925"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6221925",
+     "title": "Endoscopic appendectomy.",
+     "pmid": "6221925",
+     "year": 1983,
+     "journal": "Endoscopy",
+     "first_author": "Semm K",
+     "publication_type": "journal_article",
+     "doi": "10.1055/s-2007-1021466"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The listed indications were gynaecological findings and subacute or chronic appendicitis, not acute appendicitis.",
+    "Status 'current': a 2026 meta-analysis reports better postoperative outcomes with laparoscopic than with open appendectomy in children; Semm's own technique was not checked (PMID 43064974, read as an abstract)."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "1983-03",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Semm described how endoscopic methods developed in gynaecology, such as loop ligation and suturing inside the body, made it possible to remove the appendix by endoscopy.",
+     "vi": "Semm mô tả cách các kỹ thuật nội soi phát triển trong phụ khoa, như thắt bằng vòng chỉ và khâu bên trong cơ thể, cho phép cắt ruột thừa qua nội soi."
+    },
+    "people_as_listed": [
+     "Semm K"
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the abstract does not give the patients' ages, so how far this applies to children is not known from it."
+  },
+  {
+   "id": "SANA-HIS-D02-0162",
+   "title": "Graded-compression ultrasound shows the inflamed appendix (1986)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Puylaert's study of 60 consecutive patients.",
+   "claims": [
+    {
+     "text": "In 60 consecutive patients with clinical signs of appendicitis, ultrasound with graded compression showed the inflamed appendix in 25 of 28 (89%) with confirmed disease and showed no appendix in the 32 without it.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2934762"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2934762",
+     "title": "Acute appendicitis: US evaluation using graded compression.",
+     "pmid": "2934762",
+     "year": 1986,
+     "journal": "Radiology",
+     "first_author": "Puylaert JB",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.158.2.2934762"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Small series from one author.",
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "1986-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 60 consecutive patients with clinical signs of appendicitis, ultrasound with graded compression showed the inflamed appendix in 25 of 28 (89%) with confirmed disease and showed no appendix in the 32 without it.",
+     "vi": "Ở 60 bệnh nhân liên tiếp có dấu hiệu lâm sàng viêm ruột thừa, siêu âm đè ép dần thấy ruột thừa viêm ở 25 trong 28 ca (89%) được xác nhận bệnh và không thấy ruột thừa ở 32 ca không mắc."
+    },
+    "people_as_listed": [
+     "Puylaert JB"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): PubMed indexes children, adults and older people; no separate result for children. The 1990 milestone reports children only."
+  },
+  {
+   "id": "SANA-HIS-D02-0163",
+   "title": "The Alvarado score (1986)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Eight predictive factors from 305 patients combined into a score.",
+   "claims": [
+    {
+     "text": "From 305 patients hospitalised with abdominal pain suggesting appendicitis, Alvarado selected eight clinical and laboratory factors and built a score that may help in interpreting the picture.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3963537"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-3963537",
+     "title": "A practical score for the early diagnosis of acute appendicitis.",
+     "pmid": "3963537",
+     "year": 1986,
+     "journal": "Ann Emerg Med",
+     "first_author": "Alvarado A",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0196-0644(86)80993-3"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, in patients already admitted.",
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis in children but suggests against a diagnosis on scores alone (PMID 32295644, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "1986-05",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "From 305 patients hospitalised with abdominal pain suggesting appendicitis, Alvarado selected eight clinical and laboratory factors and built a score that may help in interpreting the picture.",
+     "vi": "Từ 305 bệnh nhân nằm viện vì đau bụng gợi ý viêm ruột thừa, Alvarado chọn tám yếu tố lâm sàng và xét nghiệm rồi xây dựng một thang điểm có thể giúp diễn giải bệnh cảnh."
+    },
+    "people_as_listed": [
+     "Alvarado A"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): PubMed indexes children and adults; the abstract gives no separate result for children."
+  },
+  {
+   "id": "SANA-HIS-D02-0164",
+   "title": "Appendix diameter above 6 mm as a sonographic criterion (1988)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Jeffrey, Laing and Townsend's 250 consecutive cases.",
+   "claims": [
+    {
+     "text": "In 250 consecutive patients, the appendix was seen in 91; of 84 with a visible appendix wider than 6 mm, 78 had appendicitis at surgery and 6 recovered without it. The authors drew their diagnostic rule for adult patients.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3282253"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3282253",
+     "title": "Acute appendicitis: sonographic criteria based on 250 cases.",
+     "pmid": "3282253",
+     "year": 1988,
+     "journal": "Radiology",
+     "first_author": "Jeffrey RB",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.167.2.3282253"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "1988-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 250 consecutive patients, the appendix was seen in 91; of 84 with a visible appendix wider than 6 mm, 78 had appendicitis at surgery and 6 recovered without it. The authors drew their diagnostic rule for adult patients.",
+     "vi": "Ở 250 bệnh nhân liên tiếp, thấy được ruột thừa ở 91 ca; trong 84 ca có ruột thừa rộng hơn 6 mm, 78 ca được xác nhận viêm khi mổ và 6 ca tự khỏi không cần mổ. Các tác giả rút ra tiêu chuẩn chẩn đoán cho bệnh nhân người lớn."
+    },
+    "people_as_listed": [
+     "Jeffrey RB",
+     "Laing FC",
+     "Townsend RR"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): PubMed indexes infants to very old people, but the rule was stated for adults. The 1990 milestone used the same 6 mm limit in children."
+  },
+  {
+   "id": "SANA-HIS-D02-0165",
+   "title": "Ultrasound for suspected appendicitis tested in 70 children (1990)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Vignault and colleagues' prospective four-month study.",
+   "claims": [
+    {
+     "text": "In 70 children, a noncompressible appendix wider than 6 mm on ultrasound gave a sensitivity of 94% and a specificity of 89%; 17 of the 35 children with a negative scan had another condition shown by ultrasound.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2195594"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2195594",
+     "title": "Acute appendicitis in children: evaluation with US.",
+     "pmid": "2195594",
+     "year": 1990,
+     "journal": "Radiology",
+     "first_author": "Vignault F",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.176.2.2195594"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "1990-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 70 children, a noncompressible appendix wider than 6 mm on ultrasound gave a sensitivity of 94% and a specificity of 89%; 17 of the 35 children with a negative scan had another condition shown by ultrasound.",
+     "vi": "Ở 70 trẻ, ruột thừa không xẹp khi ép và rộng hơn 6 mm trên siêu âm cho độ nhạy 94% và độ đặc hiệu 89%; 17 trong 35 trẻ có siêu âm âm tính được siêu âm chỉ ra một bệnh khác."
+    },
+    "people_as_listed": [
+     "Vignault F",
+     "Filiatrault D",
+     "Brandt ML",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0166",
+   "title": "Ultrasound, then CT with rectal contrast, in equivocal cases (1999)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Garcia Peña and colleagues' prospective protocol in one paediatric emergency department.",
+   "claims": [
+    {
+     "text": "In 139 patients aged 3 to 21 years with equivocal findings, a protocol of ultrasound followed by limited CT with rectal contrast had 94% sensitivity and 94% specificity; CT correctly changed management in 73.1% of 108 patients and ultrasound in 18.7% of 139.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-10493202"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-10493202",
+     "title": "Ultrasonography and limited computed tomography in the diagnosis and management of appendicitis in children.",
+     "pmid": "10493202",
+     "year": 1999,
+     "journal": "JAMA",
+     "first_author": "Garcia Peña BM",
+     "publication_type": "journal_article",
+     "doi": "10.1001/jama.282.11.1041"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "1999-09-15",
+    "date_precision": "day",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 139 patients aged 3 to 21 years with equivocal findings, a protocol of ultrasound followed by limited CT with rectal contrast had 94% sensitivity and 94% specificity; CT correctly changed management in 73.1% of 108 patients and ultrasound in 18.7% of 139.",
+     "vi": "Ở 139 bệnh nhân 3 đến 21 tuổi có dấu hiệu không rõ ràng, quy trình siêu âm rồi CT giới hạn có thuốc cản quang đường trực tràng đạt độ nhạy 94% và độ đặc hiệu 94%; CT thay đổi đúng hướng xử trí ở 73,1% trong 108 bệnh nhân và siêu âm ở 18,7% trong 139."
+    },
+    "people_as_listed": [
+     "Garcia Peña BM",
+     "Mandl KD",
+     "Kraus SJ",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "Later work moved away from CT: its use in US children's hospitals fell after 2007 (PMID 28223114), and a 2020 guideline panel stated a preference for MRI over CT as second-line imaging in children (PMID 32295644).",
+     "vi": "Các công trình sau giảm dùng CT: tỉ lệ dùng ở các bệnh viện nhi Hoa Kỳ giảm sau năm 2007 (PMID 28223114), và một nhóm soạn hướng dẫn năm 2020 cho biết ưu tiên MRI hơn CT làm hình ảnh bước hai ở trẻ em (PMID 32295644)."
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): 2 of the 139 patients were older than 18 years; in effect a study of children and adolescents."
+  },
+  {
+   "id": "SANA-HIS-D02-0167",
+   "title": "Pediatric Appendicitis Score (2002)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Samuel's score from 1,170 children.",
+   "claims": [
+    {
+     "text": "From 1,170 children aged 4 to 15 years, Samuel built a score of eight variables totalling 10 points and reported a sensitivity of 1 and a specificity of 0.92.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-12037754"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-12037754",
+     "title": "Pediatric appendicitis score.",
+     "pmid": "12037754",
+     "year": 2002,
+     "journal": "J Pediatr Surg",
+     "first_author": "Samuel M",
+     "publication_type": "journal_article",
+     "doi": "10.1053/jpsu.2002.32893"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Accuracy was reported in the abstract without a separate validation group.",
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis but suggests against a diagnosis on scores alone (PMID 32295644, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2002-06",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "From 1,170 children aged 4 to 15 years, Samuel built a score of eight variables totalling 10 points and reported a sensitivity of 1 and a specificity of 0.92.",
+     "vi": "Từ 1.170 trẻ 4 đến 15 tuổi, Samuel xây dựng thang điểm gồm tám biến số, tổng 10 điểm, và báo cáo độ nhạy 1 và độ đặc hiệu 0,92."
+    },
+    "people_as_listed": [
+     "Samuel M"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0168",
+   "title": "Meta-analysis: CT more sensitive than ultrasound, at the cost of radiation (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Doria and colleagues pool studies from 1986 to 2004.",
+   "claims": [
+    {
+     "text": "In children, pooled sensitivity and specificity were 88% and 94% for ultrasound and 94% and 95% for CT; the authors pointed to the radiation of CT as a safety concern, especially in children.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16928974"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-16928974",
+     "title": "US or CT for Diagnosis of Appendicitis in Children and Adults? A Meta-Analysis.",
+     "pmid": "16928974",
+     "year": 2006,
+     "journal": "Radiology",
+     "first_author": "Doria AS",
+     "publication_type": "review",
+     "doi": "10.1148/radiol.2411050913"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2025 meta-analysis of newer studies found no statistically significant difference between ultrasound, CT and MRI (P = 0.07) (PMID 40346255, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2006-10",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In children, pooled sensitivity and specificity were 88% and 94% for ultrasound and 94% and 95% for CT; the authors pointed to the radiation of CT as a safety concern, especially in children.",
+     "vi": "Ở trẻ em, độ nhạy và độ đặc hiệu gộp là 88% và 94% với siêu âm, 94% và 95% với CT; các tác giả nêu tia xạ của CT là vấn đề an toàn, nhất là ở trẻ em."
+    },
+    "people_as_listed": [
+     "Doria AS",
+     "Moineddin R",
+     "Kellenberger CJ",
+     "et al."
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the meta-analysis covers children (26 studies) and adults (31 studies) separately; the figures quoted are the children's."
+  },
+  {
+   "id": "SANA-HIS-D02-0169",
+   "title": "Staged ultrasound and CT protocol avoided CT in 53% (2011)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Krishnamoorthi and colleagues review a protocol used from 2003 to 2008.",
+   "claims": [
+    {
+     "text": "In 631 children who followed the pathway, ultrasound with CT only when equivocal had 98.6% sensitivity and 90.6% specificity, and CT was avoided in 333 (53%).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-21324843"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-21324843",
+     "title": "Effectiveness of a staged US and CT protocol for the diagnosis of pediatric appendicitis: reducing radiation exposure in the age of ALARA.",
+     "pmid": "21324843",
+     "year": 2011,
+     "journal": "Radiology",
+     "first_author": "Krishnamoorthi R",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiol.10100984"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective; 631 of 1,228 children followed the pathway."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2011-04",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 631 children who followed the pathway, ultrasound with CT only when equivocal had 98.6% sensitivity and 90.6% specificity, and CT was avoided in 333 (53%).",
+     "vi": "Ở 631 trẻ theo đúng quy trình, siêu âm trước và chỉ làm CT khi không rõ đạt độ nhạy 98,6% và độ đặc hiệu 90,6%, và tránh được CT ở 333 trẻ (53%)."
+    },
+    "people_as_listed": [
+     "Krishnamoorthi R",
+     "Ramarajan N",
+     "Wang NE",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0170",
+   "title": "MRI as the main imaging test for suspected appendicitis (2012)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Moore and colleagues describe a working MRI program.",
+   "claims": [
+    {
+     "text": "In 208 children aged 3 to 17 years, a four-sequence MRI without contrast or sedation had a sensitivity of 97.6% and a specificity of 97.0%; the median time from start to end of imaging was 12 minutes.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-22677910"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "mri"
+   ],
+   "sources": [
+    {
+     "id": "PMID-22677910",
+     "title": "MRI for clinically suspected pediatric appendicitis: an implemented program.",
+     "pmid": "22677910",
+     "year": 2012,
+     "journal": "Pediatr Radiol",
+     "first_author": "Moore MM",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-012-2412-4"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One institution.",
+    "Status 'current': a 2025 meta-analysis reports high accuracy of MRI in patients under 21 years (PMID 40346255, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2012-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 208 children aged 3 to 17 years, a four-sequence MRI without contrast or sedation had a sensitivity of 97.6% and a specificity of 97.0%; the median time from start to end of imaging was 12 minutes.",
+     "vi": "Ở 208 trẻ 3 đến 17 tuổi, MRI bốn chuỗi xung không dùng thuốc tương phản hay an thần đạt độ nhạy 97,6% và độ đặc hiệu 97,0%; thời gian chụp trung vị từ đầu đến cuối là 12 phút."
+    },
+    "people_as_listed": [
+     "Moore MM",
+     "Gustas CN",
+     "Choudhary AK",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0171",
+   "title": "Pilot randomised trial of antibiotics instead of surgery (2015)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Svensson and colleagues randomise 50 children.",
+   "claims": [
+    {
+     "text": "In 50 children with imaging-confirmed nonperforated appendicitis, 22 of 24 given antibiotics had initial resolution of symptoms and 62% had not had an appendectomy after one year; the authors called for further study.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-25072441"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-25072441",
+     "title": "Nonoperative treatment with antibiotics versus surgery for acute nonperforated appendicitis in children: a pilot randomized controlled trial.",
+     "pmid": "25072441",
+     "year": 2015,
+     "journal": "Ann Surg",
+     "first_author": "Svensson JF",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1097/SLA.0000000000000835"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Pilot trial of feasibility and safety."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2015-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 50 children with imaging-confirmed nonperforated appendicitis, 22 of 24 given antibiotics had initial resolution of symptoms and 62% had not had an appendectomy after one year; the authors called for further study.",
+     "vi": "Ở 50 trẻ viêm ruột thừa chưa thủng được xác nhận bằng hình ảnh, 22 trong 24 trẻ dùng kháng sinh hết triệu chứng ban đầu và 62% chưa phải cắt ruột thừa sau một năm; các tác giả kêu gọi nghiên cứu thêm."
+    },
+    "people_as_listed": [
+     "Svensson JF",
+     "Patkova B",
+     "Almström M",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "A larger randomised trial in 2025 found antibiotics inferior to appendectomy on its measure of treatment failure (PMID 39826968).",
+     "vi": "Một thử nghiệm ngẫu nhiên lớn hơn năm 2025 cho thấy kháng sinh kém hơn cắt ruột thừa theo tiêu chí thất bại điều trị của thử nghiệm đó (PMID 39826968)."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0172",
+   "title": "CT use falls and ultrasound rises in US children's hospitals (2017)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Otero and Crowder on 96,786 children, 2005 to 2014.",
+   "claims": [
+    {
+     "text": "Among 96,786 children with appendicitis in 45 US children's hospitals, CT use rose to 62.6% in 2007 and fell to 32.7% in 2014, ultrasound rose from 25% in 2005 to 61% in 2014, and MRI reached 1.0%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-28223114"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "ct",
+    "mri"
+   ],
+   "sources": [
+    {
+     "id": "PMID-28223114",
+     "title": "Imaging Utilization for the Diagnosis of Appendicitis in Stand-Alone Children's Hospitals in the United States: Trends and Costs.",
+     "pmid": "28223114",
+     "year": 2017,
+     "journal": "J Am Coll Radiol",
+     "first_author": "Otero HJ",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.jacr.2016.12.013"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Administrative data; children's hospitals in one country."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2017-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 96,786 children with appendicitis in 45 US children's hospitals, CT use rose to 62.6% in 2007 and fell to 32.7% in 2014, ultrasound rose from 25% in 2005 to 61% in 2014, and MRI reached 1.0%.",
+     "vi": "Trong 96.786 trẻ viêm ruột thừa ở 45 bệnh viện nhi Hoa Kỳ, tỉ lệ dùng CT tăng đến 62,6% năm 2007 rồi giảm còn 32,7% năm 2014, siêu âm tăng từ 25% năm 2005 lên 61% năm 2014, và MRI đạt 1,0%."
+    },
+    "people_as_listed": [
+     "Otero HJ",
+     "Crowder L"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0173",
+   "title": "World Society of Emergency Surgery guideline: ultrasound as initial imaging in children (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Update of the Jerusalem guidelines, with a part on children.",
+   "claims": [
+    {
+     "text": "The panel suggested ultrasound as initial imaging in children and suggested against routine CT for that purpose; after an inconclusive scan it left the next test to local availability and expertise.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32295644"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "ct",
+    "mri"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32295644",
+     "title": "Diagnosis and treatment of acute appendicitis: 2020 update of the WSES Jerusalem guidelines.",
+     "pmid": "32295644",
+     "year": 2020,
+     "journal": "World J Emerg Surg",
+     "first_author": "Di Saverio S",
+     "publication_type": "guideline",
+     "doi": "10.1186/s13017-020-00306-3"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Both suggestions were graded weak, on moderate-quality evidence."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2020-04-15",
+    "date_precision": "day",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The panel suggested ultrasound as initial imaging in children and suggested against routine CT for that purpose; after an inconclusive scan it left the next test to local availability and expertise.",
+     "vi": "Nhóm chuyên gia đề xuất siêu âm là hình ảnh bước đầu ở trẻ em và đề xuất không dùng CT thường quy cho mục đích đó; khi siêu âm không kết luận được, nhóm để lựa chọn tiếp theo tùy điều kiện và kinh nghiệm tại chỗ."
+    },
+    "people_as_listed": [
+     "Di Saverio S",
+     "Podda M",
+     "De Simone B",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The full text was read on PubMed Central for the statements on children's imaging only.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the guideline covers adults and children; the statements quoted are those for children."
+  },
+  {
+   "id": "SANA-HIS-D02-0174",
+   "title": "Families choose: antibiotics worked for 67.1% at one year (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Minneci and colleagues' nonrandomised study in 10 US hospitals.",
+   "claims": [
+    {
+     "text": "In 1,068 children aged 7 to 17 years whose families chose the treatment, antibiotics alone succeeded in 67.1% at one year, with fewer disability days than surgery (6.6 versus 10.9); a quarter of the children were lost to complete follow-up.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32730561"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-32730561",
+     "title": "Association of Nonoperative Management Using Antibiotic Therapy vs Laparoscopic Appendectomy With Treatment Success and Disability Days in Children With Uncomplicated Appendicitis.",
+     "pmid": "32730561",
+     "year": 2020,
+     "journal": "JAMA",
+     "first_author": "Minneci PC",
+     "publication_type": "journal_article",
+     "doi": "10.1001/jama.2020.10888"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors note substantial loss to follow-up, and that neither prespecified threshold was met."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2020-08-11",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 1,068 children aged 7 to 17 years whose families chose the treatment, antibiotics alone succeeded in 67.1% at one year, with fewer disability days than surgery (6.6 versus 10.9); a quarter of the children were lost to complete follow-up.",
+     "vi": "Ở 1.068 trẻ 7 đến 17 tuổi có gia đình tự chọn cách điều trị, chỉ dùng kháng sinh thành công ở 67,1% sau một năm, với ít ngày mất sinh hoạt hơn mổ (6,6 so với 10,9); một phần tư số trẻ không được theo dõi đầy đủ."
+    },
+    "people_as_listed": [
+     "Minneci PC",
+     "Hade EM",
+     "Lawrence AE",
+     "et al."
+    ],
+    "evidence_design": "non_randomised_trial",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0175",
+   "title": "Society for Pediatric Radiology proposes a rapid MRI protocol (2024)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Consensus protocol from two committees of the society.",
+   "claims": [
+    {
+     "text": "After a survey and literature review, two committees of the Society for Pediatric Radiology proposed a consensus protocol for rapid MRI in children with suspected appendicitis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-38049531"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "mri"
+   ],
+   "sources": [
+    {
+     "id": "PMID-38049531",
+     "title": "The Society for Pediatric Radiology Magnetic Resonance Imaging and Emergency and Trauma Imaging Committees' consensus protocol recommendation for rapid MRI for evaluating suspected appendicitis in children.",
+     "pmid": "38049531",
+     "year": 2024,
+     "journal": "Pediatr Radiol",
+     "first_author": "Morin CE",
+     "publication_type": "consensus_statement",
+     "doi": "10.1007/s00247-023-05819-y"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2024-01",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "After a survey and literature review, two committees of the Society for Pediatric Radiology proposed a consensus protocol for rapid MRI in children with suspected appendicitis.",
+     "vi": "Sau một khảo sát và tổng quan y văn, hai ủy ban của Hội Điện quang Nhi khoa đề xuất một quy trình đồng thuận về MRI nhanh cho trẻ nghi viêm ruột thừa."
+    },
+    "people_as_listed": [
+     "Morin CE",
+     "Karakas P",
+     "Vorona G",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstract does not list the sequences.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0176",
+   "title": "Randomised trial in five countries: antibiotics inferior to appendectomy (2025)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "St Peter and colleagues' non-inferiority trial in 11 children's hospitals.",
+   "claims": [
+    {
+     "text": "Of 936 children randomised, treatment failed within one year in 153 of 452 (34%) given antibiotics and 28 of 394 (7%) given surgery, a difference of 26.7 percentage points, beyond the 20% margin; failure mainly meant removal of the appendix in the antibiotic group and, with very few exceptions, a normal appendix in the surgery group.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-39826968"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-39826968",
+     "title": "Appendicectomy versus antibiotics for acute uncomplicated appendicitis in children: an open-label, international, multicentre, randomised, non-inferiority trial.",
+     "pmid": "39826968",
+     "year": 2025,
+     "journal": "Lancet",
+     "first_author": "St Peter SD",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/S0140-6736(24)02420-6",
+     "correction": {
+      "pmid": "39922672",
+      "doi": "10.1016/S0140-6736(25)00206-5"
+     }
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Unmasked trial, with a different definition of failure in each group.",
+    "Status 'current': a 2026 meta-analysis of seven randomised trials also found more treatment failure at one year without surgery (PMID 41046476, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "event_date": "2025-01-18",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Of 936 children randomised, treatment failed within one year in 153 of 452 (34%) given antibiotics and 28 of 394 (7%) given surgery, a difference of 26.7 percentage points, beyond the 20% margin; failure mainly meant removal of the appendix in the antibiotic group and, with very few exceptions, a normal appendix in the surgery group.",
+     "vi": "Trong 936 trẻ được phân ngẫu nhiên, điều trị thất bại trong một năm ở 153 trên 452 trẻ (34%) dùng kháng sinh và 28 trên 394 trẻ (7%) được mổ, chênh lệch 26,7 điểm phần trăm, vượt biên 20%; thất bại chủ yếu là phải cắt ruột thừa ở nhóm kháng sinh và hầu hết là ruột thừa bình thường ở nhóm mổ."
+    },
+    "people_as_listed": [
+     "St Peter SD",
+     "Noel-MacDonnell JR",
+     "Hall NJ",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The published correction (PMID 39922672) has no abstract and was not read."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0113",
+   "title": "Ultrasound, CT and MRI: all accurate, no significant difference between them",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2025 meta-analysis of studies from 2015 to 2024 in patients under 21 years reports pooled sensitivity and specificity of 93% and 89% for conventional ultrasound, 96% and 98% for CT, and 96% and 98% for MRI, with no statistically significant difference (P = 0.07) and the most heterogeneity among ultrasound studies.",
+   "claims": [
+    {
+     "text": "A 2025 meta-analysis of studies from 2015 to 2024 in patients under 21 years reports pooled sensitivity and specificity of 93% and 89% for conventional ultrasound, 96% and 98% for CT, and 96% and 98% for MRI, with no statistically significant difference (P = 0.07) and the most heterogeneity among ultrasound studies.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-40346255"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-40346255",
+     "title": "Contemporary ultrasound, computed tomography, or magnetic resonance imaging for acute appendicitis diagnosis in children and adolescents: systematic review and meta-analysis.",
+     "pmid": "40346255",
+     "year": 2025,
+     "journal": "Pediatr Radiol",
+     "first_author": "Castro-Luna DI",
+     "publication_type": "review",
+     "doi": "10.1007/s00247-025-06261-y"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Only 4 CT studies were included."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "statement": {
+     "en": "A 2025 meta-analysis of studies from 2015 to 2024 in patients under 21 years reports pooled sensitivity and specificity of 93% and 89% for conventional ultrasound, 96% and 98% for CT, and 96% and 98% for MRI, with no statistically significant difference (P = 0.07) and the most heterogeneity among ultrasound studies.",
+     "vi": "Một phân tích gộp năm 2025 từ các nghiên cứu 2015 đến 2024 ở bệnh nhân dưới 21 tuổi ghi nhận độ nhạy và độ đặc hiệu gộp là 93% và 89% với siêu âm thông thường, 96% và 98% với CT, 96% và 98% với MRI, không khác biệt có ý nghĩa thống kê (P = 0,07) và các nghiên cứu siêu âm không đồng nhất nhất."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): included studies took patients under 21 years, so some young adults may be counted."
+  },
+  {
+   "id": "SANA-TRN-D02-0114",
+   "title": "Antibiotics instead of surgery: recent reviews of randomised trials find more failures",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
+   "claims": [
+    {
+     "text": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-41046476",
+      "PMID-40834918"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-41046476",
+     "title": "Reevaluating Nonoperative Management for Pediatric Uncomplicated Acute Appendicitis: A Systematic Review and Meta-Analysis.",
+     "pmid": "41046476",
+     "year": 2026,
+     "journal": "JAMA Pediatr",
+     "first_author": "Faria I",
+     "publication_type": "review",
+     "doi": "10.1001/jamapediatrics.2025.4091"
+    },
+    {
+     "id": "PMID-40834918",
+     "title": "Can Antibiotic Therapy Replace Surgery in Pediatric Acute Uncomplicated Appendicitis? An Updated Meta-Analysis of Randomized Controlled Trials.",
+     "pmid": "40834918",
+     "year": 2025,
+     "journal": "J Pediatr Surg",
+     "first_author": "Lu K",
+     "publication_type": "review",
+     "doi": "10.1016/j.jpedsurg.2025.162565"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The two reviews draw on overlapping trials, so they are not independent (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "statement": {
+     "en": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
+     "vi": "Một phân tích gộp năm 2026 gồm 7 thử nghiệm ngẫu nhiên (1.480 bệnh nhân) ghi nhận thất bại điều trị sau một năm nhiều hơn khi không mổ (tỉ số nguy cơ 4,97) và trở lại trường sớm hơn 1,36 ngày; một phân tích gộp năm 2025 gồm 5 thử nghiệm (1.423 bệnh nhân) cũng thấy thất bại nhiều hơn. Hai bài không thống nhất về thời gian trở lại sinh hoạt bình thường: sớm hơn trong bài năm 2026, không khác biệt có ý nghĩa trong bài năm 2025."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0115",
+   "title": "After an inconclusive ultrasound: a review questions going on to CT",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90), and its authors rate the certainty of the evidence as low.",
+   "claims": [
+    {
+     "text": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90), and its authors rate the certainty of the evidence as low.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-40930541"
+     ]
+    }
+   ],
+   "age_groups": [
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-40930541",
+     "title": "Complementary Computed Tomography to Inconclusive Ultrasonography in Children with Suspected Acute Appendicitis: A Systematic Review and Meta-Analysis.",
+     "pmid": "40930541",
+     "year": 2026,
+     "journal": "Am Surg",
+     "first_author": "Araújo VDC",
+     "publication_type": "review",
+     "doi": "10.1177/00031348251371186"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Pooled nonrandomised studies; children sent for CT may differ from those who were not (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-appendicitis",
+    "entity": "appendicitis",
+    "statement": {
+     "en": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90), and its authors rate the certainty of the evidence as low.",
+     "vi": "Một phân tích gộp năm 2026 ghi nhận khả năng cắt phải ruột thừa bình thường thấp hơn khi trẻ chỉ được siêu âm so với siêu âm rồi CT (tỉ số chênh 0,44, KTC 95% 0,21 đến 0,90), và các tác giả đánh giá độ chắc chắn của bằng chứng là thấp."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ],
+ "imports": [
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0013",
+   "entity": "appendicitis",
+   "key_milestone": false
+  }
+ ],
+ "local_caveats": {
+  "SANA-HIS-D02-0013": {
+   "en": "This cohort had CT scans for any reason, not for appendicitis; it is shown here because it fed the concern about CT in children.",
+   "vi": "Đoàn hệ này chụp CT vì mọi lý do, không riêng viêm ruột thừa; mốc được đưa vào đây vì góp phần vào mối lo về CT ở trẻ em."
+  }
+ }
+}

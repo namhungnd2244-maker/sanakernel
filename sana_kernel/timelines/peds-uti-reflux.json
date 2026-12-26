@@ -1,0 +1,1874 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-uti-reflux",
+ "title": {
+  "en": "Urinary tract infection and vesicoureteral reflux in children",
+  "vi": "Nhiễm khuẩn tiết niệu và trào ngược bàng quang - niệu quản ở trẻ em"
+ },
+ "scope": {
+  "en": "Urinary tract infection and vesicoureteral reflux in children: how the link between reflux and renal scars was drawn and then questioned, how imaging after an infection became more selective, and how contrast ultrasound joined the voiding cystourethrogram. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Nhiễm khuẩn tiết niệu và trào ngược bàng quang - niệu quản ở trẻ em: mối liên hệ giữa trào ngược và sẹo thận được nêu ra rồi bị đặt lại câu hỏi ra sao, việc chụp chiếu sau nhiễm khuẩn dần có chọn lọc hơn ra sao, và siêu âm cản âm bổ sung cho chụp bàng quang - niệu đạo khi tiểu ra sao. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "urinary tract infection and reflux": {
+   "en": "Urinary tract infection and vesicoureteral reflux",
+   "vi": "Nhiễm khuẩn tiết niệu và trào ngược bàng quang - niệu quản"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Diagnosis and treatment of urinary tract infection",
+    "vi": "Chẩn đoán và điều trị nhiễm khuẩn tiết niệu"
+   },
+   "links": [
+    {
+     "title": "Clinical Practice Guideline for the Diagnosis and Treatment of Urinary Tract Infection in Children From 8 Days to 5 Years of Age.",
+     "pmid": "42803578",
+     "year": 2026,
+     "doi": "10.1542/peds.2026-078565"
+    },
+    {
+     "title": "Update of the Spanish clinical practice guideline for urinary tract infection in infants and children. Summary of recommendations for diagnosis, treatment and follow-up.",
+     "pmid": "39098586",
+     "year": 2024,
+     "doi": "10.1016/j.anpede.2024.07.010"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Imaging of urinary tract infection",
+    "vi": "Hình ảnh học trong nhiễm khuẩn tiết niệu"
+   },
+   "links": [
+    {
+     "title": "ACR Appropriateness Criteria® Urinary Tract Infection-Child: 2023 Update.",
+     "pmid": "38823954",
+     "year": 2024,
+     "doi": "10.1016/j.jacr.2024.02.025"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Vesicoureteral reflux",
+    "vi": "Trào ngược bàng quang - niệu quản"
+   },
+   "links": [
+    {
+     "title": "Update and Summary of the European Association of Urology/European Society of Paediatric Urology Paediatric Guidelines on Vesicoureteral Reflux in Children.",
+     "pmid": "38182493",
+     "year": 2024,
+     "doi": "10.1016/j.eururo.2023.12.005"
+    },
+    {
+     "title": "Imaging of Vesicoureteral Reflux: AJR Expert Panel Narrative Review.",
+     "pmid": "37672329",
+     "year": 2024,
+     "doi": "10.2214/AJR.23.29741"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Antenatal hydronephrosis, posterior urethral valves and bladder and bowel dysfunction have no milestone.",
+   "vi": "Chưa có mốc về giãn đài bể thận trước sinh, van niệu đạo sau và rối loạn bàng quang - ruột."
+  },
+  {
+   "en": "The National Institute for Health and Care Excellence guideline (United Kingdom) is not included, because its own text is not on PubMed.",
+   "vi": "Hướng dẫn của NICE (Anh) chưa được đưa vào vì toàn văn không có trên PubMed."
+  },
+  {
+   "en": "Open reimplantation surgery and later injection materials have no milestone of their own.",
+   "vi": "Phẫu thuật cắm lại niệu quản và các chất tiêm về sau chưa có mốc riêng."
+  },
+  {
+   "en": "No Vietnamese milestone was found in the PubMed search.",
+   "vi": "Chưa tìm thấy mốc của Việt Nam khi tìm trên PubMed."
+  },
+  {
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers, unless a record says otherwise.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn, trừ khi bản ghi nói khác."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0177",
+   "title": "Hodson and Edwards on chronic pyelonephritis and reflux (1960)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Paper in Clinical Radiology that puts the two conditions together in its title.",
+   "claims": [
+    {
+     "text": "Hodson and Edwards published a paper on chronic pyelonephritis and vesico-ureteric reflux in Clinical Radiology.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-13714877"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-13714877",
+     "title": "Chronic pyelonephritis and vesico-ureteric reflex.",
+     "pmid": "13714877",
+     "year": 1960,
+     "journal": "Clin Radiol",
+     "first_author": "Hodson CJ",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0009-9260(60)80047-5"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1960-10",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Hodson and Edwards published a paper on chronic pyelonephritis and vesico-ureteric reflux in Clinical Radiology.",
+     "vi": "Hodson và Edwards công bố một bài báo về viêm thận bể thận mạn và trào ngược bàng quang - niệu quản trên tạp chí Clinical Radiology."
+    },
+    "people_as_listed": [
+     "Hodson CJ",
+     "Edwards D"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The study design is assumed.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the patients' ages are not known from PubMed."
+  },
+  {
+   "id": "SANA-HIS-D02-0178",
+   "title": "Radionuclide cystography compared with x-ray cystography (1972)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Conway, King, Belman and Thorson's comparison study.",
+   "claims": [
+    {
+     "text": "Conway and colleagues published a comparison of radionuclide cystography with roentgenographic cystography for detecting vesicoureteral reflux.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-5054263"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "nuclear_medicine",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-5054263",
+     "title": "Detection of vesicoureteral reflux with radionuclide cystography. A comparison study with roentgenographic cystography.",
+     "pmid": "5054263",
+     "year": 1972,
+     "journal": "Am J Roentgenol Radium Ther Nucl Med",
+     "first_author": "Conway JJ",
+     "publication_type": "journal_article",
+     "doi": "10.2214/ajr.115.4.720"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1972-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Conway and colleagues published a comparison of radionuclide cystography with roentgenographic cystography for detecting vesicoureteral reflux.",
+     "vi": "Conway và cộng sự công bố nghiên cứu so sánh chụp bàng quang bằng đồng vị phóng xạ với chụp bàng quang X-quang trong phát hiện trào ngược bàng quang - niệu quản."
+    },
+    "people_as_listed": [
+     "Conway JJ",
+     "King LR",
+     "Belman AB",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. PubMed indexes it as a prospective comparison in children and adolescents.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0179",
+   "title": "Intrarenal reflux matches the site of the scar (1974)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Rolleston, Maling and Hodson review 386 voiding studies.",
+   "claims": [
+    {
+     "text": "In 386 voiding cystourethrography examinations of patients with reflux, 13 of 20 kidneys with intrarenal reflux were scarred, and in 12 of the 13 the damage lay exactly where intrarenal reflux had been seen; the authors suggested that severe reflux with intrarenal reflux forms the basis of this scarring.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-4852544"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-4852544",
+     "title": "Intrarenal reflux and the scarred kidney.",
+     "pmid": "4852544",
+     "year": 1974,
+     "journal": "Arch Dis Child",
+     "first_author": "Rolleston GL",
+     "publication_type": "journal_article",
+     "doi": "10.1136/adc.49.7.531"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Intrarenal reflux was not seen in patients over 4 years of age."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1974-07",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 386 voiding cystourethrography examinations of patients with reflux, 13 of 20 kidneys with intrarenal reflux were scarred, and in 12 of the 13 the damage lay exactly where intrarenal reflux had been seen; the authors suggested that severe reflux with intrarenal reflux forms the basis of this scarring.",
+     "vi": "Trong 386 lần chụp bàng quang - niệu đạo khi tiểu ở bệnh nhân có trào ngược, 13 trong 20 thận có trào ngược trong thận bị sẹo, và ở 12 trong 13 thận này tổn thương nằm đúng nơi thấy trào ngược trong thận; các tác giả cho rằng trào ngược nặng kèm trào ngược trong thận là nền tảng của kiểu sẹo này."
+    },
+    "people_as_listed": [
+     "Rolleston GL",
+     "Maling TM",
+     "Hodson CJ"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "A 1994 study with renal scintigraphy found that 62% of scarred kidneys drained through ureters without reflux (PMID 8129430).",
+     "vi": "Một nghiên cứu xạ hình thận năm 1994 cho thấy 62% thận có sẹo được dẫn lưu bởi niệu quản không trào ngược (PMID 8129430)."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0180",
+   "title": "Endoscopic injection of Teflon to stop reflux (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "O'Donnell and Puri treat 13 girls without open surgery.",
+   "claims": [
+    {
+     "text": "In 13 girls with grade III to V reflux, endoscopic injection of Teflon paste behind the ureter stopped reflux in 14 of 18 ureters after one injection, and three more needed a second injection.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6428669"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6428669",
+     "title": "Treatment of vesicoureteric reflux by endoscopic injection of Teflon.",
+     "pmid": "6428669",
+     "year": 1984,
+     "journal": "Br Med J (Clin Res Ed)",
+     "first_author": "O'Donnell B",
+     "publication_type": "journal_article",
+     "doi": "10.1136/bmj.289.6436.7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Small series without a comparison group."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1984-07-07",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 13 girls with grade III to V reflux, endoscopic injection of Teflon paste behind the ureter stopped reflux in 14 of 18 ureters after one injection, and three more needed a second injection.",
+     "vi": "Ở 13 bé gái có trào ngược độ III đến V, tiêm nội soi bột nhão Teflon phía sau niệu quản làm hết trào ngược ở 14 trong 18 niệu quản sau một mũi tiêm, và ba niệu quản khác cần mũi thứ hai."
+    },
+    "people_as_listed": [
+     "O'Donnell B",
+     "Puri P"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Whether Teflon itself is still used was not checked.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0181",
+   "title": "International grading of reflux, I to V (1985)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Lebowitz and colleagues for the International Reflux Study in Children.",
+   "claims": [
+    {
+     "text": "The International Reflux Study in Children agreed on a grading of reflux by how far the ureter, renal pelvis and calyces fill and dilate, combining two earlier classifications, and on a standard technique of voiding cystography.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3975102"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3975102",
+     "title": "International system of radiographic grading of vesicoureteric reflux. International Reflux Study in Children.",
+     "pmid": "3975102",
+     "year": 1985,
+     "journal": "Pediatr Radiol",
+     "first_author": "Lebowitz RL",
+     "publication_type": "consensus_statement",
+     "doi": "10.1007/BF02388714"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2024 expert review still covers the diagnosis and grading of reflux; whether it uses this exact system is not stated in its abstract (PMID 37672329, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1985",
+    "date_precision": "year",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "The International Reflux Study in Children agreed on a grading of reflux by how far the ureter, renal pelvis and calyces fill and dilate, combining two earlier classifications, and on a standard technique of voiding cystography.",
+     "vi": "Nghiên cứu Trào ngược Quốc tế ở Trẻ em thống nhất cách phân độ trào ngược theo mức độ ngấm thuốc và giãn của niệu quản, bể thận và đài thận, kết hợp hai phân loại trước đó, cùng một kỹ thuật chụp bàng quang khi tiểu chuẩn hóa."
+    },
+    "people_as_listed": [
+     "Lebowitz RL",
+     "Olbing H",
+     "Parkkulainen KV",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstract does not number the grades; 'I to V' is taken from later papers in this timeline that use grades I to V."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0182",
+   "title": "Ultrasound proposed in place of excretory urography after infection (1985)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Kangarloo and colleagues, followed in 1986 by a prospective blind study.",
+   "claims": [
+    {
+     "text": "In 59 children, Kangarloo and colleagues found excretory urography less specific than ultrasound in most patients, except those with renal scarring; in a prospective blind study of 81 patients a year later, ultrasound agreed with urography in 73 (90.1%).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3880909",
+      "PMID-3523415"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3880909",
+     "title": "Urinary tract infection in infants and children evaluated by ultrasound.",
+     "pmid": "3880909",
+     "year": 1985,
+     "journal": "Radiology",
+     "first_author": "Kangarloo H",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.154.2.3880909"
+    },
+    {
+     "id": "PMID-3523415",
+     "title": "Ultrasonography in the radiologic evaluation of children with urinary tract infection.",
+     "pmid": "3523415",
+     "year": 1986,
+     "journal": "Pediatrics",
+     "first_author": "Alon U",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Ultrasound did not replace voiding cystourethrography for detecting reflux in these studies."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1985-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 59 children, Kangarloo and colleagues found excretory urography less specific than ultrasound in most patients, except those with renal scarring; in a prospective blind study of 81 patients a year later, ultrasound agreed with urography in 73 (90.1%).",
+     "vi": "Ở 59 trẻ, Kangarloo và cộng sự thấy niệu đồ bài tiết kém đặc hiệu hơn siêu âm ở phần lớn bệnh nhân, trừ khi có sẹo thận; trong một nghiên cứu tiến cứu mù trên 81 bệnh nhân một năm sau, siêu âm phù hợp với niệu đồ ở 73 ca (90,1%)."
+    },
+    "people_as_listed": [
+     "Kangarloo H",
+     "Gold RH",
+     "Fine RN",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0183",
+   "title": "Birmingham trial: surgery and non-operative treatment gave similar kidney outcomes (1987)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised trial in severe reflux with five years' observation.",
+   "claims": [
+    {
+     "text": "Of 161 children with severe reflux, 104 were followed for five years: surgery abolished reflux in 98% of reimplanted ureters, but breakthrough infection, renal growth, progression of scars and new scars did not differ significantly from non-operative treatment.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2888509"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-2888509",
+     "title": "Prospective trial of operative versus non-operative treatment of severe vesicoureteric reflux in children: five years' observation. Birmingham Reflux Study Group.",
+     "pmid": "2888509",
+     "year": 1987,
+     "journal": "Br Med J (Clin Res Ed)",
+     "first_author": "Birmingham Reflux Study Group",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1136/bmj.295.6592.237"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1987-07-25",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Of 161 children with severe reflux, 104 were followed for five years: surgery abolished reflux in 98% of reimplanted ureters, but breakthrough infection, renal growth, progression of scars and new scars did not differ significantly from non-operative treatment.",
+     "vi": "Trong 161 trẻ trào ngược nặng, 104 trẻ được theo dõi năm năm: phẫu thuật làm hết trào ngược ở 98% niệu quản được cắm lại, nhưng nhiễm khuẩn tái phát trong điều trị, sự phát triển của thận, tiến triển sẹo và sẹo mới không khác biệt có ý nghĩa so với điều trị không mổ."
+    },
+    "people_as_listed": [
+     "Birmingham Reflux Study Group"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0184",
+   "title": "DMSA scan checked against tissue in experimental pyelonephritis (1988)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Rushton, Majd and colleagues' study in piglets.",
+   "claims": [
+    {
+     "text": "In 22 piglets, the DMSA renal scan detected acute pyelonephritis in refluxing kidneys with 87% sensitivity and 100% specificity against histopathology.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2846898"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "nuclear_medicine"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2846898",
+     "title": "Evaluation of 99mtechnetium-dimercapto-succinic acid renal scans in experimental acute pyelonephritis in piglets.",
+     "pmid": "2846898",
+     "year": 1988,
+     "journal": "J Urol",
+     "first_author": "Rushton HG",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-5347(17)41992-6"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "not_applicable",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1988-11",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 22 piglets, the DMSA renal scan detected acute pyelonephritis in refluxing kidneys with 87% sensitivity and 100% specificity against histopathology.",
+     "vi": "Ở 22 heo con, xạ hình thận DMSA phát hiện viêm thận bể thận cấp ở thận có trào ngược với độ nhạy 87% và độ đặc hiệu 100% so với mô bệnh học."
+    },
+    "people_as_listed": [
+     "Rushton HG",
+     "Majd M",
+     "Chandra R",
+     "et al."
+    ],
+    "evidence_design": "laboratory",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): an animal experiment; the 1994 milestone reports children."
+  },
+  {
+   "id": "SANA-HIS-D02-0185",
+   "title": "International Reflux Study, US arm: fewer kidney infections after surgery, no significant difference in scars (1992)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Medical versus surgical management of grade III and IV reflux.",
+   "claims": [
+    {
+     "text": "In 132 children with grade III or IV reflux, new renal scarring developed in 22% of medical and 31% of surgical patients, not a significant difference, while pyelonephritis occurred in 15 medical and 5 surgical patients (p < 0.05).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1433585"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-1433585",
+     "title": "Results of a randomized clinical trial of medical versus surgical management of infants and children with grades III and IV primary vesicoureteral reflux (United States). The International Reflux Study in Children.",
+     "pmid": "1433585",
+     "year": 1992,
+     "journal": "J Urol",
+     "first_author": "Weiss R",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/s0022-5347(17)36998-7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "PubMed's abstract is truncated."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1992-11",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 132 children with grade III or IV reflux, new renal scarring developed in 22% of medical and 31% of surgical patients, not a significant difference, while pyelonephritis occurred in 15 medical and 5 surgical patients (p < 0.05).",
+     "vi": "Ở 132 trẻ trào ngược độ III hoặc IV, sẹo thận mới xuất hiện ở 22% bệnh nhân nội khoa và 31% bệnh nhân phẫu thuật, khác biệt không có ý nghĩa, trong khi viêm thận bể thận xảy ra ở 15 bệnh nhân nội khoa và 5 bệnh nhân phẫu thuật (p < 0,05)."
+    },
+    "people_as_listed": [
+     "Weiss R",
+     "Duckett J",
+     "Spitzer A"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0186",
+   "title": "DMSA follow-up: most scarred kidneys had no reflux (1994)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Jakobsson, Berg and Svensson follow 76 children for two years.",
+   "claims": [
+    {
+     "text": "In 76 children with acute pyelonephritis, DMSA changes were present in 86% during infection, 59% at two months and 37% at two years; 62% of the scarred kidneys drained through ureters without reflux, although scarring was still linked to gross reflux and recurrent pyelonephritis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8129430"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "nuclear_medicine",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8129430",
+     "title": "Renal scarring after acute pyelonephritis.",
+     "pmid": "8129430",
+     "year": 1994,
+     "journal": "Arch Dis Child",
+     "first_author": "Jakobsson B",
+     "publication_type": "journal_article",
+     "doi": "10.1136/adc.70.2.111"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Only 59 of the 76 children were scanned at two years; the 17 not scanned had had a normal scan earlier."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1994-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 76 children with acute pyelonephritis, DMSA changes were present in 86% during infection, 59% at two months and 37% at two years; 62% of the scarred kidneys drained through ureters without reflux, although scarring was still linked to gross reflux and recurrent pyelonephritis.",
+     "vi": "Ở 76 trẻ viêm thận bể thận cấp, bất thường trên DMSA có ở 86% khi đang nhiễm khuẩn, 59% sau hai tháng và 37% sau hai năm; 62% thận có sẹo được dẫn lưu bởi niệu quản không trào ngược, dù sẹo vẫn liên quan với trào ngược nặng và viêm thận bể thận tái phát."
+    },
+    "people_as_listed": [
+     "Jakobsson B",
+     "Berg U",
+     "Svensson L"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0187",
+   "title": "Voiding ultrasound with a contrast agent agrees with cystourethrography in 92% (1999)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Darge and colleagues compare both tests.",
+   "claims": [
+    {
+     "text": "In 110 patients who had both tests, voiding ultrasound with a microbubble agent agreed with voiding cystourethrography on the presence or absence of reflux in 208 of 226 kidney-ureter units (92%), without ionising radiation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9885609"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9885609",
+     "title": "Reflux in young patients: comparison of voiding US of the bladder and retrovesical space with echo enhancement versus voiding cystourethrography for diagnosis.",
+     "pmid": "9885609",
+     "year": 1999,
+     "journal": "Radiology",
+     "first_author": "Darge K",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.210.1.r99ja40201"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Status 'current': a 2025 meta-analysis reports pooled sensitivity of 86% and specificity of 92% against voiding cystourethrography, with most studies at high risk of bias (PMID 40632634, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1999-01",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 110 patients who had both tests, voiding ultrasound with a microbubble agent agreed with voiding cystourethrography on the presence or absence of reflux in 208 of 226 kidney-ureter units (92%), without ionising radiation.",
+     "vi": "Ở 110 bệnh nhân làm cả hai xét nghiệm, siêu âm khi tiểu có chất cản âm vi bọt phù hợp với chụp bàng quang - niệu đạo khi tiểu về có hay không có trào ngược ở 208 trong 226 đơn vị thận - niệu quản (92%), không dùng tia ion hóa."
+    },
+    "people_as_listed": [
+     "Darge K",
+     "Troeger J",
+     "Duetting T",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): patients were 5 days to 20 years old, so a few may have been adults."
+  },
+  {
+   "id": "SANA-HIS-D02-0188",
+   "title": "American Academy of Pediatrics practice parameter: imaging after the initial infection (1999)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Practice parameter for febrile children aged 2 months to 2 years.",
+   "claims": [
+    {
+     "text": "The Academy's practice parameter for children aged 2 months to 2 years included an imaging evaluation after an initial infection to find abnormalities such as reflux, on the belief that finding them may prevent renal damage; a 2003 trial report describes it as recommending both a voiding cystourethrogram and an ultrasound.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-10103321",
+      "PMID-12529459"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-10103321",
+     "title": "Practice parameter: the diagnosis, treatment, and evaluation of the initial urinary tract infection in febrile infants and young children. American Academy of Pediatrics. Committee on Quality Improvement. Subcommittee on Urinary Tract Infection.",
+     "pmid": "10103321",
+     "year": 1999,
+     "journal": "Pediatrics",
+     "first_author": "American Academy of Pediatrics",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.103.4.843"
+    },
+    {
+     "id": "PMID-12529459",
+     "title": "Imaging studies after a first febrile urinary tract infection in young children.",
+     "pmid": "12529459",
+     "year": 2003,
+     "journal": "N Engl J Med",
+     "first_author": "Hoberman A",
+     "publication_type": "journal_article",
+     "doi": "10.1056/NEJMoa021698"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "1999-04",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The Academy's practice parameter for children aged 2 months to 2 years included an imaging evaluation after an initial infection to find abnormalities such as reflux, on the belief that finding them may prevent renal damage; a 2003 trial report describes it as recommending both a voiding cystourethrogram and an ultrasound.",
+     "vi": "Hướng dẫn thực hành của Viện Hàn lâm cho trẻ 2 tháng đến 2 tuổi có bước đánh giá hình ảnh sau đợt nhiễm khuẩn ban đầu để tìm bất thường như trào ngược, với niềm tin rằng phát hiện sớm có thể ngừa tổn thương thận; một báo cáo thử nghiệm năm 2003 mô tả hướng dẫn này khuyến cáo cả chụp bàng quang - niệu đạo khi tiểu và siêu âm."
+    },
+    "people_as_listed": [
+     "American Academy of Pediatrics"
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0192"
+    ],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed's abstract is truncated.",
+      "PubMed lists a published correction (Pediatrics 1999;103:1052, 1999;104:118 and 2000;105:141) that was not read."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0189",
+   "title": "Ultrasound during a febrile infection did not change management (2003)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Hoberman and colleagues image 309 children aged 1 to 24 months.",
+   "claims": [
+    {
+     "text": "In 309 children, the ultrasound done at the time of illness was normal in 88% and the abnormalities found did not modify management; reflux was present in 39% of the 302 who had cystourethrography, and scarring in 9.5% of the 275 rescanned at six months.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-12529459"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy",
+    "nuclear_medicine"
+   ],
+   "sources": [
+    {
+     "id": "PMID-12529459",
+     "title": "Imaging studies after a first febrile urinary tract infection in young children.",
+     "pmid": "12529459",
+     "year": 2003,
+     "journal": "N Engl J Med",
+     "first_author": "Hoberman A",
+     "publication_type": "journal_article",
+     "doi": "10.1056/NEJMoa021698"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors made the value of cystourethrography depend on whether prophylaxis works, a question later trials took up."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2003-01-16",
+    "date_precision": "day",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 309 children, the ultrasound done at the time of illness was normal in 88% and the abnormalities found did not modify management; reflux was present in 39% of the 302 who had cystourethrography, and scarring in 9.5% of the 275 rescanned at six months.",
+     "vi": "Ở 309 trẻ, siêu âm làm lúc đang bệnh bình thường ở 88% và các bất thường tìm thấy không làm thay đổi xử trí; trào ngược có ở 39% trong 302 trẻ được chụp bàng quang - niệu đạo, và sẹo thận ở 9,5% trong 275 trẻ được xạ hình lại sau sáu tháng."
+    },
+    "people_as_listed": [
+     "Hoberman A",
+     "Charron M",
+     "Hickey RW",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0190",
+   "title": "Randomised trial: no benefit of prophylaxis seen in mild or moderate reflux (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Garin and colleagues follow patients for one year after pyelonephritis.",
+   "claims": [
+    {
+     "text": "In 218 patients aged 3 months to 18 years who completed one year of follow-up, antibiotic prophylaxis made no statistically significant difference to recurrent infection, pyelonephritis or renal scars, with or without mild or moderate reflux.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16510640"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-16510640",
+     "title": "Clinical significance of primary vesicoureteral reflux and urinary antibiotic prophylaxis after acute pyelonephritis: a multicenter, randomized, controlled study.",
+     "pmid": "16510640",
+     "year": 2006,
+     "journal": "Pediatrics",
+     "first_author": "Garin EH",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1542/peds.2005-1362"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not placebo-controlled as far as the abstract shows; 218 of 236 enrolled patients completed follow-up."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2006-03",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 218 patients aged 3 months to 18 years who completed one year of follow-up, antibiotic prophylaxis made no statistically significant difference to recurrent infection, pyelonephritis or renal scars, with or without mild or moderate reflux.",
+     "vi": "Ở 218 bệnh nhân 3 tháng đến 18 tuổi hoàn tất một năm theo dõi, kháng sinh dự phòng không tạo khác biệt có ý nghĩa thống kê về nhiễm khuẩn tái phát, viêm thận bể thận hay sẹo thận, dù có hay không có trào ngược nhẹ hoặc vừa."
+    },
+    "people_as_listed": [
+     "Garin EH",
+     "Olavarria F",
+     "Garcia Nieto V",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0191",
+   "title": "Swedish reflux trial: fewer febrile infections in girls with prophylaxis or injection (2010)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Three-way randomised trial in 203 children aged 1 to under 2 years.",
+   "claims": [
+    {
+     "text": "In girls with grade III or IV reflux, febrile infection recurred in 19% on prophylaxis, 23% after endoscopic treatment and 57% under surveillance only (p = 0.0002); recurrences were rare in boys.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-20488494"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-20488494",
+     "title": "The Swedish reflux trial in children: III. Urinary tract infection pattern.",
+     "pmid": "20488494",
+     "year": 2010,
+     "journal": "J Urol",
+     "first_author": "Brandström P",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/j.juro.2010.01.061"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The figures are for the 128 girls; 7 of the 75 boys had a recurrence."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2010-07",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In girls with grade III or IV reflux, febrile infection recurred in 19% on prophylaxis, 23% after endoscopic treatment and 57% under surveillance only (p = 0.0002); recurrences were rare in boys.",
+     "vi": "Ở bé gái có trào ngược độ III hoặc IV, nhiễm khuẩn kèm sốt tái phát ở 19% khi dùng kháng sinh dự phòng, 23% sau điều trị nội soi và 57% khi chỉ theo dõi (p = 0,0002); tái phát hiếm gặp ở bé trai."
+    },
+    "people_as_listed": [
+     "Brandström P",
+     "Esbjörner E",
+     "Herthelius M",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0192",
+   "title": "Academy guideline drops routine voiding cystourethrography after an initial infection (2011)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Revision of the 1999 parameter for children aged 2 to 24 months.",
+   "claims": [
+    {
+     "text": "The Academy's guideline kept ultrasound of the kidneys and bladder for all, but no longer recommended voiding cystourethrography routinely after an initial infection, reserving it for abnormal ultrasound, atypical or complex cases, or a recurrence with fever.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-21873693"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-21873693",
+     "title": "Urinary tract infection: clinical practice guideline for the diagnosis and management of the initial UTI in febrile infants and children 2 to 24 months.",
+     "pmid": "21873693",
+     "year": 2011,
+     "journal": "Pediatrics",
+     "first_author": "American Academy of Pediatrics",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.2011-1330"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Written before the RIVUR trial, which the guideline names as awaited evidence."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2011-09",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The Academy's guideline kept ultrasound of the kidneys and bladder for all, but no longer recommended voiding cystourethrography routinely after an initial infection, reserving it for abnormal ultrasound, atypical or complex cases, or a recurrence with fever.",
+     "vi": "Hướng dẫn của Viện Hàn lâm giữ siêu âm thận và bàng quang cho mọi trẻ, nhưng không còn khuyến cáo chụp bàng quang - niệu đạo khi tiểu thường quy sau đợt nhiễm khuẩn ban đầu, mà dành cho trường hợp siêu âm bất thường, ca không điển hình hoặc phức tạp, hoặc tái phát kèm sốt."
+    },
+    "people_as_listed": [
+     "American Academy of Pediatrics"
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0196"
+    ],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0193",
+   "title": "Safety of contrast voiding ultrasound in 1,010 children (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Papadopoulou and colleagues with a second-generation agent.",
+   "claims": [
+    {
+     "text": "In 1,010 children given a second-generation contrast agent into the bladder, no serious adverse event was recorded; minor events occurred in 37 (3.66%), most likely due to catheterisation according to the authors.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-24442338"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-24442338",
+     "title": "Contrast-enhanced voiding urosonography with intravesical administration of a second-generation ultrasound contrast agent for diagnosis of vesicoureteral reflux: prospective evaluation of contrast safety in 1,010 children.",
+     "pmid": "24442338",
+     "year": 2014,
+     "journal": "Pediatr Radiol",
+     "first_author": "Papadopoulou F",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-013-2832-9"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Follow-up of 7 days by telephone; no comparison group.",
+    "Status 'current': a 2026 narrative review also reports favourable short-term safety of second-generation agents (PMID 43028403, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2014-06",
+    "date_precision": "month",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "In 1,010 children given a second-generation contrast agent into the bladder, no serious adverse event was recorded; minor events occurred in 37 (3.66%), most likely due to catheterisation according to the authors.",
+     "vi": "Ở 1.010 trẻ được đưa chất cản âm thế hệ hai vào bàng quang, không ghi nhận biến cố bất lợi nghiêm trọng; biến cố nhẹ gặp ở 37 trẻ (3,66%), theo tác giả nhiều khả năng do đặt ống thông."
+    },
+    "people_as_listed": [
+     "Papadopoulou F",
+     "Ntoulia A",
+     "Siomou E",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0194",
+   "title": "RIVUR: prophylaxis halved recurrences but did not reduce scars (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Placebo-controlled trial in 607 children with reflux.",
+   "claims": [
+    {
+     "text": "Over two years, infection recurred in 39 of 302 children on prophylaxis and 72 of 305 on placebo (hazard ratio 0.50, 95% CI 0.34 to 0.74), while renal scarring did not differ significantly (11.9% and 10.2%) and resistant bacteria were more common in recurrences on prophylaxis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-24795142"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-24795142",
+     "title": "Antimicrobial prophylaxis for children with vesicoureteral reflux.",
+     "pmid": "24795142",
+     "year": 2014,
+     "journal": "N Engl J Med",
+     "first_author": "RIVUR Trial Investigators",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJMoa1401811"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Resistance was compared in 87 children whose recurrence was caused by Escherichia coli."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2014-06-19",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Over two years, infection recurred in 39 of 302 children on prophylaxis and 72 of 305 on placebo (hazard ratio 0.50, 95% CI 0.34 to 0.74), while renal scarring did not differ significantly (11.9% and 10.2%) and resistant bacteria were more common in recurrences on prophylaxis.",
+     "vi": "Trong hai năm, nhiễm khuẩn tái phát ở 39 trên 302 trẻ dùng kháng sinh dự phòng và 72 trên 305 trẻ dùng giả dược (tỉ số nguy cơ 0,50, KTC 95% 0,34 đến 0,74), trong khi sẹo thận không khác biệt có ý nghĩa (11,9% và 10,2%) và vi khuẩn kháng thuốc gặp nhiều hơn ở các đợt tái phát khi đang dự phòng."
+    },
+    "people_as_listed": [
+     "RIVUR Trial Investigators"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0195",
+   "title": "PREDICT: prophylaxis in infants with high-grade reflux before any infection (2023)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Open-label trial in 39 European centres.",
+   "claims": [
+    {
+     "text": "In 292 infants aged 1 to 5 months with grade III to V reflux and no earlier infection, a urinary infection occurred in 21.2% on prophylaxis and 35.6% untreated (hazard ratio 0.55); new scars and kidney function at 24 months did not differ substantially, and resistance was more common with prophylaxis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-37702442"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-37702442",
+     "title": "Antibiotic Prophylaxis in Infants with Grade III, IV, or V Vesicoureteral Reflux.",
+     "pmid": "37702442",
+     "year": 2023,
+     "journal": "N Engl J Med",
+     "first_author": "Morello W",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJMoa2300161"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors called the benefit small but significant; the trial was not blinded.",
+    "Status 'current': the 2026 technical report for the American Academy of Pediatrics rates the evidence on prophylaxis as low to very low certainty (PMID 42803594, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2023-09-14",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 292 infants aged 1 to 5 months with grade III to V reflux and no earlier infection, a urinary infection occurred in 21.2% on prophylaxis and 35.6% untreated (hazard ratio 0.55); new scars and kidney function at 24 months did not differ substantially, and resistance was more common with prophylaxis.",
+     "vi": "Ở 292 trẻ 1 đến 5 tháng tuổi có trào ngược độ III đến V và chưa từng nhiễm khuẩn, nhiễm khuẩn tiết niệu xảy ra ở 21,2% khi dự phòng và 35,6% khi không điều trị (tỉ số nguy cơ 0,55); sẹo mới và chức năng thận lúc 24 tháng không khác biệt đáng kể, và kháng thuốc gặp nhiều hơn khi dự phòng."
+    },
+    "people_as_listed": [
+     "Morello W",
+     "Baskin E",
+     "Jankauskiene A",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0196",
+   "title": "New Academy guideline for children from 8 days to 5 years (2026)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Update of the 2011 guideline, with three technical reports.",
+   "claims": [
+    {
+     "text": "The American Academy of Pediatrics updated its 2011 guideline and widened it to children from 8 days to 5 years, with 8 key action statements on low to very low certainty of evidence, covering diagnosis, antibiotics, imaging and prevention.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-42803578"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-42803578",
+     "title": "Clinical Practice Guideline for the Diagnosis and Treatment of Urinary Tract Infection in Children From 8 Days to 5 Years of Age.",
+     "pmid": "42803578",
+     "year": 2026,
+     "journal": "Pediatrics",
+     "first_author": "Alverson BK",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.2026-078565"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Two of the eight statements are strong and six conditional."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "event_date": "2026-10-01",
+    "date_precision": "day",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The American Academy of Pediatrics updated its 2011 guideline and widened it to children from 8 days to 5 years, with 8 key action statements on low to very low certainty of evidence, covering diagnosis, antibiotics, imaging and prevention.",
+     "vi": "Viện Hàn lâm Nhi khoa Hoa Kỳ cập nhật hướng dẫn năm 2011 và mở rộng cho trẻ từ 8 ngày đến 5 tuổi, với 8 phát biểu hành động chính dựa trên bằng chứng có độ chắc chắn thấp đến rất thấp, bao gồm chẩn đoán, kháng sinh, hình ảnh học và dự phòng."
+    },
+    "people_as_listed": [
+     "Alverson BK",
+     "Hains DS",
+     "Downs SM",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstract does not say what the guideline recommends about ultrasound or voiding cystourethrography; the full text was not read.",
+      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0116",
+   "title": "Contrast voiding ultrasound: good agreement, weak studies",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2025 meta-analysis (42 studies, 3,124 children) reports a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography, with 26 of the 42 studies at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
+   "claims": [
+    {
+     "text": "A 2025 meta-analysis (42 studies, 3,124 children) reports a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography, with 26 of the 42 studies at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-40632634",
+      "PMID-43028403"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "sources": [
+    {
+     "id": "PMID-40632634",
+     "title": "Contrast-Enhanced Voiding Urosonography and Radionuclide Cystography for Diagnosing Vesicoureteral Reflux Using VCUG as the Reference Standard: Systematic Review and Meta-Analysis.",
+     "pmid": "40632634",
+     "year": 2025,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Hayatghaibi SE",
+     "publication_type": "review",
+     "doi": "10.2214/AJR.25.32739"
+    },
+    {
+     "id": "PMID-43028403",
+     "title": "Contrast-Enhanced Voiding Urosonography in Pediatric Vescicoureteral Reflux: A Narrative Review.",
+     "pmid": "43028403",
+     "year": 2026,
+     "journal": "Diagnostics (Basel)",
+     "first_author": "Russo A",
+     "publication_type": "review",
+     "doi": "10.3390/diagnostics16213531"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The pooled figures come from 37 of the 42 studies; the comparison test is itself imperfect."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "statement": {
+     "en": "A 2025 meta-analysis (42 studies, 3,124 children) reports a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography, with 26 of the 42 studies at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
+     "vi": "Một phân tích gộp năm 2025 (42 nghiên cứu, 3.124 trẻ) ghi nhận siêu âm cản âm bàng quang khi tiểu có độ nhạy gộp 86% và độ đặc hiệu gộp 92% so với chụp bàng quang - niệu đạo khi tiểu, với 26 trong 42 nghiên cứu có nguy cơ sai lệch cao; một tổng quan tường thuật năm 2026 cho biết sự tương đương hay vượt trội chưa được chứng minh chính thức."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0117",
+   "title": "Prophylaxis in reflux: recent reviews doubt that every patient needs it",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase. Two placebo-controlled or untreated-control trials in this timeline (2014, 2023) did find fewer infections with prophylaxis.",
+   "claims": [
+    {
+     "text": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase. Two placebo-controlled or untreated-control trials in this timeline (2014, 2023) did find fewer infections with prophylaxis.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-38182493",
+      "PMID-42803594"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "sources": [
+    {
+     "id": "PMID-38182493",
+     "title": "Update and Summary of the European Association of Urology/European Society of Paediatric Urology Paediatric Guidelines on Vesicoureteral Reflux in Children.",
+     "pmid": "38182493",
+     "year": 2024,
+     "journal": "Eur Urol",
+     "first_author": "Gnech M",
+     "publication_type": "guideline",
+     "doi": "10.1016/j.eururo.2023.12.005"
+    },
+    {
+     "id": "PMID-42803594",
+     "title": "A Systematic Review and Meta-Analysis of the Prevention and Management of Pediatric Urinary Tract Infection and Suspected Urinary Tract Infection: Technical Report.",
+     "pmid": "42803594",
+     "year": 2026,
+     "journal": "Pediatrics",
+     "first_author": "AlShenaiber L",
+     "publication_type": "review",
+     "doi": "10.1542/peds.2026-078568"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The title is the editor's reading of the two sources, both based on low-certainty evidence."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "statement": {
+     "en": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase. Two placebo-controlled or untreated-control trials in this timeline (2014, 2023) did find fewer infections with prophylaxis.",
+     "vi": "Bản tóm tắt năm 2024 của hướng dẫn tiết niệu châu Âu ghi nhận kháng sinh dự phòng liên tục có thể không cần cho mọi bệnh nhân trào ngược; tổng quan hệ thống năm 2026 cho Viện Hàn lâm Nhi khoa Hoa Kỳ báo cáo, với độ chắc chắn thấp đến rất thấp, rằng nhiễm khuẩn trong khi dự phòng và sẹo thận có thể tương tự dù có hay không dự phòng, còn nhiễm khuẩn kháng thuốc có thể tăng. Hai thử nghiệm có nhóm chứng giả dược hoặc không điều trị trong trục này (2014, 2023) lại ghi nhận ít nhiễm khuẩn hơn khi dự phòng."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0118",
+   "title": "Imaging after an initial infection has become more selective",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "The 2017 American College of Radiology criteria rate ultrasound as the only usually appropriate study in children older than 2 months with an initial uncomplicated infection, and a 2021 review states that most children with an initial febrile infection do not need a voiding cystourethrogram. The 2023 update of the criteria and the 2026 Academy guideline also cover imaging, but their abstracts do not give the ratings.",
+   "claims": [
+    {
+     "text": "The 2017 American College of Radiology criteria rate ultrasound as the only usually appropriate study in children older than 2 months with an initial uncomplicated infection, and a 2021 review states that most children with an initial febrile infection do not need a voiding cystourethrogram. The 2023 update of the criteria and the 2026 Academy guideline also cover imaging, but their abstracts do not give the ratings.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-28473093",
+      "PMID-33479164",
+      "PMID-38823954",
+      "PMID-42803578"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "sources": [
+    {
+     "id": "PMID-28473093",
+     "title": "ACR Appropriateness Criteria^®^ Urinary Tract Infection-Child.",
+     "pmid": "28473093",
+     "year": 2017,
+     "journal": "J Am Coll Radiol",
+     "first_author": "Karmazyn BK",
+     "publication_type": "guideline",
+     "doi": "10.1016/j.jacr.2017.02.028"
+    },
+    {
+     "id": "PMID-33479164",
+     "title": "Contemporary Management of Urinary Tract Infection in Children.",
+     "pmid": "33479164",
+     "year": 2021,
+     "journal": "Pediatrics",
+     "first_author": "Mattoo TK",
+     "publication_type": "review",
+     "doi": "10.1542/peds.2020-012138",
+     "correction": {
+      "pmid": "36172800",
+      "doi": "10.1542/peds.2022-059259"
+     }
+    },
+    {
+     "id": "PMID-38823954",
+     "title": "ACR Appropriateness Criteria® Urinary Tract Infection-Child: 2023 Update.",
+     "pmid": "38823954",
+     "year": 2024,
+     "journal": "J Am Coll Radiol",
+     "first_author": "Chandra T",
+     "publication_type": "guideline",
+     "doi": "10.1016/j.jacr.2024.02.025"
+    },
+    {
+     "id": "PMID-42803578",
+     "title": "Clinical Practice Guideline for the Diagnosis and Treatment of Urinary Tract Infection in Children From 8 Days to 5 Years of Age.",
+     "pmid": "42803578",
+     "year": 2026,
+     "journal": "Pediatrics",
+     "first_author": "Alverson BK",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.2026-078565"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The 2017 criteria have since been updated; what changed was not read."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-uti-reflux",
+    "entity": "urinary tract infection and reflux",
+    "statement": {
+     "en": "The 2017 American College of Radiology criteria rate ultrasound as the only usually appropriate study in children older than 2 months with an initial uncomplicated infection, and a 2021 review states that most children with an initial febrile infection do not need a voiding cystourethrogram. The 2023 update of the criteria and the 2026 Academy guideline also cover imaging, but their abstracts do not give the ratings.",
+     "vi": "Tiêu chí năm 2017 của Hội Điện quang Hoa Kỳ đánh giá siêu âm là xét nghiệm duy nhất thường phù hợp ở trẻ trên 2 tháng tuổi có đợt nhiễm khuẩn ban đầu không biến chứng, và một tổng quan năm 2021 nêu rằng phần lớn trẻ có đợt nhiễm khuẩn kèm sốt ban đầu không cần chụp bàng quang - niệu đạo khi tiểu. Bản cập nhật tiêu chí năm 2023 và hướng dẫn năm 2026 của Viện Hàn lâm cũng đề cập hình ảnh học, nhưng tóm tắt không nêu mức đánh giá."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The published correction to the 2021 review (PMID 36172800) has no abstract and was not read."
+     ]
+    }
+   }
+  }
+ ]
+}
