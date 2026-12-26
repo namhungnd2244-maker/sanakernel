@@ -23,6 +23,14 @@ RETRO_PRINT_DATES = {
 OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in range(33, 46)}
 
 
+def content(record):
+    """A record without the load-time stamps that from_dict adds when the file has none."""
+    data = record.to_dict()
+    for stamp in ("created_at", "updated_at"):
+        data.pop(stamp, None)
+    return data
+
+
 def retro_raw():
     return json.loads(RETRO.read_text(encoding="utf-8"))
 
@@ -133,8 +141,8 @@ class SharedRecordTests(unittest.TestCase):
         for record in self.bundle.records:
             if record.id not in self.bundle.imported:
                 continue
-            original = KnowledgeRecord.from_dict(copy.deepcopy(self.source[record.id])).to_dict()
-            mine = record.to_dict()
+            original = content(KnowledgeRecord.from_dict(copy.deepcopy(self.source[record.id])))
+            mine = content(record)
             original["timeline"].pop("entity", None)
             mine["timeline"].pop("entity", None)
             self.assertEqual(mine, original, record.id)

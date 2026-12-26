@@ -6,6 +6,7 @@ from sana_kernel.models import KnowledgeRecord
 from sana_kernel.timeline import MAX_KEY_MILESTONES, PILOT, PILOT_DIR, build_view, load_bundle, packaged_diseases, render_markdown
 
 from test_timeline import PUBMED_PRINT_DATES, run_cli
+from test_timeline_retroperitoneal import content
 
 DISEASE = "peds-renal-tumour"
 
@@ -144,8 +145,8 @@ class RenalTimelineTests(unittest.TestCase):
         self.assertEqual(set(self.bundle.imported.values()), {"peds-mediastinal-tumour"})
         source = {r["id"]: r for r in json.loads(PILOT.read_text(encoding="utf-8"))["records"]}
         for rid in self.bundle.imported:
-            mine = self.by_id[rid].to_dict()
-            original = KnowledgeRecord.from_dict(source[rid]).to_dict()
+            mine = content(self.by_id[rid])
+            original = content(KnowledgeRecord.from_dict(source[rid]))
             self.assertEqual(mine["timeline"].pop("entity"), "all renal")
             original["timeline"].pop("entity")
             self.assertEqual(mine, original, rid)
