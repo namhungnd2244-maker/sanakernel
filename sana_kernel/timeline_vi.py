@@ -23,7 +23,7 @@ _KEYS = {"schema", "disease_id", "translation_status", "translated_at", "groups"
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _STAGE = re.compile(r"\b(?:I{1,3}|IV|V)\b")
 # Each way round has its own words: what must survive translation, and what must not appear from nowhere.
-_HEDGE_EN = re.compile(r"\b(?:may|might|could|possibl[ey]|probabl[ey]|perhaps|suggest\w*|appear(?:s|ed)?\s+to|seem(?:s|ed)?)\b")
+_HEDGE_EN = re.compile(r"\b(?:may(?!\s+\d)|might|could|possibl[ey]|probabl[ey]|perhaps|suggest\w*|appear(?:s|ed)?\s+to|seem(?:s|ed)?)\b", re.I)
 _HEDGE_EN_WIDE = re.compile(_HEDGE_EN.pattern + r"|\b(?:can|likely|potential\w*|appear\w*|open\s+to|prone\s+to)\b", re.I)
 _HEDGE_VI = re.compile(r"có thể|dường như|có lẽ|có khả năng|gợi ý", re.I)
 _NOT_EN = re.compile(r"\b(?:not?|nor|neither|none|never|cannot|without)\b|n['’]t\b", re.I)

@@ -111,6 +111,7 @@ class CheckTests(unittest.TestCase):
                 ("Neither trial showed a benefit.", "Cả hai thử nghiệm cho thấy lợi ích.", "'not'"),
                 ("The drug didn't help.", "Thuốc có ích.", "'not'"),
                 ("Preoperative radiotherapy reduced tumour rupture.", "Xạ trị trước mổ có thể làm giảm vỡ u.", "hedges"),
+                ("May affect children too.", "Ảnh hưởng cả trẻ em.", "hedges"),
                 ("This possibly reduced relapse.", "Điều này làm giảm tái phát.", "hedges"),
                 ("The data suggest a benefit.", "Dữ liệu cho thấy lợi ích.", "hedges"),
                 ("A study of radiotherapy.", "Nghiên cứu sớm nhất về xạ trị.", "priority"),
