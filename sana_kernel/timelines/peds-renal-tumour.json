@@ -149,7 +149,7 @@
  "records": [
   {
    "id": "SANA-HIS-D02-0046",
-   "title": "National Wilms Tumor Study 1: nephrectomy, then tailored treatment (1976)",
+   "title": "National Wilms Tumor Study 1: nephrectomy, then treatment by group (1976)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Randomised results of the North American group's opening trial, with immediate nephrectomy.",
@@ -221,7 +221,7 @@
   },
   {
    "id": "SANA-HIS-D02-0047",
-   "title": "SIOP: treatment before surgery cuts tumour rupture (1976)",
+   "title": "SIOP: preoperative radiotherapy reduced tumour rupture (1976)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Randomised trial of the International Society of Paediatric Oncology comparing preoperative and postoperative radiotherapy.",
@@ -590,7 +590,7 @@
   },
   {
    "id": "SANA-HIS-D02-0052",
-   "title": "Four weeks of chemotherapy before surgery is enough (2001)",
+   "title": "SIOP-9: 8 weeks of preoperative chemotherapy no better than 4 (2001)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "SIOP-9 randomised trial of 4 versus 8 weeks of preoperative chemotherapy.",
@@ -668,7 +668,7 @@
    "summary": "Tumour biology from NWTS-5 used to set treatment intensity.",
    "claims": [
     {
-     "text": "In NWTS-5 (2,021 children treated 1995 to 2002), loss of heterozygosity for both 1p and 16q in favourable-histology Wilms tumour raised the risk of relapse and death, and the authors proposed using it with stage to set treatment intensity.",
+     "text": "In NWTS-5, which treated 2,021 children with favourable-histology or anaplastic Wilms tumour, clear cell sarcoma or rhabdoid tumour (1995 to 2002), loss of heterozygosity for both 1p and 16q in the favourable-histology Wilms tumours raised the risk of relapse and death, and the authors proposed using it with stage to set treatment intensity.",
      "kind": "evidence",
      "source_ids": [
       "PMID-16129848"
@@ -709,8 +709,8 @@
     "date_precision": "month",
     "milestone_type": "discovery",
     "what_changed": {
-     "en": "In NWTS-5 (2,021 children treated 1995 to 2002), loss of heterozygosity for both 1p and 16q in favourable-histology Wilms tumour raised the risk of relapse and death, and the authors proposed using it with stage to set treatment intensity.",
-     "vi": "Trong NWTS-5 (2.021 trẻ điều trị 1995 đến 2002), mất dị hợp tử cả 1p và 16q ở u Wilms mô học thuận lợi làm tăng nguy cơ tái phát và tử vong, và các tác giả đề xuất dùng dấu hiệu này cùng giai đoạn để chọn mức điều trị."
+     "en": "In NWTS-5, which treated 2,021 children with favourable-histology or anaplastic Wilms tumour, clear cell sarcoma or rhabdoid tumour (1995 to 2002), loss of heterozygosity for both 1p and 16q in the favourable-histology Wilms tumours raised the risk of relapse and death, and the authors proposed using it with stage to set treatment intensity.",
+     "vi": "Trong NWTS-5, điều trị 2.021 trẻ bị u Wilms mô học thuận lợi hoặc bất thục sản, sarcoma tế bào sáng hoặc u dạng cơ vân (1995 đến 2002), mất dị hợp tử cả 1p và 16q ở nhóm u Wilms mô học thuận lợi làm tăng nguy cơ tái phát và tử vong, và các tác giả đề xuất dùng dấu hiệu này cùng giai đoạn để chọn mức điều trị."
     },
     "people_as_listed": [
      "Grundy PE",
@@ -734,13 +734,13 @@
   },
   {
    "id": "SANA-HIS-D02-0054",
-   "title": "CT-only lung nodules: doxorubicin, not lung radiation (2012)",
+   "title": "NWTS-4/5: CT-only nodules, better event-free survival with doxorubicin and no clear gain from lung radiation (2012)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Outcome of 417 children with lung metastases by method of detection in NWTS-4 and NWTS-5.",
    "claims": [
     {
-     "text": "Among 417 children with favourable-histology Wilms tumour and lung metastases (186 seen only on CT), adding doxorubicin improved 5-year event-free survival (80% versus 56%) but not overall survival, and lung radiation gave no clear benefit for CT-only nodules.",
+     "text": "Among 417 children with favourable-histology Wilms tumour and lung metastases (186 seen only on CT), three-drug chemotherapy with doxorubicin gave better 5-year event-free survival than two drugs (80% versus 56%) but not better overall survival; the authors concluded that children with CT-only nodules may gain event-free survival from doxorubicin and did not appear to benefit from lung radiation.",
      "kind": "evidence",
      "source_ids": [
       "PMID-22422736"
@@ -785,8 +785,8 @@
     "date_precision": "month",
     "milestone_type": "imaging_method",
     "what_changed": {
-     "en": "Among 417 children with favourable-histology Wilms tumour and lung metastases (186 seen only on CT), adding doxorubicin improved 5-year event-free survival (80% versus 56%) but not overall survival, and lung radiation gave no clear benefit for CT-only nodules.",
-     "vi": "Ở 417 trẻ u Wilms mô học thuận lợi có di căn phổi (186 trẻ chỉ thấy trên CT), thêm doxorubicin cải thiện sống còn không biến cố 5 năm (80% so với 56%) nhưng không cải thiện sống còn chung, và xạ phổi không có lợi rõ với nốt chỉ thấy trên CT."
+     "en": "Among 417 children with favourable-histology Wilms tumour and lung metastases (186 seen only on CT), three-drug chemotherapy with doxorubicin gave better 5-year event-free survival than two drugs (80% versus 56%) but not better overall survival; the authors concluded that children with CT-only nodules may gain event-free survival from doxorubicin and did not appear to benefit from lung radiation.",
+     "vi": "Ở 417 trẻ u Wilms mô học thuận lợi có di căn phổi (186 trẻ chỉ thấy trên CT), hóa trị ba thuốc có doxorubicin cho sống còn không biến cố 5 năm tốt hơn hai thuốc (80% so với 56%) nhưng không tốt hơn về sống còn chung; các tác giả kết luận trẻ có nốt chỉ thấy trên CT có thể được lợi về sống còn không biến cố nhờ doxorubicin và dường như không được lợi từ xạ phổi."
     },
     "people_as_listed": [
      "Grundy PE",
@@ -810,7 +810,7 @@
   },
   {
    "id": "SANA-HIS-D02-0055",
-   "title": "SIOP WT 2001: doxorubicin can be left out for intermediate risk (2015)",
+   "title": "SIOP WT 2001: omitting doxorubicin non-inferior for stage II to III intermediate risk (2015)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Randomised non-inferiority trial after 4 weeks of preoperative chemotherapy.",
@@ -882,7 +882,7 @@
   },
   {
    "id": "SANA-HIS-D02-0056",
-   "title": "Bilateral Wilms tumour: chemotherapy, then kidney-sparing surgery by 12 weeks (2017)",
+   "title": "AREN0534: chemotherapy, then kidney-sparing surgery by 12 weeks, in bilateral Wilms tumour (2017)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "COG AREN0534 study of children with bilateral Wilms tumour.",
@@ -960,7 +960,7 @@
   },
   {
    "id": "SANA-HIS-D02-0057",
-   "title": "Ultrasound every 3 months for children at risk of Wilms tumour (2017)",
+   "title": "North American panel: ultrasound every 3 months for children at risk of Wilms tumour (2017)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "North American surveillance recommendations for predisposition syndromes.",
@@ -1037,7 +1037,7 @@
   },
   {
    "id": "SANA-HIS-D02-0058",
-   "title": "Lung nodule response guides lung radiation (2018)",
+   "title": "AREN0533: lung radiation guided by lung nodule response (2018)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "COG AREN0533 study in stage IV favourable-histology Wilms tumour with lung metastases.",
@@ -1068,7 +1068,12 @@
      "journal": "J Clin Oncol",
      "first_author": "Dix DB",
      "publication_type": "clinical_trial",
-     "doi": "10.1200/JCO.2017.77.1931"
+     "doi": "10.1200/JCO.2017.77.1931",
+     "correction": {
+      "pmid": "42912888",
+      "doi": "10.1200/JCO-26-02522",
+      "year": 2026
+     }
     }
    ],
    "certainty": "not_assessed",
@@ -1106,22 +1111,25 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "An erratum was published in 2026 (PMID 42912888) and has no abstract in PubMed; until it is read, the survival figures quoted here may be affected."
+     ]
     }
    }
   },
   {
    "id": "SANA-HIS-D02-0059",
-   "title": "CT and MRI perform alike for local staging (2015)",
+   "title": "COG: CT and MRI performed alike for local staging (2015)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "COG comparison of CT and MRI against surgery and pathology in 82 renal tumours.",
    "claims": [
     {
-     "text": "In 82 pediatric renal tumours imaged with both CT and MRI before nephrectomy, the two had similar sensitivity and specificity for capsular penetration and lymph node metastasis; MRI found more synchronous contralateral lesions (7 of 9 versus 4 of 9), and the authors concluded that either can be used for local staging.",
+     "text": "In 82 pediatric renal tumours imaged with both CT and MRI before nephrectomy, the two had similar sensitivity and specificity for capsular penetration and lymph node metastasis (node sensitivity 76.5% for CT and 52.9% for MRI, not significant); MRI found more synchronous contralateral lesions (7 of 9 versus 4 of 9), and the authors concluded that either can be used for local staging. A 2023 SIOP-RTSG and COG review notes that SIOP-RTSG prefers MRI for the abdomen and pelvis.",
      "kind": "evidence",
      "source_ids": [
-      "PMID-25135711"
+      "PMID-25135711",
+      "PMID-36349564"
      ]
     }
    ],
@@ -1145,6 +1153,16 @@
      "first_author": "Servaes S",
      "publication_type": "journal_article",
      "doi": "10.1007/s00247-014-3138-2"
+    },
+    {
+     "id": "PMID-36349564",
+     "title": "Similarities and controversies in imaging of pediatric renal tumors: A SIOP-RTSG and COG collaboration.",
+     "pmid": "36349564",
+     "year": 2023,
+     "journal": "Pediatr Blood Cancer",
+     "first_author": "van der Beek JN",
+     "publication_type": "review",
+     "doi": "10.1002/pbc.30080"
     }
    ],
    "certainty": "not_assessed",
@@ -1163,13 +1181,15 @@
     "date_precision": "month",
     "milestone_type": "imaging_method",
     "what_changed": {
-     "en": "In 82 pediatric renal tumours imaged with both CT and MRI before nephrectomy, the two had similar sensitivity and specificity for capsular penetration and lymph node metastasis; MRI found more synchronous contralateral lesions (7 of 9 versus 4 of 9), and the authors concluded that either can be used for local staging.",
-     "vi": "Ở 82 u thận trẻ em được chụp cả CT và MRI trước cắt thận, hai phương pháp có độ nhạy và độ đặc hiệu tương tự với xâm lấn vỏ bao và di căn hạch; MRI phát hiện nhiều tổn thương đồng thời ở thận đối bên hơn (7 trên 9 so với 4 trên 9), và các tác giả kết luận có thể dùng một trong hai để phân giai đoạn tại chỗ."
+     "en": "In 82 pediatric renal tumours imaged with both CT and MRI before nephrectomy, the two had similar sensitivity and specificity for capsular penetration and lymph node metastasis (node sensitivity 76.5% for CT and 52.9% for MRI, not significant); MRI found more synchronous contralateral lesions (7 of 9 versus 4 of 9), and the authors concluded that either can be used for local staging. A 2023 SIOP-RTSG and COG review notes that SIOP-RTSG prefers MRI for the abdomen and pelvis.",
+     "vi": "Ở 82 u thận trẻ em được chụp cả CT và MRI trước cắt thận, hai phương pháp có độ nhạy và độ đặc hiệu tương tự với xâm lấn vỏ bao và di căn hạch (độ nhạy với hạch 76,5% cho CT và 52,9% cho MRI, khác biệt không có ý nghĩa); MRI phát hiện nhiều tổn thương đồng thời ở thận đối bên hơn (7 trên 9 so với 4 trên 9), và các tác giả kết luận có thể dùng một trong hai để phân giai đoạn tại chỗ. Một tổng quan 2023 của SIOP-RTSG và COG ghi nhận SIOP-RTSG ưu tiên MRI cho bụng và chậu."
     },
     "people_as_listed": [
      "Servaes S",
      "Khanna G",
      "Naranjo A",
+     "et al.",
+     "van der Beek JN (2023)",
      "et al."
     ],
     "evidence_design": "cohort",
@@ -1260,7 +1280,7 @@
   },
   {
    "id": "SANA-HIS-D02-0061",
-   "title": "Rhabdoid tumour of the kidney: age is the strongest prognostic factor (2005)",
+   "title": "Rhabdoid tumour of the kidney: age was the strongest prognostic factor (2005)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Analysis of 142 children with rhabdoid tumour of the kidney in NWTS-1 to NWTS-5.",

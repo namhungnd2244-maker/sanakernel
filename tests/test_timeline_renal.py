@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 
 from sana_kernel.models import KnowledgeRecord
@@ -14,8 +15,9 @@ RENAL_PRINT_DATES = {
     "9672980": "1998", "10348287": "1999-06", "11208843": "2001-01", "16129848": "2005-10",
     "22422736": "2012-10", "26164096": "2015-09", "28795993": "2017-09", "28674120": "2017-07",
     "29659330": "2018-06", "25135711": "2015-02", "10632483": "2000-01", "16234525": "2005-10",
-    "18278810": "2008-04",
+    "18278810": "2008-04", "36349564": "2023-05",
 }
+ADVICE = re.compile(r"\b(is enough|can be|should|must|recommended)\b|, not ", re.IGNORECASE)
 OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in range(46, 63)}
 NORTH_AMERICAN = {"SANA-HIS-D02-0046", "SANA-HIS-D02-0048", "SANA-HIS-D02-0053", "SANA-HIS-D02-0056", "SANA-HIS-D02-0058"}
 EUROPEAN = {"SANA-HIS-D02-0047", "SANA-HIS-D02-0052", "SANA-HIS-D02-0055"}
@@ -98,6 +100,34 @@ class RenalTimelineTests(unittest.TestCase):
         self.assertEqual(source["correction"]["pmid"], "29401136")
         markdown = render_markdown(build_view(self.bundle, "specialist", entity="wilms"), "en")
         self.assertIn("correction: PMID 29401136", markdown)
+
+    def test_aren0533_erratum_is_cited_and_marked_unread(self):
+        record = self.by_id["SANA-HIS-D02-0058"]
+        correction = record.sources[0]["correction"]
+        self.assertEqual((correction["pmid"], correction["doi"]), ("42912888", "10.1200/JCO-26-02522"))
+        self.assertTrue(any("42912888" in note for note in record.timeline["verification"]["unverified"]))
+
+    def test_titles_report_findings_and_do_not_advise(self):
+        for disease in packaged_diseases():
+            for record in load_bundle(disease=disease).records:
+                self.assertIsNone(ADVICE.search(record.title), f"{disease} {record.id}: {record.title}")
+        titles = {rid: self.by_id[rid].title for rid in ("SANA-HIS-D02-0052", "SANA-HIS-D02-0054",
+                                                          "SANA-HIS-D02-0055", "SANA-HIS-D02-0058")}
+        for rid, prefix in (("SANA-HIS-D02-0052", "SIOP-9:"), ("SANA-HIS-D02-0054", "NWTS-4/5:"),
+                            ("SANA-HIS-D02-0055", "SIOP WT 2001:"), ("SANA-HIS-D02-0058", "AREN0533:")):
+            self.assertTrue(titles[rid].startswith(prefix), titles[rid])
+        hedged = self.by_id["SANA-HIS-D02-0054"].timeline["what_changed"]
+        self.assertIn("may gain", hedged["en"])
+        self.assertIn("có thể", hedged["vi"])
+
+    def test_resident_imaging_view_names_both_groups(self):
+        staging = self.by_id["SANA-HIS-D02-0059"]
+        self.assertIn("SIOP-RTSG prefers MRI", staging.timeline["what_changed"]["en"])
+        self.assertIn("36349564", [s["pmid"] for s in staging.sources])
+        self.assertIn("52.9%", staging.timeline["what_changed"]["en"])
+
+    def test_nwts5_cohort_is_described_with_all_its_histologies(self):
+        self.assertIn("clear cell sarcoma or rhabdoid tumour", self.by_id["SANA-HIS-D02-0053"].timeline["what_changed"]["en"])
 
     def test_shaky_points_are_marked_unverified(self):
         self.assertTrue(self.by_id["SANA-HIS-D02-0047"].timeline["verification"]["unverified"])
