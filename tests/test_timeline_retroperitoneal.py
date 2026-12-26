@@ -23,6 +23,14 @@ RETRO_PRINT_DATES = {
 OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in range(33, 46)}
 
 
+def content(record):
+    """A record without the load-time stamps that from_dict adds when the file has none."""
+    data = record.to_dict()
+    for stamp in ("created_at", "updated_at"):
+        data.pop(stamp, None)
+    return data
+
+
 def retro_raw():
     return json.loads(RETRO.read_text(encoding="utf-8"))
 
@@ -133,8 +141,8 @@ class SharedRecordTests(unittest.TestCase):
         for record in self.bundle.records:
             if record.id not in self.bundle.imported:
                 continue
-            original = KnowledgeRecord.from_dict(copy.deepcopy(self.source[record.id])).to_dict()
-            mine = record.to_dict()
+            original = content(KnowledgeRecord.from_dict(copy.deepcopy(self.source[record.id])))
+            mine = content(record)
             original["timeline"].pop("entity", None)
             mine["timeline"].pop("entity", None)
             self.assertEqual(mine, original, record.id)
@@ -192,8 +200,8 @@ class ImportValidationTests(unittest.TestCase):
                            "SANA-HIS-D02-0999: not found in timeline peds-mediastinal-tumour")
 
     def test_unknown_timeline_is_refused(self):
-        self.assertRefused(lambda r: r["imports"].append({"from": "peds-renal-tumour", "id": "SANA-HIS-D02-0001"}),
-                           "import source peds-renal-tumour not found")
+        self.assertRefused(lambda r: r["imports"].append({"from": "peds-hepatic-tumour", "id": "SANA-HIS-D02-0001"}),
+                           "import source peds-hepatic-tumour not found")
 
     def test_source_must_be_a_slug(self):
         self.assertRefused(lambda r: r["imports"].append({"from": "../secrets", "id": "SANA-HIS-D02-0001"}),
@@ -258,7 +266,7 @@ class DiseaseOptionTests(unittest.TestCase):
     def test_load_by_disease(self):
         self.assertEqual(load_bundle(disease="peds-mediastinal-tumour").disease_id, "peds-mediastinal-tumour")
         with self.assertRaisesRegex(ValidationError, "disease must be one of"):
-            load_bundle(disease="peds-renal-tumour")
+            load_bundle(disease="peds-hepatic-tumour")
         with self.assertRaisesRegex(ValidationError, "not both"):
             load_bundle(PILOT, disease=DISEASE)
 

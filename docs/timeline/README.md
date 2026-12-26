@@ -94,3 +94,14 @@ retroperitoneal`. The resident view holds 10 key milestones (5, 5 and 4 per tumo
 tumour and other renal tumours are left for their own timeline. Same status: DRAFT, AI-assisted,
 checked on PubMed on 2026-12-26. / U sau phúc mạc trẻ em: 26 mốc (13 mốc riêng và 13 mốc dùng chung
 với trục trung thất), 3 xu hướng; u Wilms và u thận để dành cho trục riêng.
+
+`sana_kernel/timelines/peds-renal-tumour.json`: pediatric renal tumours with Wilms tumour as the
+focus, 21 milestones (17 of its own, 1976–2018, and 4 shared imaging milestones) and 2 trends. It
+tells both cooperative-group traditions, NWTS/COG (immediate nephrectomy) and SIOP/SIOP-RTSG
+(treatment before surgery), without choosing between them, and follows imaging through staging,
+CT-only lung nodules, bilateral disease, nephrogenic rests and surveillance of children at risk.
+Other renal tumours appear only where they shaped Wilms practice. The resident view holds 10 key
+milestones (7 for Wilms tumour, 6 for other renal tumours). Same status: DRAFT, AI-assisted,
+checked on PubMed on 2026-12-26. / U thận trẻ em, trọng tâm u Wilms: 21 mốc (17 mốc riêng và 4 mốc
+hình ảnh dùng chung), 2 xu hướng; mô tả cả hai truyền thống NWTS/COG và SIOP/SIOP-RTSG mà không chọn
+bên nào.
