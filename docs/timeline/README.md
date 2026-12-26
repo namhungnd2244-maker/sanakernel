@@ -24,7 +24,11 @@ sana-kernel timeline                                   # pilot, resident view, J
 sana-kernel timeline --view specialist --format markdown --lang vi
 sana-kernel timeline path/to/bundle.json --view specialist
 sana-kernel timeline --entity "germ cell"                # one tumour type
+sana-kernel timeline --disease peds-retroperitoneal-tumour --entity sarcoma
 ```
+
+`--disease` picks a packaged timeline by its `disease_id`. / `--disease` chọn một trục thời gian
+có sẵn trong gói theo `disease_id`.
 
 `--entity` keeps one tumour type (`timeline.entity`) plus the shared groups declared for it and
 trends with no entity. The bundle declares its tumour types in `entities` and its shared groups in
@@ -36,6 +40,19 @@ the resident view shows every key milestone. / `--entity` giữ một loại u c
 mốc chính của mỗi loại u, tính cả mốc chung, tối đa 7 mốc.
 
 No registry or login is needed: the command only validates and shows a bundle file.
+
+## Shared records / Bản ghi dùng chung
+
+A timeline can reuse another timeline's records instead of copying them, so a correction made once
+reaches both. `imports` lists `{"from": "<disease_id>", "id": "<record id>"}`; it may also set
+`entity` (the tumour type or shared group it is shown under here) and `key_milestone`. Nothing else
+can change: content, sources and verification stay the source's, and the record keeps its own
+`timeline.disease_id`. The source is read from the same folder as the importing file, then from the
+packaged timelines. A source that imports in turn is refused (no chains, no loops). A shared record
+counts toward the key-milestone cap, and every record it is `replaced_by` must come along. Views
+mark it with `imported_from`. / Một trục thời gian có thể dùng lại bản ghi của trục khác thay vì
+sao chép, nên sửa một lần là cả hai cùng đúng; chỉ đổi được nhóm u hiển thị và việc có là mốc chính
+hay không.
 
 ## Rules the validator enforces / Quy tắc được kiểm tra
 
@@ -69,3 +86,11 @@ milestones (1971–2023) and 6 trends across lymphoma, neuroblastic and germ cel
 source checked on PubMed on 2026-12-26. All records
 are DRAFT and marked AI-assisted; they still need a reviewer, a certainty appraisal and an owner
 before approval. Thymic lesions are not covered yet.
+
+`sana_kernel/timelines/peds-retroperitoneal-tumour.json`: primary retroperitoneal masses in
+children, 26 milestones (13 of its own, 1984–2021, and 13 shared from the mediastinal timeline) and
+3 trends across neuroblastic tumours, germ cell tumours and sarcomas, plus the shared group `all
+retroperitoneal`. The resident view holds 10 key milestones (5, 5 and 4 per tumour type). Wilms
+tumour and other renal tumours are left for their own timeline. Same status: DRAFT, AI-assisted,
+checked on PubMed on 2026-12-26. / U sau phúc mạc trẻ em: 26 mốc (13 mốc riêng và 13 mốc dùng chung
+với trục trung thất), 3 xu hướng; u Wilms và u thận để dành cho trục riêng.
