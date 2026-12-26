@@ -64,7 +64,7 @@ _VI_IMPERATIVE = re.compile(r"(?:^|:\s+|(?<!\w))hãy\s+\w|(?:^|:\s+)(?:luôn|đ�
                             r"|(?:^|:\s+)(?:chỉ\s+định|chụp|siêu\s+âm|làm)\s+[^,.;]{1,40}\s+cho\s+(?:mọi|tất\s+cả)(?!\w)"
                             r"|(?:^|:\s+)(?:hãy\s+)?(?:ưu\s+tiên|cân\s+nhắc)\s+" + _VI_ACT + r"(?!\w)", _I)
 # Said by the timeline about itself, or something that already happened to the children studied.
-_VI_EXEMPT = re.compile(r"(?<!\w)(?:phải|cần)\s+[^,.;]{1,40}\schiếm\s+\d|không\s+đưa\s+ra\s+khuyến\s+cáo|một\s+bộ\s+khuyến\s+cáo\s+từ(?!\w)|(?:về\s+sau|sau\s+đó)\s+cần(?!\w)"
+_VI_EXEMPT = re.compile(r"(?<!\w)(?:trẻ|bệnh\s+nhân|ca)\s+(?:phải|cần)\s+(?:(?!khi\s|nếu\s|vì\s)[^,.;]){1,40}\schiếm\s+\d|không\s+đưa\s+ra\s+khuyến\s+cáo|một\s+bộ\s+khuyến\s+cáo\s+từ(?!\w)|(?:về\s+sau|sau\s+đó)\s+cần(?!\w)"
                         r"|(?<=sau\skhi\s)[^,.;]*được\s+khuyên\s+dùng", _I)
 
 # "The study found CT useful and MRI should be used": the finding ends at "and", so what follows is

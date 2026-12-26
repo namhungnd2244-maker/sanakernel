@@ -157,7 +157,9 @@ class AdviceTests(unittest.TestCase):
         "Every child requires a chest CT.", "Repeat ultrasound every 3 months until age 7.", "It is advisable to use MRI.",
         "Children with this need MRI.", "CT is always preferred.", "Never scan an infant without sedation.",
         "Screen children every 3 months.", "The study found CT useful while MRI should be used.",
-        "Phải chụp MRI trước mổ.", "Tốt nhất là chụp MRI.", "Chỉ định MRI cho mọi trẻ.",
+        "Phải chụp MRI trước mổ.",
+        "Cần chụp MRI khi u chiếm 50% lồng ngực.", "Phải chụp CT khi khối u chiếm 30% trung thất.",
+        "Trẻ cần chụp MRI khi u chiếm 50% lồng ngực.", "Tốt nhất là chụp MRI.", "Chỉ định MRI cho mọi trẻ.",
         "MRI is the preferred test.", "It is best to use MRI.", "Ưu tiên chụp MRI cho trẻ.", "Cân nhắc chụp MRI.",
     )
     ALLOWED = (
