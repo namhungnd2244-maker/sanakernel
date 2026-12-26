@@ -92,6 +92,30 @@ def _readonly(path: Path):
     return sqlite3.connect(uri, uri=True, timeout=10)
 
 
+# Who may own a private file. Everything else, Everyone and Users included, is refused:
+# OWNER RIGHTS (OW) and the owner's own SID both hand access to whoever owns the file.
+_TRUSTED_SYSTEM_OWNERS = {
+    "SY", "S-1-5-18",  # SYSTEM
+    "BA", "S-1-5-32-544",  # Administrators (the owner of an elevated process's files)
+    "LA",  # the built-in local Administrator account
+    "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",  # TrustedInstaller
+}
+_ACCOUNT_OWNER = re.compile(r"S-1-5-21-\d+-\d+-\d+-(\d+)|S-1-12-1-\d+-\d+-\d+-\d+")
+# Well-known shared principals inside a domain or machine SID: Guest, Domain Users,
+# Domain Guests, Domain Computers. Other groups there cannot be told apart from accounts.
+_SHARED_ACCOUNT_RIDS = {"501", "513", "514", "515"}
+
+
+def _owner_is_private(owner_sid: str) -> bool:
+    """A personal account (local, domain or Entra ID) or a trusted system principal."""
+    if owner_sid in _TRUSTED_SYSTEM_OWNERS:
+        return True
+    account = _ACCOUNT_OWNER.fullmatch(owner_sid)
+    if account is None:
+        return False
+    return account.group(1) not in _SHARED_ACCOUNT_RIDS
+
+
 def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
     """Fail closed unless a file DACL grants access only to its owner and OS administrators."""
     if not isinstance(sddl, str) or not sddl or "D:NO_ACCESS_CONTROL" in sddl:
@@ -100,6 +124,8 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
     if not owner_match:
         return {"status": "NOT_VERIFIED", "reason": "Windows ACL owner SID is unavailable"}
     owner_sid = owner_match.group(1)
+    if not _owner_is_private(owner_sid):
+        return {"status": "NOT_VERIFIED", "reason": f"file owner is not a personal account or trusted system principal: {owner_sid}"}
     trusted_sids = {owner_sid, "S-1-5-18", "S-1-5-32-544", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", "SY", "BA", "TI", "LA", "OW"}
     allow_types = {"A", "OA", "XA", "ZA"}
     allowed_principals = set()
@@ -115,7 +141,9 @@ def _assess_windows_sddl(sddl: str) -> Dict[str, Any]:
             allowed_principals.add(sid)
             if sid not in trusted_sids:
                 return {"status": "NOT_VERIFIED", "reason": f"DACL grants access to an untrusted principal: {sid}"}
-    if owner_sid not in allowed_principals:
+    # OW (OWNER RIGHTS, S-1-3-4) grants access to the current owner only. Recent
+    # Python versions use it, not the owner SID, on private temporary folders.
+    if owner_sid not in allowed_principals and "OW" not in allowed_principals:
         return {"status": "NOT_VERIFIED", "reason": "DACL does not explicitly grant the file owner access"}
     return {"status": "VERIFIED", "reason": "DACL grants access only to owner, SYSTEM, Administrators or TrustedInstaller"}
 

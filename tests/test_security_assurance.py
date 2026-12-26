@@ -113,8 +113,12 @@ class VerifiedBackupTests(unittest.TestCase):
     def test_restore_rejects_excessively_nested_manifest(self):
         backup = self.root / "nested-manifest.sqlite3"
         create_verified_backup(self.store, backup, key=self.key)
-        Path(str(backup) + ".manifest.json").write_text("[" * 12000 + "]" * 12000, encoding="utf-8")
-        with self.assertRaisesRegex(SecurityAssuranceError, "manifest is missing or invalid"):
+        # Python 3.14 parses 12000 levels; 32000 is close to the 65536-byte manifest limit.
+        # Either refusal is correct: unparseable ("missing or invalid") or parsed but not an
+        # object ("unsupported or malformed"), so a future Python cannot break this test.
+        Path(str(backup) + ".manifest.json").write_text("[" * 32000 + "]" * 32000, encoding="utf-8")
+        with self.assertRaisesRegex(SecurityAssuranceError,
+                                    "manifest is missing or invalid|unsupported or malformed backup manifest"):
             restore_verified_backup(backup, self.root / "nested-manifest-target.sqlite3", key=self.key)
 
     def test_restore_rejects_oversized_manifest_before_parsing(self):
@@ -639,6 +643,66 @@ class WindowsAclAssessmentTests(unittest.TestCase):
             "(A;;FR;;;OW)"
         )
         self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
+    def test_owner_rights_entry_counts_as_owner_access(self):
+        # The DACL that tempfile.mkdtemp leaves on Windows with Python 3.14.
+        sddl = (
+            f"O:{self.OWNER}D:P(A;OICI;FA;;;SY)"
+            "(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)"
+        )
+        self.assertEqual(_assess_windows_sddl(sddl)["status"], "VERIFIED")
+
+    def test_owner_rights_entry_does_not_excuse_an_untrusted_grant(self):
+        for principal in ("BU", "WD", "AU", "S-1-5-32-545", "S-1-5-21-9-9-9-1002"):
+            for entries in (f"(A;;FA;;;OW)(A;;FR;;;{principal})", f"(A;;FR;;;{principal})(A;;FA;;;OW)"):
+                with self.subTest(entries=entries):
+                    result = _assess_windows_sddl(f"O:{self.OWNER}D:P(A;;FA;;;SY){entries}")
+                    self.assertEqual(result["status"], "NOT_VERIFIED")
+                    self.assertIn("untrusted principal", result["reason"])
+
+    def test_owner_rights_entry_must_allow_access_to_the_object_itself(self):
+        for entry in ("(D;;FA;;;OW)", "(A;OICIIO;FA;;;OW)"):
+            with self.subTest(entry=entry):
+                result = _assess_windows_sddl(f"O:{self.OWNER}D:P(A;;FA;;;SY){entry}")
+                self.assertEqual(result["status"], "NOT_VERIFIED")
+
+    MKDTEMP_DACL = "D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)"
+    SHARED_OWNERS = (
+        "WD", "S-1-1-0",  # Everyone
+        "AU", "S-1-5-11",  # Authenticated Users
+        "BU", "S-1-5-32-545",  # Users
+        "BG", "S-1-5-32-546",  # Guests
+        "IU", "NU", "AN", "S-1-5-7",  # Interactive, Network, Anonymous
+        "DU", "DG", "DC",  # Domain Users, Domain Guests, Domain Computers
+        "S-1-5-21-1000-2000-3000-513", "S-1-5-21-1000-2000-3000-514",
+        "S-1-5-21-1000-2000-3000-515", "S-1-5-21-1000-2000-3000-501",
+    )
+
+    def test_folder_owned_by_a_shared_group_is_rejected(self):
+        # OWNER RIGHTS would hand full access to every member of the owning group.
+        for owner in self.SHARED_OWNERS:
+            for dacl in ("D:P(A;;FA;;;OW)", self.MKDTEMP_DACL, f"D:P(A;;FA;;;{owner})(A;;FA;;;SY)"):
+                with self.subTest(owner=owner, dacl=dacl):
+                    result = _assess_windows_sddl(f"O:{owner}{dacl}")
+                    self.assertEqual(result["status"], "NOT_VERIFIED")
+                    self.assertIn("file owner is not a personal account", result["reason"])
+
+    def test_review_probes_for_group_owners_fail_closed(self):
+        for sddl in ("O:BUD:P(A;;FA;;;OW)", "O:WDD:P(A;;FA;;;OW)"):
+            with self.subTest(sddl=sddl):
+                self.assertEqual(_assess_windows_sddl(sddl)["status"], "NOT_VERIFIED")
+
+    def test_personal_and_system_owners_still_pass(self):
+        owners = (self.OWNER, "S-1-12-1-111-222-333-444", "SY", "S-1-5-18", "BA", "S-1-5-32-544", "LA",
+                  "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464")
+        for owner in owners:
+            with self.subTest(owner=owner):
+                self.assertEqual(_assess_windows_sddl(f"O:{owner}{self.MKDTEMP_DACL}")["status"], "VERIFIED")
+
+    def test_unrecognised_owner_fails_closed(self):
+        for owner in ("S-1-3-4", "OW", "CO", "S-1-5-80-1-2-3-4-5", "NS", "LS", "S-1-5-21-1-2-3"):
+            with self.subTest(owner=owner):
+                self.assertEqual(_assess_windows_sddl(f"O:{owner}{self.MKDTEMP_DACL}")["status"], "NOT_VERIFIED")
 
     def test_builtin_local_administrator_alias_is_trusted(self):
         sddl = (
