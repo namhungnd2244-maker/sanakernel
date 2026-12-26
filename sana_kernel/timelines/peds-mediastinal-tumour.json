@@ -486,7 +486,8 @@
       "PubMed"
      ],
      "unverified": [
-      "No abstract in PubMed: linking this paper to the name 'St Jude staging' is common usage; check the full text."
+      "No abstract in PubMed: linking this paper to the name 'St Jude staging' is common usage; check the full text.",
+      "PubMed also indexes this paper under 'Adult'; the ages studied were not checked."
      ]
     }
    }
@@ -557,7 +558,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "PubMed also indexes this paper under 'Adult', and the abstract gives no age range."
+     ]
     }
    }
   },
@@ -719,7 +722,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "PubMed also indexes both papers under 'Adult', and the abstracts give no age range."
+     ]
     }
    }
   },
@@ -854,7 +859,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -891,7 +896,8 @@
      "en": "In a 2018 randomised trial (PMID 30442501, 406 patients), adding subcutaneous interleukin-2 to the antibody dinutuximab beta did not improve 3-year event-free survival (60% with versus 56% without) and brought more toxicity.",
      "vi": "Trong một thử nghiệm ngẫu nhiên năm 2018 (PMID 30442501, 406 bệnh nhân), thêm interleukin-2 tiêm dưới da vào kháng thể dinutuximab beta không cải thiện sống không biến cố 3 năm (60% khi có so với 56% khi không) và gây nhiều độc tính hơn."
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the 2010 trial took patients under 31 years old, so it includes some young adults; neuroblastoma is mostly a disease of young children."
   },
   {
    "id": "SANA-HIS-D02-0010",
@@ -2456,7 +2462,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Retrospective analysis of one trial cohort (39 thoracic primaries)."
+    "Retrospective analysis of one trial cohort (39 thoracic primaries).",
+    "Ages ranged from 3 days to 18.5 years."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -2810,7 +2817,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Only the abstracts were read."
+     ]
     }
    },
    "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the cohort was younger than 22 at the CT scan, so it includes young adults."

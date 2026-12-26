@@ -664,7 +664,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract gives no upper age limit, so a few young adults may be included."
+     ]
     },
     "status_note": {
      "en": "The question was studied again in a larger analysis of NWTS-4 and NWTS-5 (2012, SANA-HIS-D02-0054) and in AREN0533 (2018, SANA-HIS-D02-0058).",
@@ -812,7 +814,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract gives no upper age limit, so a few young adults may be included."
+     ]
     }
    }
   },
@@ -888,7 +892,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The paper gives no upper age limit, so a few young adults may be included."
+     ]
     }
    }
   },
@@ -972,7 +978,7 @@
    "summary": "COG AREN0534 study of children with bilateral Wilms tumour.",
    "claims": [
     {
-     "text": "In 189 children with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
+     "text": "In 189 patients with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
      "kind": "evidence",
      "source_ids": [
       "PMID-28795993"
@@ -1008,7 +1014,7 @@
     "Historical milestone: describes what changed, not what to do today.",
     "Compared with historical results, not randomised."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -1019,8 +1025,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In 189 children with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
-     "vi": "Ở 189 trẻ u Wilms hai bên, hình ảnh được đọc tập trung, hóa trị ba thuốc 6 hoặc 12 tuần theo đáp ứng trên hình ảnh và phẫu thuật trong 12 tuần cho sống còn không biến cố 4 năm 82,1% (56% trong NWTS-5), và 39% giữ được một phần cả hai thận."
+     "en": "In 189 patients with bilateral Wilms tumour, centrally reviewed imaging, three-drug chemotherapy for 6 or 12 weeks by radiographic response and surgery by 12 weeks gave 4-year event-free survival of 82.1% (56% in NWTS-5), and 39% kept part of both kidneys.",
+     "vi": "Ở 189 bệnh nhân u Wilms hai bên, hình ảnh được đọc tập trung, hóa trị ba thuốc 6 hoặc 12 tuần theo đáp ứng trên hình ảnh và phẫu thuật trong 12 tuần cho sống còn không biến cố 4 năm 82,1% (56% trong NWTS-5), và 39% giữ được một phần cả hai thận."
     },
     "people_as_listed": [
      "Ehrlich P",
@@ -1042,7 +1048,8 @@
       "A published correction (PMID 29401136) has no abstract in PubMed and was not read; the figures quoted here may be affected."
      ]
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the trial took patients under 30 years old, so it may include some young adults; bilateral Wilms tumour is mostly a disease of young children."
   },
   {
    "id": "SANA-HIS-D02-0057",
@@ -1200,7 +1207,8 @@
       "PubMed"
      ],
      "unverified": [
-      "An erratum was published in 2026 (PMID 42912888) and has no abstract in PubMed; until it is read, the survival figures quoted here may be affected."
+      "An erratum was published in 2026 (PMID 42912888) and has no abstract in PubMed; until it is read, the survival figures quoted here may be affected.",
+      "The abstract gives no upper age limit, so a few young adults may be included."
      ]
     }
    }
@@ -1579,7 +1587,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Only the abstract was read."
+     ]
     }
    }
   },

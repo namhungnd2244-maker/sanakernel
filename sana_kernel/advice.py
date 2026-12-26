@@ -16,11 +16,17 @@ import unicodedata
 
 _I = re.IGNORECASE
 
+# The tests and treatments that advice is about.
+_EN_ACT = (r"(?:MRI|CT|MR|PET|MIBG|ultrasound|ultrasonography|sonography|radiographs?|x-rays?|scans?|scanning|imaging"
+           r"|biopsy|surgery|resection|screening|surveillance|follow-up|referral)\b")
 _EN_DIRECTIVE = re.compile(
     r"\b(?:should|must|ought\s+to|needs?\s+to|ha(?:s|ve)\s+to)\b"
-    r"|\b(?:is|are|be)\s+(?:not\s+)?(?:\w+ly\s+|now\s+|also\s+|still\s+)?"
-    r"(?:recommended|advised|indicated|contraindicated|required|mandatory|preferred|necessary|essential)\b"
-    r"|\b(?:recommends?|advises?)\b|\b(?:always|never)\b|\b(?:method|test|modality|investigation|treatment)\s+of\s+choice\b"
+    r"|\b(?:is|are|be)\s+(?:not\s+)?(?:\w+ly\s+|now\s+|also\s+|still\s+|always\s+)?"
+    r"(?:recommended|advised|indicated|contraindicated|required|mandatory|preferred|necessary|essential|advisable)\b"
+    r"|\b(?:recommends?|advises?)\b"
+    # "always scan", but not "patients who never received radiotherapy".
+    r"|\b(?:always|never)\b(?!\s+(?:\w+ed|had|has|have|was|were|been|got|gave|given|shown|seen|found|underwent)\b)"
+    r"|\brequires?\s+(?:an?\s+)?(?:\w+\s+){0,2}" + _EN_ACT + r"|\bneeds?\s+(?:an?\s+)?(?:\w+\s+){0,2}" + _EN_ACT + r"|\b(?:method|test|modality|investigation|treatment)\s+of\s+choice\b"
     r"|\bbest\s+to\s+\w+|\bpreferred\s+(?:first\s+)?(?:test|method|modality|investigation|examination|imaging|treatment|choice)\b", _I)
 _EN_ACTIVE = re.compile(r"(?:recommends?|advises?)$", _I)
 _EN_WHO = re.compile(
@@ -32,7 +38,9 @@ _EN_READER = re.compile(
     r"\b(?:you|we)\b(?:\s+\w+)?\s+(?:should|must|ought|need|have\s+to|recommend|advise|suggest)\b", _I)
 _EN_IMPERATIVE = re.compile(
     r"(?:^|:\s+)[\"'(]*(?:please\s+)?(?:always|never|do\s+not|don't|use(?!\s+of\b)|order(?!\s+of\b)|perform|obtain|avoid"
-    r"|give|consider|choose|prefer|start|stop|ensure|make\s+sure|request|refer)\s+\w", _I)
+    r"|give|consider|choose|prefer|start|stop|ensure|make\s+sure|request|refer|scan|screen|treat)\s+\w"
+    r"|(?:^|:\s+)(?:repeat|follow|image|measure)\s+(?:(?:the|an?|all|every|each|children|patients|infants)\s"
+    r"|\w+\s+(?:every|after|until|at|in|before|within)\b)", _I)
 _EN_TITLE = re.compile(r"\b(?:recommended|can\s+be|is\s+enough|are\s+enough)\b", _I)
 
 # What a Vietnamese directive is about: the acts a radiologist or treating doctor carries out.
@@ -52,14 +60,16 @@ _VI_WHO = re.compile(
     r".*?(?<!\w)(?:khuyến\s+cáo|khuyến\s+nghị|khuyên|đề\s+xuất|đề\s+nghị|kết\s+luận|cho\s+rằng|cho\s+biết|cho\s+thấy"
     r"|ghi\s+nhận|nhận\s+định|nêu|mô\s+tả|đánh\s+giá|ưu\s+tiên|quy\s+định|sửa\s+đổi)(?!\w)", _I | re.S)
 _VI_IMPERATIVE = re.compile(r"(?:^|:\s+|(?<!\w))hãy\s+\w|(?:^|:\s+)(?:luôn|đừng|không\s+được|tránh|nên)\s+\w"
+                            r"|(?:^|:\s+)phải\s+" + _VI_ACT + r"(?!\w)|(?<!\w)tốt\s+nhất\s+(?:là\s+)?(?:nên\s+)?" + _VI_ACT + r"(?!\w)"
+                            r"|(?:^|:\s+)(?:chỉ\s+định|chụp|siêu\s+âm|làm)\s+[^,.;]{1,40}\s+cho\s+(?:mọi|tất\s+cả)(?!\w)"
                             r"|(?:^|:\s+)(?:hãy\s+)?(?:ưu\s+tiên|cân\s+nhắc)\s+" + _VI_ACT + r"(?!\w)", _I)
 # Said by the timeline about itself, or something that already happened to the children studied.
-_VI_EXEMPT = re.compile(r"không\s+đưa\s+ra\s+khuyến\s+cáo|(?:về\s+sau|sau\s+đó)\s+cần(?!\w)"
+_VI_EXEMPT = re.compile(r"(?<!\w)(?:phải|cần)\s+[^,.;]{1,40}\schiếm\s+\d|không\s+đưa\s+ra\s+khuyến\s+cáo|(?:về\s+sau|sau\s+đó)\s+cần(?!\w)"
                         r"|(?<=sau\skhi\s)[^,.;]*được\s+khuyên\s+dùng", _I)
 
 # "The study found CT useful and MRI should be used": the finding ends at "and", so what follows is
 # the timeline speaking. "The study concluded that ... and ..." still reports.
-_NEW_CLAUSE = re.compile(r"\b(?:and|but|so)\b|(?<!\w)(?:và|nhưng)(?!\w)", _I)
+_NEW_CLAUSE = re.compile(r"\b(?:and|but|so|while|whereas)\b|(?<!\w)(?:và|nhưng|còn)(?!\w)", _I)
 _REPORTED = re.compile(r"\bthat\b|(?<!\w)(?:rằng|là)(?!\w)", _I)
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+|\n+")

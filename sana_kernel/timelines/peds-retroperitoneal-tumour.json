@@ -500,7 +500,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Historical milestone: describes what changed, not what to do today."
+    "Historical milestone: describes what changed, not what to do today.",
+    "The 2019 trial named in the note on later work took patients up to 30 years old."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1068,7 +1069,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "The abstract gives no upper age limit, so a few young adults may be included."
+     ]
     }
    }
   },
@@ -1306,7 +1309,7 @@
    "summary": "Children's Oncology Group analysis of fusion status and outcome in the D9803 trial.",
    "claims": [
     {
-     "text": "In 434 children with intermediate-risk rhabdomyosarcoma, 5-year event-free survival was 54% with a PAX3-FOXO1 fusion, 65% with PAX7-FOXO1 and 77% in embryonal tumours. Alveolar tumours without a fusion had 90%, not statistically different from embryonal tumours, and the authors concluded that the data support using fusion status to set risk groups.",
+     "text": "In 434 patients with intermediate-risk rhabdomyosarcoma, 5-year event-free survival was 54% with a PAX3-FOXO1 fusion, 65% with PAX7-FOXO1 and 77% in embryonal tumours. Alveolar tumours without a fusion had 90%, not statistically different from embryonal tumours, and the authors concluded that the data support using fusion status to set risk groups.",
      "kind": "evidence",
      "source_ids": [
       "PMID-23526739"
@@ -1337,9 +1340,10 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "434 of 616 eligible patients had enough data to be classified."
+    "434 of 616 eligible patients had enough data to be classified.",
+    "The 90% figure rests on 21 patients (95% confidence interval 65% to 97%)."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -1350,8 +1354,8 @@
     "date_precision": "month",
     "milestone_type": "discovery",
     "what_changed": {
-     "en": "In 434 children with intermediate-risk rhabdomyosarcoma, 5-year event-free survival was 54% with a PAX3-FOXO1 fusion, 65% with PAX7-FOXO1 and 77% in embryonal tumours. Alveolar tumours without a fusion had 90%, not statistically different from embryonal tumours, and the authors concluded that the data support using fusion status to set risk groups.",
-     "vi": "Ở 434 trẻ sarcoma cơ vân nguy cơ trung bình, sống còn không biến cố 5 năm là 54% khi có dung hợp PAX3-FOXO1, 65% với PAX7-FOXO1 và 77% ở u thể phôi. U thể hốc không có dung hợp đạt 90%, khác biệt không có ý nghĩa thống kê so với u thể phôi, và các tác giả kết luận dữ liệu ủng hộ dùng tình trạng dung hợp để xếp nhóm nguy cơ."
+     "en": "In 434 patients with intermediate-risk rhabdomyosarcoma, 5-year event-free survival was 54% with a PAX3-FOXO1 fusion, 65% with PAX7-FOXO1 and 77% in embryonal tumours. Alveolar tumours without a fusion had 90%, not statistically different from embryonal tumours, and the authors concluded that the data support using fusion status to set risk groups.",
+     "vi": "Ở 434 bệnh nhân sarcoma cơ vân nguy cơ trung bình, sống còn không biến cố 5 năm là 54% khi có dung hợp PAX3-FOXO1, 65% với PAX7-FOXO1 và 77% ở u thể phôi. U thể hốc không có dung hợp đạt 90%, khác biệt không có ý nghĩa thống kê so với u thể phôi, và các tác giả kết luận dữ liệu ủng hộ dùng tình trạng dung hợp để xếp nhóm nguy cơ."
     },
     "people_as_listed": [
      "Skapek SX",
@@ -1371,7 +1375,8 @@
      ],
      "unverified": []
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the full text says the samples came from children and young adults in a pediatric cooperative-group trial."
   },
   {
    "id": "SANA-TRN-D02-0008",

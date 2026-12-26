@@ -120,6 +120,20 @@ class StatusTests(unittest.TestCase):
 
 
 class SourceTests(unittest.TestCase):
+    def test_a_year_that_is_not_a_number_is_refused(self):
+        for year in (["2021"], {"y": 2021}, "2021", True, 21):
+            for raw in (milestone(), trend()):
+                raw["sources"][0]["year"] = year
+                with self.assertRaisesRegex(ValidationError, "whole number"):
+                    KnowledgeRecord.from_dict(raw)
+
+    def test_studies_with_young_adults_say_so(self):
+        for disease, record_id in (("peds-mediastinal-tumour", "0009"), ("peds-retroperitoneal-tumour", "0009"),
+                                   ("peds-retroperitoneal-tumour", "0070"), ("peds-renal-tumour", "0056")):
+            view = build_view(load_bundle(disease=disease), "specialist")
+            entry = next(m for m in view["milestones"] if m["id"] == "SANA-HIS-D02-" + record_id)
+            self.assertIn("young adults", entry["population_caveat"]["appraisal"])
+
     def test_what_came_later_rests_on_the_later_paper(self):
         by_id = {record.id: record for record in load_bundle(disease="peds-renal-tumour").records}
         radiotherapy = by_id["SANA-HIS-D02-0047"].to_dict()
@@ -140,6 +154,10 @@ class AdviceTests(unittest.TestCase):
         "Trẻ có hội chứng này nên siêu âm mỗi 3 tháng.",
         "The 2017 study found CT useful and MRI should be used in every child.",
         "Nghiên cứu 2017 cho thấy CT có ích và nên chụp MRI cho mọi trẻ.",
+        "Every child requires a chest CT.", "Repeat ultrasound every 3 months until age 7.", "It is advisable to use MRI.",
+        "Children with this need MRI.", "CT is always preferred.", "Never scan an infant without sedation.",
+        "Screen children every 3 months.", "The study found CT useful while MRI should be used.",
+        "Phải chụp MRI trước mổ.", "Tốt nhất là chụp MRI.", "Chỉ định MRI cho mọi trẻ.",
         "MRI is the preferred test.", "It is best to use MRI.", "Ưu tiên chụp MRI cho trẻ.", "Cân nhắc chụp MRI.",
     )
     ALLOWED = (
@@ -150,6 +168,9 @@ class AdviceTests(unittest.TestCase):
         "Một nhóm chuyên gia khuyến nghị siêu âm thận mỗi 3 tháng.", "Các tác giả cho rằng trẻ có hội chứng này nên được sàng lọc.",
         "U nhỏ, nên hình ảnh khó đọc.", "Phẫu thuật trở nên an toàn hơn.", "Có thể điều trị mà không cần xạ trị.",
         "Trục thời gian này không đưa ra khuyến cáo.",
+        "Patients who never received radiotherapy had fewer second cancers.", "Three children required vena cava resection.",
+        "Repeat imaging showed a smaller mass.", "Image quality improved.", "Follow-up lasted 5 years.",
+        "Trẻ phải phẫu thuật chiếm 12%.", "Chụp CT cho 31 trẻ trước 34 lần mổ.",
         "The authors concluded that CT is useful and that MRI should be studied.",
         "Tác giả kết luận rằng CT có ích và nên nghiên cứu thêm MRI.",
     )

@@ -85,7 +85,7 @@ own notes travel with it to every timeline that shares it. / Lưu ý chỉ đún
 - `event_date`, `verification.checked_at` and a trend's `as_of` cannot be in the future.
 - A timeline entry is never `CLINICALLY_APPROVED` and carries no `indications`: it tells history, it does not direct care.
 - `replaced_by` may not repeat an ID. A source may note a published `correction` (PMID or DOI).
-- Text may not read as advice, in English or Vietnamese. A directive ("should", "is recommended", "nên", "khuyến cáo") passes only when the same sentence first says who gave it ("the panel recommended…", "tác giả kết luận…"); a title may not carry one, and "you should…" or "always order…" never passes. After "and" or "but" the author must still be clear ("concluded **that** … and …", "kết luận **rằng** … và …"). This is a word check (`sana_kernel/advice.py`): it can miss advice in other words, and a reviewer still reads each record.
+- Text may not read as advice, in English or Vietnamese. A directive ("should", "is recommended", "nên", "khuyến cáo") passes only when the same sentence first says who gave it ("the panel recommended…", "tác giả kết luận…"); a title may not carry one, and "you should…" or "always order…" never passes. After "and" or "but" the author must still be clear ("concluded **that** … and …", "kết luận **rằng** … và …"). This is a word check (`sana_kernel/advice.py`): it can miss advice in other words, and a reviewer still reads each record. The past tense is history and passes ("patients who never received radiotherapy").
 - The resident view holds at most 10 key milestones, and at most 7 for one tumour type.
 - Milestone status (history) is kept apart from the record's governance `status` (DRAFT → APPROVED…).
 
@@ -93,7 +93,7 @@ own notes travel with it to every timeline that shares it. / Lưu ý chỉ đún
 
 - **Dates:** `event_date` is the print-issue date PubMed gives for the earliest source of the milestone (not the online-first date). For a meeting, cite the meeting's own report.
 - **Trend sources:** `publication_type` describes the study design, not the PubMed tag. A single-centre chart review tagged "Review" by PubMed is not a review and cannot carry a trend.
-- **Population:** use `mixed` when the study took in young adults (an age limit above 18, such as "younger than 22"), even if it came from a pediatric group, and say so in `pediatric_appraisal`. When a milestone cites several studies, the label describes its main one.
+- **Population:** use `mixed` when the study took in young adults (an age limit above 18, such as "younger than 22"), even if it came from a pediatric group, and say so in `pediatric_appraisal`. When a milestone cites several studies, the label describes its main one. When the text read gives no upper age limit, say so in `verification.unverified`.
 - **Corrections:** a published correction that was not read is named in `verification.unverified`; one that was read and changes no figure needs no note.
 - **Wording:** a trend is told as its source's finding ("A 2022 review reports…"), never as the timeline's own advice.
 

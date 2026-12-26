@@ -198,6 +198,9 @@ def timeline_problems(record: "KnowledgeRecord", today: Optional[date] = None) -
     for source in record.sources:
         if not (source.get("doi") or source.get("pmid")):
             problems.append(f"timeline source {source.get('id')} needs a DOI or PMID")
+        year = source.get("year")
+        if year is not None and (type(year) is not int or not 1800 <= year <= today.year + 1):
+            problems.append(f"timeline source {source.get('id')} year must be a whole number such as 2021")
         correction = source.get("correction")
         if correction is not None and not (
                 isinstance(correction, dict) and (correction.get("pmid") or correction.get("doi"))
