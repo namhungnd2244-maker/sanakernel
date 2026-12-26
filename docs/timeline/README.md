@@ -72,6 +72,30 @@ bundle's `local_caveats` (`{"<record id>": {"en": "...", "vi": "..."}}`), never 
 own notes travel with it to every timeline that shares it. / Lưu ý chỉ đúng với một trục thì ghi ở
 `local_caveats` của trục đó, không ghi vào bản ghi, vì ghi chú trong bản ghi đi theo sang mọi trục dùng chung.
 
+## Vietnamese / Tiếng Việt
+
+`--lang vi` shows titles, limitations, appraisals, unverified notes and tumour groups in Vietnamese, with
+the English title on its own line. Paper titles, study names and drug names stay as published. `--lang both`
+shows both languages, `--lang en` the English only; the JSON output carries both (`vi`, `entity_label`,
+`translation`). Every Vietnamese or bilingual view says that the Vietnamese is an **AI draft nobody has
+reviewed** and that the English is the original.
+
+These translations live in `sana_kernel/timelines/vi/<disease_id>.json`, not in the records: `texts` maps
+the exact English text to its Vietnamese, `groups` does the same for shared group names. To correct one,
+edit its line there. When the English text changes, its translation no longer matches, so the view falls
+back to the English marked "(chưa dịch)" until a new translation is added; `translation.untranslated`
+counts these. A timeline without a translation file still works the same way. A shared record brings the
+translation from the timeline it comes from.
+
+The validator refuses a translation whose numbers or Roman stages differ from the English, that drops or
+adds a "may/might/could" or a "not", that adds a priority word, or that reads as advice. It cannot judge the
+wording: a Vietnamese-speaking clinician still has to.
+
+`--lang vi` hiện tiêu đề, hạn chế, nhận định và ghi chú bằng tiếng Việt, kèm tiêu đề gốc tiếng Anh. Bản
+dịch là **bản nháp do AI làm, chưa có người duyệt**, nằm trong `sana_kernel/timelines/vi/`; muốn sửa câu
+nào thì sửa đúng dòng đó. Câu chưa dịch hiện bằng tiếng Anh kèm chữ "(chưa dịch)". Máy chỉ kiểm được con
+số, giai đoạn, mức dè dặt và chữ "không"; cách dùng từ cần bác sĩ duyệt.
+
 ## Rules the validator enforces / Quy tắc được kiểm tra
 
 - Every source has a DOI or PMID; a web page alone is not enough.
