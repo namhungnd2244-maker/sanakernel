@@ -83,6 +83,8 @@ class TemplateTests(unittest.TestCase):
             let copied = "";
             Object.defineProperty(globalThis, "navigator", { value: { clipboard: { writeText: async (text) => { copied = text; } } }, configurable: true });
             eval(fs.readFileSync("web/report-data.js", "utf8"));
+            eval(fs.readFileSync("web/normals-data.js", "utf8"));
+            eval(fs.readFileSync("web/normals.js", "utf8"));
             eval(fs.readFileSync("web/reports.js", "utf8"));
             const pair = (value) => value.join("|");
             const page = window.SANA_REPORT_PAGE({ bi: pair, esc: String, fold: (text) => text.toLowerCase(), heading: pair, rule: pair, notice: pair, ask: null, isLocal: () => false, connected: async () => {}, safeLink: () => "", gallery: null });

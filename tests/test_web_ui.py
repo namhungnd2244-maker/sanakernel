@@ -213,7 +213,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js", "documents.js", "cme.js", "video.js", "discussion.js", "today.js", "reports.js", "cases.js", "about.js"))
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js", "documents.js", "cme.js", "video.js", "discussion.js", "today.js", "reports.js", "normals.js", "cases.js", "about.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)

@@ -439,6 +439,23 @@ nav a:hover{color:var(--film-ink);background:#16272a}
 .segments [aria-pressed=true]{background:var(--ground);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0003}
 .tick{display:inline-flex;gap:8px;align-items:center;font-size:14.5px;min-height:34px}
 .tick input{width:18px;height:18px;accent-color:var(--teal)}
+.normals{border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px}
+.normals>summary{padding:12px 18px;font-weight:600;color:var(--teal);cursor:pointer;min-height:44px}
+.normal-form{display:flex;flex-wrap:wrap;gap:12px 18px;padding:2px 18px 14px}
+.normal-form label{display:grid;gap:4px;font-size:14px;color:var(--quiet)}
+.normal-form input,.normal-form select,.normals .mine input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--ground);color:var(--ink)}
+#normal-results{padding:0 18px 16px;display:grid;gap:10px}
+.normal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:12px}
+.normal-list li{display:grid;gap:5px;align-content:start;padding:14px 16px;border-radius:10px;background:var(--ground)}
+.normal-list .normal-name{font-size:15px;color:var(--teal);font-weight:600}
+.normal-list strong{font-size:18px}
+.normal-list dl{display:grid;gap:3px}
+.normal-list dl div{display:flex;justify-content:space-between;gap:10px}
+.normal-list dl strong{font-size:inherit}
+.normals .mine{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.normals .mine label{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+.normals .mine input{min-height:36px}
+.normals .out{padding:2px 9px;border-radius:6px;background:var(--mark)}
 .sheet{padding:22px 26px;border:2px solid var(--teal);border-radius:12px;background:var(--ground);line-height:1.85}
 .sheet .sheet-title{font-size:16.5px;font-weight:800;letter-spacing:.01em}
 .context h2{font-size:18px}

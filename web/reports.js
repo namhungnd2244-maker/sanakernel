@@ -6,6 +6,7 @@ window.SANA_REPORT_PAGE = (ui) => {
   const { bi, esc, fold, heading, rule, notice, ask, isLocal, connected, safeLink, gallery } = ui;
 
   const byId = (id) => document.getElementById(id);
+  const sizes = window.SANA_NORMALS_PANEL({ bi, esc, safeLink });
   const DATA = window.SANA_REPORTS;
   const exams = Object.fromEntries(DATA.exams.map((exam) => [exam.id, exam]));
   const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null };
@@ -186,7 +187,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     return `<button class="back" type="button" data-all-reports>${bi(["All templates", "Mọi mẫu"], "span", "inline")}</button>
       <p class="num-line">${bi(modalities[exam.mod], "span", "inline")} · ${bi(regions[condition.region], "span", "inline")}</p><h1 class="doc-title">${bi(condition.name, "span", "stack")}</h1>
       ${condition.variants.length > 1 ? `<div class="variants">${groups.map((id) => `<div role="group" aria-label="${esc(exams[id].name[1])}">${groups.length > 1 ? bi(modalities[exams[id].mod], "b", "inline") : ""}${condition.variants.filter((one) => one.exam === id).map((one) => `<button type="button" data-report="${esc(`${condition.id}/${one.id}`)}" aria-pressed="${one === variant}">${bi(one.name, "span", "inline")}</button>`).join("")}</div>`).join("")}</div>` : ""}
-      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div><div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div>${context(condition)}</div>
+      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id)}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div>${context(condition)}</div>
       <div id="report-figures">${figureStrip(condition)}</div>
       ${rule(["A draft for a doctor to complete", "Bản nháp để bác sĩ hoàn thiện"], ["Written with AI and *not reviewed* by a doctor. Every line, normal ones included, must match what *you* saw. The signature under the report is yours.", "Soạn với AI và *chưa có bác sĩ thẩm định*. Mọi dòng, kể cả dòng bình thường, phải đúng với điều *bạn* đã thấy. Người ký phiếu chịu trách nhiệm về nội dung."])}`;
   }
@@ -215,7 +216,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     const count = DATA.conditions.reduce((sum, one) => sum + one.variants.length, 0) + normals.length;
     return `<div id="reports">${heading(["Report templates", "Mẫu kết quả"], [`*${count}* templates for ultrasound, radiography, CT, MRI, echocardiography and intervention. Choose one, fill in the blanks, copy it to the *PACS*.`, `*${count}* mẫu cho siêu âm, X-quang, CLVT, CHT, siêu âm tim và can thiệp. Chọn mẫu, điền chỗ trống, chép sang *PACS*.`])}
       <form class="tool find" id="reports-form"><label for="reports-query">${bi(["Search: disease, sign, place", "Tìm theo bệnh, dấu hiệu, vị trí"], "span", "inline")}</label><input id="reports-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="xoắn tinh hoàn, viêm ruột thừa mủ, whirlpool"></form>
-      <div id="report-filters">${filters()}</div><div id="report-own">${ownList()}</div><div id="report-results" aria-live="polite">${results()}</div></div>`;
+      <div id="report-filters">${filters()}</div>${sizes.panel()}<div id="report-own">${ownList()}</div><div id="report-results" aria-live="polite">${results()}</div></div>`;
   }
 
   // -- Drawing and asking -------------------------------------------------------------------------------------
@@ -292,7 +293,8 @@ window.SANA_REPORT_PAGE = (ui) => {
     click(target) {
       const near = (name) => target.closest(`[data-${name}]`);
       const facet = near("facet-mod") || near("facet-region");
-      if (near("report")) choose(near("report").dataset.report);
+      if (near("normals")) sizes.toggle();
+      else if (near("report")) choose(near("report").dataset.report);
       else if (facet) {
         const kind = near("facet-mod") ? "mod" : "region", code = kind === "mod" ? facet.dataset.facetMod : facet.dataset.facetRegion;
         state[kind] = state[kind] === code ? "" : code;
@@ -305,7 +307,7 @@ window.SANA_REPORT_PAGE = (ui) => {
       else if (near("copy-report")) copy(near("copy-report").dataset.copyReport);
       else if (near("free")) { state.free = reportText(); redraw(); byId("report-free").focus(); }
       else if (near("guided")) { state.free = null; redraw(); }
-      else if (near("reset")) { Object.assign(state, { values: { side: "right" }, picks: {} }); redraw(); }
+      else if (near("reset")) { Object.assign(state, { values: { side: "right" }, picks: {} }); sizes.clear(); byId("page-content").innerHTML = page(); }
       else if (near("keep")) {
         const { condition, variant } = find(state.chosen), kept = mine.own.find((one) => one.id === own);
         const title = kept ? kept.title : `${condition.name[at()]}: ${variant.name[at()]}`;
@@ -327,6 +329,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     },
     input(field) {
       const { dataset, id, value } = field;
+      if (sizes.input(field)) return;
       if (id === "reports-query") { state.words = value; fill("report-results", results()); }
       else if (id === "report-free") state.free = value;
       else if (id === "report-plain") state.plain = field.checked;

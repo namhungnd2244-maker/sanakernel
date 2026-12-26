@@ -7,7 +7,7 @@ const escaped = {
   methods: [
     "esc", "bi", "notice", "icon", "renderPage", "commandList", "classification", "termList",
     "analysisView", "proposalList", "results", "shelfLine", "insideResults", "candidates", "newerList", "approvedList", "viewer",
-    "page", "tabs", "aboutChannel", "sourceTabs", "listing", "questions", "feedback", "panel", "list", "cards", "questionCard", "footer", "pictureTools"
+    "page", "tabs", "aboutChannel", "sourceTabs", "listing", "questions", "feedback", "panel", "list", "cards", "questionCard", "footer", "pictureTools", "verdict"
   ]
 };
 
