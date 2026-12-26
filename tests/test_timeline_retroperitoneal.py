@@ -192,8 +192,8 @@ class ImportValidationTests(unittest.TestCase):
                            "SANA-HIS-D02-0999: not found in timeline peds-mediastinal-tumour")
 
     def test_unknown_timeline_is_refused(self):
-        self.assertRefused(lambda r: r["imports"].append({"from": "peds-renal-tumour", "id": "SANA-HIS-D02-0001"}),
-                           "import source peds-renal-tumour not found")
+        self.assertRefused(lambda r: r["imports"].append({"from": "peds-hepatic-tumour", "id": "SANA-HIS-D02-0001"}),
+                           "import source peds-hepatic-tumour not found")
 
     def test_source_must_be_a_slug(self):
         self.assertRefused(lambda r: r["imports"].append({"from": "../secrets", "id": "SANA-HIS-D02-0001"}),
@@ -258,7 +258,7 @@ class DiseaseOptionTests(unittest.TestCase):
     def test_load_by_disease(self):
         self.assertEqual(load_bundle(disease="peds-mediastinal-tumour").disease_id, "peds-mediastinal-tumour")
         with self.assertRaisesRegex(ValidationError, "disease must be one of"):
-            load_bundle(disease="peds-renal-tumour")
+            load_bundle(disease="peds-hepatic-tumour")
         with self.assertRaisesRegex(ValidationError, "not both"):
             load_bundle(PILOT, disease=DISEASE)
 
