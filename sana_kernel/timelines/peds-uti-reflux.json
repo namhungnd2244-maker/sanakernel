@@ -1461,7 +1461,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "Over two years, infection recurred in 39 of 302 children on prophylaxis and 72 of 305 on placebo (hazard ratio 0.50, 95% CI 0.34 to 0.74), while renal scarring did not differ significantly (11.9% and 10.2%) and resistant bacteria were more common in recurrences on prophylaxis.",
-     "vi": "Trong hai năm, nhiễm khuẩn tái phát ở 39 trên 302 trẻ dùng kháng sinh dự phòng và 72 trên 305 trẻ dùng giả dược (tỉ số nguy cơ 0,50, KTC 95% 0,34 đến 0,74), trong khi sẹo thận không khác biệt có ý nghĩa (11,9% và 10,2%) và vi khuẩn kháng thuốc gặp nhiều hơn ở các đợt tái phát khi đang dự phòng."
+     "vi": "Trong hai năm, nhiễm khuẩn tái phát ở 39 trên 302 trẻ dùng kháng sinh dự phòng và 72 trên 305 trẻ dùng giả dược (tỉ số rủi ro tức thời, hazard ratio, 0,50, KTC 95% 0,34 đến 0,74), trong khi sẹo thận không khác biệt có ý nghĩa (11,9% và 10,2%) và vi khuẩn kháng thuốc gặp nhiều hơn ở các đợt tái phát khi đang dự phòng."
     },
     "people_as_listed": [
      "RIVUR Trial Investigators"
@@ -1517,7 +1517,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "The authors called the benefit small but significant; the trial was not blinded.",
-    "Status 'current': the 2026 technical report for the American Academy of Pediatrics rates the evidence on prophylaxis as low to very low certainty (PMID 42803594, read as an abstract)."
+    "Status 'current': the 2026 technical report for the American Academy of Pediatrics does not confirm this trial: on low to very low certainty it finds that infection rates may be similar with and without prophylaxis (PMID 42803594, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1531,7 +1531,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "In 292 infants aged 1 to 5 months with grade III to V reflux and no earlier infection, a urinary infection occurred in 21.2% on prophylaxis and 35.6% untreated (hazard ratio 0.55); new scars and kidney function at 24 months did not differ substantially, and resistance was more common with prophylaxis.",
-     "vi": "Ở 292 trẻ 1 đến 5 tháng tuổi có trào ngược độ III đến V và chưa từng nhiễm khuẩn, nhiễm khuẩn tiết niệu xảy ra ở 21,2% khi dự phòng và 35,6% khi không điều trị (tỉ số nguy cơ 0,55); sẹo mới và chức năng thận lúc 24 tháng không khác biệt đáng kể, và kháng thuốc gặp nhiều hơn khi dự phòng."
+     "vi": "Ở 292 trẻ 1 đến 5 tháng tuổi có trào ngược độ III đến V và chưa từng nhiễm khuẩn, nhiễm khuẩn tiết niệu xảy ra ở 21,2% khi dự phòng và 35,6% khi không điều trị (tỉ số rủi ro tức thời, hazard ratio, 0,55); sẹo mới và chức năng thận lúc 24 tháng không khác biệt đáng kể, và kháng thuốc gặp nhiều hơn khi dự phòng."
     },
     "people_as_listed": [
      "Morello W",

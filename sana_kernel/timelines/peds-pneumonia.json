@@ -459,7 +459,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "Of 522 children aged 2 to 59 months who met the WHO case definition of pneumonia, 295 could be followed for time to recovery: the median was 7 days with or without a chest radiograph (hazard ratio 1.08, 95% CI 0.85 to 1.34), while antibiotic use was higher in the radiograph group (60.8% versus 52.2%).",
-     "vi": "Trong 522 trẻ 2 đến 59 tháng tuổi đạt định nghĩa ca viêm phổi của WHO, 295 trẻ được theo dõi thời gian hồi phục: trung vị 7 ngày dù có hay không chụp X-quang ngực (tỉ số nguy cơ 1,08, KTC 95% 0,85 đến 1,34), còn tỉ lệ dùng kháng sinh cao hơn ở nhóm chụp (60,8% so với 52,2%)."
+     "vi": "Trong 522 trẻ 2 đến 59 tháng tuổi đạt định nghĩa ca viêm phổi của WHO, 295 trẻ được theo dõi thời gian hồi phục: trung vị 7 ngày dù có hay không chụp X-quang ngực (tỉ số rủi ro tức thời, hazard ratio, 1,08, KTC 95% 0,85 đến 1,34), còn tỉ lệ dùng kháng sinh cao hơn ở nhóm chụp (60,8% so với 52,2%)."
     },
     "people_as_listed": [
      "Swingler GH",
