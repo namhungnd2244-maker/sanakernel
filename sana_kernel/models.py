@@ -60,6 +60,21 @@ STRING_LIST_FIELDS = (
 OBJECT_LIST_FIELDS = ("claims", "sources", "change_history")
 
 
+TIMELINE_RECORD_TYPES = {"HISTORY_MILESTONE", "TREND_NOTE"}
+MILESTONE_TYPES = {"classification", "imaging_method", "discovery", "treatment_trial", "safety", "guideline"}
+MILESTONE_STATUSES = {"current", "replaced", "abandoned", "emerging"}
+EVIDENCE_DESIGNS = {
+    "rct", "non_randomised_trial", "cohort", "case_series", "laboratory", "consensus",
+    "technical_report", "workshop_report", "editorial", "review",
+}
+DATE_PRECISIONS = {"year": r"\d{4}", "circa": r"\d{4}", "month": r"\d{4}-\d{2}", "day": r"\d{4}-\d{2}-\d{2}"}
+TREND_SOURCE_TYPES = {"review", "guideline", "consensus_statement"}
+# A trend older than this is stale history, not a trend.
+TREND_MAX_REVIEW_DAYS = 731
+# Priority words need the source's own words behind them: "firsts" are often mis-credited.
+PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|tiên phong|phát minh", re.IGNORECASE)
+
+
 class ValidationError(ValueError):
     """Raised when a knowledge record violates the SANA Kernel contract."""
 
@@ -100,6 +115,123 @@ def _valid_date(value: Any) -> bool:
         return True
     except (ValueError, TypeError):
         return False
+
+
+MILESTONE_KEYS = {
+    "disease_id", "entity", "event_date", "date_precision", "milestone_type", "what_changed",
+    "people_as_listed", "evidence_design", "milestone_status", "replaced_by", "key_milestone",
+    "imaging_thread", "verification", "priority_claim_source_id",
+}
+TREND_KEYS = {"disease_id", "statement", "as_of", "verification"}
+MILESTONE_ID = re.compile(r"SANA-HIS-D\d{2}-\d{4}")
+
+
+def _bilingual(value: Any) -> bool:
+    return (isinstance(value, dict) and set(value) == {"en", "vi"}
+            and all(isinstance(v, str) and v.strip() for v in value.values()))
+
+
+def timeline_problems(record: "KnowledgeRecord") -> List[str]:
+    """What keeps a HISTORY_MILESTONE or TREND_NOTE from being a sound timeline entry.
+
+    A timeline tells how practice got here; it never recommends. So every entry rests on a
+    citable source (DOI or PMID, not a bare web page), says where it was checked, and keeps
+    its historical status apart from the record's governance status.
+    """
+    problems: List[str] = []
+    data = record.timeline
+    if not isinstance(data, dict):
+        return [f"{record.record_type} requires a timeline object"]
+    allowed = MILESTONE_KEYS if record.record_type == "HISTORY_MILESTONE" else TREND_KEYS
+    unknown = set(data) - allowed
+    if unknown:
+        problems.append(f"unknown timeline fields: {', '.join(sorted(unknown))}")
+    if not isinstance(data.get("disease_id"), str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", data["disease_id"]):
+        problems.append("timeline.disease_id must be a lowercase slug, e.g. peds-mediastinal-tumour")
+    if not record.sources:
+        problems.append("a timeline entry needs at least one source")
+    for source in record.sources:
+        if not (source.get("doi") or source.get("pmid")):
+            problems.append(f"timeline source {source.get('id')} needs a DOI or PMID")
+    verification = data.get("verification")
+    if not isinstance(verification, dict) or not _valid_date(verification.get("checked_at")):
+        problems.append("timeline.verification.checked_at must be YYYY-MM-DD")
+    else:
+        checked_in = verification.get("checked_in")
+        if not isinstance(checked_in, list) or not checked_in or any(not isinstance(x, str) or not x.strip() for x in checked_in):
+            problems.append("timeline.verification.checked_in must name where the sources were checked")
+        unverified = verification.get("unverified", [])
+        if not isinstance(unverified, list) or any(not isinstance(x, str) or not x.strip() for x in unverified):
+            problems.append("timeline.verification.unverified must be an array of notes")
+        if set(verification) - {"checked_at", "checked_in", "unverified"}:
+            problems.append("unknown timeline.verification fields")
+    if record.record_type == "HISTORY_MILESTONE":
+        problems.extend(_milestone_problems(record, data))
+    else:
+        problems.extend(_trend_problems(record, data))
+    return problems
+
+
+def _milestone_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List[str]:
+    problems: List[str] = []
+    precision = data.get("date_precision")
+    if precision not in DATE_PRECISIONS:
+        problems.append(f"timeline.date_precision must be one of: {', '.join(sorted(DATE_PRECISIONS))}")
+    elif not isinstance(data.get("event_date"), str) or not re.fullmatch(DATE_PRECISIONS[precision], data["event_date"]):
+        problems.append(f"timeline.event_date does not match date_precision {precision}")
+    elif precision in {"month", "day"} and not _valid_date(data["event_date"] + ("-01" if precision == "month" else "")):
+        problems.append("timeline.event_date is not a real date")
+    if not isinstance(data.get("entity"), str) or not data["entity"].strip():
+        problems.append("timeline.entity is required")
+    if data.get("milestone_type") not in MILESTONE_TYPES:
+        problems.append(f"timeline.milestone_type must be one of: {', '.join(sorted(MILESTONE_TYPES))}")
+    if data.get("evidence_design") not in EVIDENCE_DESIGNS:
+        problems.append(f"timeline.evidence_design must be one of: {', '.join(sorted(EVIDENCE_DESIGNS))}")
+    if not _bilingual(data.get("what_changed")):
+        problems.append("timeline.what_changed needs non-empty en and vi text")
+    people = data.get("people_as_listed")
+    if not isinstance(people, list) or not people or any(not isinstance(x, str) or not x.strip() for x in people):
+        problems.append("timeline.people_as_listed must list the authors as the source names them")
+    for flag in ("key_milestone", "imaging_thread"):
+        if not isinstance(data.get(flag), bool):
+            problems.append(f"timeline.{flag} must be true or false")
+    status = data.get("milestone_status")
+    replaced_by = data.get("replaced_by", [])
+    if status not in MILESTONE_STATUSES:
+        problems.append(f"timeline.milestone_status must be one of: {', '.join(sorted(MILESTONE_STATUSES))}")
+    if not isinstance(replaced_by, list) or any(not isinstance(x, str) or not MILESTONE_ID.fullmatch(x) for x in replaced_by):
+        problems.append("timeline.replaced_by must list HISTORY_MILESTONE record IDs")
+    elif record.id in replaced_by:
+        problems.append("a milestone cannot replace itself")
+    elif status == "replaced" and not replaced_by:
+        problems.append("a replaced milestone must name what replaced it")
+    elif status != "replaced" and replaced_by:
+        problems.append("only a replaced milestone names what replaced it")
+    if _bilingual(data.get("what_changed")):
+        text = " ".join(data["what_changed"].values())
+        claim = data.get("priority_claim_source_id")
+        if PRIORITY_WORDS.search(text) and claim not in {s.get("id") for s in record.sources}:
+            problems.append("a priority word ('first', 'đầu tiên'...) needs priority_claim_source_id naming the source that says so")
+    return problems
+
+
+def _trend_problems(record: "KnowledgeRecord", data: Dict[str, Any]) -> List[str]:
+    problems: List[str] = []
+    if not _bilingual(data.get("statement")):
+        problems.append("timeline.statement needs non-empty en and vi text")
+    as_of = data.get("as_of")
+    if not _valid_date(as_of):
+        problems.append("timeline.as_of must be YYYY-MM-DD")
+    elif not _valid_date(record.review_due):
+        problems.append("a TREND_NOTE needs review_due")
+    else:
+        days = (date.fromisoformat(record.review_due) - date.fromisoformat(as_of)).days
+        if not 0 < days <= TREND_MAX_REVIEW_DAYS:
+            problems.append(f"a trend's review_due must fall within {TREND_MAX_REVIEW_DAYS} days after as_of")
+    for source in record.sources:
+        if source.get("publication_type") not in TREND_SOURCE_TYPES:
+            problems.append(f"trend source {source.get('id')} must be a {', '.join(sorted(TREND_SOURCE_TYPES))}")
+    return problems
 
 
 def _version_key(value: str) -> tuple:
@@ -148,6 +280,8 @@ class KnowledgeRecord:
     created_at: str = field(default_factory=utc_now)
     updated_at: str = field(default_factory=utc_now)
     change_history: List[Dict[str, Any]] = field(default_factory=list)
+    # Only HISTORY_MILESTONE and TREND_NOTE records carry it (see _validate_timeline).
+    timeline: Optional[Dict[str, Any]] = None
 
     def __post_init__(self):
         # Registry revision this object was read at; bookkeeping, not record content.
@@ -191,7 +325,12 @@ class KnowledgeRecord:
         return record
 
     def to_dict(self) -> Dict[str, Any]:
-        return {name: getattr(self, name) for name in self.__dataclass_fields__}
+        data = {name: getattr(self, name) for name in self.__dataclass_fields__}
+        # Left out when absent, so records stored before timelines existed keep the
+        # exact payload, and therefore the hashes, they were audited with.
+        if data["timeline"] is None:
+            del data["timeline"]
+        return data
 
     def _validate_types(self) -> None:
         for name in STRING_FIELDS:
@@ -229,7 +368,7 @@ class KnowledgeRecord:
         forbidden = _contains_forbidden_key(self.to_dict())
         if forbidden:
             raise ValidationError(forbidden)
-        match = re.fullmatch(r"SANA-(CON|EVD|GDL|STD|SAF|LCL|PRT|RSQ|LRN|CHG|AUT|HUM|CAS|ROB|WFL|DWN|PJM)-(D\d{2})-\d{4}", self.id)
+        match = re.fullmatch(r"SANA-(CON|EVD|GDL|STD|SAF|LCL|PRT|RSQ|LRN|CHG|AUT|HUM|CAS|ROB|WFL|DWN|PJM|HIS|TRN)-(D\d{2})-\d{4}", self.id)
         if not match:
             raise ValidationError("id must use a stable SANA type/domain identifier, e.g. SANA-CON-D01-0001")
         type_prefix = {
@@ -238,7 +377,7 @@ class KnowledgeRecord:
             "RESEARCH_QUESTION": "RSQ", "LEARNING_MODULE": "LRN", "CHANGE_RECORD": "CHG",
             "AUTONOMY_USE_CASE": "AUT", "HUMAN_TASK_ALLOCATION": "HUM", "SAFETY_CASE": "CAS",
             "ROBOTICS_EVIDENCE": "ROB", "WORKFLOW_FAILURE": "WFL", "DOWNTIME_PLAYBOOK": "DWN",
-            "PATIENT_JOURNEY_METRIC": "PJM",
+            "PATIENT_JOURNEY_METRIC": "PJM", "HISTORY_MILESTONE": "HIS", "TREND_NOTE": "TRN",
         }
         if match.group(1) != type_prefix.get(self.record_type) or match.group(2) != self.domain:
             raise ValidationError("record ID prefix/domain must match record_type and domain")
@@ -308,6 +447,16 @@ class KnowledgeRecord:
             raise ValidationError("review_due must be YYYY-MM-DD")
         if self.supersedes == self.id or self.superseded_by == self.id:
             raise ValidationError("a record cannot supersede itself")
+        self._validate_timeline()
+
+    def _validate_timeline(self) -> None:
+        if self.record_type not in TIMELINE_RECORD_TYPES:
+            if self.timeline is not None:
+                raise ValidationError("timeline is only for HISTORY_MILESTONE and TREND_NOTE records")
+            return
+        problems = timeline_problems(self)
+        if problems:
+            raise ValidationError("; ".join(problems))
 
     def official_gaps(self) -> Dict[str, List[str]]:
         """What the charter still requires before this content may be official, by indicator.

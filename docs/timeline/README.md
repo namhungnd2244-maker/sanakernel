@@ -1,0 +1,46 @@
+# Disease history timelines / Lịch sử bệnh theo trục thời gian
+
+**EN:** A timeline tells how practice got to where it is for one disease. Each milestone is a
+`HISTORY_MILESTONE` knowledge record with a DOI or PMID source, an evidence design and a
+historical status (current, replaced, abandoned, emerging). Dated `TREND_NOTE` records hold
+trends drawn from reviews or guidelines. A timeline **gives no recommendation**: current
+practice is only linked.
+
+**VI:** Trục thời gian cho biết vì sao thực hành ngày nay như vậy với một bệnh. Mỗi mốc là một
+bản ghi `HISTORY_MILESTONE` có nguồn DOI hoặc PMID, thiết kế bằng chứng và trạng thái lịch sử
+(còn dùng, đã thay thế, đã bỏ, mới nổi). Bản ghi `TREND_NOTE` có ngày ghi xu hướng lấy từ tổng
+quan hoặc hướng dẫn. Trục thời gian **không đưa ra khuyến cáo**: thực hành hiện tại chỉ được
+liên kết.
+
+## Views / Cách xem
+
+| View | For | Holds |
+|---|---|---|
+| `resident` | residents / nội trú | key milestones only (at most 7) |
+| `specialist` | specialists / chuyên gia | every milestone, trends, current-practice links, gaps |
+
+```
+sana-kernel timeline                                   # pilot, resident view, JSON
+sana-kernel timeline --view specialist --format markdown --lang vi
+sana-kernel timeline path/to/bundle.json --view specialist
+```
+
+No registry or login is needed: the command only validates and shows a bundle file.
+
+## Rules the validator enforces / Quy tắc được kiểm tra
+
+- Every source has a DOI or PMID; a web page alone is not enough.
+- `timeline.verification` says when and where the sources were checked, and lists what is still unverified.
+- `what_changed` and trend statements are in English and Vietnamese.
+- `date_precision` (year, circa, month, day) matches `event_date`.
+- A `replaced` milestone names the milestone that replaced it; that milestone is in the same timeline, is not older, and the chain does not loop.
+- Priority words ("first", "đầu tiên", "invented"…) need `priority_claim_source_id`: famous "firsts" are often mis-credited.
+- A trend needs `as_of` and a `review_due` within 731 days, and rests only on reviews, guidelines or consensus statements.
+- Milestone status (history) is kept apart from the record's governance `status` (DRAFT → APPROVED…).
+
+## Pilot / Bản thử
+
+`sana_kernel/timelines/peds-mediastinal-tumour.json`: pediatric mediastinal tumours, 20
+milestones (1971–2023) and 4 trends, every source checked on PubMed on 2026-12-26. All records
+are DRAFT and marked AI-assisted; they still need a reviewer, a certainty appraisal and an owner
+before approval. Germ cell tumours and thymic lesions are not covered yet.

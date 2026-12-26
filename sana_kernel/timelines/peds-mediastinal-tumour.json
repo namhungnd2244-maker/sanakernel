@@ -1,0 +1,1868 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-mediastinal-tumour",
+ "title": {
+  "en": "Pediatric mediastinal tumours",
+  "vi": "U trung thất trẻ em"
+ },
+ "scope": {
+  "en": "Pilot: mostly lymphoma (prevascular) and neuroblastic tumours (paravertebral), plus imaging and safety milestones for all mediastinal masses. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Bản thử: chủ yếu lymphoma (khoang trước mạch máu) và u nguyên bào thần kinh (khoang cạnh cột sống), cùng các mốc hình ảnh và an toàn chung cho mọi khối trung thất. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Mediastinal compartments",
+    "vi": "Phân khoang trung thất"
+   },
+   "links": [
+    {
+     "title": "A modern definition of mediastinal compartments.",
+     "pmid": "25396318",
+     "year": 2014,
+     "doi": "10.1097/JTO.0000000000000292"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Neuroblastic staging and image-defined risk factors",
+    "vi": "Phân giai đoạn u nguyên bào thần kinh và IDRF"
+   },
+   "links": [
+    {
+     "title": "The International Neuroblastoma Risk Group (INRG) staging system: an INRG Task Force report.",
+     "pmid": "19047290",
+     "year": 2009,
+     "doi": "10.1200/JCO.2008.16.6876"
+    },
+    {
+     "title": "Guidelines for imaging and staging of neuroblastic tumors: consensus report from the International Neuroblastoma Risk Group Project.",
+     "pmid": "21586679",
+     "year": 2011,
+     "doi": "10.1148/radiol.11101352"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Lymphoma staging and PET response (adult-focused)",
+    "vi": "Phân giai đoạn lymphoma và đáp ứng PET (hướng người lớn)"
+   },
+   "links": [
+    {
+     "title": "Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification.",
+     "pmid": "25113753",
+     "year": 2014,
+     "doi": "10.1200/JCO.2013.54.8800"
+    },
+    {
+     "title": "Role of imaging in the staging and response assessment of lymphoma: consensus of the International Conference on Malignant Lymphomas Imaging Working Group.",
+     "pmid": "25113771",
+     "year": 2014,
+     "doi": "10.1200/JCO.2013.53.5229"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Pediatric non-Hodgkin lymphoma staging",
+    "vi": "Phân giai đoạn lymphoma không Hodgkin trẻ em"
+   },
+   "links": [
+    {
+     "title": "Revised International Pediatric Non-Hodgkin Lymphoma Staging System.",
+     "pmid": "25940716",
+     "year": 2015,
+     "doi": "10.1200/JCO.2014.59.7203"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Child CT dose",
+    "vi": "Liều CT trẻ em"
+   },
+   "links": [
+    {
+     "title": "The Image Gently campaign: working together to change practice.",
+     "pmid": "18212208",
+     "year": 2008,
+     "doi": "10.2214/AJR.07.3526"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Germ cell tumours and thymic lesions have no verified milestone yet.",
+   "vi": "U tế bào mầm và tổn thương tuyến ức chưa có mốc kiểm chứng."
+  },
+  {
+   "en": "Multidetector CT and early mediastinal MRI are not yet sourced.",
+   "vi": "CT đa dãy và MRI trung thất thời kỳ đầu chưa có nguồn."
+  },
+  {
+   "en": "No guideline found for airway risk before anaesthesia; only a 2022 review.",
+   "vi": "Chưa tìm thấy hướng dẫn về nguy cơ đường thở trước gây mê; chỉ có một tổng quan 2022."
+  },
+  {
+   "en": "Current-practice links were not checked for newer versions.",
+   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn."
+  },
+  {
+   "en": "No Vietnamese or regional milestone yet.",
+   "vi": "Chưa có mốc của Việt Nam hay khu vực."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0001",
+   "title": "Hodgkin's disease staging committee report (1971)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Committee classification for staging Hodgkin's disease, widely called Ann Arbor.",
+   "claims": [
+    {
+     "text": "Committee report on the staging classification of Hodgkin's disease, widely called the Ann Arbor classification; the 2014 Lugano classification keeps a modification of the Ann Arbor terminology.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-5121694"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-5121694",
+     "title": "Report of the Committee on Hodgkin's Disease Staging Classification.",
+     "pmid": "5121694",
+     "year": 1971,
+     "journal": "Cancer Res",
+     "first_author": "Carbone PP",
+     "publication_type": "consensus_statement"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "1971",
+    "date_precision": "year",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Committee report on the staging classification of Hodgkin's disease, widely called the Ann Arbor classification; the 2014 Lugano classification keeps a modification of the Ann Arbor terminology.",
+     "vi": "Báo cáo của ủy ban về phân giai đoạn bệnh Hodgkin, thường gọi là phân loại Ann Arbor; phân loại Lugano 2014 vẫn giữ thuật ngữ Ann Arbor có sửa đổi."
+    },
+    "people_as_listed": [
+     "Carbone PP",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0016"
+    ],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "No abstract in PubMed: the name 'Ann Arbor' is common usage and is not in the PubMed record; check the full text."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult-led staging later used for children and kept in modified form by Lugano 2014."
+  },
+  {
+   "id": "SANA-HIS-D02-0002",
+   "title": "Proposed neuroblastoma staging for children (1971)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Children's Cancer Study Group A proposal for staging neuroblastoma.",
+   "claims": [
+    {
+     "text": "A staging system was proposed for children with neuroblastoma (Children's Cancer Study Group A).",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-5100400"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-5100400",
+     "title": "A proposed staging for children with neuroblastoma. Children's cancer study group A.",
+     "pmid": "5100400",
+     "year": 1971,
+     "journal": "Cancer",
+     "first_author": "Evans AE",
+     "publication_type": "consensus_statement",
+     "doi": "10.1002/1097-0142(197102)27:2<374::aid-cncr2820270221>3.0.co;2-g"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "1971-02",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "A staging system was proposed for children with neuroblastoma (Children's Cancer Study Group A).",
+     "vi": "Đề xuất hệ thống phân giai đoạn cho trẻ bị u nguyên bào thần kinh (Children's Cancer Study Group A)."
+    },
+    "people_as_listed": [
+     "Evans AE",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0008",
+     "SANA-HIS-D02-0011"
+    ],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "No abstract in PubMed: title only checked.",
+      "Replacement by INSS and INRGSS is an editor's inference, not stated in the abstracts checked."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0003",
+   "title": "Description of the CT system (1973)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Hounsfield's description of computerized transverse axial scanning.",
+   "claims": [
+    {
+     "text": "Description of the computerized transverse axial scanning (CT) system.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-4757352"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-4757352",
+     "title": "Computerized transverse axial scanning (tomography). 1. Description of system.",
+     "pmid": "4757352",
+     "year": 1973,
+     "journal": "Br J Radiol",
+     "first_author": "Hounsfield GN",
+     "publication_type": "technical_report",
+     "doi": "10.1259/0007-1285-46-552-1016"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "not_applicable",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "all mediastinal",
+    "event_date": "1973-12",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Description of the computerized transverse axial scanning (CT) system.",
+     "vi": "Mô tả hệ thống chụp cắt lớp ngang có máy tính (CT)."
+    },
+    "people_as_listed": [
+     "Hounsfield GN"
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "No abstract in PubMed: title and record checked."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0004",
+   "title": "Childhood non-Hodgkin lymphoma classification and staging (1980)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Classification and staging of childhood NHL and how it differs from adult lymphoma.",
+   "claims": [
+    {
+     "text": "Classification and staging of childhood non-Hodgkin lymphoma, stressing how it differs from adult lymphoma; the 2015 revision describes the St Jude staging as developed over 35 years earlier.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-7414342"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-7414342",
+     "title": "Classification, staging and end results of treatment of childhood non-Hodgkin's lymphomas: dissimilarities from lymphomas in adults.",
+     "pmid": "7414342",
+     "year": 1980,
+     "journal": "Semin Oncol",
+     "first_author": "Murphy SB",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "1980",
+    "date_precision": "year",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Classification and staging of childhood non-Hodgkin lymphoma, stressing how it differs from adult lymphoma; the 2015 revision describes the St Jude staging as developed over 35 years earlier.",
+     "vi": "Phân loại và phân giai đoạn lymphoma không Hodgkin trẻ em, nhấn mạnh khác biệt với người lớn; bản sửa 2015 mô tả hệ St Jude là đã có từ hơn 35 năm trước."
+    },
+    "people_as_listed": [
+     "Murphy SB"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0017"
+    ],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "No abstract in PubMed: linking this paper to the name 'St Jude staging' is common usage; check the full text."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0005",
+   "title": "N-myc amplification and advanced neuroblastoma stage (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "N-myc amplification found in untreated neuroblastomas, linked to advanced stage.",
+   "claims": [
+    {
+     "text": "N-myc (MYCN) amplification was found in 24 of 63 untreated neuroblastomas: none in stage 1 or 2 and half of stage 3 or 4.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6719137"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6719137",
+     "title": "Amplification of N-myc in untreated human neuroblastomas correlates with advanced disease stage.",
+     "pmid": "6719137",
+     "year": 1984,
+     "journal": "Science",
+     "first_author": "Brodeur GM",
+     "publication_type": "journal_article",
+     "doi": "10.1126/science.6719137"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "1984-06",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "N-myc (MYCN) amplification was found in 24 of 63 untreated neuroblastomas: none in stage 1 or 2 and half of stage 3 or 4.",
+     "vi": "Khuếch đại N-myc (MYCN) gặp ở 24 trong 63 u nguyên bào thần kinh chưa điều trị: không gặp ở giai đoạn 1 hoặc 2, gặp ở một nửa giai đoạn 3 hoặc 4."
+    },
+    "people_as_listed": [
+     "Brodeur GM",
+     "et al."
+    ],
+    "evidence_design": "laboratory",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0006",
+   "title": "Spiral (helical) CT in one breath hold (1990)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Continuous volume CT scanning during a single breath hold.",
+   "claims": [
+    {
+     "text": "Spiral (helical) CT scanned a whole volume continuously in one breath hold, with images reconstructed at any table position.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-2353088"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2353088",
+     "title": "Spiral volumetric CT with single-breath-hold technique, continuous transport, and continuous scanner rotation.",
+     "pmid": "2353088",
+     "year": 1990,
+     "journal": "Radiology",
+     "first_author": "Kalender WA",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.176.1.2353088"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "all mediastinal",
+    "event_date": "1990-07",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Spiral (helical) CT scanned a whole volume continuously in one breath hold, with images reconstructed at any table position.",
+     "vi": "CT xoắn ốc quét liên tục cả một thể tích trong một lần nín thở, tái tạo ảnh ở vị trí bàn bất kỳ."
+    },
+    "people_as_listed": [
+     "Kalender WA",
+     "et al."
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Multidetector CT, which followed, is not yet sourced in this timeline."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): a scanner technique, not age-specific; shorter acquisition matters for children who cannot hold their breath long."
+  },
+  {
+   "id": "SANA-HIS-D02-0007",
+   "title": "CT tracheal area and anaesthetic risk of anterior mediastinal masses (1991, 1995)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "CT tracheal cross-sectional area, then pulmonary function tests, to judge anaesthetic risk in children.",
+   "claims": [
+    {
+     "text": "In 42 children with anterior mediastinal masses, CT tracheal cross-sectional area guided the anaesthetic choice, and symptoms other than orthopnea did not track tracheal narrowing (1991). A prospective study of 31 children added pulmonary function tests and found that tracheal area above 50% alone missed some children with low peak flow (1995).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2023069",
+      "PMID-7652680"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2023069",
+     "title": "CT quantitation of tracheal cross-sectional area as a guide to the surgical and anesthetic management of children with anterior mediastinal masses.",
+     "pmid": "2023069",
+     "year": 1991,
+     "journal": "J Pediatr Surg",
+     "first_author": "Shamberger RC",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(91)90894-y"
+    },
+    {
+     "id": "PMID-7652680",
+     "title": "Prospective evaluation by computed tomography and pulmonary function tests of children with mediastinal masses.",
+     "pmid": "7652680",
+     "year": 1995,
+     "journal": "Surgery",
+     "first_author": "Shamberger RC",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0039-6060(05)80360-5"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Single-centre series (42 retrospective, 31 prospective); no anaesthetic collapse occurred, so thresholds were not tested against harm."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "anterior mediastinal mass",
+    "event_date": "1991-02",
+    "date_precision": "month",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "In 42 children with anterior mediastinal masses, CT tracheal cross-sectional area guided the anaesthetic choice, and symptoms other than orthopnea did not track tracheal narrowing (1991). A prospective study of 31 children added pulmonary function tests and found that tracheal area above 50% alone missed some children with low peak flow (1995).",
+     "vi": "Ở 42 trẻ có u trung thất trước, diện tích cắt ngang khí quản trên CT định hướng lựa chọn gây mê, và triệu chứng ngoài khó thở khi nằm không phản ánh mức hẹp khí quản (1991). Nghiên cứu tiến cứu 31 trẻ thêm đo chức năng hô hấp và thấy chỉ dựa vào diện tích khí quản trên 50% sẽ bỏ sót một số trẻ có lưu lượng đỉnh thấp (1995)."
+    },
+    "people_as_listed": [
+     "Shamberger RC",
+     "Holzman RS",
+     "Griscom NT",
+     "Tarbell NJ",
+     "Weinstein HJ"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0008",
+   "title": "Revised International Neuroblastoma Staging System and MIBG (1993)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "INSS and response criteria revised; MIBG scanning recommended for disease extent.",
+   "claims": [
+    {
+     "text": "The International Neuroblastoma Staging System and response criteria, proposed in 1988, were revised: the midline was redefined, limits were set for stage 4S, MIBG scanning was recommended for disease extent, and biologic factors including N-myc were proposed for future risk groups.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-8336186"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "nuclear medicine"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8336186",
+     "title": "Revisions of the international criteria for neuroblastoma diagnosis, staging, and response to treatment.",
+     "pmid": "8336186",
+     "year": 1993,
+     "journal": "J Clin Oncol",
+     "first_author": "Brodeur GM",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.1993.11.8.1466"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "1993-08",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "The International Neuroblastoma Staging System and response criteria, proposed in 1988, were revised: the midline was redefined, limits were set for stage 4S, MIBG scanning was recommended for disease extent, and biologic factors including N-myc were proposed for future risk groups.",
+     "vi": "Hệ thống phân giai đoạn quốc tế u nguyên bào thần kinh (INSS) và tiêu chuẩn đáp ứng, đề xuất năm 1988, được sửa đổi: định nghĩa lại đường giữa, giới hạn giai đoạn 4S, khuyến nghị xạ hình MIBG để đánh giá lan rộng, và đề xuất các yếu tố sinh học có N-myc cho nhóm nguy cơ sau này."
+    },
+    "people_as_listed": [
+     "Brodeur GM",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0011"
+    ],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Replaced for pretreatment staging only: INRGSS (2009) calls INSS a postsurgical system."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0009",
+   "title": "Anti-GD2 immunotherapy for high-risk neuroblastoma (2010)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised trial of ch14.18 with GM-CSF and interleukin-2 plus isotretinoin.",
+   "claims": [
+    {
+     "text": "In high-risk neuroblastoma, anti-GD2 antibody ch14.18 with GM-CSF and interleukin-2 plus isotretinoin improved 2-year event-free survival (66% vs 46%) in a randomised trial of 226 patients, with substantial toxicity.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-20879881"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-20879881",
+     "title": "Anti-GD2 antibody with GM-CSF, interleukin-2, and isotretinoin for neuroblastoma.",
+     "pmid": "20879881",
+     "year": 2010,
+     "journal": "N Engl J Med",
+     "first_author": "Yu AL",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJMoa0911123"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2010-09",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In high-risk neuroblastoma, anti-GD2 antibody ch14.18 with GM-CSF and interleukin-2 plus isotretinoin improved 2-year event-free survival (66% vs 46%) in a randomised trial of 226 patients, with substantial toxicity.",
+     "vi": "Ở u nguyên bào thần kinh nguy cơ cao, kháng thể kháng GD2 ch14.18 kèm GM-CSF và interleukin-2 cùng isotretinoin cải thiện sống không biến cố 2 năm (66% so với 46%) trong thử nghiệm ngẫu nhiên 226 bệnh nhân, với độc tính đáng kể."
+    },
+    "people_as_listed": [
+     "Yu AL",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not yet checked against newer trials."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0010",
+   "title": "Image Gently campaign on child CT dose (2008)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "A campaign to raise awareness of CT radiation dose in children.",
+   "claims": [
+    {
+     "text": "The Image Gently campaign was launched to raise awareness of CT radiation dose in children.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-18212208",
+      "PMID-18202842"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-18212208",
+     "title": "The Image Gently campaign: working together to change practice.",
+     "pmid": "18212208",
+     "year": 2008,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Goske MJ",
+     "publication_type": "editorial",
+     "doi": "10.2214/AJR.07.3526"
+    },
+    {
+     "id": "PMID-18202842",
+     "title": "The 'Image Gently' campaign: increasing CT radiation dose awareness through a national education and awareness program.",
+     "pmid": "18202842",
+     "year": 2008,
+     "journal": "Pediatr Radiol",
+     "first_author": "Goske MJ",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-007-0743-3"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "all mediastinal",
+    "event_date": "2008-02",
+    "date_precision": "month",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "The Image Gently campaign was launched to raise awareness of CT radiation dose in children.",
+     "vi": "Chiến dịch Image Gently ra đời nhằm nâng cao nhận thức về liều bức xạ CT ở trẻ em."
+    },
+    "people_as_listed": [
+     "Goske MJ",
+     "Applegate KE",
+     "et al."
+    ],
+    "evidence_design": "editorial",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0011",
+   "title": "INRG Staging System with image-defined risk factors (2009)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Pretreatment neuroblastoma staging by image-defined risk factors (L1, L2, M, MS).",
+   "claims": [
+    {
+     "text": "The INRG Staging System stages neuroblastoma before any treatment: L1 or L2 by the absence or presence of any of 20 image-defined risk factors, plus M and MS. In 661 European patients, L2 had lower 5-year event-free survival than L1 (78% vs 90%).",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-19047290"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "CT",
+    "MRI"
+   ],
+   "sources": [
+    {
+     "id": "PMID-19047290",
+     "title": "The International Neuroblastoma Risk Group (INRG) staging system: an INRG Task Force report.",
+     "pmid": "19047290",
+     "year": 2009,
+     "journal": "J Clin Oncol",
+     "first_author": "Monclair T",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.2008.16.6876"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2009-01",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "The INRG Staging System stages neuroblastoma before any treatment: L1 or L2 by the absence or presence of any of 20 image-defined risk factors, plus M and MS. In 661 European patients, L2 had lower 5-year event-free survival than L1 (78% vs 90%).",
+     "vi": "Hệ thống phân giai đoạn INRG xếp giai đoạn u nguyên bào thần kinh trước mọi điều trị: L1 hay L2 tùy không có hay có ít nhất một trong 20 yếu tố nguy cơ xác định trên hình ảnh, cùng M và MS. Ở 661 bệnh nhân châu Âu, L2 có sống không biến cố 5 năm thấp hơn L1 (78% so với 90%)."
+    },
+    "people_as_listed": [
+     "Monclair T",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0012",
+   "title": "Five-point Deauville scale for interim PET (2010)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Menton workshop report on five-point visual criteria for interim PET in lymphoma.",
+   "claims": [
+    {
+     "text": "The Menton workshop report set out the advantages of the five-point Deauville scale for interim PET reporting; validation studies had started in 2009.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-21077737"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "PET/CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-21077737",
+     "title": "Report on the Second International Workshop on interim positron emission tomography in lymphoma held in Menton, France, 8-9 April 2010.",
+     "pmid": "21077737",
+     "year": 2010,
+     "journal": "Leuk Lymphoma",
+     "first_author": "Meignan M",
+     "publication_type": "conference_proceedings",
+     "doi": "10.3109/10428194.2010.529208"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "2010-12",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "The Menton workshop report set out the advantages of the five-point Deauville scale for interim PET reporting; validation studies had started in 2009.",
+     "vi": "Báo cáo hội thảo Menton nêu ưu điểm của thang 5 điểm Deauville khi đọc PET giữa liệu trình; các nghiên cứu xác nhận bắt đầu năm 2009."
+    },
+    "people_as_listed": [
+     "Meignan M",
+     "Gallamini A",
+     "Haioun C",
+     "Polliack A"
+    ],
+    "evidence_design": "workshop_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): developed in mixed or adult cohorts; pediatric Hodgkin trials (SANA-HIS-D02-0018, -0019) grade PET response this way."
+  },
+  {
+   "id": "SANA-HIS-D02-0013",
+   "title": "CT radiation and later leukaemia and brain tumours (2012)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "UK cohort linking childhood CT dose with later leukaemia and brain tumours.",
+   "claims": [
+    {
+     "text": "In a UK cohort of children and young people who had CT scans between 1985 and 2002, CT radiation dose was associated with later leukaemia and brain tumours; the absolute risk was small.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-22681860"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-22681860",
+     "title": "Radiation exposure from CT scans in childhood and subsequent risk of leukaemia and brain tumours: a retrospective cohort study.",
+     "pmid": "22681860",
+     "year": 2012,
+     "journal": "Lancet",
+     "first_author": "Pearce MS",
+     "publication_type": "journal_article",
+     "doi": "10.1016/S0140-6736(12)60815-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Retrospective cohort; reasons for the scans were not known for every patient."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "all mediastinal",
+    "event_date": "2012-08",
+    "date_precision": "month",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "In a UK cohort of children and young people who had CT scans between 1985 and 2002, CT radiation dose was associated with later leukaemia and brain tumours; the absolute risk was small.",
+     "vi": "Trong đoàn hệ Anh gồm trẻ em và người trẻ chụp CT lần đầu từ 1985 đến 2002, liều bức xạ CT liên quan tới bệnh bạch cầu và u não về sau; nguy cơ tuyệt đối nhỏ."
+    },
+    "people_as_listed": [
+     "Pearce MS",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0014",
+   "title": "INRG imaging and staging guideline for neuroblastic tumours (2011)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "INRG Imaging Committee consensus defining each image-defined risk factor.",
+   "claims": [
+    {
+     "text": "The INRG Imaging Committee set out how to image and stage neuroblastic tumours, with definitions and examples for each image-defined risk factor, to reduce interobserver variability; the focus moved from surgical-pathologic findings to imaging.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-21586679"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [
+    "ultrasound",
+    "CT",
+    "MRI",
+    "nuclear medicine"
+   ],
+   "sources": [
+    {
+     "id": "PMID-21586679",
+     "title": "Guidelines for imaging and staging of neuroblastic tumors: consensus report from the International Neuroblastoma Risk Group Project.",
+     "pmid": "21586679",
+     "year": 2011,
+     "journal": "Radiology",
+     "first_author": "Brisse HJ",
+     "publication_type": "guideline",
+     "doi": "10.1148/radiol.11101352"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2011-07",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The INRG Imaging Committee set out how to image and stage neuroblastic tumours, with definitions and examples for each image-defined risk factor, to reduce interobserver variability; the focus moved from surgical-pathologic findings to imaging.",
+     "vi": "Ủy ban Hình ảnh INRG hướng dẫn cách chụp và phân giai đoạn u nguyên bào thần kinh, có định nghĩa và ví dụ cho từng yếu tố nguy cơ xác định trên hình ảnh, nhằm giảm khác biệt giữa người đọc; trọng tâm chuyển từ phẫu thuật, giải phẫu bệnh sang hình ảnh."
+    },
+    "people_as_listed": [
+     "Brisse HJ",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0015",
+   "title": "ITMIG CT-based mediastinal compartments (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prevascular, visceral and paravertebral compartments defined on CT.",
+   "claims": [
+    {
+     "text": "The International Thymic Malignancy Interest Group accepted a CT-based division into prevascular (anterior), visceral (middle) and paravertebral (posterior) compartments, replacing schemes built on arbitrary landmarks on the lateral chest radiograph.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-25396318"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-25396318",
+     "title": "A modern definition of mediastinal compartments.",
+     "pmid": "25396318",
+     "year": 2014,
+     "journal": "J Thorac Oncol",
+     "first_author": "Carter BW",
+     "publication_type": "consensus_statement",
+     "doi": "10.1097/JTO.0000000000000292"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "all mediastinal",
+    "event_date": "2014-09",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "The International Thymic Malignancy Interest Group accepted a CT-based division into prevascular (anterior), visceral (middle) and paravertebral (posterior) compartments, replacing schemes built on arbitrary landmarks on the lateral chest radiograph.",
+     "vi": "Nhóm ITMIG chấp nhận cách chia khoang dựa trên CT gồm khoang trước mạch máu (trước), khoang tạng (giữa) và khoang cạnh cột sống (sau), thay cho các cách chia dựa trên mốc tùy ý trên phim X quang ngực nghiêng."
+    },
+    "people_as_listed": [
+     "Carter BW",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The lateral-radiograph schemes it replaced (often credited to Felson) come from a textbook not indexed in PubMed and are not a milestone here."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult-derived; a 2022 pediatric review (PMID 35674800) applies the same compartments to children."
+  },
+  {
+   "id": "SANA-HIS-D02-0016",
+   "title": "Lugano classification and PET-CT five-point response (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "FDG PET-CT formally part of lymphoma staging; response graded on a five-point scale.",
+   "claims": [
+    {
+     "text": "The Lugano classification made FDG PET-CT part of standard staging for FDG-avid lymphomas, graded response on the five-point scale and dropped routine bone marrow biopsy for Hodgkin staging; a companion imaging consensus set the PET-CT methods.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-25113753",
+      "PMID-25113771"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "PET/CT",
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-25113753",
+     "title": "Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification.",
+     "pmid": "25113753",
+     "year": 2014,
+     "journal": "J Clin Oncol",
+     "first_author": "Cheson BD",
+     "publication_type": "guideline",
+     "doi": "10.1200/JCO.2013.54.8800"
+    },
+    {
+     "id": "PMID-25113771",
+     "title": "Role of imaging in the staging and response assessment of lymphoma: consensus of the International Conference on Malignant Lymphomas Imaging Working Group.",
+     "pmid": "25113771",
+     "year": 2014,
+     "journal": "J Clin Oncol",
+     "first_author": "Barrington SF",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.2013.53.5229"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "2014-09",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The Lugano classification made FDG PET-CT part of standard staging for FDG-avid lymphomas, graded response on the five-point scale and dropped routine bone marrow biopsy for Hodgkin staging; a companion imaging consensus set the PET-CT methods.",
+     "vi": "Phân loại Lugano đưa PET-CT FDG vào phân giai đoạn chuẩn cho lymphoma bắt FDG, chấm đáp ứng theo thang 5 điểm và bỏ sinh thiết tủy thường quy khi xếp giai đoạn Hodgkin; bài đồng thuận hình ảnh đi kèm quy định phương pháp PET-CT."
+    },
+    "people_as_listed": [
+     "Cheson BD",
+     "et al.",
+     "Barrington SF",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult-focused (the 2015 pediatric NHL revision says so); pediatric Hodgkin trials use its PET response grading."
+  },
+  {
+   "id": "SANA-HIS-D02-0017",
+   "title": "Revised International Pediatric NHL Staging System (2015)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "IPNHLSS adds newer histologies, extranodal sites and modern diagnostic and imaging methods.",
+   "claims": [
+    {
+     "text": "The revised International Pediatric NHL Staging System added newer histologic entities, extranodal spread and modern diagnostic and imaging methods to replace the St Jude staging.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-25940716"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-25940716",
+     "title": "Revised International Pediatric Non-Hodgkin Lymphoma Staging System.",
+     "pmid": "25940716",
+     "year": 2015,
+     "journal": "J Clin Oncol",
+     "first_author": "Rosolen A",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.2014.59.7203"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "2015-07",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "The revised International Pediatric NHL Staging System added newer histologic entities, extranodal spread and modern diagnostic and imaging methods to replace the St Jude staging.",
+     "vi": "Hệ thống phân giai đoạn quốc tế lymphoma không Hodgkin trẻ em sửa đổi bổ sung các thực thể mô học mới, lan ngoài hạch và phương pháp chẩn đoán, hình ảnh hiện đại để thay hệ St Jude."
+    },
+    "people_as_listed": [
+     "Rosolen A",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0018",
+   "title": "Brentuximab vedotin in pediatric high-risk Hodgkin lymphoma (2022)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Phase 3 trial: brentuximab vedotin with chemotherapy; slow responders defined by PET-CT score.",
+   "claims": [
+    {
+     "text": "In high-risk pediatric Hodgkin lymphoma (ages 2 to 21, 587 eligible), brentuximab vedotin with chemotherapy raised 3-year event-free survival (92.1% vs 82.5%); slow-responding lesions were those scoring 4 or 5 on PET-CT after two cycles.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-36322844"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "PET/CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-36322844",
+     "title": "Brentuximab Vedotin with Chemotherapy in Pediatric High-Risk Hodgkin's Lymphoma.",
+     "pmid": "36322844",
+     "year": 2022,
+     "journal": "N Engl J Med",
+     "first_author": "Castellino SM",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJMoa2206660"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "2022-11",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In high-risk pediatric Hodgkin lymphoma (ages 2 to 21, 587 eligible), brentuximab vedotin with chemotherapy raised 3-year event-free survival (92.1% vs 82.5%); slow-responding lesions were those scoring 4 or 5 on PET-CT after two cycles.",
+     "vi": "Ở Hodgkin trẻ em nguy cơ cao (2 đến 21 tuổi, 587 đủ tiêu chuẩn), brentuximab vedotin kèm hóa trị tăng sống không biến cố 3 năm (92,1% so với 82,5%); tổn thương đáp ứng chậm là tổn thương có điểm PET-CT 4 hoặc 5 sau hai chu kỳ."
+    },
+    "people_as_listed": [
+     "Castellino SM",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0019",
+   "title": "EuroNet-PHL-C1: radiotherapy omitted after adequate PET response (2022, 2023)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Response-adapted omission of radiotherapy in pediatric classical Hodgkin lymphoma.",
+   "claims": [
+    {
+     "text": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded radiotherapy could be omitted, with more treatment for patients with risk factors.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-34895479",
+      "PMID-36858722"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "PET/CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-34895479",
+     "title": "Response-adapted omission of radiotherapy and comparison of consolidation chemotherapy in children and adolescents with intermediate-stage and advanced-stage classical Hodgkin lymphoma (EuroNet-PHL-C1): a titration study with an open-label, embedded, multinational, non-inferiority, randomised controlled trial.",
+     "pmid": "34895479",
+     "year": 2022,
+     "journal": "Lancet Oncol",
+     "first_author": "Mauz-Körholz C",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/S1470-2045(21)00470-8"
+    },
+    {
+     "id": "PMID-36858722",
+     "title": "Response-adapted omission of radiotherapy in children and adolescents with early-stage classical Hodgkin lymphoma and an adequate response to vincristine, etoposide, prednisone, and doxorubicin (EuroNet-PHL-C1): a titration study.",
+     "pmid": "36858722",
+     "year": 2023,
+     "journal": "Lancet Oncol",
+     "first_author": "Mauz-Körholz C",
+     "publication_type": "clinical_trial",
+     "doi": "10.1016/S1470-2045(23)00019-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Titration study with an embedded randomisation (2022) and a titration study (2023); the early-stage arm missed its target."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "2022-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded radiotherapy could be omitted, with more treatment for patients with risk factors.",
+     "vi": "EuroNet-PHL-C1 bỏ xạ trị ở trẻ có đáp ứng hình thái và PET đầy đủ. Ở giai đoạn trung gian và tiến triển, sống không biến cố 5 năm khi không xạ trị là 90,1%. Ở giai đoạn sớm là 86,5%, thấp hơn mục tiêu 90%; tác giả vẫn kết luận có thể bỏ xạ trị, và cần điều trị mạnh hơn cho trẻ có yếu tố nguy cơ."
+    },
+    "people_as_listed": [
+     "Mauz-Körholz C",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0020",
+   "title": "Radiation-free whole-body diffusion MRI for staging (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Ferumoxytol-enhanced whole-body diffusion MRI compared with FDG PET/CT in young patients.",
+   "claims": [
+    {
+     "text": "Ferumoxytol-enhanced whole-body diffusion-weighted MRI, with no ionising radiation, staged 22 children and young adults with lymphoma or sarcoma with agreement close to FDG PET/CT (kappa 0.93).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-24559803"
+     ]
+    }
+   ],
+   "age_groups": [
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "MRI",
+    "PET/CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-24559803",
+     "title": "Ionising radiation-free whole-body MRI versus (18)F-fluorodeoxyglucose PET/CT scans for children and young adults with cancer: a prospective, non-randomised, single-centre study.",
+     "pmid": "24559803",
+     "year": 2014,
+     "journal": "Lancet Oncol",
+     "first_author": "Klenk C",
+     "publication_type": "journal_article",
+     "doi": "10.1016/S1470-2045(14)70021-X"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "22 patients at one centre; ferumoxytol used off-label."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "lymphoma",
+    "event_date": "2014-03",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Ferumoxytol-enhanced whole-body diffusion-weighted MRI, with no ionising radiation, staged 22 children and young adults with lymphoma or sarcoma with agreement close to FDG PET/CT (kappa 0.93).",
+     "vi": "MRI toàn thân khuếch tán có tăng cường ferumoxytol, không dùng bức xạ ion hóa, xếp giai đoạn 22 trẻ em và người trẻ bị lymphoma hoặc sarcoma với mức đồng thuận gần với PET/CT FDG (kappa 0,93)."
+    },
+    "people_as_listed": [
+     "Klenk C",
+     "et al.",
+     "Daldrup-Link HE"
+    ],
+    "evidence_design": "non_randomised_trial",
+    "milestone_status": "emerging",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0001",
+   "title": "MRI in pediatric mediastinal masses",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "MRI has a growing role for pediatric mediastinal masses within the ITMIG compartments; up to half of pediatric mediastinal tumours are malignant.",
+   "claims": [
+    {
+     "text": "MRI has a growing role for pediatric mediastinal masses within the ITMIG compartments; up to half of pediatric mediastinal tumours are malignant.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-35674800"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-35674800",
+     "title": "Pediatric mediastinal masses.",
+     "pmid": "35674800",
+     "year": 2022,
+     "journal": "Pediatr Radiol",
+     "first_author": "Sreedher G",
+     "publication_type": "review",
+     "doi": "10.1007/s00247-022-05409-4"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "MRI has a growing role for pediatric mediastinal masses within the ITMIG compartments; up to half of pediatric mediastinal tumours are malignant.",
+     "vi": "MRI ngày càng có vai trò với u trung thất trẻ em trong khung ITMIG; tới một nửa u trung thất trẻ em là ác tính."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0002",
+   "title": "CT first, MRI to solve problems in the prevascular mediastinum",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "For prevascular masses CT remains the method of choice; MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound; the role of PET/CT outside lymphoma is still debated.",
+   "claims": [
+    {
+     "text": "For prevascular masses CT remains the method of choice; MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound; the role of PET/CT outside lymphoma is still debated.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-33447449"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33447449",
+     "title": "The role of radiological imaging for masses in the prevascular mediastinum in clinical practice.",
+     "pmid": "33447449",
+     "year": 2020,
+     "journal": "J Thorac Dis",
+     "first_author": "Prosch H",
+     "publication_type": "review",
+     "doi": "10.21037/jtd-20-964"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "mixed",
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): review covers all ages; the pediatric reviews in this timeline describe the same CT-first, MRI problem-solving approach.",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "For prevascular masses CT remains the method of choice; MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound; the role of PET/CT outside lymphoma is still debated.",
+     "vi": "Với u khoang trước mạch máu, CT vẫn là lựa chọn chính; MRI giải quyết vấn đề nang hay đặc và mỡ ít trong u quái và tăng sản tuyến ức hồi ứng; vai trò PET/CT ngoài lymphoma còn tranh luận."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0003",
+   "title": "Anaesthesia risk in anterior mediastinal masses",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "Symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; general anaesthesia is avoided when possible, and otherwise spontaneous breathing is kept.",
+   "claims": [
+    {
+     "text": "Symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; general anaesthesia is avoided when possible, and otherwise spontaneous breathing is kept.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-34714957"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-34714957",
+     "title": "Anesthesia for children with anterior mediastinal masses.",
+     "pmid": "34714957",
+     "year": 2022,
+     "journal": "Paediatr Anaesth",
+     "first_author": "Tan A",
+     "publication_type": "review",
+     "doi": "10.1111/pan.14319"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "Symptoms such as orthopnea and stridor, pleural effusion and a larger mass on imaging predict perioperative complications; general anaesthesia is avoided when possible, and otherwise spontaneous breathing is kept.",
+     "vi": "Triệu chứng như khó thở khi nằm, thở rít, tràn dịch màng phổi và khối lớn trên hình ảnh dự báo biến chứng quanh mổ; tránh gây mê toàn thân khi có thể, nếu không thì giữ tự thở."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0004",
+   "title": "Structured anterior mediastinal mass protocols",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "Hospitals are adopting structured multidisciplinary anterior mediastinal mass protocols to shorten time to diagnosis safely (single-centre review of 18 patients).",
+   "claims": [
+    {
+     "text": "Hospitals are adopting structured multidisciplinary anterior mediastinal mass protocols to shorten time to diagnosis safely (single-centre review of 18 patients).",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-35920632"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-35920632",
+     "title": "Timely diagnostics and safe procedures in children with anterior mediastinal masses (AMMs): a qualitative review of the AMM protocol at BC Children's Hospital in Vancouver BC.",
+     "pmid": "35920632",
+     "year": 2023,
+     "journal": "Pediatr Hematol Oncol",
+     "first_author": "Bohm A",
+     "publication_type": "review",
+     "doi": "10.1080/08880018.2022.2072985"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "statement": {
+     "en": "Hospitals are adopting structured multidisciplinary anterior mediastinal mass protocols to shorten time to diagnosis safely (single-centre review of 18 patients).",
+     "vi": "Bệnh viện áp dụng quy trình đa chuyên khoa chuẩn hóa cho u trung thất trước để rút ngắn thời gian chẩn đoán an toàn (tổng quan một trung tâm, 18 bệnh nhân)."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}
