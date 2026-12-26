@@ -206,7 +206,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Small series from one author.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read as an abstract)."
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -277,7 +277,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Retrospective, in patients already admitted.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis in children but suggests against a diagnosis on scores alone (PMID 32295644, read as an abstract)."
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis in children but suggests against a diagnosis on scores alone (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -424,7 +424,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read as an abstract)."
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -576,7 +576,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Accuracy was reported in the abstract without a separate validation group.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis but suggests against a diagnosis on scores alone (PMID 32295644, read as an abstract)."
+    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis but suggests against a diagnosis on scores alone (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -648,7 +648,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2025 meta-analysis of newer studies found no statistically significant difference between ultrasound, CT and MRI (P = 0.07) (PMID 40346255, read as an abstract)."
+    "Status 'current': a 2025 meta-analysis still reports high accuracy of both tests, but unlike this one found no statistically significant difference between them (P = 0.07) (PMID 40346255, read as an abstract)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -701,6 +701,8 @@
     }
    ],
    "age_groups": [
+    "infant",
+    "toddler",
     "preschool",
     "school_age",
     "adolescent"
@@ -1062,7 +1064,7 @@
       "PubMed"
      ],
      "unverified": [
-      "The full text was read on PubMed Central for the statements on children's imaging only.",
+      "The full text was read on PubMed Central only for the statements on children's scores and imaging.",
       "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
@@ -1085,7 +1087,6 @@
     }
    ],
    "age_groups": [
-    "preschool",
     "school_age",
     "adolescent"
    ],
@@ -1362,10 +1363,10 @@
    "title": "Antibiotics instead of surgery: recent reviews of randomised trials find more failures",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
+   "summary": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97), more major complications (risk ratio 33.37, 95% CI 7.89 to 141.05) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
    "claims": [
     {
-     "text": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
+     "text": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97), more major complications (risk ratio 33.37, 95% CI 7.89 to 141.05) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-41046476",
@@ -1413,8 +1414,8 @@
     "disease_id": "peds-appendicitis",
     "entity": "appendicitis",
     "statement": {
-     "en": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
-     "vi": "Một phân tích gộp năm 2026 gồm 7 thử nghiệm ngẫu nhiên (1.480 bệnh nhân) ghi nhận thất bại điều trị sau một năm nhiều hơn khi không mổ (tỉ số nguy cơ 4,97) và trở lại trường sớm hơn 1,36 ngày; một phân tích gộp năm 2025 gồm 5 thử nghiệm (1.423 bệnh nhân) cũng thấy thất bại nhiều hơn. Hai bài không thống nhất về thời gian trở lại sinh hoạt bình thường: sớm hơn trong bài năm 2026, không khác biệt có ý nghĩa trong bài năm 2025."
+     "en": "A 2026 meta-analysis of 7 randomised trials (1,480 patients) reports more treatment failure at one year without surgery (risk ratio 4.97), more major complications (risk ratio 33.37, 95% CI 7.89 to 141.05) and a return to school 1.36 days sooner; a 2025 meta-analysis of 5 trials (1,423 patients) also finds more failure. The two disagree on the return to normal activity: sooner in the 2026 review, no significant difference in the 2025 one.",
+     "vi": "Một phân tích gộp năm 2026 gồm 7 thử nghiệm ngẫu nhiên (1.480 bệnh nhân) ghi nhận thất bại điều trị sau một năm nhiều hơn khi không mổ (tỉ số nguy cơ 4,97), biến chứng nặng nhiều hơn (tỉ số nguy cơ 33,37, KTC 95% 7,89 đến 141,05) và trở lại trường sớm hơn 1,36 ngày; một phân tích gộp năm 2025 gồm 5 thử nghiệm (1.423 bệnh nhân) cũng thấy thất bại nhiều hơn. Hai bài không thống nhất về thời gian trở lại sinh hoạt bình thường: sớm hơn trong bài năm 2026, không khác biệt có ý nghĩa trong bài năm 2025."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1431,10 +1432,10 @@
    "title": "After an inconclusive ultrasound: a review questions going on to CT",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90), and its authors rate the certainty of the evidence as low.",
+   "summary": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90; in those with an inconclusive initial ultrasound 0.22, 95% CI 0.05 to 0.89), and its authors rate the certainty of the evidence as low.",
    "claims": [
     {
-     "text": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90), and its authors rate the certainty of the evidence as low.",
+     "text": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90; in those with an inconclusive initial ultrasound 0.22, 95% CI 0.05 to 0.89), and its authors rate the certainty of the evidence as low.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-40930541"
@@ -1471,8 +1472,8 @@
     "disease_id": "peds-appendicitis",
     "entity": "appendicitis",
     "statement": {
-     "en": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90), and its authors rate the certainty of the evidence as low.",
-     "vi": "Một phân tích gộp năm 2026 ghi nhận khả năng cắt phải ruột thừa bình thường thấp hơn khi trẻ chỉ được siêu âm so với siêu âm rồi CT (tỉ số chênh 0,44, KTC 95% 0,21 đến 0,90), và các tác giả đánh giá độ chắc chắn của bằng chứng là thấp."
+     "en": "A 2026 meta-analysis reports lower odds of negative appendectomy when children were managed with ultrasound alone than with ultrasound followed by CT (odds ratio 0.44, 95% CI 0.21 to 0.90; in those with an inconclusive initial ultrasound 0.22, 95% CI 0.05 to 0.89), and its authors rate the certainty of the evidence as low.",
+     "vi": "Một phân tích gộp năm 2026 ghi nhận khả năng cắt phải ruột thừa bình thường thấp hơn khi trẻ chỉ được siêu âm so với siêu âm rồi CT (tỉ số chênh 0,44, KTC 95% 0,21 đến 0,90; ở nhóm có siêu âm ban đầu không kết luận được là 0,22, KTC 95% 0,05 đến 0,89), và các tác giả đánh giá độ chắc chắn của bằng chứng là thấp."
     },
     "as_of": "2026-12-26",
     "verification": {

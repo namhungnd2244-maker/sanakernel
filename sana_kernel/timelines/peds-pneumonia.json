@@ -125,8 +125,7 @@
     "infant",
     "toddler",
     "preschool",
-    "school_age",
-    "adolescent"
+    "school_age"
    ],
    "modalities": [
     "radiography"
@@ -200,8 +199,7 @@
     "infant",
     "toddler",
     "preschool",
-    "school_age",
-    "adolescent"
+    "school_age"
    ],
    "modalities": [],
    "sources": [
@@ -350,10 +348,7 @@
    ],
    "age_groups": [
     "infant",
-    "toddler",
-    "preschool",
-    "school_age",
-    "adolescent"
+    "toddler"
    ],
    "modalities": [
     "radiography"
@@ -429,9 +424,7 @@
    "age_groups": [
     "infant",
     "toddler",
-    "preschool",
-    "school_age",
-    "adolescent"
+    "preschool"
    ],
    "modalities": [
     "radiography"
@@ -656,10 +649,7 @@
    ],
    "age_groups": [
     "infant",
-    "toddler",
-    "preschool",
-    "school_age",
-    "adolescent"
+    "toddler"
    ],
    "modalities": [
     "radiography"
@@ -1054,6 +1044,7 @@
     }
    ],
    "age_groups": [
+    "neonate",
     "infant",
     "toddler",
     "preschool",
@@ -1134,9 +1125,7 @@
    "age_groups": [
     "infant",
     "toddler",
-    "preschool",
-    "school_age",
-    "adolescent"
+    "preschool"
    ],
    "modalities": [
     "radiography"
@@ -1290,6 +1279,7 @@
     }
    ],
    "age_groups": [
+    "neonate",
     "infant",
     "toddler",
     "preschool",
@@ -1371,9 +1361,7 @@
    "age_groups": [
     "infant",
     "toddler",
-    "preschool",
-    "school_age",
-    "adolescent"
+    "preschool"
    ],
    "modalities": [
     "radiography"

@@ -134,7 +134,7 @@ bên nào.
 and 2 add three each, with 6 or 7 key milestones per timeline, all DRAFT, AI-assisted and checked on PubMed
 (abstracts or titles, not full papers, unless a record says otherwise) on 2026-12-26. / Danh sách 100 bệnh dự
 kiến kèm căn cứ; đợt 1 và đợt 2 mỗi đợt thêm ba trục, mỗi trục 6 hoặc 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
-không phải toàn văn).
+không phải toàn văn, trừ khi bản ghi nói khác).
 
 | Timeline / Trục | Milestones / Mốc | Trends / Xu hướng |
 |---|---|---|

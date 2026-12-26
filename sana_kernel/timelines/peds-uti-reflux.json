@@ -189,7 +189,8 @@
     "infant",
     "toddler",
     "preschool",
-    "school_age"
+    "school_age",
+    "adolescent"
    ],
    "modalities": [
     "nuclear_medicine",
@@ -522,13 +523,15 @@
      "year": 1986,
      "journal": "Pediatrics",
      "first_author": "Alon U",
-     "publication_type": "journal_article"
+     "publication_type": "journal_article",
+     "doi": "10.1542/peds.78.1.58"
     }
    ],
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Ultrasound did not replace voiding cystourethrography for detecting reflux in these studies."
+    "Ultrasound did not replace voiding cystourethrography for detecting reflux in these studies.",
+    "PubMed gives no DOI for the 1986 paper; the DOI comes from Europe PMC."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -807,7 +810,8 @@
     "infant",
     "toddler",
     "preschool",
-    "school_age"
+    "school_age",
+    "adolescent"
    ],
    "modalities": [
     "nuclear_medicine",
@@ -881,10 +885,12 @@
     }
    ],
    "age_groups": [
+    "neonate",
     "infant",
     "toddler",
     "preschool",
-    "school_age"
+    "school_age",
+    "adolescent"
    ],
    "modalities": [
     "ultrasound",
@@ -960,9 +966,7 @@
    ],
    "age_groups": [
     "infant",
-    "toddler",
-    "preschool",
-    "school_age"
+    "toddler"
    ],
    "modalities": [
     "ultrasound",
@@ -1047,9 +1051,7 @@
    ],
    "age_groups": [
     "infant",
-    "toddler",
-    "preschool",
-    "school_age"
+    "toddler"
    ],
    "modalities": [
     "ultrasound",
@@ -1128,7 +1130,8 @@
     "infant",
     "toddler",
     "preschool",
-    "school_age"
+    "school_age",
+    "adolescent"
    ],
    "modalities": [],
    "sources": [
@@ -1200,10 +1203,7 @@
     }
    ],
    "age_groups": [
-    "infant",
-    "toddler",
-    "preschool",
-    "school_age"
+    "toddler"
    ],
    "modalities": [],
    "sources": [
@@ -1276,9 +1276,7 @@
    ],
    "age_groups": [
     "infant",
-    "toddler",
-    "preschool",
-    "school_age"
+    "toddler"
    ],
    "modalities": [
     "ultrasound",
@@ -1350,10 +1348,12 @@
     }
    ],
    "age_groups": [
+    "neonate",
     "infant",
     "toddler",
     "preschool",
-    "school_age"
+    "school_age",
+    "adolescent"
    ],
    "modalities": [
     "ultrasound"
@@ -1498,10 +1498,7 @@
     }
    ],
    "age_groups": [
-    "infant",
-    "toddler",
-    "preschool",
-    "school_age"
+    "infant"
    ],
    "modalities": [],
    "sources": [
@@ -1572,10 +1569,10 @@
     }
    ],
    "age_groups": [
+    "neonate",
     "infant",
     "toddler",
-    "preschool",
-    "school_age"
+    "preschool"
    ],
    "modalities": [],
    "sources": [
@@ -1637,10 +1634,10 @@
    "title": "Contrast voiding ultrasound: good agreement, weak studies",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2025 meta-analysis (42 studies, 3,124 children) reports a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography, with 26 of the 42 studies at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
+   "summary": "A 2025 meta-analysis reports, from 37 studies, a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography; of all 42 studies it included, 5 of them on radionuclide cystography, 26 were at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
    "claims": [
     {
-     "text": "A 2025 meta-analysis (42 studies, 3,124 children) reports a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography, with 26 of the 42 studies at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
+     "text": "A 2025 meta-analysis reports, from 37 studies, a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography; of all 42 studies it included, 5 of them on radionuclide cystography, 26 were at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-40632634",
@@ -1678,7 +1675,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "The pooled figures come from 37 of the 42 studies; the comparison test is itself imperfect."
+    "The comparison test, voiding cystourethrography, is itself imperfect."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1689,8 +1686,8 @@
     "disease_id": "peds-uti-reflux",
     "entity": "urinary tract infection and reflux",
     "statement": {
-     "en": "A 2025 meta-analysis (42 studies, 3,124 children) reports a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography, with 26 of the 42 studies at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
-     "vi": "Một phân tích gộp năm 2025 (42 nghiên cứu, 3.124 trẻ) ghi nhận siêu âm cản âm bàng quang khi tiểu có độ nhạy gộp 86% và độ đặc hiệu gộp 92% so với chụp bàng quang - niệu đạo khi tiểu, với 26 trong 42 nghiên cứu có nguy cơ sai lệch cao; một tổng quan tường thuật năm 2026 cho biết sự tương đương hay vượt trội chưa được chứng minh chính thức."
+     "en": "A 2025 meta-analysis reports, from 37 studies, a pooled sensitivity of 86% and specificity of 92% for contrast-enhanced voiding urosonography against voiding cystourethrography; of all 42 studies it included, 5 of them on radionuclide cystography, 26 were at high risk of bias; a 2026 narrative review says that equivalence or superiority has not been formally established.",
+     "vi": "Một phân tích gộp năm 2025 ghi nhận, từ 37 nghiên cứu, siêu âm cản âm bàng quang khi tiểu có độ nhạy gộp 86% và độ đặc hiệu gộp 92% so với chụp bàng quang - niệu đạo khi tiểu; trong toàn bộ 42 nghiên cứu được đưa vào, gồm 5 nghiên cứu về chụp bàng quang đồng vị phóng xạ, 26 nghiên cứu có nguy cơ sai lệch cao; một tổng quan tường thuật năm 2026 cho biết sự tương đương hay vượt trội chưa được chứng minh chính thức."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1707,10 +1704,10 @@
    "title": "Prophylaxis in reflux: recent reviews doubt that every patient needs it",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase. Two placebo-controlled or untreated-control trials in this timeline (2014, 2023) did find fewer infections with prophylaxis.",
+   "summary": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase.",
    "claims": [
     {
-     "text": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase. Two placebo-controlled or untreated-control trials in this timeline (2014, 2023) did find fewer infections with prophylaxis.",
+     "text": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-38182493",
@@ -1748,7 +1745,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "The title is the editor's reading of the two sources, both based on low-certainty evidence."
+    "The title is the editor's reading of the two sources, both based on low-certainty evidence.",
+    "Randomised trials told as milestones here did find fewer infections with prophylaxis: in girls in 2010 (PMID 20488494), and in 2014 (PMID 24795142) and 2023 (PMID 37702442); one in 2006 (PMID 16510640) did not."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1759,8 +1757,8 @@
     "disease_id": "peds-uti-reflux",
     "entity": "urinary tract infection and reflux",
     "statement": {
-     "en": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase. Two placebo-controlled or untreated-control trials in this timeline (2014, 2023) did find fewer infections with prophylaxis.",
-     "vi": "Bản tóm tắt năm 2024 của hướng dẫn tiết niệu châu Âu ghi nhận kháng sinh dự phòng liên tục có thể không cần cho mọi bệnh nhân trào ngược; tổng quan hệ thống năm 2026 cho Viện Hàn lâm Nhi khoa Hoa Kỳ báo cáo, với độ chắc chắn thấp đến rất thấp, rằng nhiễm khuẩn trong khi dự phòng và sẹo thận có thể tương tự dù có hay không dự phòng, còn nhiễm khuẩn kháng thuốc có thể tăng. Hai thử nghiệm có nhóm chứng giả dược hoặc không điều trị trong trục này (2014, 2023) lại ghi nhận ít nhiễm khuẩn hơn khi dự phòng."
+     "en": "The 2024 summary of the European urology guidelines notes that continuous prophylaxis may not be required in every patient with reflux; the 2026 systematic review for the American Academy of Pediatrics reports, on low to very low certainty, that breakthrough infection and renal scarring may be similar with and without prophylaxis while resistant infection may increase.",
+     "vi": "Bản tóm tắt năm 2024 của hướng dẫn tiết niệu châu Âu ghi nhận kháng sinh dự phòng liên tục có thể không cần cho mọi bệnh nhân trào ngược; tổng quan hệ thống năm 2026 cho Viện Hàn lâm Nhi khoa Hoa Kỳ báo cáo, với độ chắc chắn thấp đến rất thấp, rằng nhiễm khuẩn trong khi dự phòng và sẹo thận có thể tương tự dù có hay không dự phòng, còn nhiễm khuẩn kháng thuốc có thể tăng."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1774,7 +1772,7 @@
   },
   {
    "id": "SANA-TRN-D02-0118",
-   "title": "Imaging after an initial infection has become more selective",
+   "title": "Imaging after an initial infection: US sources since 2017 describe a selective approach",
    "record_type": "TREND_NOTE",
    "domain": "D02",
    "summary": "The 2017 American College of Radiology criteria rate ultrasound as the only usually appropriate study in children older than 2 months with an initial uncomplicated infection, and a 2021 review states that most children with an initial febrile infection do not need a voiding cystourethrogram. The 2023 update of the criteria and the 2026 Academy guideline also cover imaging, but their abstracts do not give the ratings.",
