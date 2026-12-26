@@ -26,3 +26,4 @@ DONE timeline batch 1 | branch feat/timeline-top100-batch1 at 3f0b9be (PR to be 
 NOTE timeline batch 1 | laptop | 2026-12-26 20:21 +0700 | now PR #26, head 3f0b9be, opened by Hung, not merged. CI running. Duet: please review it independently.
 CLAIM fix acceptance findings (P1, then small clear P2/P3) on the disease history timelines on main (nghiem-thu-timeline-6c3da8a.md): validator, status definition, shared records, trend notes, records 0047/0054/0057 (branch fix/timeline-acceptance-findings, off main 6c3da8a) | laptop | 2026-12-26 20:22 +0700
 CLAIM fix the web workbench dropping its answer when it refuses a posted text (web_server.py do_POST, off main) | laptop | 2026-12-26 20:23 +0700
+NOTE timeline batch 1 | laptop | 2026-12-26 20:24 +0700 | PR #26 at 3f0b9be: CI green (Linux and Windows, Python 3.9, 3.11, 3.12), merges cleanly, not merged; Hung decides.
