@@ -26,8 +26,11 @@ sana-kernel timeline path/to/bundle.json --view specialist
 sana-kernel timeline --entity "germ cell"                # one tumour type
 ```
 
-`--entity` keeps one tumour type (`timeline.entity`) plus the cross-cutting milestones
-(`all mediastinal`, `anterior mediastinal mass`) and trends with no entity. The key-milestone view
+`--entity` keeps one tumour type (`timeline.entity`) plus the shared groups declared for it and
+trends with no entity. The bundle declares its tumour types in `entities` and its shared groups in
+`shared_entities` (for example `anterior mediastinal mass` goes only with lymphoma and germ cell
+tumours, not with paravertebral neuroblastic tumours); any other entity name is refused, so a typo
+cannot create a new type. A bundle without these two fields shows every shared group with every type. The key-milestone view
 for each tumour type, cross-cutting milestones included, holds at most 7 entries; without a filter
 the resident view shows every key milestone. / `--entity` giữ một loại u cùng các mốc chung; bản
 mốc chính của mỗi loại u, tính cả mốc chung, tối đa 7 mốc.

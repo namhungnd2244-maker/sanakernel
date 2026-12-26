@@ -17,7 +17,7 @@ from .models import KnowledgeRecord, ValidationError, _bilingual, _valid_date
 
 SCHEMA = "sana-timeline/1"
 MAX_KEY_MILESTONES = 7
-# Shown with every tumour type: imaging, safety and compartment milestones for any mediastinal mass.
+# Without a declared vocabulary, these groups are shown with every tumour type.
 CROSS_CUTTING_ENTITIES = {"all mediastinal", "anterior mediastinal mass"}
 VIEWS = ("resident", "specialist")
 LANGS = ("en", "vi", "both")
@@ -68,11 +68,28 @@ class TimelineBundle:
         return sorted(found, key=lambda r: (r.timeline["event_date"], r.id))
 
     @property
-    def entities(self) -> List[str]:
-        """Tumour types in this timeline, without the cross-cutting groups."""
-        found = {r.timeline["entity"] for r in self.milestones} | {
-            r.timeline["entity"] for r in self.trends if r.timeline.get("entity")}
+    def shared(self) -> Dict[str, List[str]]:
+        """Groups shown with several tumour types, and with which ones."""
+        declared = self.raw.get("shared_entities")
+        if declared is not None:
+            return declared
+        return {name: self._found_types() for name in CROSS_CUTTING_ENTITIES}
+
+    def _found_types(self) -> List[str]:
+        found = {r.timeline["entity"] for r in self.records if r.timeline.get("entity")}
         return sorted(found - CROSS_CUTTING_ENTITIES)
+
+    @property
+    def entities(self) -> List[str]:
+        """Tumour types in this timeline, without the shared groups."""
+        declared = self.raw.get("entities")
+        return sorted(declared) if declared is not None else self._found_types()
+
+    def matches(self, entity: Optional[str], wanted: Optional[str]) -> bool:
+        """Does a record belong in a view filtered to one tumour type? No filter shows everything."""
+        if not wanted or not entity or entity == wanted:
+            return True
+        return wanted in self.shared.get(entity, [])
 
     @property
     def trends(self) -> List[KnowledgeRecord]:
@@ -82,7 +99,8 @@ class TimelineBundle:
         raw, need = self.raw, self.problems.append
         if not isinstance(raw, dict):
             raise ValidationError("timeline bundle must be a JSON object")
-        unknown = set(raw) - {"schema", "disease_id", "title", "scope", "prepared_at", "current_practice", "gaps", "records"}
+        unknown = set(raw) - {"schema", "disease_id", "title", "scope", "prepared_at", "current_practice", "gaps",
+                              "records", "entities", "shared_entities"}
         if unknown:
             need(f"unknown fields: {', '.join(sorted(unknown))}")
         if raw.get("schema") != SCHEMA:
@@ -120,8 +138,30 @@ class TimelineBundle:
                 need(f"{record.id}: timeline.disease_id does not match the bundle")
             seen.add(record.id)
             self.records.append(record)
+        self._validate_vocabulary()
         if not self.problems:
             self._validate_links()
+
+    def _validate_vocabulary(self) -> None:
+        """A declared list of tumour types catches typos such as "germ-cell" for "germ cell"."""
+        need, raw = self.problems.append, self.raw
+        declared, shared = raw.get("entities"), raw.get("shared_entities")
+        if declared is None and shared is None:
+            return
+        if not isinstance(declared, dict) or not declared or not all(_bilingual(v) for v in declared.values()):
+            need("entities must map each tumour type to a bilingual label")
+            return
+        if not isinstance(shared, dict) or not all(
+                isinstance(v, list) and v and all(t in declared for t in v) for v in shared.values()):
+            need("shared_entities must map each shared group to declared tumour types")
+            return
+        if set(declared) & set(shared):
+            need("a name cannot be both a tumour type and a shared group")
+        known = set(declared) | set(shared)
+        for record in self.records:
+            entity = record.timeline.get("entity")
+            if entity is not None and entity not in known:
+                need(f"{record.id}: entity {entity!r} is not declared in entities or shared_entities")
 
     def _validate_current_practice(self, groups: Any) -> None:
         need = self.problems.append
@@ -152,7 +192,7 @@ class TimelineBundle:
         # A resident reads one tumour type at a time: its own key milestones plus the
         # cross-cutting ones must stay short.
         for entity in self.entities or [""]:
-            shown = [r for r in keys if _matches(r.timeline["entity"], entity)]
+            shown = [r for r in keys if self.matches(r.timeline["entity"], entity)]
             if len(shown) > MAX_KEY_MILESTONES:
                 label = entity or "all"
                 need(f"the key-milestone view for {label} must hold at most {MAX_KEY_MILESTONES} milestones, not {len(shown)}")
@@ -165,11 +205,6 @@ class TimelineBundle:
                     need(f"{record.id}: replaced by {target_id}, which is dated earlier")
                 elif target.timeline["milestone_status"] == "replaced" and record.id in _replacements(target_id, milestones):
                     need(f"{record.id}: replacement chain loops back to itself")
-
-
-def _matches(entity: Optional[str], wanted: Optional[str]) -> bool:
-    """Does a record belong in a view filtered to one tumour type? No filter shows everything."""
-    return not wanted or not entity or entity == wanted or entity in CROSS_CUTTING_ENTITIES
 
 
 def _replacements(start: str, milestones: Dict[str, KnowledgeRecord]) -> set:
@@ -264,10 +299,10 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
         raise ValidationError(f"entity must be one of: {', '.join(bundle.entities)}")
     today = today or datetime.now(timezone.utc).date()
     full = view == "specialist"
-    milestones = [r for r in bundle.milestones if _matches(r.timeline["entity"], entity)]
+    milestones = [r for r in bundle.milestones if bundle.matches(r.timeline["entity"], entity)]
     if not full:
         milestones = [r for r in milestones if r.timeline["key_milestone"]]
-    trends = [r for r in bundle.trends if _matches(r.timeline.get("entity"), entity)] if full else []
+    trends = [r for r in bundle.trends if bundle.matches(r.timeline.get("entity"), entity)] if full else []
     titles = {r.id: r.title for r in bundle.milestones}
     result = {
         "disease_id": bundle.disease_id, "view": view, "entity": entity, "title": bundle.raw["title"],

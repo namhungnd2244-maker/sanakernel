@@ -10,6 +10,31 @@
   "vi": "Bản thử: lymphoma và u tế bào mầm (khoang trước mạch máu), u nguyên bào thần kinh (khoang cạnh cột sống), cùng các mốc hình ảnh và an toàn chung cho mọi khối trung thất. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
  },
  "prepared_at": "2026-12-26",
+ "entities": {
+  "lymphoma": {
+   "en": "Lymphoma",
+   "vi": "Lymphoma"
+  },
+  "neuroblastic": {
+   "en": "Neuroblastic tumours",
+   "vi": "U nguyên bào thần kinh"
+  },
+  "germ cell": {
+   "en": "Germ cell tumours",
+   "vi": "U tế bào mầm"
+  }
+ },
+ "shared_entities": {
+  "all mediastinal": [
+   "lymphoma",
+   "neuroblastic",
+   "germ cell"
+  ],
+  "anterior mediastinal mass": [
+   "lymphoma",
+   "germ cell"
+  ]
+ },
  "current_practice": [
   {
    "topic": {
@@ -110,6 +135,20 @@
      "pmid": "33822655",
      "year": 2021,
      "doi": "10.1200/JCO.20.03296"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Testicular germ cell tumours in adults (ESMO-EURACAN guideline)",
+    "vi": "U tế bào mầm tinh hoàn ở người lớn (hướng dẫn ESMO-EURACAN)"
+   },
+   "links": [
+    {
+     "title": "Testicular seminoma and non-seminoma: ESMO-EURACAN Clinical Practice Guideline for diagnosis, treatment and follow-up.",
+     "pmid": "35065204",
+     "year": 2022,
+     "doi": "10.1016/j.annonc.2022.01.002"
     }
    ]
   }
@@ -1754,7 +1793,7 @@
    "summary": "Randomised trial: cisplatin and bleomycin with etoposide versus vinblastine in disseminated germ cell tumours.",
    "claims": [
     {
-     "text": "In a randomised trial of 261 men with disseminated germ cell tumours, cisplatin and bleomycin with etoposide matched the vinblastine regimen overall, worked better in high tumour volume (77% vs 61% disease-free) and caused fewer neuromuscular side effects.",
+     "text": "In a randomised trial of 261 men with disseminated germ cell tumours, cisplatin and bleomycin with etoposide was as effective overall as the vinblastine regimen, better in high tumour volume (77% vs 61% disease-free) and for survival, with fewer neuromuscular side effects; the authors judged the etoposide regimen superior.",
      "kind": "evidence",
      "source_ids": [
       "PMID-2437455"
@@ -1792,8 +1831,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "In a randomised trial of 261 men with disseminated germ cell tumours, cisplatin and bleomycin with etoposide matched the vinblastine regimen overall, worked better in high tumour volume (77% vs 61% disease-free) and caused fewer neuromuscular side effects.",
-     "vi": "Trong thử nghiệm ngẫu nhiên 261 nam giới có u tế bào mầm lan tỏa, cisplatin và bleomycin kèm etoposide tương đương phác đồ vinblastine về tổng thể, tốt hơn ở khối u lớn (77% so với 61% hết bệnh) và ít tác dụng phụ thần kinh cơ hơn."
+     "en": "In a randomised trial of 261 men with disseminated germ cell tumours, cisplatin and bleomycin with etoposide was as effective overall as the vinblastine regimen, better in high tumour volume (77% vs 61% disease-free) and for survival, with fewer neuromuscular side effects; the authors judged the etoposide regimen superior.",
+     "vi": "Trong thử nghiệm ngẫu nhiên 261 nam giới có u tế bào mầm lan tỏa, cisplatin và bleomycin kèm etoposide hiệu quả tương đương phác đồ vinblastine về tổng thể, tốt hơn ở khối u lớn (77% so với 61% hết bệnh) và về sống còn, với ít tác dụng phụ thần kinh cơ hơn; tác giả đánh giá phác đồ etoposide vượt trội."
     },
     "people_as_listed": [
      "Williams SD",
@@ -1812,7 +1851,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Whether this regimen is still the standard was not checked against a current guideline."
+      "The ESMO-EURACAN 2022 adult guideline (PMID 35065204) is linked under current practice; it has no abstract in PubMed, so its recommendation on this regimen was not read here. An independent review reported that it names four cycles of BEP as the adult standard for intermediate or poor prognosis."
      ]
     }
    },
@@ -1887,7 +1926,7 @@
      "unverified": []
     }
    },
-   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): mixed ages with a median of 15 years; a 2020 review of 141 cases (SANA-TRN-D02-0005) found most childhood cases mediastinal."
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): mixed ages with a median of 15 years; a 2020 review of 141 published cases (SANA-TRN-D02-0005) found 64% of them mediastinal."
   },
   {
    "id": "SANA-HIS-D02-0024",
@@ -2748,10 +2787,10 @@
    "title": "Klinefelter syndrome in boys with mediastinal germ cell tumours",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours found most childhood cases in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
+   "summary": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours (mean age 17) found 64% of them in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
    "claims": [
     {
-     "text": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours found most childhood cases in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
+     "text": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours (mean age 17) found 64% of them in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-33005196"
@@ -2791,8 +2830,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "statement": {
-     "en": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours found most childhood cases in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
-     "vi": "Một tổng quan tài liệu năm 2020 gồm 141 ca hội chứng Klinefelter có u tế bào mầm ngoài tuyến sinh dục đã công bố thấy phần lớn ca ở trẻ em nằm ở trung thất, và đề xuất xét nghiệm di truyền tìm hội chứng Klinefelter ở mọi trẻ trai có u tế bào mầm trung thất."
+     "en": "A 2020 literature review of 141 published cases of Klinefelter syndrome with extragonadal germ cell tumours (mean age 17) found 64% of them in the mediastinum, and suggests genetic testing for Klinefelter syndrome in every boy with a mediastinal germ cell tumour.",
+     "vi": "Một tổng quan tài liệu năm 2020 gồm 141 ca hội chứng Klinefelter có u tế bào mầm ngoài tuyến sinh dục đã công bố (tuổi trung bình 17) thấy 64% nằm ở trung thất, và đề xuất xét nghiệm di truyền tìm hội chứng Klinefelter ở mọi trẻ trai có u tế bào mầm trung thất."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -2810,10 +2849,10 @@
    "title": "Poor-risk pediatric germ cell tumours and high-dose chemotherapy",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours, such as mediastinal tumours, have long-term survival below 50%, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
+   "summary": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours respond less well to chemotherapy and can become refractory or relapse, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
    "claims": [
     {
-     "text": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours, such as mediastinal tumours, have long-term survival below 50%, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
+     "text": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours respond less well to chemotherapy and can become refractory or relapse, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-37046659"
@@ -2852,8 +2891,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "statement": {
-     "en": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours, such as mediastinal tumours, have long-term survival below 50%, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
-     "vi": "Một tổng quan năm 2023 ghi nhận u tế bào mầm ngoài sọ nguy cơ cao ở trẻ em, như u trung thất, có sống còn lâu dài dưới 50%, và hóa trị liều cao kèm ghép tế bào gốc tự thân, vốn dùng ở người lớn tái phát hoặc kháng trị, hiếm khi được báo cáo ở trẻ em."
+     "en": "A 2023 review notes that poor-risk pediatric extracranial germ cell tumours respond less well to chemotherapy and can become refractory or relapse, and that high-dose chemotherapy with autologous stem cell transplantation, used in adults with relapsed or refractory disease, has rarely been reported in children.",
+     "vi": "Một tổng quan năm 2023 ghi nhận u tế bào mầm ngoài sọ nguy cơ cao ở trẻ em đáp ứng hóa trị kém hơn và có thể kháng trị hoặc tái phát, và hóa trị liều cao kèm ghép tế bào gốc tự thân, vốn dùng ở người lớn tái phát hoặc kháng trị, hiếm khi được báo cáo ở trẻ em."
     },
     "as_of": "2026-12-26",
     "verification": {

@@ -91,6 +91,24 @@ class PilotTimelineTests(unittest.TestCase):
         self.assertNotIn("germ cell", {t["entity"] for t in lymphoma["trends"]})
         self.assertNotIn("germ cell", {m["entity"] for m in lymphoma["milestones"]})
 
+    def test_germ_cell_figures_match_their_sources(self):
+        poor_risk = next(r for r in self.bundle.trends if r.id == "SANA-TRN-D02-0006")
+        self.assertNotIn("50%", poor_risk.timeline["statement"]["en"])
+        klinefelter = next(r for r in self.bundle.trends if r.id == "SANA-TRN-D02-0005")
+        self.assertIn("64%", klinefelter.timeline["statement"]["en"])
+        bep = next(r for r in self.bundle.milestones if r.id == "SANA-HIS-D02-0022")
+        self.assertIn("superior", bep.timeline["what_changed"]["en"])
+        self.assertIn("35065204", " ".join(bep.timeline["verification"]["unverified"]))
+        links = [l["pmid"] for g in self.bundle.raw["current_practice"] for l in g["links"]]
+        self.assertIn("35065204", links)
+
+    def test_anterior_mass_milestones_stay_with_prevascular_types(self):
+        neuro = build_view(self.bundle, "resident", entity="neuroblastic")
+        self.assertNotIn("SANA-HIS-D02-0007", [m["id"] for m in neuro["milestones"]])
+        self.assertEqual(len(neuro["milestones"]), 4)
+        germ = build_view(self.bundle, "resident", entity="germ cell")
+        self.assertIn("SANA-HIS-D02-0007", [m["id"] for m in germ["milestones"]])
+
     def test_unknown_tumour_type_is_refused(self):
         with self.assertRaisesRegex(ValidationError, "entity must be one of: germ cell, lymphoma, neuroblastic"):
             build_view(self.bundle, "resident", entity="thymic")
@@ -380,6 +398,29 @@ class BundleValidationTests(unittest.TestCase):
             if record["record_type"] == "HISTORY_MILESTONE":
                 record["timeline"]["key_milestone"] = True
         self.assertBundleRefused(raw, f"for lymphoma must hold at most {MAX_KEY_MILESTONES}")
+
+    def test_tumour_types_come_from_the_declared_list(self):
+        raw = pilot_raw()
+        record = next(r for r in raw["records"] if r["id"] == "SANA-HIS-D02-0026")
+        record["timeline"]["entity"] = "germ-cell"
+        self.assertBundleRefused(raw, "'germ-cell' is not declared")
+        raw = pilot_raw()
+        raw["shared_entities"]["anterior mediastinal mass"].append("thymic")
+        self.assertBundleRefused(raw, "shared_entities must map")
+        raw = pilot_raw()
+        raw["entities"]["all mediastinal"] = {"en": "All", "vi": "Tất cả"}
+        self.assertBundleRefused(raw, "both a tumour type and a shared group")
+        raw = pilot_raw()
+        del raw["entities"]
+        self.assertBundleRefused(raw, "entities must map")
+
+    def test_without_a_declared_list_shared_groups_go_everywhere(self):
+        raw = pilot_raw()
+        del raw["entities"], raw["shared_entities"]
+        bundle = TimelineBundle(raw)
+        self.assertEqual(bundle.entities, ["germ cell", "lymphoma", "neuroblastic"])
+        neuro = build_view(bundle, "resident", entity="neuroblastic")
+        self.assertIn("SANA-HIS-D02-0007", [m["id"] for m in neuro["milestones"]])
 
     def test_trend_entity_must_be_text(self):
         raw = pilot_raw()
