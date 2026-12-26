@@ -15,7 +15,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 from .provenance import (
-    ProvenanceError, _http_get, _now, _provider_params, linked_issns, normalize_title, parse_xml,
+    ProvenanceError, ProviderBlocked, _http_get, _now, _provider_params, linked_issns, normalize_title, parse_xml,
 )
 from .visual_models import VisualAsset, VisualValidationError
 
@@ -444,12 +444,16 @@ def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any
     crossref, crossref_source = _crossref(doi, fetch)
     if crossref["doi"] != doi:
         raise IntakeError("Crossref returned a different DOI")
-    pubmed, pubmed_source = _pubmed(doi, fetch)
+    pubmed, pubmed_source, blocked = None, None, ""
+    try:
+        pubmed, pubmed_source = _pubmed(doi, fetch)
+    except ProviderBlocked as exc:
+        blocked = str(exc)  # Crossref can still be read; everything PubMed confirms stays unknown.
     article = {
         "doi": doi, "pmid": pubmed["pmid"] if pubmed else "", "pmcid": pubmed["pmcid"] if pubmed else "",
         **{name: crossref[name] for name in ("title", "journal", "year", "authors", "publisher")},
     }
-    full, full_source, full_problem = None, None, ""
+    full, full_source, full_problem = None, None, blocked
     try:
         full, full_source = _open_full_text(article["pmcid"], doi, fetch)
     except (IntakeError, ProvenanceError) as exc:
@@ -476,7 +480,8 @@ def analyze_article(doi: Any, *, fetch: Optional[Fetch] = None) -> Dict[str, Any
         "licence": licence,
         "checks": {
             "identity": {"state": "unknown" if pubmed is None else "person" if dates_only else "fail" if differences else "pass",
-                         "details": [str(crossref["year"]), str(pubmed["years"][0])] if dates_only else differences},
+                         "details": ["pubmed_blocked"] if blocked else
+                                    [str(crossref["year"]), str(pubmed["years"][0])] if dates_only else differences},
             "retraction": {"state": "fail" if retracted else "unknown" if pubmed is None and full is None else "pass", "details": []},
             "pediatric": {"state": "pass" if pediatric else "unknown", "details": pediatric[:5]},
             "licence": {"state": "pass" if licence["open"] else "unknown", "details": [licence["name"]] if licence["open"] else []},

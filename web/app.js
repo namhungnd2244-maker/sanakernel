@@ -220,6 +220,8 @@
     ? { method: "POST", headers: { "X-SANA-Request": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) }
     : { headers: { "X-SANA-Request": "1" } });
 
+  const pubmedBlocked = (result) => result.checks.identity.details.includes("pubmed_blocked");
+
   async function analyse(doi) {
     const mine = ++request;
     const status = (pair, detail = "") => {
@@ -232,7 +234,9 @@
       const result = await response.json();
       if (mine !== request) return;
       if (!response.ok) {
-        status(/retryable=True/.test(result.error)
+        status(/PubMed \(NCBI\) is temporarily blocking/.test(result.error)
+          ? ["PubMed is *temporarily blocking your network*. Enter the article's *DOI* to read what Crossref holds.", "PubMed đang *tạm chặn mạng của bạn*. Hãy nhập *DOI* của bài để đọc phần có trên Crossref."]
+          : /retryable=True/.test(result.error)
           ? ["A source is *busy or unreachable*. Try again in a minute.", "Một nguồn đang *bận hoặc không kết nối được*. Hãy thử lại sau một phút."]
           : /status=404/.test(result.error)
           ? ["Crossref has *no article with this DOI*. Check it for a missing character.", "Crossref *không có bài báo nào mang DOI này*. Hãy kiểm tra xem có thiếu ký tự không."]
@@ -240,7 +244,9 @@
         return;
       }
       analysis = result;
-      status(["Done. Everything below is a *draft* for a person to check.", "Đã xong. Toàn bộ nội dung dưới đây là *bản nháp* cần người kiểm tra."]);
+      status(pubmedBlocked(result)
+        ? ["Only *Crossref* was read: PubMed is *temporarily blocking your network*. Figures and the retraction check are missing.", "Chỉ đọc được *Crossref*: PubMed đang *tạm chặn mạng của bạn*. Chưa có hình và chưa kiểm tra được bài có bị rút hay không."]
+        : ["Done. Everything below is a *draft* for a person to check.", "Đã xong. Toàn bộ nội dung dưới đây là *bản nháp* cần người kiểm tra."]);
       if (byId("article-result")) byId("article-result").innerHTML = analysisView(result);
     } catch {
       if (mine === request) status(["The local server *did not answer*. Check that sana-web is still running.", "Máy chủ trên máy *không trả lời*. Hãy kiểm tra sana-web còn đang chạy."]);
@@ -300,7 +306,9 @@
     const found = list(check.details);
     const differ = (side) => esc(check.details.map((field) => (fieldNames[field] || [field, field])[side]).join(", "));
     const text = {
-      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
+      identity: { pass: ["Crossref and PubMed describe the same article.", "Crossref và PubMed mô tả cùng một bài báo."], fail: [`Crossref and PubMed disagree on: ${differ(0)}.`, `Crossref và PubMed khác nhau về: ${differ(1)}.`], person: [`Same DOI, title and journal, but the first publication year differs: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. This is usually print versus online.`, `Cùng DOI, tên bài và tạp chí nhưng khác năm xuất bản lần đầu: Crossref ${esc(check.details[0])}, PubMed ${esc(check.details[1])}. Thường do khác nhau giữa bản in và bản trực tuyến.`], unknown: check.details.includes("pubmed_blocked")
+        ? ["PubMed is temporarily blocking this network, so only Crossref was read.", "PubMed đang tạm chặn mạng này nên chỉ đọc được Crossref."]
+        : ["Not found in PubMed, so only Crossref was read.", "Không tìm thấy trong PubMed nên chỉ đọc được Crossref."] },
       retraction: { pass: ["No retraction notice was found.", "Không thấy thông báo rút bài."], fail: ["<b>This article was retracted.</b> Do not use it as evidence.", "<b>Bài báo này đã bị rút.</b> Không dùng làm bằng chứng."], unknown: ["Could not be checked.", "Chưa kiểm tra được."] },
       pediatric: { pass: [`Words found: ${found}.`, `Từ tìm thấy: ${found}.`], unknown: ["No pediatric wording found. Adult findings need a pediatric appraisal first.", "Không thấy nội dung về trẻ em. Kết luận ở người lớn phải được đánh giá nhi khoa trước."] },
       licence: { pass: [`${safeLink(licence.url, esc(licence.name))}. Attribution is required for reuse, and each figure still needs its own rights decision.`, `${safeLink(licence.url, esc(licence.name))}. Khi dùng lại phải ghi công tác giả, và mỗi hình vẫn cần quyết định riêng về quyền sử dụng.`], unknown: ["No open licence was confirmed, so no images are shown.", "Chưa xác nhận được giấy phép mở nên không hiển thị hình."] },
@@ -351,7 +359,9 @@
     const day = (result.sources[0] ? result.sources[0].retrieved_at : "").slice(0, 10);
     const counts = [`Found in the open full text: figures ${figures.length - tables}, tables ${tables}. Labels come from *words in the captions*, shown under each one. The images themselves were *not interpreted*.`,
       `Tìm thấy trong toàn văn mở: ${figures.length - tables} hình, ${tables} bảng. Nhãn được suy ra từ *các từ trong chú thích*, ghi dưới mỗi nhãn. Bản thân hình ảnh *chưa được diễn giải*.`];
-    const none = result.full_text.available
+    const none = pubmedBlocked(result)
+      ? ["The figures could *not be looked up*, because PubMed is temporarily blocking this network.", "*Chưa tìm được* hình vì PubMed đang tạm chặn mạng này."]
+      : result.full_text.available
       ? ["The open full text has *no captioned figures*.", "Toàn văn mở *không có hình kèm chú thích*."]
       : ["The full text is *not in the open-access collection*, so its figures cannot be read automatically.", "Toàn văn *không có trong kho truy cập mở* nên không thể tự động đọc hình."];
     return `

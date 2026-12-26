@@ -24,6 +24,10 @@ class ProvenanceError(ValueError):
     """Raised when independent scholarly provenance cannot be established."""
 
 
+class ProviderBlocked(ProvenanceError):
+    """The provider refuses this network address, whatever is asked."""
+
+
 MAX_SNAPSHOT_BYTES = 2_000_000
 USER_AGENT = "SANA-VKI-Provenance/1.1"
 _PROVIDER_LOCK = threading.Lock()
@@ -172,7 +176,11 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Refuse redirects so provider query credentials cannot be forwarded elsewhere."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise ProvenanceError("provider redirects are not permitted")
+        source, target = (urllib.parse.urlsplit(url).hostname for url in (req.full_url, newurl))
+        # NCBI answers a blocked address by redirecting every request to its misuse page.
+        if source == "eutils.ncbi.nlm.nih.gov" and target == "misuse.ncbi.nlm.nih.gov":
+            raise ProviderBlocked("PubMed (NCBI) is temporarily blocking this network address")
+        raise ProvenanceError(f"provider redirects are not permitted: {source} to {target}")
 
 
 def parse_xml(body: bytes) -> ET.Element:
