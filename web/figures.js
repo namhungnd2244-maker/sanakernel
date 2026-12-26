@@ -8,7 +8,7 @@ window.SANA_FIGURES = (ui) => {
   const state = { source: "", words: "", kind: "", region: "", age: "" };
   // `list` is what the viewer steps through: the page's figures, or those of one article.
   let found = null, problem = "", request = 0, timer = 0, open = -1, list = [];
-  const sources = [["", ["SANA library", "Thư viện SANA"]], ["epos", ["ECR EPOS", "ECR EPOS"]], ["assistant", ["Radiology Assistant", "Radiology Assistant"]], ["cirse", ["Paediatric intervention", "Can thiệp nhi"]]];
+  const sources = [["", ["SANA library", "Thư viện SANA"]], ["pedrad", ["Pediatric Radiology", "Pediatric Radiology"]], ["epos", ["ECR EPOS", "ECR EPOS"]], ["assistant", ["Radiology Assistant", "Radiology Assistant"]], ["cirse", ["Paediatric intervention", "Can thiệp nhi"]]];
 
   const byId = (id) => document.getElementById(id);
 

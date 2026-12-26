@@ -60,7 +60,7 @@ window.SANA_DASHBOARD = (ui) => {
     const pictures = f.status && f.status.figures !== undefined ? f.status.figures + channelled("figures") : null;
     return `<div class="tiles">
       ${tile(f.library ? f.items.length : null, ["References", "Tài liệu tham khảo"], f.library ? [`in ${f.topics.length} topics`, `trong ${f.topics.length} chủ đề`] : ["library not connected", "chưa kết nối thư viện"], 'data-go="documents"')}
-      ${tile(f.channels ? channelled("entries") : null, ["In reference channels", "Trong các kênh tham khảo"], f.channels ? (filling ? ["still being read", "đang đọc thêm"] : [`${f.channels.length} channels`, `${f.channels.length} kênh`]) : unknown, 'data-open-channel="epos"')}
+      ${tile(f.channels ? channelled("entries") : null, ["In reference channels", "Trong các kênh tham khảo"], f.channels ? (filling ? ["still being read", "đang đọc thêm"] : [`${f.channels.length} channels`, `${f.channels.length} kênh`]) : unknown, 'data-open-channel="pedrad"')}
       ${tile(f.lessons.held, ["CME lessons", "Bài học CME"], f.lessons.passed === null ? ["no credit awarded", "không cấp tín chỉ"] : [`${f.lessons.passed} passed by you`, `bạn đã đạt ${f.lessons.passed} bài`], 'data-go="cme"')}
       ${tile(pictures, ["Figures", "Hình ảnh"], pictures === null ? unknown : ["with source and licence", "kèm nguồn và giấy phép"], 'data-go="figures"')}
       ${tile(f.status ? f.status.found : null, ["Open PDFs", "PDF mở"], f.status ? pdfDetail(f.status) : unknown, 'data-filter-pdf')}
@@ -90,7 +90,7 @@ window.SANA_DASHBOARD = (ui) => {
   // The channels stand beside the library, each with its own list.
   function channelPanel(f) {
     if (!f.channels) return "";
-    const titles = { epos: ["ECR EPOS posters", "Poster ECR EPOS"], radiographics: ["RadioGraphics", "RadioGraphics"], assistant: ["Radiology Assistant", "Radiology Assistant"], cirse: ["CIRSE, paediatric intervention", "CIRSE, can thiệp nhi"] };
+    const titles = { pedrad: ["Pediatric Radiology", "Pediatric Radiology"], epos: ["ECR EPOS posters", "Poster ECR EPOS"], radiographics: ["RadioGraphics", "RadioGraphics"], assistant: ["Radiology Assistant", "Radiology Assistant"], cirse: ["CIRSE, paediatric intervention", "CIRSE, can thiệp nhi"] };
     return section(["Reference channels", "Kênh tham khảo"], `<div class="panels">${bars(["Articles and posters", "Bài báo và poster"], f.channels.map((channel) => ({ name: titles[channel.id] || [channel.name, channel.name], value: channel.entries, go: `data-open-channel="${esc(channel.id)}"` })))}
       ${bars(["Figures you can browse", "Hình xem được"], f.channels.map((channel) => ({ name: titles[channel.id] || [channel.name, channel.name], value: channel.figures, go: `data-open-channel="${esc(channel.id)}"` })))}</div>`, ["Each channel shows as much as its owner *allows*. New entries are looked for *by themselves* every month.", "Mỗi kênh hiển thị trong phạm vi chủ sở hữu *cho phép*. Bài mới được *tự động* tìm mỗi tháng."]);
   }
@@ -157,7 +157,7 @@ window.SANA_DASHBOARD = (ui) => {
       ["documents", ["Open-access PDFs", "PDF truy cập mở"], f.status ? f.status.found : null, f.status ? (isLocal() ? [`${f.status.saved} saved here, ${gigabytes} GB`, `${f.status.saved} bài đã lưu, ${gigabytes} GB`] : ["Creative Commons licence confirmed twice", "giấy phép Creative Commons được xác nhận hai lần"]) : unknown],
       ["documents", ["Articles searchable inside", "Bài tìm được trong nội dung"], f.status && f.status.searchable !== undefined ? f.status.searchable : null, f.status && f.status.searchable !== undefined ? ["full text, on this computer only", "toàn văn, chỉ trên máy này"] : unknown],
       ["figures", ["Figures to browse", "Hình xem được"], f.status && f.status.figures !== undefined ? f.status.figures : null, f.status && f.status.figures !== undefined ? ["from the open articles, shown from PMC", "từ các bài mở, hiển thị từ PMC"] : unknown],
-      ["documents", ["Entries in the reference channels", "Mục trong các kênh tham khảo"], f.channels ? f.channels.reduce((total, channel) => total + channel.entries, 0) : null, f.channels ? ["ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE", "ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE"] : unknown],
+      ["documents", ["Entries in the reference channels", "Mục trong các kênh tham khảo"], f.channels ? f.channels.reduce((total, channel) => total + channel.entries, 0) : null, f.channels ? ["Pediatric Radiology, ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE", "Pediatric Radiology, ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE"] : unknown],
       ["cme", ["CME lessons", "Bài học CME"], f.lessons.held, ["drafted with AI, not reviewed, no credit", "soạn với AI, chưa thẩm định, không cấp tín chỉ"]],
       ["discussion", ["Comments", "Bình luận"], f.remarks ? sum(f.remarks) : null, f.remarks ? ["kept on this computer", "lưu trên máy này"] : unknown],
       ["desk", ["Knowledge records", "Bản ghi tri thức"], records, recordState],

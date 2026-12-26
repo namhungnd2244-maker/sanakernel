@@ -13,10 +13,11 @@ window.SANA_DOCUMENTS = (ui) => {
   let channels = [], covers = {}, inside = null, article = null, problem = "", asked = 0, pause = 0, timer = 0;
 
   const names = {
-    library: ["SANA library", "Thư viện SANA"], epos: ["ECR EPOS", "ECR EPOS"], radiographics: ["RadioGraphics", "RadioGraphics"],
+    library: ["SANA library", "Thư viện SANA"], pedrad: ["Pediatric Radiology", "Pediatric Radiology"], epos: ["ECR EPOS", "ECR EPOS"], radiographics: ["RadioGraphics", "RadioGraphics"],
     assistant: ["Radiology Assistant", "Radiology Assistant"], cirse: ["CIRSE · Paediatric IR", "CIRSE · Can thiệp nhi"]
   };
   const abouts = {
+    pedrad: ["The journal of the American and European societies of paediatric radiology, from 2010 on. You see the *abstract* that PubMed holds; *open-access* articles also have their text and figures.", "Tạp chí của hội điện quang nhi khoa Hoa Kỳ và châu Âu, từ năm 2010. Có *tóm tắt* theo PubMed; bài *truy cập mở* có thêm toàn văn và hình."],
     epos: ["Posters of the European Congress of Radiology from 2014 on. Their open licence allows *non-commercial* reuse with *attribution*.", "Poster của Hội nghị Điện quang châu Âu từ năm 2014. Giấy phép mở cho phép dùng lại *phi thương mại* và phải *ghi công tác giả*."],
     radiographics: ["Paediatric articles of the RSNA journal. RSNA keeps the rights, so you see the *abstract* here and the *full article* on its site.", "Các bài nhi khoa của tạp chí thuộc RSNA. RSNA giữ bản quyền, nên ở đây có *tóm tắt*, còn *toàn văn* đọc tại trang của họ."],
     assistant: ["Paediatric lessons. *Images* may be reused for education with credit; the *text* is read on the original site.", "Các bài giảng nhi khoa. *Hình ảnh* được dùng cho giáo dục khi ghi nguồn; *phần chữ* đọc tại trang gốc."],
@@ -50,7 +51,7 @@ window.SANA_DOCUMENTS = (ui) => {
     const year = ["year", ["Year", "Năm"], (value) => [value, value]];
     const keyword = ["keyword", ["Keyword", "Từ khóa"], (value) => [value, value]];
     if (channel === "epos") return [year, ["kind", ["Type", "Loại poster"], (value) => posterKinds[value] || [value, value]], ["award", ["Award", "Giải thưởng"], (value) => [value, value]], keyword];
-    if (channel === "radiographics") return [year, ["access", ["Content here", "Nội dung tại đây"], (value) => access[value]]];
+    if (channel === "radiographics" || channel === "pedrad") return [["access", ["Content here", "Nội dung tại đây"], (value) => access[value]], year, keyword];
     if (channel === "cirse") return [["in", ["Journal", "Tạp chí"], (value) => [value, value]], ["access", ["Content here", "Nội dung tại đây"], (value) => access[value]], year, keyword];
     if (channel === "assistant") return [];
     const { labels, topics } = library();
@@ -121,7 +122,7 @@ window.SANA_DOCUMENTS = (ui) => {
     const line = [entry.in, entry.year && !String(entry.in).includes(entry.year) ? entry.year : ""].filter(Boolean).join(" · ") || names[state.channel][1];
     const number = state.channel === "epos" ? `ECR ${entry.year} / ${entry.key.split("/")[1]}` : line;
     const labels = state.channel === LIBRARY ? [station.kinds[entry.item.kind], ...[...entry.item.mod, ...entry.item.age].slice(0, 4).map((code) => library().labels[code] || [code, code])]
-      : state.channel === "epos" ? [posterKinds[entry.kind]].filter(Boolean) : ["radiographics", "cirse"].includes(state.channel) ? [access[entry.kind === "open" ? "open" : "abstract"]] : [];
+      : state.channel === "epos" ? [posterKinds[entry.kind]].filter(Boolean) : ["radiographics", "pedrad", "cirse"].includes(state.channel) ? [access[entry.kind === "open" ? "open" : "abstract"]] : [];
     const small = entry.cover.startsWith("https://epos.") ? `${entry.cover}?maxheight=300&maxwidth=300` : entry.cover;
     return `<li class="doc"><button type="button" class="cover" data-open="${esc(entry.key)}" tabindex="-1" aria-hidden="true">${small && isLocal() ? `<img src="${esc(small)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(entry.year || "SANA")}</span>`}</button>
       <div><p class="num-line">${esc(number)}</p><h2 lang="und"><button type="button" data-open="${esc(entry.key)}">${esc(entry.title)}</button></h2>${entry.vi ? `<p class="vi-title" lang="vi">${esc(entry.vi)}</p>` : ""}

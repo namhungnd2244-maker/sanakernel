@@ -528,7 +528,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--shelf", type=Path, help="folder that keeps the open-access PDFs")
     parser.add_argument("--pdf-limit-gb", type=float, default=DEFAULT_LIMIT_GB, help="most disk space for PDFs")
     parser.add_argument("--no-pdf-download", action="store_true", help="fetch a PDF only when a reader opens it")
-    parser.add_argument("--no-channels", action="store_true", help="do not read ECR EPOS, RadioGraphics, Radiology Assistant and CIRSE in the background")
+    parser.add_argument("--no-channels", action="store_true", help="do not read the reference channels in the background")
     parser.add_argument("--doi", help="analyse one article, print the result as JSON and exit")
     args = parser.parse_args(argv)
     saved = saved_settings()

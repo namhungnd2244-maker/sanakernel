@@ -3,6 +3,7 @@
 - ECR EPOS: whole posters of ECR 2014 and later, under the open licence of EPOS (non-commercial).
 - Radiology Assistant: images and illustrations, "for educational purposes with due credit being given
   to the original author and the Radiology Assistant". Its texts are not covered and only linked.
+- Pediatric Radiology: the journal of the SPR and ESPR, from 2010 on, in the same way as RadioGraphics.
 - RadioGraphics: RSNA keeps all rights. Titles and abstracts come from PubMed, and figures only from
   the few articles that carry a Creative Commons licence in PMC.
 - CIRSE: its journals on children and open-access articles on paediatric intervention, in the same way.
@@ -35,6 +36,7 @@ PAGES_A_START = 600  # A large channel fills over several starts instead of aski
 IMAGE = re.compile(re.escape(PMC_BUCKET) + r"/PMC\d+\.\d+/[\w.%()-]+|" + re.escape(epos.SITE) + r"/posterimage/esr/[\w/]+/media/\d+|"
                    r"https://radiologyassistant\.nl/(?:assets|img/containers)/(?!.*\.\.)[\w./%()-]+")
 RECHECK_DAYS = 30
+BATCH = 200  # articles in one question to PubMed
 
 
 class ChannelError(ValueError):
@@ -394,16 +396,16 @@ class Journals:
         before = channel.read_before("pubmed")
         if before and (datetime.now(timezone.utc) - datetime.fromisoformat(before)).days < RECHECK_DAYS:
             return ""
-        query = _provider_params("PUBMED", {"db": "pubmed", "retmode": "json", "retmax": "4000", "sort": "pub_date", "term": self.query})
+        query = _provider_params("PUBMED", {"db": "pubmed", "retmode": "json", "retmax": "9000", "sort": "pub_date", "term": self.query})
         pmids = (_json(channel.fetch(EUTILS + "esearch.fcgi?" + urllib.parse.urlencode(query))[0], "PubMed").get("esearchresult") or {}).get("idlist") or []
-        for start in range(0, len(pmids), 100):
+        for start in range(0, len(pmids), BATCH):
             if channel.wait():
                 return ""
-            channel.activity = f"list {start // 100 + 1}/{-(-len(pmids) // 100)}"
-            query = _provider_params("PUBMED", {"db": "pubmed", "id": ",".join(pmids[start:start + 100]), "retmode": "json"})
+            channel.activity = f"list {start // BATCH + 1}/{-(-len(pmids) // BATCH)}"
+            query = _provider_params("PUBMED", {"db": "pubmed", "id": ",".join(pmids[start:start + BATCH]), "retmode": "json"})
             records = _json(channel.fetch(EUTILS + "esummary.fcgi?" + urllib.parse.urlencode(query))[0], "PubMed").get("result") or {}
             entries = []
-            for pmid in pmids[start:start + 100]:
+            for pmid in pmids[start:start + BATCH]:
                 record = records.get(pmid)
                 if not isinstance(record, dict) or not record.get("title") or "Published Erratum" in (record.get("pubtype") or []):
                     continue
@@ -448,6 +450,13 @@ class Journals:
 CHILDREN = ('(child[MeSH] OR infant[MeSH] OR pediatric*[tiab] OR paediatric*[tiab] OR children[tiab] OR neonat*[tiab] OR newborn*[tiab])')
 
 
+class PediatricRadiology(Journals):
+    id, name, site = "pedrad", "Pediatric Radiology", "https://link.springer.com/journal/247"
+    licence = ["© the publisher; titles and abstracts from PubMed", "https://link.springer.com/journal/247"]
+    links = [["Society for Pediatric Radiology", "Hội Điện quang Nhi khoa Hoa Kỳ (SPR)", "https://www.spr.org/"], ["European Society of Paediatric Radiology", "Hội Điện quang Nhi khoa châu Âu (ESPR)", "https://www.espr.org/"]]
+    query = '"Pediatr Radiol"[jour] AND 2010:3000[dp]'
+
+
 class RadioGraphics(Journals):
     id, name, site = "radiographics", "RadioGraphics", "https://pubs.rsna.org/journal/radiographics"
     licence = ["© RSNA; titles and abstracts from PubMed", "https://www.rsna.org/journals/permissions-and-policies"]
@@ -469,4 +478,4 @@ class Interventional(Journals):
 
 
 def all_channels(root: str | Path, **options: Any) -> Dict[str, Channel]:
-    return {source.id: Channel(root, source, **options) for source in (Epos(), RadioGraphics(), Assistant(), Interventional())}
+    return {source.id: Channel(root, source, **options) for source in (PediatricRadiology(), Epos(), RadioGraphics(), Assistant(), Interventional())}

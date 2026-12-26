@@ -8,7 +8,7 @@ import unittest.mock
 import urllib.parse
 
 from sana_kernel import epos
-from sana_kernel.channels import IMAGE, Assistant, Channel, ChannelError, Epos, Interventional, RadioGraphics, all_channels
+from sana_kernel.channels import IMAGE, Assistant, Channel, ChannelError, Epos, Interventional, PediatricRadiology, RadioGraphics, all_channels
 from sana_kernel.discussion import Discussion, clean_subject, subject_id
 from sana_kernel.community import CommunityError
 from sana_kernel.provenance import ProvenanceError
@@ -214,10 +214,10 @@ class JournalTests(ChannelCase):
         self.assertEqual((again["entries"], again["problem"]), (2, ""))
 
     def test_every_query_is_well_formed(self):
-        for source in (RadioGraphics(), Interventional()):
+        for source in (PediatricRadiology(), RadioGraphics(), Interventional()):
             self.assertEqual(source.query.count("("), source.query.count(")"))
             self.assertEqual(source.query.count('"') % 2, 0)
-        self.assertEqual(list(all_channels(self.tmp.name)), ["epos", "radiographics", "assistant", "cirse"])
+        self.assertEqual(list(all_channels(self.tmp.name)), ["pedrad", "epos", "radiographics", "assistant", "cirse"])
 
 
 class ImageTests(unittest.TestCase):

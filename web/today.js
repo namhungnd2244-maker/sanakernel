@@ -16,9 +16,9 @@ window.SANA_TODAY = (ui) => {
   async function chooseFigure() {
     // Sources and techniques take turns; a pair that has no figure yet passes its turn on. Only
     // images are asked for, because a table or a flow chart is no riddle.
-    const sources = ["", "epos", "cirse", "assistant"], techniques = ["radiograph", "ultrasound_image", "ct_image", "mri_image", "fluoroscopy_image"];
-    for (let turn = 0; turn < 8; turn += 1) {
-      const source = sources[(day + turn) % sources.length], kind = techniques[(day + turn) % techniques.length];
+    const sources = ["", "epos", "pedrad", "cirse", "assistant"], techniques = ["radiograph", "ultrasound_image", "ct_image", "mri_image", "fluoroscopy_image"];
+    for (let turn = 0; turn < 10; turn += 1) {
+      const source = sources[(day + turn) % sources.length], kind = techniques[(Math.floor(day / sources.length) + day + turn) % techniques.length];
       const at = async (from) => { const response = await ask(`figures?source=${source}&kind=${kind}&from=${from}`); return response.ok ? response.json() : { total: 0, figures: [] }; };
       const { total } = await at(0);
       if (total) return { source, ...(await at((day * 7919) % total)).figures[0] };
@@ -43,8 +43,9 @@ window.SANA_TODAY = (ui) => {
   }
 
   function latestCard() {
-    const rows = latest.filter((channel) => channel.entries.length);
-    return `<div class="panel">${bi(["Newest in the channels", "Mới nhất trong các kênh"], "h3", "stack")}${rows.length ? `<ul class="newest">${rows.map((channel) => `<li>${bi(documents.names[channel.id] || [channel.name, channel.name], "b", "stack")}${channel.entries.slice(0, channel.id === "assistant" ? 1 : 2).map((entry) => `<button type="button" class="plain" lang="en" data-today-article="${esc(entry.key)}" data-from="${esc(channel.id)}">${esc(entry.title)}</button>`).join("")}</li>`).join("")}</ul>`
+    // Radiology Assistant rarely changes, so it has no news.
+    const rows = latest.filter((channel) => channel.entries.length && channel.id !== "assistant");
+    return `<div class="panel">${bi(["Newest in the channels", "Mới nhất trong các kênh"], "h3", "stack")}${rows.length ? `<ul class="newest">${rows.map((channel) => `<li>${bi(documents.names[channel.id] || [channel.name, channel.name], "b", "stack")}${channel.entries.slice(0, channel.id === "pedrad" ? 2 : 1).map((entry) => `<button type="button" class="plain" lang="en" data-today-article="${esc(entry.key)}" data-from="${esc(channel.id)}">${esc(entry.title)}</button>`).join("")}</li>`).join("")}</ul>`
       : bi(isLocal() ? ["The channels are being read for the first time.", "Đang đọc các kênh lần đầu."] : ["They appear when SANA Kernel runs on your computer.", "Mục này hiện khi SANA Kernel chạy trên máy của bạn."], "p", "quiet stack")}</div>`;
   }
 
