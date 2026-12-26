@@ -124,13 +124,18 @@ def _references(root: ET.Element) -> List[Dict[str, str]]:
     return found
 
 
-def read_document(item: Dict[str, Any], pmcid: str = "", *, fetch: Optional[Fetch] = None) -> Dict[str, Any]:
-    """Everything a reader may see of one article of the library. A source that fails is named."""
+def read_document(item: Dict[str, Any], pmcid: str = "", *, fetch: Optional[Fetch] = None, pubmed: bool = True) -> Dict[str, Any]:
+    """Everything a reader may see of one article of the library. A source that fails is named.
+
+    Reading many articles in the background leaves PubMed out: NCBI blocks computers that ask too much.
+    """
     fetch = fetch or _http_get
     problems: List[Dict[str, str]] = []
     record = None
     try:
-        if re.fullmatch(r"\d{1,9}", item.get("pmid") or ""):
+        if not pubmed:
+            pass
+        elif re.fullmatch(r"\d{1,9}", item.get("pmid") or ""):
             record = _pubmed_record(item["pmid"], fetch)[0]
         elif item.get("doi"):
             record = _pubmed(item["doi"].lower(), fetch)[0]
@@ -153,7 +158,7 @@ def read_document(item: Dict[str, Any], pmcid: str = "", *, fetch: Optional[Fetc
         "authors": (record or {}).get("authors") or [name.strip() for name in (item.get("by") or "").split(",") if name.strip()],
         "journal": (record or {}).get("journal") or item.get("in", ""), "year": item.get("year"),
         "doi": item.get("doi", ""), "pmid": item.get("pmid") or (record or {}).get("pmid", ""), "pmcid": pmcid,
-        "keywords": (record or {}).get("mesh", []), "retracted": bool((record or {}).get("retracted")),
+        "keywords": (record or {}).get("mesh") or list(dict.fromkeys(filter(None, map(_text, full["root"].iter("kwd"))))) if full else (record or {}).get("mesh", []), "retracted": bool((record or {}).get("retracted")),
         "abstract": abstract, "licence": licence, "pdf": open_pdf(full, licence),
         "sections": _sections(full["root"], figures) if full else [],
         "figures": [{name: figure[name] for name in ("label", "caption", "is_table", "page_url", "image_url", "image_status")}

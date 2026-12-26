@@ -49,7 +49,7 @@ class Channel:
         self.database = Path(root).expanduser() / f"{source.id}.sqlite3"
         self.fetch, self.pause = fetch or _http_get, source.pause if pause is None else pause
         self.stopping = threading.Event()
-        self.activity = ""
+        self.activity = self.problem = ""
         self._ready = False
         self._running: Optional[threading.Thread] = None
 
@@ -146,8 +146,8 @@ class Channel:
         except (ProvenanceError, IntakeError) as exc:
             problem = str(exc)
         finally:
-            self.activity = ""
-        return {**self.status(), "problem": problem}
+            self.activity, self.problem = "", problem
+        return self.status()
 
     def detail(self, key: str) -> Dict[str, Any]:
         """What the cover page of an entry tells, with its figures, kept after the first reading."""
@@ -201,7 +201,7 @@ class Channel:
 
     def status(self) -> Dict[str, Any]:
         source = self.source
-        result = {"id": source.id, "name": source.name, "site": source.site, "licence": source.licence, "links": source.links, "entries": 0, "figures": 0, "waiting": 0, "activity": self.activity}
+        result = {"id": source.id, "name": source.name, "site": source.site, "licence": source.licence, "links": source.links, "entries": 0, "figures": 0, "waiting": 0, "activity": self.activity, "problem": self.problem}
         if self.database.is_file():
             with self._connect() as db:
                 rows = db.execute("SELECT key, facts, detail <> '' AS read FROM entries").fetchall()
@@ -425,15 +425,15 @@ class Journals:
     def has_figures(self, row: sqlite3.Row) -> bool:
         return bool(json.loads(row["facts"]).get("pmc"))
 
-    def _read(self, channel: Channel, row: sqlite3.Row) -> Dict[str, Any]:
+    def _read(self, channel: Channel, row: sqlite3.Row, *, pubmed: bool = True) -> Dict[str, Any]:
         facts = json.loads(row["facts"])
         document = read_document({"title": row["title"], "by": row["authors"], "in": facts["in"], "year": row["year"], **{name: facts[name] for name in ("doi", "pmid", "pmc")}},
-                                 facts["pmc"], fetch=channel.fetch)
+                                 facts["pmc"], fetch=channel.fetch, pubmed=pubmed)
         return {**document, "key": row["key"], "kind": "", "award": "", "note": "" if document["licence"]["open"] else "abstract_only",
                 "page": f"https://doi.org/{facts['doi']}" if facts["doi"] else f"https://pubmed.ncbi.nlm.nih.gov/{facts['pmid']}/"}
 
     def detail(self, channel: Channel, row: sqlite3.Row) -> Dict[str, Any]:
-        document = self._read(channel, row)
+        document = self._read(channel, row, pubmed=False)
         if document["problems"] and not document["licence"]["open"]:
             raise ChannelError("this article could not be read")
         licence = document["licence"]

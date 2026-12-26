@@ -142,6 +142,11 @@ window.SANA_DOCUMENTS = (ui) => {
     const entries = held[state.channel];
     if (state.channel === LIBRARY && !library()) return station.connectBox();
     if (!entries) return bi(problem ? ["The local server did not answer.", "Máy chủ trên máy không trả lời."] : ["Opening.", "Đang mở."], "p", "columns none");
+    if (!entries.length) {
+      const status = channels.find((one) => one.id === state.channel) || {};
+      return status.problem ? `${bi(["The list *could not be read*: the source did not answer or refused this computer. SANA Kernel asks again at the next start.", "*Chưa đọc được* danh sách: nguồn không trả lời hoặc đang từ chối máy này. SANA Kernel sẽ hỏi lại ở lần mở sau."], "p", "columns none")}<p class="quiet">${esc(status.problem)}</p>`
+        : bi(["The list is being read for the first time. It appears here within a few minutes.", "Đang đọc danh sách lần đầu. Danh sách sẽ hiện sau vài phút."], "p", "columns none");
+    }
     const found = matching(), chosen = Object.values(state.picked).some(Boolean) || state.words || state.pdf;
     const more = found.length - state.shown;
     return `<div class="facets">${rowsOf(state.channel).map(choices).join("")}</div>

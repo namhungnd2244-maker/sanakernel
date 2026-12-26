@@ -182,6 +182,8 @@ class JournalTests(ChannelCase):
         channel = self.channel(Interventional())
         status = channel.sync()
         self.assertEqual((status["entries"], status["waiting"], status["figures"]), (2, 0, 2))
+        # NCBI blocks computers that ask too much: two questions for the whole list, none for each article.
+        self.assertEqual(len([url for url in self.site.asked if "eutils" in url]), 2)
         entries = {entry["key"]: entry for entry in channel.entries()}
         self.assertEqual(entries[DOI]["title"], "Embolisation in children")
         self.assertEqual((entries[DOI]["in"], entries[DOI]["authors"], entries[DOI]["kind"]), ("CVIR Endovasc", "T0, T1, T2, et al.", "open"))
@@ -201,6 +203,15 @@ class JournalTests(ChannelCase):
         # Abstracts belong to the publisher and are not stored.
         with channel._connect() as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM entries WHERE body <> ''").fetchone()[0], 0)
+
+    def test_a_source_that_refuses_is_named_and_asked_again(self):
+        self.site.broken = {"esearch"}
+        channel = self.channel(RadioGraphics())
+        self.assertIn("status=500", channel.sync()["problem"])
+        self.assertIn("status=500", channel.status()["problem"])
+        self.site.broken = set()
+        again = channel.sync()
+        self.assertEqual((again["entries"], again["problem"]), (2, ""))
 
     def test_every_query_is_well_formed(self):
         for source in (RadioGraphics(), Interventional()):
