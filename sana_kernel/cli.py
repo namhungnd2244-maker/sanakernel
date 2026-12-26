@@ -86,6 +86,7 @@ def build_parser():
                           help="resident = key milestones; specialist = full timeline, trends and current practice")
     timeline.add_argument("--format", choices=("json", "markdown"), default="json")
     timeline.add_argument("--lang", choices=LANGS, default="both", help="language of the markdown output")
+    timeline.add_argument("--entity", help="one tumour type, e.g. 'germ cell'; cross-cutting milestones are kept")
     return parser
 
 
@@ -112,7 +113,7 @@ def _run(args):
                "needed_for_approval": record.official_gaps()})
         return 0
     if args.command == "timeline":
-        view = build_view(load_bundle(args.json_file), args.view)
+        view = build_view(load_bundle(args.json_file), args.view, entity=args.entity)
         text = (render_markdown(view, args.lang) if args.format == "markdown"
                 else json.dumps(view, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         _write_utf8(text)

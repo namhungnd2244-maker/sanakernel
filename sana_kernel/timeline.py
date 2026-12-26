@@ -17,6 +17,8 @@ from .models import KnowledgeRecord, ValidationError, _bilingual, _valid_date
 
 SCHEMA = "sana-timeline/1"
 MAX_KEY_MILESTONES = 7
+# Shown with every tumour type: imaging, safety and compartment milestones for any mediastinal mass.
+CROSS_CUTTING_ENTITIES = {"all mediastinal", "anterior mediastinal mass"}
 VIEWS = ("resident", "specialist")
 LANGS = ("en", "vi", "both")
 PILOT_DIR = Path(__file__).with_name("timelines")
@@ -64,6 +66,13 @@ class TimelineBundle:
     def milestones(self) -> List[KnowledgeRecord]:
         found = [r for r in self.records if r.record_type == "HISTORY_MILESTONE"]
         return sorted(found, key=lambda r: (r.timeline["event_date"], r.id))
+
+    @property
+    def entities(self) -> List[str]:
+        """Tumour types in this timeline, without the cross-cutting groups."""
+        found = {r.timeline["entity"] for r in self.milestones} | {
+            r.timeline["entity"] for r in self.trends if r.timeline.get("entity")}
+        return sorted(found - CROSS_CUTTING_ENTITIES)
 
     @property
     def trends(self) -> List[KnowledgeRecord]:
@@ -138,8 +147,15 @@ class TimelineBundle:
         keys = [r for r in milestones.values() if r.timeline["key_milestone"]]
         if not milestones:
             need("a timeline needs at least one HISTORY_MILESTONE")
-        elif not 1 <= len(keys) <= MAX_KEY_MILESTONES:
-            need(f"the key-milestone view must hold 1 to {MAX_KEY_MILESTONES} milestones, not {len(keys)}")
+        elif not keys:
+            need("the key-milestone view needs at least one milestone")
+        # A resident reads one tumour type at a time: its own key milestones plus the
+        # cross-cutting ones must stay short.
+        for entity in self.entities or [""]:
+            shown = [r for r in keys if _matches(r.timeline["entity"], entity)]
+            if len(shown) > MAX_KEY_MILESTONES:
+                label = entity or "all"
+                need(f"the key-milestone view for {label} must hold at most {MAX_KEY_MILESTONES} milestones, not {len(shown)}")
         for record in milestones.values():
             for target_id in record.timeline.get("replaced_by", []):
                 target = milestones.get(target_id)
@@ -149,6 +165,11 @@ class TimelineBundle:
                     need(f"{record.id}: replaced by {target_id}, which is dated earlier")
                 elif target.timeline["milestone_status"] == "replaced" and record.id in _replacements(target_id, milestones):
                     need(f"{record.id}: replacement chain loops back to itself")
+
+
+def _matches(entity: Optional[str], wanted: Optional[str]) -> bool:
+    """Does a record belong in a view filtered to one tumour type? No filter shows everything."""
+    return not wanted or not entity or entity == wanted or entity in CROSS_CUTTING_ENTITIES
 
 
 def _replacements(start: str, milestones: Dict[str, KnowledgeRecord]) -> set:
@@ -231,17 +252,25 @@ def content_status(records: List[KnowledgeRecord]) -> Dict[str, Any]:
     return status
 
 
-def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[date] = None) -> Dict[str, Any]:
-    """The resident view keeps the key milestones; the specialist view keeps everything."""
+def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[date] = None,
+               entity: Optional[str] = None) -> Dict[str, Any]:
+    """The resident view keeps the key milestones; the specialist view keeps everything.
+
+    With an entity (a tumour type), both views keep that type plus the cross-cutting milestones.
+    """
     if view not in VIEWS:
         raise ValidationError(f"view must be one of: {', '.join(VIEWS)}")
+    if entity and entity not in bundle.entities:
+        raise ValidationError(f"entity must be one of: {', '.join(bundle.entities)}")
     today = today or datetime.now(timezone.utc).date()
     full = view == "specialist"
-    milestones = bundle.milestones if full else [r for r in bundle.milestones if r.timeline["key_milestone"]]
-    trends = bundle.trends if full else []
+    milestones = [r for r in bundle.milestones if _matches(r.timeline["entity"], entity)]
+    if not full:
+        milestones = [r for r in milestones if r.timeline["key_milestone"]]
+    trends = [r for r in bundle.trends if _matches(r.timeline.get("entity"), entity)] if full else []
     titles = {r.id: r.title for r in bundle.milestones}
     result = {
-        "disease_id": bundle.disease_id, "view": view, "title": bundle.raw["title"],
+        "disease_id": bundle.disease_id, "view": view, "entity": entity, "title": bundle.raw["title"],
         "scope": bundle.raw["scope"], "prepared_at": bundle.raw["prepared_at"],
         "notice": _LABELS["no_advice"],
         "content_status": content_status(milestones + trends),
@@ -249,7 +278,8 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
     }
     if full:
         result["trends"] = [{
-            "id": r.id, "title": r.title, "statement": r.timeline["statement"], "as_of": r.timeline["as_of"],
+            "id": r.id, "title": r.title, "entity": r.timeline.get("entity"),
+            "statement": r.timeline["statement"], "as_of": r.timeline["as_of"],
             "review_due": r.review_due, "review_overdue": r.review_overdue(today),
             "governance_status": r.status, "ai_assisted": r.ai_assisted,
             "population_caveat": _population_caveat(r), "sources": _source_refs(r),
@@ -296,7 +326,10 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
     if lang not in LANGS:
         raise ValidationError(f"lang must be one of: {', '.join(LANGS)}")
     langs = ("en", "vi") if lang == "both" else (lang,)
-    lines = [f"# {_text(view['title'], lang)}: {_text(_LABELS[view['view']], lang)}", ""]
+    heading = f"# {_text(view['title'], lang)}: {_text(_LABELS[view['view']], lang)}"
+    if view.get("entity"):
+        heading += f" ({view['entity']})"
+    lines = [heading, ""]
     banner = view["content_status"]["banner"]
     if banner:
         for code in langs:
