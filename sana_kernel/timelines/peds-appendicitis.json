@@ -133,7 +133,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "The listed indications were gynaecological findings and subacute or chronic appendicitis, not acute appendicitis.",
-    "Status 'current': a 2026 meta-analysis reports better postoperative outcomes with laparoscopic than with open appendectomy in children; Semm's own technique was not checked (PMID 43064974, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports better postoperative outcomes with laparoscopic than with open appendectomy in children; Semm's own technique was not checked (PMID 43064974, read as an abstract)."
    ],
    "evidence_population": "not_assessed",
    "ai_assisted": true,
@@ -206,7 +206,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Small series from one author.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
+    "Not replaced in this timeline. Later source checked: the 2024 guideline of the Infectious Diseases Society of America suggests abdominal ultrasound as the initial imaging in children; the suggestion is conditional and rests on evidence of very low certainty (PMID 38963819, children's recommendation read in the full text)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -277,7 +277,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Retrospective, in patients already admitted.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis in children but suggests against a diagnosis on scores alone (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
+    "Not replaced in this timeline. Later source checked: the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis in children but suggests against a diagnosis on scores alone (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -382,7 +382,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    },
@@ -426,7 +426,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
+    "Not replaced in this timeline. Later source checked: the 2020 World Society of Emergency Surgery guideline suggests ultrasound as initial imaging in children (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -578,7 +578,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Accuracy was reported in the abstract without a separate validation group.",
-    "Status 'current': the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis but suggests against a diagnosis on scores alone (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
+    "Not replaced in this timeline. Later source checked: the 2020 World Society of Emergency Surgery guideline calls the score useful for excluding appendicitis but suggests against a diagnosis on scores alone (PMID 32295644, read in the full text, only the statements on children's scores and imaging)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -650,7 +650,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2025 meta-analysis still reports high accuracy of both tests, but unlike this one found no statistically significant difference between them (P = 0.07) (PMID 40346255, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2025 meta-analysis still reports high accuracy of both tests, but unlike this one found no statistically significant difference between them (P = 0.07) (PMID 40346255, read as an abstract)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -761,7 +761,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -805,7 +805,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "One institution.",
-    "Status 'current': a 2025 meta-analysis reports high accuracy of MRI in patients under 21 years (PMID 40346255, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: the 2024 guideline of the Infectious Diseases Society of America suggests MRI or CT, not a repeat ultrasound, when the initial ultrasound in a child is equivocal and suspicion persists; the suggestion is conditional and rests on evidence of very low certainty (PMID 38963819, children's recommendation read in the full text)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -988,7 +988,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1067,7 +1067,7 @@
      ],
      "unverified": [
       "The full text was read on PubMed Central only for the statements on children's scores and imaging.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    },
@@ -1141,7 +1141,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1217,7 +1217,7 @@
      ],
      "unverified": [
       "The abstract does not list the sequences.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1263,7 +1263,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Unmasked trial, with a different definition of failure in each group.",
-    "Status 'current': a 2026 meta-analysis of seven randomised trials also found more treatment failure at one year without surgery (PMID 41046476, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis of seven randomised trials also found more treatment failure at one year without surgery (PMID 41046476, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,

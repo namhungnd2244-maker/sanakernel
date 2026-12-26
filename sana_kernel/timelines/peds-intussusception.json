@@ -135,7 +135,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2026 European paediatric radiology paper calls enema reduction a common but very variable procedure (PMID 41364218, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 European paediatric radiology paper calls enema reduction a common but very variable procedure (PMID 41364218, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -167,7 +167,7 @@
      ],
      "unverified": [
       "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The fluoroscopy tag is the editor's inference from 'barium enema'.",
-      "The status 'current' refers to enema reduction as such; whether barium itself is still in use was not checked."
+      "'Not replaced' refers to enema reduction as such; whether barium itself is still in use was not checked."
      ]
     }
    }
@@ -241,7 +241,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    },
@@ -286,7 +286,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Small series of 14 patients.",
-    "Status 'current': a 2026 meta-analysis supports ultrasound as the initial test; the sign descriptions themselves were not checked (PMID 41667954, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis supports ultrasound as the initial test; the sign descriptions themselves were not checked (PMID 41667954, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -359,7 +359,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2024 Israeli position paper still covers reduction by air enema (PMID 39569957, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2024 Israeli position paper still covers reduction by air enema (PMID 39569957, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -435,7 +435,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Single-centre series without a comparison group.",
-    "Status 'current': a 2026 meta-analysis covers ultrasound-guided liquid reduction in infants (PMID 42536183, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis covers ultrasound-guided liquid reduction in infants (PMID 42536183, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -509,7 +509,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Single centre, 83 episodes.",
-    "Status 'current': a 2026 meta-analysis supports ultrasound as the initial test (PMID 41667954, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis supports ultrasound as the initial test (PMID 41667954, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -616,7 +616,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -692,7 +692,7 @@
      ],
      "unverified": [
       "PubMed labels the study a randomised trial, but its abstract only says prospective and comparative; the design is recorded cautiously here.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -770,7 +770,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -814,7 +814,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Single tertiary hospital; ultrasound results are reported for 585 of the 640 children.",
-    "Status 'current': a 2026 meta-analysis supports ultrasound as the initial test (PMID 41667954, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis supports ultrasound as the initial test (PMID 41667954, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -922,7 +922,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -999,7 +999,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }

@@ -129,7 +129,7 @@ class TopHundredBatchTwoTests(unittest.TestCase):
         """A record marked current either names a recent source for it or says none was found."""
         for record in self.milestones:
             if record.timeline["milestone_status"] == "current":
-                named = any(n.startswith("Status 'current': ") and "PMID" in n for n in record.limitations)
+                named = any(n.startswith("Not replaced in this timeline. Later source checked: ") and "PMID" in n for n in record.limitations)
                 caveat = any("none of the sources read for this timeline confirms it" in n
                              for n in record.timeline["verification"]["unverified"])
                 self.assertNotEqual(named, caveat, record.id)

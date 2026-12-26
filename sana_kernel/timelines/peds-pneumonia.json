@@ -175,7 +175,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -248,7 +248,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -401,7 +401,7 @@
      ],
      "unverified": [
       "PubMed lists a published correction (Lancet 1997;350:524) that was not read.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -445,7 +445,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Outpatients only; the main outcome was measured in the subset reachable by telephone.",
-    "Status 'current': the 2020 American College of Radiology criteria state that imaging has no role in uncomplicated community-acquired pneumonia in immunocompetent children (PMID 32370966, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: the 2020 American College of Radiology criteria state that imaging has no role in uncomplicated community-acquired pneumonia in immunocompetent children (PMID 32370966, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -549,7 +549,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -627,7 +627,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -702,7 +702,7 @@
      ],
      "unverified": [
       "PubMed lists a published correction (Lancet 2005;366:28) that was not read.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -779,7 +779,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -825,7 +825,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "One small series; a 2022 cohort of 129 children (PMID 35438254) found no association between ultrasound features and repeat intervention.",
-    "Status 'current': a 2026 guideline paper is devoted to chest ultrasound in parapneumonic effusion; its abstract does not give the recommendation itself (PMID 41839537, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: in a 2026 guideline, two American infectious diseases societies suggest chest ultrasound over CT or MRI when the radiograph shows a moderate to large parapneumonic effusion; the suggestion is conditional and rests on evidence of very low certainty (PMID 41839537, recommendation read on the society's website, not in the journal)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -903,7 +903,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "No independent reference standard for every child.",
-    "Status 'current': a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children (PMID 39239917, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children (PMID 39239917, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -986,7 +986,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': the 2026 update by the same two American societies covers only parapneumonic effusion so far, as its abstract describes; no newer British edition was found on PubMed (PMID 41839546, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: the 2026 update by the same two American societies covers only parapneumonic effusion so far, as its abstract describes; no newer British edition was found on PubMed (PMID 41839546, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1019,7 +1019,7 @@
       "PubMed"
      ],
      "unverified": [
-      "The abstracts do not say what either guideline recommends about imaging, so nothing is quoted here."
+      "The abstracts do not say what either guideline recommends about imaging, so nothing is quoted here. A free full text was tried on 2026-12-26 and could not be opened for either."
      ]
     },
     "status_note": {
@@ -1071,7 +1071,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "The radiograph is an imperfect reference standard (editor's appraisal).",
-    "Status 'current': a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children, and no effect of operator experience on it (PMID 39239917, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children, and no effect of operator experience on it (PMID 39239917, read as an abstract)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -1179,7 +1179,7 @@
      ],
      "unverified": [
       "The abstract prints the interval as '12-58%' without naming its level; 95% is assumed.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1258,7 +1258,7 @@
      ],
      "unverified": [
       "The study name EPIC is not in the PubMed abstract.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1306,7 +1306,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Small trial; the upper confidence limit for missed pneumonia was about 3% in each group.",
-    "Status 'current': a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children; it did not test replacing the radiograph (PMID 39239917, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2024 meta-analysis reports high accuracy of lung ultrasound for community-acquired pneumonia in children; it did not test replacing the radiograph (PMID 39239917, read as an abstract)."
    ],
    "evidence_population": "mixed",
    "ai_assisted": true,
@@ -1413,7 +1413,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1492,7 +1492,7 @@
      ],
      "unverified": [
       "The counts and percentages of all children with negative radiographs do not add up in the abstract, so they are not quoted.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1570,7 +1570,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
@@ -1659,7 +1659,7 @@
      ],
      "unverified": [
       "Only the abstracts were read; they do not state the recommendations themselves.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; none of the sources read for this timeline confirms it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
      ]
     }
    }
