@@ -12,7 +12,7 @@ from .models import STATUSES, KnowledgeRecord, ValidationError
 from .oidc_login import access_token_from_env_or_login
 from .rights_governance import RightsGovernanceStore
 from .store import RegistryUpgradeRequired, SQLiteStore
-from .timeline import LANGS, VIEWS, build_view, load_bundle, render_markdown
+from .timeline import LANGS, VIEWS, build_view, load_bundle, packaged_diseases, render_markdown
 from .visual_models import VisualValidationError
 from .visual_store import VisualSQLiteStore
 
@@ -80,8 +80,10 @@ def build_parser():
     verify_export.add_argument("json_file")
     timeline = sub.add_parser(
         "timeline", help="validate and show a disease history timeline; needs no registry or login",
-        description="Without a file, shows the packaged pilot (pediatric mediastinal tumours).")
+        description="Without a file or --disease, shows the packaged pilot (pediatric mediastinal tumours).")
     timeline.add_argument("json_file", nargs="?", help="timeline bundle (sana-timeline/1 JSON)")
+    timeline.add_argument("--disease", choices=packaged_diseases(),
+                          help="a packaged timeline instead of a file, e.g. peds-retroperitoneal-tumour")
     timeline.add_argument("--view", choices=VIEWS, default="resident",
                           help="resident = key milestones; specialist = full timeline, trends and current practice")
     timeline.add_argument("--format", choices=("json", "markdown"), default="json")
@@ -113,7 +115,8 @@ def _run(args):
                "needed_for_approval": record.official_gaps()})
         return 0
     if args.command == "timeline":
-        view = build_view(load_bundle(args.json_file), args.view, entity=args.entity)
+        bundle = load_bundle(args.json_file, disease=args.disease)
+        view = build_view(bundle, args.view, entity=args.entity)
         text = (render_markdown(view, args.lang) if args.format == "markdown"
                 else json.dumps(view, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         _write_utf8(text)

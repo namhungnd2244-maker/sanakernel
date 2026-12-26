@@ -1,0 +1,1373 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-retroperitoneal-tumour",
+ "title": {
+  "en": "Pediatric retroperitoneal tumours",
+  "vi": "U sau phúc mạc trẻ em"
+ },
+ "scope": {
+  "en": "Primary retroperitoneal masses in children: neuroblastic tumours, teratoma and other germ cell tumours, and sarcomas such as rhabdomyosarcoma, plus imaging and safety milestones for all of them. Wilms tumour and other renal tumours are left for their own timeline. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Khối sau phúc mạc nguyên phát ở trẻ em: u nguyên bào thần kinh, u quái và các u tế bào mầm khác, và sarcoma như sarcoma cơ vân, cùng các mốc hình ảnh và an toàn chung. U Wilms và các u thận khác để dành cho trục thời gian riêng. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "neuroblastic": {
+   "en": "Neuroblastic tumours",
+   "vi": "U nguyên bào thần kinh"
+  },
+  "germ cell": {
+   "en": "Germ cell tumours",
+   "vi": "U tế bào mầm"
+  },
+  "sarcoma": {
+   "en": "Sarcomas",
+   "vi": "Sarcoma"
+  }
+ },
+ "shared_entities": {
+  "all retroperitoneal": [
+   "neuroblastic",
+   "germ cell",
+   "sarcoma"
+  ]
+ },
+ "imports": [
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0003",
+   "entity": "all retroperitoneal"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0006",
+   "entity": "all retroperitoneal"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0010",
+   "entity": "all retroperitoneal"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0013",
+   "entity": "all retroperitoneal"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0002"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0005"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0008"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0009"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0011"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0014"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0029"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0030"
+  },
+  {
+   "from": "peds-mediastinal-tumour",
+   "id": "SANA-HIS-D02-0031"
+  }
+ ],
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Neuroblastic staging, risk groups and image-defined risk factors",
+    "vi": "Phân giai đoạn, nhóm nguy cơ u nguyên bào thần kinh và IDRF"
+   },
+   "links": [
+    {
+     "title": "The International Neuroblastoma Risk Group (INRG) staging system: an INRG Task Force report.",
+     "pmid": "19047290",
+     "year": 2009,
+     "doi": "10.1200/JCO.2008.16.6876"
+    },
+    {
+     "title": "The International Neuroblastoma Risk Group (INRG) classification system: an INRG Task Force report.",
+     "pmid": "19047291",
+     "year": 2009,
+     "doi": "10.1200/JCO.2008.16.6785"
+    },
+    {
+     "title": "Guidelines for imaging and staging of neuroblastic tumors: consensus report from the International Neuroblastoma Risk Group Project.",
+     "pmid": "21586679",
+     "year": 2011,
+     "doi": "10.1148/radiol.11101352"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Rhabdomyosarcoma imaging (European guideline)",
+    "vi": "Hình ảnh sarcoma cơ vân (hướng dẫn châu Âu)"
+   },
+   "links": [
+    {
+     "title": "European guideline for imaging in paediatric and adolescent rhabdomyosarcoma - joint statement by the European Paediatric Soft Tissue Sarcoma Study Group, the Cooperative Weichteilsarkom Studiengruppe and the Oncology Task Force of the European Society of Paediatric Radiology.",
+     "pmid": "34137936",
+     "year": 2021,
+     "doi": "10.1007/s00247-021-05081-0"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Non-rhabdomyosarcoma soft-tissue sarcoma risk groups",
+    "vi": "Nhóm nguy cơ sarcoma mô mềm không phải sarcoma cơ vân"
+   },
+   "links": [
+    {
+     "title": "A risk-based treatment strategy for non-rhabdomyosarcoma soft-tissue sarcomas in patients younger than 30 years (ARST0332): a Children's Oncology Group prospective study.",
+     "pmid": "31786124",
+     "year": 2020,
+     "doi": "10.1016/S1470-2045(19)30672-2"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Pediatric germ cell tumour risk groups",
+    "vi": "Nhóm nguy cơ u tế bào mầm trẻ em"
+   },
+   "links": [
+    {
+     "title": "Revised risk classification for pediatric extracranial germ cell tumors based on 25 years of clinical trial data from the United Kingdom and United States.",
+     "pmid": "25452439",
+     "year": 2015,
+     "doi": "10.1200/JCO.2014.58.3369"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Child CT dose",
+    "vi": "Liều CT trẻ em"
+   },
+   "links": [
+    {
+     "title": "The Image Gently campaign: working together to change practice.",
+     "pmid": "18212208",
+     "year": 2008,
+     "doi": "10.2214/AJR.07.3526"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Wilms tumour and other renal tumours are outside this timeline and need their own.",
+   "vi": "U Wilms và các u thận khác nằm ngoài trục thời gian này và cần trục riêng."
+  },
+  {
+   "en": "No milestone yet on adrenocortical tumours, pheochromocytoma or paraganglioma, lymphatic malformations or other benign retroperitoneal masses.",
+   "vi": "Chưa có mốc về u vỏ thượng thận, u tủy thượng thận hay u cận hạch, dị dạng bạch huyết hay các khối lành tính sau phúc mạc khác."
+  },
+  {
+   "en": "Germ cell tumours: no milestone yet on malignant retroperitoneal germ cell tumours, fetal retroperitoneal teratoma or fetus in fetu.",
+   "vi": "U tế bào mầm: chưa có mốc về u tế bào mầm ác tính sau phúc mạc, u quái sau phúc mạc bào thai hay thai trong thai."
+  },
+  {
+   "en": "Sarcoma milestones come from trials of all sites; no trial of retroperitoneal sarcoma alone was found.",
+   "vi": "Các mốc sarcoma đến từ thử nghiệm mọi vị trí; chưa tìm thấy thử nghiệm riêng cho sarcoma sau phúc mạc."
+  },
+  {
+   "en": "Retroperitoneal MRI and image-guided biopsy are not yet sourced.",
+   "vi": "MRI sau phúc mạc và sinh thiết dưới hướng dẫn hình ảnh chưa có nguồn."
+  },
+  {
+   "en": "No review-based trend yet for germ cell tumours of the retroperitoneum.",
+   "vi": "Chưa có xu hướng dựa trên tổng quan cho u tế bào mầm sau phúc mạc."
+  },
+  {
+   "en": "Current-practice links were not checked for newer versions.",
+   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn."
+  },
+  {
+   "en": "No Vietnamese or regional milestone yet.",
+   "vi": "Chưa có mốc của Việt Nam hay khu vực."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0033",
+   "title": "Age-linked histopathology classification of neuroblastic tumours (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Shimada classification of neuroblastic tumours by stroma, age, maturation and mitosis-karyorrhexis index.",
+   "claims": [
+    {
+     "text": "In 295 pretreatment neuroblastic tumours, a classification by stroma (poor or rich), age at diagnosis, maturation and mitosis-karyorrhexis index separated a good-prognosis group (87% survival) from a poor-prognosis group (7% survival).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6589432"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6589432",
+     "title": "Histopathologic prognostic factors in neuroblastic tumors: definition of subtypes of ganglioneuroblastoma and an age-linked classification of neuroblastomas.",
+     "pmid": "6589432",
+     "year": 1984,
+     "journal": "J Natl Cancer Inst",
+     "first_author": "Shimada H",
+     "publication_type": "journal_article",
+     "doi": "10.1093/jnci/73.2.405"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "1984-08",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "In 295 pretreatment neuroblastic tumours, a classification by stroma (poor or rich), age at diagnosis, maturation and mitosis-karyorrhexis index separated a good-prognosis group (87% survival) from a poor-prognosis group (7% survival).",
+     "vi": "Trên 295 u nguyên bào thần kinh trước điều trị, phân loại theo mô đệm (nghèo hay giàu), tuổi lúc chẩn đoán, mức biệt hóa và chỉ số phân bào-vỡ nhân tách nhóm tiên lượng tốt (sống còn 87%) khỏi nhóm tiên lượng xấu (sống còn 7%)."
+    },
+    "people_as_listed": [
+     "Shimada H",
+     "Chatten J",
+     "Newton WA",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0034"
+    ],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0034",
+   "title": "International Neuroblastoma Pathology Classification (1999)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "International pathology classification of neuroblastic tumours built on the Shimada system.",
+   "claims": [
+    {
+     "text": "Six pathologists reviewed 227 neuroblastic tumours and proposed the International Neuroblastoma Pathology Classification, the Shimada framework with minor modifications; favourable histology had 85% and unfavourable 41% 3-year event-free survival.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-10421273"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-10421273",
+     "title": "The International Neuroblastoma Pathology Classification (the Shimada system).",
+     "pmid": "10421273",
+     "year": 1999,
+     "journal": "Cancer",
+     "first_author": "Shimada H",
+     "publication_type": "consensus_statement"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "1999-07",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Six pathologists reviewed 227 neuroblastic tumours and proposed the International Neuroblastoma Pathology Classification, the Shimada framework with minor modifications; favourable histology had 85% and unfavourable 41% 3-year event-free survival.",
+     "vi": "Sáu nhà giải phẫu bệnh xem lại 227 u nguyên bào thần kinh và đề xuất Phân loại Giải phẫu bệnh U nguyên bào thần kinh Quốc tế, dựa trên khung Shimada có sửa nhỏ; mô học thuận lợi có sống còn không biến cố 3 năm 85%, không thuận lợi 41%."
+    },
+    "people_as_listed": [
+     "Shimada H",
+     "Ambros IM",
+     "Dehner LP",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no DOI for this article; cite it by PMID."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0035",
+   "title": "Transplant and 13-cis-retinoic acid in high-risk neuroblastoma (1999)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised trial of myeloablative therapy with autologous marrow transplant, then 13-cis-retinoic acid.",
+   "claims": [
+    {
+     "text": "In high-risk neuroblastoma, myeloablative therapy with autologous bone marrow transplantation improved 3-year event-free survival over continued chemotherapy (34% vs 22%), and 13-cis-retinoic acid afterwards improved it again (46% vs 29%).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-10519894"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-10519894",
+     "title": "Treatment of high-risk neuroblastoma with intensive chemotherapy, radiotherapy, autologous bone marrow transplantation, and 13-cis-retinoic acid. Children's Cancer Group.",
+     "pmid": "10519894",
+     "year": 1999,
+     "journal": "N Engl J Med",
+     "first_author": "Matthay KK",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJM199910143411601"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "1999-10",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In high-risk neuroblastoma, myeloablative therapy with autologous bone marrow transplantation improved 3-year event-free survival over continued chemotherapy (34% vs 22%), and 13-cis-retinoic acid afterwards improved it again (46% vs 29%).",
+     "vi": "Ở u nguyên bào thần kinh nguy cơ cao, điều trị hủy tủy kèm ghép tủy tự thân cải thiện sống còn không biến cố 3 năm so với tiếp tục hóa trị (34% so với 22%), và 13-cis-retinoic acid sau đó cải thiện thêm (46% so với 29%)."
+    },
+    "people_as_listed": [
+     "Matthay KK",
+     "Villablanca JG",
+     "Seeger RC",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not yet checked against newer trials of tandem transplant or immunotherapy."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0036",
+   "title": "Infant neuroblastoma screening without mortality benefit (2002)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Two population studies in Quebec and Germany found that urine screening did not reduce neuroblastoma deaths.",
+   "claims": [
+    {
+     "text": "Urine catecholamine screening of infants (476,654 offered at 3 weeks and 6 months in Quebec; 1,475,773 screened at about 1 year in Germany) did not reduce neuroblastoma deaths, and the German study found substantial overdiagnosis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11932470",
+      "PMID-11932471"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-11932470",
+     "title": "Screening of infants and mortality due to neuroblastoma.",
+     "pmid": "11932470",
+     "year": 2002,
+     "journal": "N Engl J Med",
+     "first_author": "Woods WG",
+     "publication_type": "journal_article",
+     "doi": "10.1056/NEJMoa012387"
+    },
+    {
+     "id": "PMID-11932471",
+     "title": "Neuroblastoma screening at one year of age.",
+     "pmid": "11932471",
+     "year": 2002,
+     "journal": "N Engl J Med",
+     "first_author": "Schilling FH",
+     "publication_type": "journal_article",
+     "doi": "10.1056/NEJMoa012277"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2002-04",
+    "date_precision": "month",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "Urine catecholamine screening of infants (476,654 offered at 3 weeks and 6 months in Quebec; 1,475,773 screened at about 1 year in Germany) did not reduce neuroblastoma deaths, and the German study found substantial overdiagnosis.",
+     "vi": "Sàng lọc catecholamine nước tiểu ở trẻ nhỏ (476.654 trẻ được mời lúc 3 tuần và 6 tháng ở Quebec; 1.475.773 trẻ được sàng lọc khoảng 1 tuổi ở Đức) không giảm tử vong do u nguyên bào thần kinh, và nghiên cứu ở Đức thấy chẩn đoán quá mức đáng kể."
+    },
+    "people_as_listed": [
+     "Woods WG",
+     "Schilling FH",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0037",
+   "title": "INRG pretreatment risk classification (2009)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "International consensus on pretreatment risk groups for neuroblastoma.",
+   "claims": [
+    {
+     "text": "Data from 8,800 children with neuroblastoma (1990 to 2002) defined 16 pretreatment groups from stage, age (cut-off 18 months), histology, differentiation, MYCN, 11q and ploidy, sorted into very low, low, intermediate and high risk by 5-year event-free survival.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-19047291"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-19047291",
+     "title": "The International Neuroblastoma Risk Group (INRG) classification system: an INRG Task Force report.",
+     "pmid": "19047291",
+     "year": 2009,
+     "journal": "J Clin Oncol",
+     "first_author": "Cohn SL",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.2008.16.6785"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2009-01",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Data from 8,800 children with neuroblastoma (1990 to 2002) defined 16 pretreatment groups from stage, age (cut-off 18 months), histology, differentiation, MYCN, 11q and ploidy, sorted into very low, low, intermediate and high risk by 5-year event-free survival.",
+     "vi": "Dữ liệu 8.800 trẻ u nguyên bào thần kinh (1990 đến 2002) xác định 16 nhóm trước điều trị theo giai đoạn, tuổi (ngưỡng 18 tháng), mô học, mức biệt hóa, MYCN, 11q và bội thể, xếp thành nguy cơ rất thấp, thấp, trung bình và cao theo sống còn không biến cố 5 năm."
+    },
+    "people_as_listed": [
+     "Cohn SL",
+     "Pearson ADJ",
+     "London WB",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0038",
+   "title": "Ultrasound watch instead of surgery for small adrenal masses in young infants (2012)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prospective study of expectant observation with serial sonograms for infants under 6 months.",
+   "claims": [
+    {
+     "text": "In 87 infants younger than 6 months with small adrenal masses, observation with serial abdominal sonograms and urine catecholamines spared 81% of the observed infants surgery, with 97.7% 3-year event-free survival for neuroblastoma and 100% overall survival.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-22964741"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-22964741",
+     "title": "A prospective study of expectant observation as primary therapy for neuroblastoma in young infants: a Children's Oncology Group study.",
+     "pmid": "22964741",
+     "year": 2012,
+     "journal": "Ann Surg",
+     "first_author": "Nuchtern JG",
+     "publication_type": "clinical_trial",
+     "doi": "10.1097/SLA.0b013e31826cbbbd"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Parents chose observation or surgery; not randomised."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2012-10",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 87 infants younger than 6 months with small adrenal masses, observation with serial abdominal sonograms and urine catecholamines spared 81% of the observed infants surgery, with 97.7% 3-year event-free survival for neuroblastoma and 100% overall survival.",
+     "vi": "Ở 87 trẻ dưới 6 tháng có khối thượng thận nhỏ, theo dõi bằng siêu âm bụng định kỳ và catecholamine nước tiểu giúp 81% trẻ được theo dõi tránh phẫu thuật, với sống còn không biến cố 3 năm 97,7% và sống còn chung 100%."
+    },
+    "people_as_listed": [
+     "Nuchtern JG",
+     "London WB",
+     "Barnewolt CE",
+     "et al."
+    ],
+    "evidence_design": "non_randomised_trial",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0039",
+   "title": "Imaging signs of mature retroperitoneal teratoma (1989)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Radiologic, pathologic and clinical correlation of 23 mature retroperitoneal teratomas.",
+   "claims": [
+    {
+     "text": "In 23 mature retroperitoneal teratomas (half in infants under 6 months), the typical picture was a complex mass with a well-defined fluid part, fat or a fat-fluid level, and calcification; CT showed these better than ultrasound, which could not reliably separate fat from soft tissue.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2664866"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler"
+   ],
+   "modalities": [
+    "CT",
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2664866",
+     "title": "Mature teratoma of the retroperitoneum: radiologic, pathologic, and clinical correlation.",
+     "pmid": "2664866",
+     "year": 1989,
+     "journal": "Radiology",
+     "first_author": "Davidson AJ",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.172.2.2664866"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Small retrospective series from one pathology archive."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "germ cell",
+    "event_date": "1989-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 23 mature retroperitoneal teratomas (half in infants under 6 months), the typical picture was a complex mass with a well-defined fluid part, fat or a fat-fluid level, and calcification; CT showed these better than ultrasound, which could not reliably separate fat from soft tissue.",
+     "vi": "Trên 23 u quái trưởng thành sau phúc mạc (một nửa ở trẻ dưới 6 tháng), hình ảnh điển hình là khối phức hợp có phần dịch giới hạn rõ, mỡ hoặc mức mỡ-dịch, và vôi hóa; CT thấy rõ hơn siêu âm, vốn không phân biệt chắc chắn mỡ với mô mềm."
+    },
+    "people_as_listed": [
+     "Davidson AJ",
+     "Hartman DS",
+     "Goldman SM"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): case series of all ages, but half were infants under 6 months, so the imaging signs describe the pediatric picture well."
+  },
+  {
+   "id": "SANA-HIS-D02-0040",
+   "title": "Vessel encasement on CT or MRI and the risk of teratoma surgery (2019)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Single-centre series linking preoperative imaging features to complications of retroperitoneal teratoma resection.",
+   "claims": [
+    {
+     "text": "In a series of 152 pediatric retroperitoneal teratomas resected over 17 years, 41% of patients had perioperative complications; on preoperative CT or MRI, the number of vessels encased and organs distorted by the tumour predicted complications.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-31239061"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler"
+   ],
+   "modalities": [
+    "CT",
+    "MRI"
+   ],
+   "sources": [
+    {
+     "id": "PMID-31239061",
+     "title": "Surgical risk factors of retroperitoneal teratoma resection in children.",
+     "pmid": "31239061",
+     "year": 2019,
+     "journal": "J Pediatr Surg",
+     "first_author": "Yang T",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.jpedsurg.2018.09.020"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre, retrospective."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "germ cell",
+    "event_date": "2019-07",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In a series of 152 pediatric retroperitoneal teratomas resected over 17 years, 41% of patients had perioperative complications; on preoperative CT or MRI, the number of vessels encased and organs distorted by the tumour predicted complications.",
+     "vi": "Trong loạt 152 u quái sau phúc mạc trẻ em được cắt bỏ trong 17 năm, 41% bệnh nhân có biến chứng quanh mổ; trên CT hoặc MRI trước mổ, số mạch máu bị khối bao quanh và số tạng bị đè đẩy dự báo biến chứng."
+    },
+    "people_as_listed": [
+     "Yang T",
+     "Li H",
+     "Li J",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstract reports 152 teratomas in 102 patients and calls the patients female; check the full text for the sex split and why tumours outnumber patients."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0041",
+   "title": "Intergroup Rhabdomyosarcoma Study-I final report (1988)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised multimodality trial of 686 patients with rhabdomyosarcoma or undifferentiated sarcoma.",
+   "claims": [
+    {
+     "text": "In 686 patients younger than 21 with rhabdomyosarcoma or undifferentiated sarcoma, 5-year survival was 55% overall; tumours of the orbit and genitourinary tract carried the best prognosis and tumours of the retroperitoneum the worst.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3275486"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-3275486",
+     "title": "The Intergroup Rhabdomyosarcoma Study-I. A final report.",
+     "pmid": "3275486",
+     "year": 1988,
+     "journal": "Cancer",
+     "first_author": "Maurer HM",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1002/1097-0142(19880115)61:2<209::aid-cncr2820610202>3.0.co;2-l"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "sarcoma",
+    "event_date": "1988-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 686 patients younger than 21 with rhabdomyosarcoma or undifferentiated sarcoma, 5-year survival was 55% overall; tumours of the orbit and genitourinary tract carried the best prognosis and tumours of the retroperitoneum the worst.",
+     "vi": "Ở 686 bệnh nhân dưới 21 tuổi bị sarcoma cơ vân hoặc sarcoma không biệt hóa, sống còn 5 năm chung là 55%; u ở hốc mắt và đường niệu sinh dục tiên lượng tốt nhất, u sau phúc mạc tiên lượng xấu nhất."
+    },
+    "people_as_listed": [
+     "Maurer HM",
+     "Beltangady M",
+     "Gehan EA",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0042",
+   "title": "Intergroup Rhabdomyosarcoma Study-IV (2001)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Randomised comparison of three-drug regimens and of radiotherapy fractionation in nonmetastatic rhabdomyosarcoma.",
+   "claims": [
+    {
+     "text": "In 883 patients with nonmetastatic rhabdomyosarcoma, VAC, VAI and VIE gave similar 3-year failure-free survival (75%, 77% and 77%), and hyperfractionated radiotherapy was no better than conventional radiotherapy.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11408506"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-11408506",
+     "title": "Intergroup rhabdomyosarcoma study-IV: results for patients with nonmetastatic disease.",
+     "pmid": "11408506",
+     "year": 2001,
+     "journal": "J Clin Oncol",
+     "first_author": "Crist WM",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1200/JCO.2001.19.12.3091"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not specific to the retroperitoneum: results cover every primary site."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "sarcoma",
+    "event_date": "2001-06",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 883 patients with nonmetastatic rhabdomyosarcoma, VAC, VAI and VIE gave similar 3-year failure-free survival (75%, 77% and 77%), and hyperfractionated radiotherapy was no better than conventional radiotherapy.",
+     "vi": "Ở 883 bệnh nhân sarcoma cơ vân chưa di căn, các phác đồ VAC, VAI và VIE cho sống còn không thất bại 3 năm tương tự (75%, 77% và 77%), và xạ trị phân liều tăng tốc không tốt hơn xạ trị thông thường."
+    },
+    "people_as_listed": [
+     "Crist WM",
+     "Anderson JR",
+     "Meza JL",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0043",
+   "title": "Complete resection and grade in pediatric retroperitoneal sarcomas (2007)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Thirty-year institutional series of 21 children with retroperitoneal sarcoma.",
+   "claims": [
+    {
+     "text": "In 21 children with retroperitoneal sarcoma (mean size 14 cm; a third rhabdomyosarcoma and a third fibrosarcoma), 5-year disease-specific survival was 90% after complete and 36% after incomplete resection, and 90% for low-grade versus 36% for high-grade tumours.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-17502193"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-17502193",
+     "title": "Retroperitoneal sarcomas in children: outcomes from an institution.",
+     "pmid": "17502193",
+     "year": 2007,
+     "journal": "J Pediatr Surg",
+     "first_author": "Pham TH",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.jpedsurg.2006.12.064"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One institution over 30 years; small and retrospective."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "sarcoma",
+    "event_date": "2007-05",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 21 children with retroperitoneal sarcoma (mean size 14 cm; a third rhabdomyosarcoma and a third fibrosarcoma), 5-year disease-specific survival was 90% after complete and 36% after incomplete resection, and 90% for low-grade versus 36% for high-grade tumours.",
+     "vi": "Ở 21 trẻ bị sarcoma sau phúc mạc (kích thước trung bình 14 cm; một phần ba là sarcoma cơ vân, một phần ba sarcoma xơ), sống còn đặc hiệu bệnh 5 năm là 90% khi cắt trọn và 36% khi cắt không trọn, 90% với u độ thấp so với 36% với u độ cao."
+    },
+    "people_as_listed": [
+     "Pham TH",
+     "Iqbal CW",
+     "Zarroug AE",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0044",
+   "title": "Risk-based treatment of non-rhabdomyosarcoma soft-tissue sarcoma (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Children's Oncology Group ARST0332 study of risk groups for non-rhabdomyosarcoma soft-tissue sarcoma.",
+   "claims": [
+    {
+     "text": "In 529 patients younger than 30 with non-rhabdomyosarcoma soft-tissue sarcoma, risk groups built from grade, size, resection and metastases predicted 5-year event-free survival (88.9% low, 65.0% intermediate, 21.2% high risk), and most low-risk patients were cured with surgery alone.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-31786124"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-31786124",
+     "title": "A risk-based treatment strategy for non-rhabdomyosarcoma soft-tissue sarcomas in patients younger than 30 years (ARST0332): a Children's Oncology Group prospective study.",
+     "pmid": "31786124",
+     "year": 2020,
+     "journal": "Lancet Oncol",
+     "first_author": "Spunt SL",
+     "publication_type": "clinical_trial",
+     "doi": "10.1016/S1470-2045(19)30672-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not specific to the retroperitoneum: results cover every primary site."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "sarcoma",
+    "event_date": "2020-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 529 patients younger than 30 with non-rhabdomyosarcoma soft-tissue sarcoma, risk groups built from grade, size, resection and metastases predicted 5-year event-free survival (88.9% low, 65.0% intermediate, 21.2% high risk), and most low-risk patients were cured with surgery alone.",
+     "vi": "Ở 529 bệnh nhân dưới 30 tuổi bị sarcoma mô mềm không phải sarcoma cơ vân, nhóm nguy cơ dựa trên độ mô học, kích thước, khả năng cắt bỏ và di căn dự báo sống còn không biến cố 5 năm (88,9% nguy cơ thấp, 65,0% trung bình, 21,2% cao), và phần lớn bệnh nhân nguy cơ thấp khỏi bệnh chỉ với phẫu thuật."
+    },
+    "people_as_listed": [
+     "Spunt SL",
+     "Million L",
+     "Chi YY",
+     "et al."
+    ],
+    "evidence_design": "non_randomised_trial",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): included young adults up to 30, but was run by a pediatric cooperative group and most patients were children and adolescents; check the age split in the full text."
+  },
+  {
+   "id": "SANA-HIS-D02-0045",
+   "title": "European imaging guideline for pediatric rhabdomyosarcoma (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Joint EpSSG, CWS and ESPR guideline on imaging at diagnosis, response and follow-up.",
+   "claims": [
+    {
+     "text": "A joint European guideline recommends MRI for the primary tumour at diagnosis and follow-up, including neurovascular structures and regional nodes, and chest CT with FDG PET/CT or PET/MRI for metastases, with standard response assessment and reporting.",
+     "kind": "fact",
+     "source_ids": [
+      "PMID-34137936"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "MRI",
+    "CT",
+    "PET"
+   ],
+   "sources": [
+    {
+     "id": "PMID-34137936",
+     "title": "European guideline for imaging in paediatric and adolescent rhabdomyosarcoma - joint statement by the European Paediatric Soft Tissue Sarcoma Study Group, the Cooperative Weichteilsarkom Studiengruppe and the Oncology Task Force of the European Society of Paediatric Radiology.",
+     "pmid": "34137936",
+     "year": 2021,
+     "journal": "Pediatr Radiol",
+     "first_author": "van Ewijk R",
+     "publication_type": "guideline",
+     "doi": "10.1007/s00247-021-05081-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not specific to the retroperitoneum: results cover every primary site.",
+    "European consensus; North American practice may differ."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "entity": "sarcoma",
+    "event_date": "2021-09",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "A joint European guideline recommends MRI for the primary tumour at diagnosis and follow-up, including neurovascular structures and regional nodes, and chest CT with FDG PET/CT or PET/MRI for metastases, with standard response assessment and reporting.",
+     "vi": "Hướng dẫn chung châu Âu khuyến nghị MRI cho u nguyên phát lúc chẩn đoán và theo dõi, gồm cấu trúc thần kinh mạch máu và hạch vùng, và CT ngực kèm PET/CT FDG hoặc PET/MRI để tìm di căn, với cách đánh giá đáp ứng và báo cáo chuẩn hóa."
+    },
+    "people_as_listed": [
+     "van Ewijk R",
+     "Schoot RA",
+     "Sparber-Sauer M",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0008",
+   "title": "From MIBG scintigraphy to PET tracers in neuroblastoma",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2026 review states that 123I-MIBG scintigraphy remains the mainstay of functional imaging and part of INRG staging, but 5 to 10% of neuroblastomas take up little or no MIBG; FDG PET/CT is used in MIBG-negative and high-risk disease, the review reports higher sensitivity for 18F-DOPA PET/CT, and somatostatin receptor PET helps select patients for radionuclide therapy.",
+   "claims": [
+    {
+     "text": "A 2026 review states that 123I-MIBG scintigraphy remains the mainstay of functional imaging and part of INRG staging, but 5 to 10% of neuroblastomas take up little or no MIBG; FDG PET/CT is used in MIBG-negative and high-risk disease, the review reports higher sensitivity for 18F-DOPA PET/CT, and somatostatin receptor PET helps select patients for radionuclide therapy.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-42567739"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-42567739",
+     "title": "Neuroblastoma imaging: From MIBG to advanced PET tracers.",
+     "pmid": "42567739",
+     "year": 2026,
+     "journal": "Semin Nucl Med",
+     "first_author": "Puranik AD",
+     "publication_type": "review",
+     "doi": "10.1053/j.semnuclmed.2026.07.008"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search.",
+    "Single-author review."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "statement": {
+     "en": "A 2026 review states that 123I-MIBG scintigraphy remains the mainstay of functional imaging and part of INRG staging, but 5 to 10% of neuroblastomas take up little or no MIBG; FDG PET/CT is used in MIBG-negative and high-risk disease, the review reports higher sensitivity for 18F-DOPA PET/CT, and somatostatin receptor PET helps select patients for radionuclide therapy.",
+     "vi": "Một tổng quan năm 2026 cho biết xạ hình 123I-MIBG vẫn là phương pháp chức năng chủ lực và là một phần của phân giai đoạn INRG, nhưng 5 đến 10% u nguyên bào thần kinh bắt MIBG kém hoặc không bắt; PET/CT FDG được dùng khi MIBG âm tính và ở bệnh nguy cơ cao, tổng quan ghi nhận PET/CT 18F-DOPA nhạy hơn, và PET thụ thể somatostatin giúp chọn bệnh nhân cho điều trị bằng đồng vị phóng xạ."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "entity": "neuroblastic"
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0009",
+   "title": "Rhabdomyosarcoma care in North America and Europe",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2021 review comparing Children's Oncology Group and European (SIOP) practice finds the principles of staging, surgery, radiotherapy and chemotherapy similar; radiotherapy dose escalation and delayed primary excision are being studied for higher-risk patients, and the prognostic value of response on imaging is to be tested in coming trials.",
+   "claims": [
+    {
+     "text": "A 2021 review comparing Children's Oncology Group and European (SIOP) practice finds the principles of staging, surgery, radiotherapy and chemotherapy similar; radiotherapy dose escalation and delayed primary excision are being studied for higher-risk patients, and the prognostic value of response on imaging is to be tested in coming trials.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-33818882"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33818882",
+     "title": "Rhabdomyosarcoma.",
+     "pmid": "33818882",
+     "year": 2021,
+     "journal": "Pediatr Blood Cancer",
+     "first_author": "Yechieli RL",
+     "publication_type": "review",
+     "doi": "10.1002/pbc.28254"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search.",
+    "Not specific to the retroperitoneum: results cover every primary site."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "statement": {
+     "en": "A 2021 review comparing Children's Oncology Group and European (SIOP) practice finds the principles of staging, surgery, radiotherapy and chemotherapy similar; radiotherapy dose escalation and delayed primary excision are being studied for higher-risk patients, and the prognostic value of response on imaging is to be tested in coming trials.",
+     "vi": "Một tổng quan năm 2021 so sánh thực hành của Children's Oncology Group và châu Âu (SIOP) thấy nguyên tắc phân giai đoạn, phẫu thuật, xạ trị và hóa trị tương tự; tăng liều xạ và cắt u trì hoãn đang được nghiên cứu cho bệnh nhân nguy cơ cao, và giá trị tiên lượng của đáp ứng trên hình ảnh sẽ được kiểm chứng trong các thử nghiệm sắp tới."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "entity": "sarcoma"
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0010",
+   "title": "An imaging algorithm for abdominal masses outside solid organs",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2026 pediatric review notes that when an abdominal mass does not arise from a solid organ, as with retroperitoneal masses, its epicentre is hard to find and percutaneous biopsy is difficult, and proposes an algorithm based on imaging appearance, age and tumour markers.",
+   "claims": [
+    {
+     "text": "A 2026 pediatric review notes that when an abdominal mass does not arise from a solid organ, as with retroperitoneal masses, its epicentre is hard to find and percutaneous biopsy is difficult, and proposes an algorithm based on imaging appearance, age and tumour markers.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-42306152"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-42306152",
+     "title": "불분명한 소아 복부 종괴: 영상 기반 진단 접근법.",
+     "pmid": "42306152",
+     "year": 2026,
+     "journal": "J Korean Soc Radiol",
+     "first_author": "Jain N",
+     "publication_type": "review",
+     "doi": "10.3348/jksr.2025.0033"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one review; not a systematic search."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-retroperitoneal-tumour",
+    "statement": {
+     "en": "A 2026 pediatric review notes that when an abdominal mass does not arise from a solid organ, as with retroperitoneal masses, its epicentre is hard to find and percutaneous biopsy is difficult, and proposes an algorithm based on imaging appearance, age and tumour markers.",
+     "vi": "Một tổng quan nhi khoa năm 2026 ghi nhận khi khối bụng không xuất phát từ tạng đặc, như khối sau phúc mạc, khó xác định tâm điểm và sinh thiết qua da khó khăn, và đề xuất một lưu đồ dựa trên hình ảnh, tuổi và chất chỉ điểm u."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed lists the title in Korean; only the English abstract was read."
+     ]
+    },
+    "entity": "all retroperitoneal"
+   }
+  }
+ ]
+}

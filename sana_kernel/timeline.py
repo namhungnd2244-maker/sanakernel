@@ -7,6 +7,7 @@ timeline itself never recommends anything; current practice is only linked.
 """
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 import re
@@ -23,6 +24,8 @@ VIEWS = ("resident", "specialist")
 LANGS = ("en", "vi", "both")
 PILOT_DIR = Path(__file__).with_name("timelines")
 PILOT = PILOT_DIR / "peds-mediastinal-tumour.json"
+IMPORT_KEYS = {"from", "id", "entity", "key_milestone"}
+_SLUG = r"[a-z0-9]+(-[a-z0-9]+)*"
 
 _LABELS = {
     "resident": {"en": "Key milestones", "vi": "Mốc chính"},
@@ -42,6 +45,7 @@ _LABELS = {
     "pop_adult": {"en": "adult", "vi": "người lớn"},
     "limitations": {"en": "Limitations", "vi": "Hạn chế"},
     "correction": {"en": "correction", "vi": "đính chính"},
+    "imported": {"en": "shared with", "vi": "dùng chung với"},
     "no_advice": {"en": "This timeline explains how practice got here. It gives no recommendation.",
                   "vi": "Trục thời gian này giải thích vì sao thực hành ngày nay như vậy. Nó không đưa ra khuyến cáo."},
 }
@@ -50,10 +54,13 @@ _LABELS = {
 class TimelineBundle:
     """A validated timeline for one disease."""
 
-    def __init__(self, raw: Dict[str, Any]):
+    def __init__(self, raw: Dict[str, Any], base_dir: Optional[Union[str, Path]] = None):
         self.raw = raw
+        self.base_dir = Path(base_dir) if base_dir else PILOT_DIR
         self.problems: List[str] = []
         self.records: List[KnowledgeRecord] = []
+        # Records shared from another timeline, by id: which timeline they come from.
+        self.imported: Dict[str, str] = {}
         self._validate()
         if self.problems:
             raise ValidationError("timeline bundle: " + "; ".join(self.problems))
@@ -100,12 +107,12 @@ class TimelineBundle:
         if not isinstance(raw, dict):
             raise ValidationError("timeline bundle must be a JSON object")
         unknown = set(raw) - {"schema", "disease_id", "title", "scope", "prepared_at", "current_practice", "gaps",
-                              "records", "entities", "shared_entities"}
+                              "records", "entities", "shared_entities", "imports"}
         if unknown:
             need(f"unknown fields: {', '.join(sorted(unknown))}")
         if raw.get("schema") != SCHEMA:
             need(f"schema must be {SCHEMA}")
-        if not isinstance(raw.get("disease_id"), str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", raw["disease_id"]):
+        if not isinstance(raw.get("disease_id"), str) or not re.fullmatch(_SLUG, raw["disease_id"]):
             need("disease_id must be a lowercase slug")
         for name in ("title", "scope"):
             if not _bilingual(raw.get(name)):
@@ -138,9 +145,96 @@ class TimelineBundle:
                 need(f"{record.id}: timeline.disease_id does not match the bundle")
             seen.add(record.id)
             self.records.append(record)
+        self._resolve_imports(seen)
         self._validate_vocabulary()
         if not self.problems:
             self._validate_links()
+
+    def _resolve_imports(self, seen: set) -> None:
+        """Share a record with another timeline instead of copying it.
+
+        The record is read from the other packaged timeline at load time, so a correction made
+        there reaches both. Only the tumour type it is shown under and whether it is a key
+        milestone here can be set; its content, sources and verification stay the source's.
+        """
+        need, imports = self.problems.append, self.raw.get("imports", [])
+        if not isinstance(imports, list):
+            need("imports must be an array")
+            return
+        sources: Dict[str, Optional[TimelineBundle]] = {}
+        for item in imports:
+            if not isinstance(item, dict) or not isinstance(item.get("from"), str) or not isinstance(item.get("id"), str):
+                need(f"each import needs 'from' (a timeline) and 'id' (a record): {item!r:.80}")
+                continue
+            unknown = set(item) - IMPORT_KEYS
+            if unknown:
+                need(f"import {item['id']}: unknown fields: {', '.join(sorted(unknown))}")
+                continue
+            origin, rid = item["from"], item["id"]
+            if "key_milestone" in item and not isinstance(item["key_milestone"], bool):
+                need(f"import {rid}: key_milestone must be true or false")
+                continue
+            if "entity" in item and (not isinstance(item["entity"], str) or not item["entity"].strip()):
+                need(f"import {rid}: entity must be a non-empty string")
+                continue
+            if origin not in sources:
+                sources[origin] = self._load_import_source(origin)
+            source = sources[origin]
+            if source is None:
+                continue
+            found = next((r for r in source.raw["records"] if r.get("id") == rid), None)
+            if found is None:
+                need(f"import {rid}: not found in timeline {origin}")
+                continue
+            if rid in seen:
+                need(f"import {rid}: duplicate record id")
+                continue
+            data = copy.deepcopy(found)
+            if "entity" in item:
+                data["timeline"]["entity"] = item["entity"]
+            if "key_milestone" in item:
+                if data["record_type"] != "HISTORY_MILESTONE":
+                    need(f"import {rid}: only a milestone can be a key milestone")
+                    continue
+                data["timeline"]["key_milestone"] = item["key_milestone"]
+            try:
+                record = KnowledgeRecord.from_dict(data)
+            except ValidationError as exc:
+                need(f"import {rid}: {exc}")
+                continue
+            seen.add(rid)
+            self.imported[rid] = origin
+            self.records.append(record)
+
+    def _load_import_source(self, origin: str) -> Optional["TimelineBundle"]:
+        need = self.problems.append
+        if not re.fullmatch(_SLUG, origin):
+            need(f"import source {origin!r} must be a timeline's disease_id")
+            return None
+        if origin == self.raw.get("disease_id"):
+            need("a timeline cannot import from itself")
+            return None
+        for folder in dict.fromkeys((self.base_dir, PILOT_DIR)):
+            path = folder / f"{origin}.json"
+            if path.is_file():
+                break
+        else:
+            need(f"import source {origin} not found next to this timeline or among the packaged ones")
+            return None
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict) and raw.get("imports"):
+            # One level only: no chains to follow and no loops between timelines.
+            need(f"import source {origin} imports records itself; share from the timeline that owns them")
+            return None
+        try:
+            source = TimelineBundle(raw, base_dir=path.parent)
+        except ValidationError as exc:
+            need(f"import source {origin} is not valid: {exc}")
+            return None
+        if source.disease_id != origin:
+            need(f"import source {origin}: its disease_id is {source.disease_id}")
+            return None
+        return source
 
     def _validate_vocabulary(self) -> None:
         """A declared list of tumour types catches typos such as "germ-cell" for "germ cell"."""
@@ -220,10 +314,22 @@ def _replacements(start: str, milestones: Dict[str, KnowledgeRecord]) -> set:
     return seen
 
 
-def load_bundle(path: Optional[Union[str, Path]] = None) -> TimelineBundle:
-    """Load and validate a timeline bundle; without a path, the packaged pilot."""
-    target = Path(path) if path else PILOT
-    return TimelineBundle(json.loads(target.read_text(encoding="utf-8")))
+def packaged_diseases() -> List[str]:
+    """The timelines that ship with the package, by disease_id."""
+    return sorted(p.stem for p in PILOT_DIR.glob("*.json"))
+
+
+def load_bundle(path: Optional[Union[str, Path]] = None, disease: Optional[str] = None) -> TimelineBundle:
+    """Load and validate a timeline bundle: a file, a packaged disease, or by default the pilot."""
+    if path and disease:
+        raise ValidationError("give a timeline file or a packaged disease, not both")
+    if disease:
+        if disease not in packaged_diseases():
+            raise ValidationError(f"disease must be one of: {', '.join(packaged_diseases())}")
+        target = PILOT_DIR / f"{disease}.json"
+    else:
+        target = Path(path) if path else PILOT
+    return TimelineBundle(json.loads(target.read_text(encoding="utf-8")), base_dir=target.parent)
 
 
 def _source_refs(record: KnowledgeRecord) -> List[Dict[str, Any]]:
@@ -240,7 +346,8 @@ def _population_caveat(record: KnowledgeRecord) -> Optional[Dict[str, Any]]:
             "appraisal": (record.pediatric_appraisal or "").strip() or None}
 
 
-def _milestone_entry(record: KnowledgeRecord, full: bool, titles: Dict[str, str]) -> Dict[str, Any]:
+def _milestone_entry(record: KnowledgeRecord, full: bool, titles: Dict[str, str],
+                     imported_from: Optional[str] = None) -> Dict[str, Any]:
     t = record.timeline
     entry = {
         "id": record.id, "title": record.title, "event_date": t["event_date"],
@@ -254,6 +361,7 @@ def _milestone_entry(record: KnowledgeRecord, full: bool, titles: Dict[str, str]
         "evidence_population": record.evidence_population,
         "population_caveat": _population_caveat(record),
         "unverified": t["verification"].get("unverified", []),
+        "imported_from": imported_from,
     }
     if full:
         entry.update({
@@ -309,7 +417,7 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
         "scope": bundle.raw["scope"], "prepared_at": bundle.raw["prepared_at"],
         "notice": _LABELS["no_advice"],
         "content_status": content_status(milestones + trends),
-        "milestones": [_milestone_entry(r, full, titles) for r in milestones],
+        "milestones": [_milestone_entry(r, full, titles, bundle.imported.get(r.id)) for r in milestones],
     }
     if full:
         result["trends"] = [{
@@ -318,6 +426,7 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
             "review_due": r.review_due, "review_overdue": r.review_overdue(today),
             "governance_status": r.status, "ai_assisted": r.ai_assisted,
             "population_caveat": _population_caveat(r), "sources": _source_refs(r),
+            "imported_from": bundle.imported.get(r.id),
         } for r in trends]
         result["current_practice"] = bundle.raw.get("current_practice", [])
         result["gaps"] = bundle.raw.get("gaps", [])
@@ -379,7 +488,8 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
             names = ", ".join(f"{r['title']} ({r['id']})" if r["title"] else r["id"] for r in m["replaced_by"])
             status += f" ({_text(_LABELS['replaced_by'], lang)} {names})"
         lines.append(f"## {m['event_date']} · {m['title']}")
-        lines.append(f"`{m['id']}` · {m['milestone_type']} · {m['entity']} · {status} · {_provenance(m, lang)}")
+        shared = f" · {_text(_LABELS['imported'], lang)} {m['imported_from']}" if m.get("imported_from") else ""
+        lines.append(f"`{m['id']}` · {m['milestone_type']} · {m['entity']} · {status} · {_provenance(m, lang)}{shared}")
         for code in langs:
             lines.append(f"- **{code.upper()}:** {m['what_changed'][code]}")
         if m["population_caveat"]:
