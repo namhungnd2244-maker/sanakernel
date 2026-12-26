@@ -38,7 +38,8 @@ jobs:
 
       - name: Check web JavaScript syntax
         id: node_check
-        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js && node --check web/desk.js && node --check web/dashboard.js && node --check web/figures.js && node --check translator/engine.js && node --check translator/app.js
+        shell: bash
+        run: for file in web/*.js translator/*.js; do node --check "$file" || exit 1; done
 
       - name: Compile live-smoke entry points without running live checks
         id: smoke_compile
@@ -82,7 +83,7 @@ jobs:
           $saved = Get-Content -Raw -Encoding UTF8 "$HOME\.sana-kernel\settings.json" | ConvertFrom-Json
           if ($saved.library -notlike "*library.json" -or $saved.email -ne "ci@example.org") { throw "the library was not connected" }
           # What a second double-click and the page itself rely on.
-          $server = Start-Process -FilePath ".venv\Scripts\sana-web.exe" -ArgumentList "--no-browser", "--no-pdf-download", "--port", "8093" -PassThru
+          $server = Start-Process -FilePath ".venv\Scripts\sana-web.exe" -ArgumentList "--no-browser", "--no-pdf-download", "--no-channels", "--port", "8093" -PassThru
           $items = $null
           for ($i = 0; $i -lt 20 -and -not $items; $i++) {
             Start-Sleep 1

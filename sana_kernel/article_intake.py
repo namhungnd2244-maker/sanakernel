@@ -288,7 +288,11 @@ def _pubmed(doi: str, fetch: Fetch):
     ids = (ids.get("esearchresult") or {}).get("idlist") or []
     if len(ids) != 1 or not re.fullmatch(r"\d+", str(ids[0])):
         return None, None
-    query = _provider_params("PUBMED", {"db": "pubmed", "id": str(ids[0]), "retmode": "xml"})
+    return _pubmed_record(str(ids[0]), fetch)
+
+
+def _pubmed_record(pmid: str, fetch: Fetch):
+    query = _provider_params("PUBMED", {"db": "pubmed", "id": pmid, "retmode": "xml"})
     body = fetch(EUTILS + "efetch.fcgi?" + urllib.parse.urlencode(query))[0]
     article = _parse_xml(body, "PubMed").find(".//PubmedArticle")
     if article is None:
@@ -300,7 +304,7 @@ def _pubmed(doi: str, fetch: Fetch):
     sections = [{"heading": node.get("Label") or "", "text": _text(node)}
                 for node in article.findall(".//Article/Abstract/AbstractText") if _text(node)]
     return {
-        "pmid": article.findtext("./MedlineCitation/PMID") or str(ids[0]),
+        "pmid": article.findtext("./MedlineCitation/PMID") or pmid,
         "pmcid": own.get("pmc", ""), "doi": own.get("doi", "").lower(),
         "title": _text(article.find(".//ArticleTitle")), "journal": _text(article.find(".//Journal/Title")),
         # The linking ISSN joins the print and online editions, of which Crossref may know only one.

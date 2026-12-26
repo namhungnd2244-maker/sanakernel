@@ -7,6 +7,7 @@
   const sidebar = byId("sidebar");
   const mobileMenu = byId("mobile-menu");
   const commandDialog = byId("command-dialog");
+  const galleryDialog = byId("gallery-dialog");
   const navButtons = Array.from(document.querySelectorAll("[data-view]"));
   const TERMS = window.SANA_TERMS;
 
@@ -18,7 +19,7 @@
   const esc = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const rich = (text) => esc(text).replace(/\*(.+?)\*/g, "<b>$1</b>");
   const bi = (pair, tag = "span", cls = "") =>
-    `<${tag} class="bi ${cls}"><span lang="en">${rich(pair[0])}</span><span lang="vi">${rich(pair[1])}</span></${tag}>`;
+    `<${tag} class="bi ${cls}${pair[0] === pair[1] ? " same" : ""}"><span lang="en">${rich(pair[0])}</span><span lang="vi">${rich(pair[1])}</span></${tag}>`;
 
   // The same pair when a part comes from outside: callers pass markup they have escaped.
   const biHtml = (en, vi, tag = "span", cls = "") => `<${tag} class="bi ${cls}"><span lang="en">${en}</span><span lang="vi">${vi}</span></${tag}>`;
@@ -40,7 +41,9 @@
 
   const icons = {
     overview: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
-    community: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    documents: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    cme: "M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6",
+    discussion: "M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5",
     desk: "M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3M12 20h8",
     evidence: "M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3",
     figures: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01",
@@ -52,10 +55,12 @@
   };
   const names = {
     overview: ["Overview", "Tổng quan"],
-    community: ["Community station", "Trạm tri thức cộng đồng"],
+    documents: ["Documents", "Tài liệu"],
+    cme: ["CME", "CME"],
+    figures: ["Figure library", "Thư viện hình ảnh"],
+    discussion: ["Discussion", "Thảo luận"],
     desk: ["Knowledge desk", "Bàn soạn tri thức"],
     evidence: ["Scientific evidence", "Bằng chứng khoa học"],
-    figures: ["Figure library", "Thư viện hình ảnh"],
     rights: ["Usage rights", "Quyền sử dụng"],
     review: ["Scientific review", "Thẩm định khoa học"],
     audit: ["Audit trail", "Nhật ký truy vết"],
@@ -146,16 +151,17 @@
   ];
 
   function overviewPage() {
-    const actions = (lang, library, evidence) =>
-      `<span lang="${lang}"><button class="button primary" type="button" data-go="community">${library}</button><button class="button" type="button" data-go="evidence">${evidence}</button></span>`;
+    const actions = (lang, library, lesson) =>
+      `<span lang="${lang}"><button class="button primary" type="button" data-go="documents">${library}</button><button class="button" type="button" data-go="cme">${lesson}</button></span>`;
     return `
       <section class="hero with-numbers">
         ${bi(["Knowledge for children. Wisdom for humanity.", "Tri thức vì trẻ em. Trí tuệ vì nhân loại."], "h1")}
         ${bi(["*Children are not small adults.* SANA Kernel keeps pediatric radiology knowledge together with its *source*, its *usage rights* and the *people accountable* for it.", "*Trẻ em không phải là người lớn thu nhỏ.* SANA Kernel lưu giữ tri thức chẩn đoán hình ảnh nhi khoa cùng với *nguồn gốc*, *quyền sử dụng* và *người chịu trách nhiệm*."], "p", "lead")}
-        <div class="bi actions">${actions("en", "Open the library", "Analyse an article")}${actions("vi", "Mở thư viện", "Phân tích bài báo")}</div>
+        <div class="bi actions">${actions("en", "Open Documents", "Learn with CME")}${actions("vi", "Mở Tài liệu", "Học cùng CME")}</div>
         <figure>${handDrawing()}${bi(["Schematic drawing, not a patient image", "Hình vẽ sơ đồ, không phải ảnh người bệnh"], "figcaption", "stack")}</figure>
         <div class="numbers" id="dashboard-head" aria-live="polite">${bi(["Counting what is here.", "Đang kiểm đếm."], "p", "stack")}</div>
       </section>
+      <div id="today"></div>
       <div id="dashboard-body"></div>
       ${section(["How a record becomes official", "Một bản ghi trở thành chính thức như thế nào"], rows(lifecycle, "ol", true).replace("rows", "rows track"), ["Contributor, reviewer and approver must be *three different people*.", "Người đóng góp, người thẩm định và người phê duyệt phải là *ba người khác nhau*."])}
       ${section(["Six rules that cannot be waived", "Sáu quy tắc không được miễn trừ"], rows(charterRules), ["From article 8.1 of the SANA Kernel charter.", "Theo điều 8.1 của Hiến chương SANA Kernel."])}`;
@@ -428,7 +434,7 @@
     const picker = ([field, group]) => `<fieldset><legend>${bi([TERMS[group].en, TERMS[group].vi], "span", "inline")}</legend><div class="chips">${
       TERMS[group].terms.map((term) => `<label><input type="radio" name="${field}" value="${esc(term[0])}"${choice[field] === term[0] ? " checked" : ""}>${bi([term[1], term[2]], "span", "inline")}</label>`).join("")}</div></fieldset>`;
     return `
-      ${heading(names.figures, ["Figures from the *open-access* articles of your library, with their caption, source and licence. For *teaching and study*, not for diagnosis.", "Hình từ các bài *truy cập mở* trong thư viện của bạn, kèm chú thích, nguồn và giấy phép. Dùng để *học tập và giảng dạy*, không dùng để chẩn đoán."])}
+      ${heading(names.figures, ["Figures from *open* articles, posters and lessons, with their caption, source and licence. For *teaching and study*, not for diagnosis.", "Hình từ các bài báo, poster và bài giảng *mở*, kèm chú thích, nguồn và giấy phép. Dùng để *học tập và giảng dạy*, không dùng để chẩn đoán."])}
       <div class="wide">${gallery.page()}</div>
       ${rule(["Before you reuse a figure", "Trước khi dùng lại một hình"], ["Keep the *credit line* and follow the licence: *NC* excludes commercial use and *ND* excludes changes. Labels come from words in the caption; the images were *not interpreted*.", "Giữ *dòng ghi công* và theo đúng giấy phép: *NC* không cho dùng thương mại, *ND* không cho chỉnh sửa. Nhãn được suy ra từ chú thích; hình ảnh *chưa được diễn giải*."])}
       <details class="more"><summary>${bi(["For people who write figure records: choose the codes", "Dành cho người soạn hồ sơ hình: chọn mã phân loại"], "span", "inline")}</summary>
@@ -571,18 +577,15 @@
       ${rule(["This wording still needs a radiologist", "Cách dịch này cần bác sĩ chẩn đoán hình ảnh duyệt"], ["The Vietnamese terms were *drafted with AI*. Treat them as a proposal until a pediatric radiologist has reviewed them.", "Thuật ngữ tiếng Việt được *soạn với AI*. Hãy xem là đề xuất cho đến khi có bác sĩ chẩn đoán hình ảnh nhi khoa thẩm định."])}`;
   }
 
-  // -- Community station ------------------------------------------------------
+  // -- The reader's library and proposals ---------------------------------------
 
   const station = window.SANA_COMMUNITY({
-    bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, ask,
+    bi, biHtml, notice, esc, fold, toEnglish, section, ask,
     isLocal: () => local,
     connected: () => connection,
-    refresh: (top) => {
-      if (currentView === "community") setView("community", false);
-      if (top) window.scrollTo(0, 0);
-    },
+    refresh: () => { if (currentView === "documents") setView("documents", false); },
     analyse: (doi) => openArticle(doi),
-    translateLink: (article) => translateLink(article)
+    toDiscussion: () => goTo("discussion")
   });
 
   // -- Knowledge desk ---------------------------------------------------------
@@ -596,16 +599,16 @@
 
   // -- Dashboard --------------------------------------------------------------
 
-  const dashboard = window.SANA_DASHBOARD({ bi, biHtml, esc, section, ask, station, TERMS, isLocal: () => local });
+  const dashboard = window.SANA_DASHBOARD({ bi, biHtml, esc, section, ask, station, TERMS, isLocal: () => local, lessons: () => cme.lessons() });
 
   // A figure on the dashboard opens the articles it counted.
   function openFilter(target) {
     const at = (name) => target.closest(`[data-${name}]`);
     const filter = at("filter-kind") ? { kind: at("filter-kind").dataset.filterKind } : at("filter-label") ? { label: at("filter-label").dataset.filterLabel }
-      : at("filter-pdf") ? { pdf: true } : at("filter-year") ? { year: Number(at("filter-year").dataset.filterYear) } : at("open-topic") ? { topic: at("open-topic").dataset.openTopic } : null;
+      : at("filter-pdf") ? { pdf: true } : at("filter-year") ? { year: Number(at("filter-year").dataset.filterYear) } : at("open-topic") ? { topic: at("open-topic").dataset.openTopic } : at("open-channel") ? { channel: at("open-channel").dataset.openChannel } : null;
     if (!filter) return;
-    setView("community");
-    station.show(filter);
+    goTo("documents");
+    documents.show(filter);
   }
 
   // -- Figure library ---------------------------------------------------------
@@ -615,18 +618,61 @@
 
   const gallery = window.SANA_FIGURES({
     bi, biHtml, esc, section, ask, toEnglish, term, TERMS, translateLink, safeLink,
-    isLocal: () => local, connected: () => connection, analyse: (doi) => openArticle(doi)
+    isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), read: (key, source) => read(key, source)
   });
 
+  // -- Documents, lessons, discussion -------------------------------------------
+
+  const documents = window.SANA_DOCUMENTS({
+    bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, safeLink, translateLink, station, gallery, TERMS,
+    isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), lessonRequest: (article) => cme.lessonRequest(article)
+  });
+
+  const cme = window.SANA_LESSONS({
+    bi, biHtml, esc, notice, heading, section, rule, ask, safeLink, gallery,
+    video: window.SANA_VIDEO({ bi, esc, ask, safeLink }),
+    isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject)
+  });
+
+  const discussion = window.SANA_DISCUSSION({
+    bi, esc, notice, heading, section, rule, ask, safeLink, station,
+    isLocal: () => local, connected: () => connection, lessonFigures: () => cme.lessonFigures()
+  });
+
+  const today = window.SANA_TODAY({
+    bi, esc, section, ask, documents, gallery,
+    isLocal: () => local, connected: () => connection, lessons: () => cme.lessons(), read: (key, source) => read(key, source),
+    openLesson: (id) => { goTo("cme"); cme.show(id); }
+  });
+
+  // A page opened from the menu or from another page starts at its beginning.
+  function goTo(view) {
+    documents.leave();
+    cme.leave();
+    discussion.leave();
+    setView(view);
+  }
+
+  function discuss(subject) {
+    goTo("discussion");
+    discussion.about(subject);
+  }
+
+  function read(key, source) {
+    goTo("documents");
+    window.history.pushState({ ...window.history.state, doc: key, channel: source || "library" }, "");
+    documents.openArticle(key, source || "library");
+  }
+
   function openArticle(doi) {
-    setView("evidence");
+    goTo("evidence");
     byId("evidence-query").value = doi;
     showRecognition();
   }
 
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, community: station.page, desk: desk.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
+  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, discussion: discussion.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -643,7 +689,12 @@
     pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
-    if (key === "overview") dashboard.fill();
+    const pages = { documents, cme, discussion };
+    if (Object.hasOwn(pages, key)) pages[key].load();
+    if (key === "overview") {
+      today.fill();
+      dashboard.fill();
+    }
     if (key === "figures") gallery.fill();
     byId("breadcrumb-current").innerHTML = bi(names[key], "span", "inline");
     navButtons.forEach((button) => {
@@ -684,7 +735,8 @@
     const link = event.target.closest("[data-go], [data-view]");
     if (link) {
       if (commandDialog.open) commandDialog.close();
-      setView(link.dataset.go || link.dataset.view);
+      if (galleryDialog.open) galleryDialog.close();
+      goTo(link.dataset.go || link.dataset.view);
       return;
     }
     const copy = event.target.closest("[data-copy]");
@@ -694,13 +746,16 @@
       byId("evidence-query").value = article.dataset.article;
       showRecognition();
     }
-    if (currentView === "community") station.click(event.target);
+    if (event.target.closest("#gallery-dialog")) gallery.click(event.target);
+    else if (currentView === "documents") documents.click(event.target);
+    else if (currentView === "cme") cme.click(event.target);
+    else if (currentView === "discussion") discussion.click(event.target);
     else if (currentView === "desk") desk.click(event.target);
     else if (currentView === "figures") gallery.click(event.target);
-    else if (currentView === "overview") openFilter(event.target);
+    else if (currentView === "overview" && !today.click(event.target)) openFilter(event.target);
     if (event.target.closest("[data-cite]") && analysis) {
       desk.use(analysis.article);
-      setView("desk");
+      goTo("desk");
     }
     const language = event.target.closest("[data-set-lang]");
     if (language) {
@@ -731,13 +786,13 @@
       termQuery = value.trim();
       termGroup = "";
       // A known term shows its translation; anything else is looked up in the library.
-      if (termHits().length) setView("terms");
+      if (termHits().length) goTo("terms");
       else {
-        setView("community");
-        station.show({ words: termQuery });
+        goTo("documents");
+        documents.show({ words: termQuery });
       }
     } else {
-      setView("evidence");
+      goTo("evidence");
       byId("evidence-query").value = value;
       showRecognition();
     }
@@ -747,14 +802,16 @@
   pageContent.addEventListener("submit", (event) => {
     event.preventDefault();
     if (event.target.id === "evidence-form") showRecognition();
-    if (currentView === "community") station.submit(event.target.id);
+    if (currentView === "cme") cme.submit(event);
+    if (currentView === "discussion") discussion.submit(event.target.id);
     if (currentView === "desk") desk.submit(event);
   });
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
-    if (currentView === "community") {
-      station.input(event.target);
+    const page = { documents, cme, discussion }[currentView];
+    if (page) {
+      page.input(event.target);
       return;
     }
     if (currentView === "desk") {
@@ -796,9 +853,9 @@
 
   window.addEventListener("hashchange", () => {
     remember();
-    const requested = window.location.hash.slice(1);
+    const requested = window.location.hash.slice(1).replace(/^community$/, "documents");
     const nextView = Object.hasOwn(renderers, requested) ? requested : "overview";
-    if (requested !== nextView) setView(nextView);
+    if (window.location.hash.slice(1) !== nextView) setView(nextView);
     else if (currentView !== nextView) setView(nextView, false);
   });
 
@@ -806,5 +863,5 @@
   if (["light", "dark"].includes(saved.theme)) root.dataset.theme = saved.theme;
   setLanguage(["vi", "en", "split"].includes(saved.lang) ? saved.lang : "vi");
   const connection = connect();
-  setView(window.location.hash.slice(1), false);
+  setView(window.location.hash.slice(1).replace(/^community$/, "documents"), false);
 })();

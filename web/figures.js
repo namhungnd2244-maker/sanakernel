@@ -1,12 +1,14 @@
 // The figure library: figures of open-access articles, found by the words of their captions.
-// Images stay at PMC and are shown from there; nothing in an image is interpreted.
+// Images stay where their owner keeps them; nothing in an image is interpreted.
 window.SANA_FIGURES = (ui) => {
   "use strict";
 
   const { bi, biHtml, esc, section, ask, isLocal, connected, toEnglish, term, TERMS, translateLink, safeLink } = ui;
 
-  const state = { words: "", kind: "", region: "", age: "", from: 0 };
-  let found = null, problem = "", request = 0, timer = 0, open = -1;
+  const state = { source: "", words: "", kind: "", region: "", age: "" };
+  // `list` is what the viewer steps through: the page's figures, or those of one article.
+  let found = null, problem = "", request = 0, timer = 0, open = -1, list = [];
+  const sources = [["", ["SANA library", "Thư viện SANA"]], ["epos", ["ECR EPOS", "ECR EPOS"]], ["assistant", ["Radiology Assistant", "Radiology Assistant"]], ["cirse", ["Paediatric intervention", "Can thiệp nhi"]]];
 
   const byId = (id) => document.getElementById(id);
 
@@ -22,7 +24,7 @@ window.SANA_FIGURES = (ui) => {
       return;
     }
     const english = toEnglish(state.words);
-    const query = new URLSearchParams({ q: english || state.words, kind: state.kind, region: state.region, age: state.age, from: more ? found.figures.length : 0 });
+    const query = new URLSearchParams({ source: state.source, q: english || state.words, kind: state.kind, region: state.region, age: state.age, from: more ? found.figures.length : 0 });
     try {
       const response = await ask(`figures?${query}`);
       const result = await response.json();
@@ -68,7 +70,7 @@ window.SANA_FIGURES = (ui) => {
 
   function results() {
     if (problem === "preview") return bi(["The figures open when SANA Kernel runs on your computer.", "Thư viện hình mở khi SANA Kernel chạy trên máy của bạn."], "p", "columns none");
-    if (problem === "library") return `${bi(["Connect the reading library first: the figures come from its open articles.", "Hãy kết nối thư viện trước: hình được lấy từ các bài mở trong thư viện."], "p", "columns none")}<button type="button" class="button primary" data-go="community">${bi(["Open the community station", "Mở trạm tri thức cộng đồng"], "span", "inline")}</button>`;
+    if (problem === "library") return `${bi(["Connect the reading library first: the figures come from its open articles.", "Hãy kết nối thư viện trước: hình được lấy từ các bài mở trong thư viện."], "p", "columns none")}<button type="button" class="button primary" data-go="documents">${bi(["Open Documents", "Mở mục Tài liệu"], "span", "inline")}</button>`;
     if (problem) return bi(["The local server did not answer. Check that SANA Kernel is still running.", "Máy chủ trên máy không trả lời. Hãy kiểm tra SANA Kernel còn đang chạy."], "p", "columns none");
     if (!found) return bi(["Opening the figures.", "Đang mở thư viện hình."], "p", "columns none");
     const { total, figures, held_back: held } = found;
@@ -78,11 +80,12 @@ window.SANA_FIGURES = (ui) => {
       ${figures.length < total ? `<button type="button" class="button" data-more-figures>${bi(["Show more", "Xem thêm"], "span", "inline")}</button>` : ""}`;
   }
 
+  const sourceTabs = () => sources.map(([code, name]) => `<button type="button" data-source="${code}" aria-pressed="${code === state.source}">${bi(name, "span", "stack")}</button>`).join("");
+
   function page() {
-    return `<div class="tool"><label for="gallery-query">${bi(["Search the captions", "Tìm trong chú thích hình"], "span", "inline")}</label>
+    return `<div class="channels" id="gallery-sources">${sourceTabs()}</div><div class="tool"><label for="gallery-query">${bi(["Search the captions", "Tìm trong chú thích hình"], "span", "inline")}</label>
       <input id="gallery-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="lồng ruột, target sign, gãy xương"></div>
-      <div id="gallery-results" aria-live="polite">${results()}</div>
-      <dialog id="gallery-dialog" class="viewer" aria-labelledby="viewer-title"></dialog>`;
+      <div id="gallery-results" aria-live="polite">${results()}</div>`;
   }
 
   function draw() {
@@ -95,17 +98,27 @@ window.SANA_FIGURES = (ui) => {
   const credit = ({ label, article, licence, key }) => [label, article.by, article.title, [article.in, article.year].filter(Boolean).join(" "), article.doi ? `https://doi.org/${article.doi}` : key, `${licence[0]} (${licence[1]})`].filter(Boolean).map((part) => part.replace(/\.$/, "")).join(". ");
 
   function viewer() {
-    const figure = found.figures[open], { article } = figure;
+    const figure = list[open], { article } = figure;
     const labels = [["visual_types", figure.kind ? [figure.kind] : []], ["anatomy_regions", figure.regions], ["age_groups", figure.ages]].flatMap(([group, values]) => names(group, values));
-    return `<header><h2 id="viewer-title" lang="en">${esc(figure.label)}</h2><span class="steps"><button type="button" class="button" data-step="-1"${open ? "" : " disabled"}>${bi(["Previous", "Trước"], "span", "inline")}</button><button type="button" class="button" data-step="1"${open < found.figures.length - 1 ? "" : " disabled"}>${bi(["Next", "Sau"], "span", "inline")}</button><button type="button" class="button" data-close-figure>${bi(["Close", "Đóng"], "span", "inline")}</button></span></header>
+    return `<header><h2 id="viewer-title" lang="en">${esc(figure.label)}</h2><span class="steps"><button type="button" class="button" data-step="-1"${open ? "" : " disabled"}>${bi(["Previous", "Trước"], "span", "inline")}</button><button type="button" class="button" data-step="1"${open < list.length - 1 ? "" : " disabled"}>${bi(["Next", "Sau"], "span", "inline")}</button><button type="button" class="button" data-close-figure>${bi(["Close", "Đóng"], "span", "inline")}</button></span></header>
       <div class="film"><img src="${esc(figure.image)}" alt="${esc(`${figure.label}. ${figure.caption.slice(0, 300)}`)}"></div>
       <p class="caption" lang="en">${esc(figure.caption)}</p>
       <p lang="en"><b>${esc(article.title || figure.key)}</b><br>${esc([article.by, article.in, article.year].filter(Boolean).join(", "))}</p>
-      <p class="links">${safeLink(figure.licence[1], esc(figure.licence[0]))}${safeLink(figure.page, bi(["Article page", "Trang bài báo"], "span", "inline"))}${article.doi ? `<button type="button" data-analyse="${esc(article.doi)}">${bi(["Abstract and all figures", "Tóm tắt và mọi hình"], "span", "inline")}</button>` : ""}${translateLink({ pmcid: figure.pmcid, pmid: article.pmid })}<button type="button" data-credit>${bi(["Copy the credit line", "Chép dòng ghi công"], "span", "inline")}</button></p>
+      <p class="links">${safeLink(figure.licence[1], esc(figure.licence[0]))}${safeLink(figure.page, bi(["Article page", "Trang bài báo"], "span", "inline"))}<button type="button" data-discuss-figure>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button>${list === (found && found.figures) ? `<button type="button" data-read="${esc(figure.key)}">${bi(["Read the whole article", "Đọc cả bài"], "span", "inline")}</button>` : ""}${translateLink({ pmcid: figure.pmcid, pmid: article.pmid })}<button type="button" data-credit>${bi(["Copy the credit line", "Chép dòng ghi công"], "span", "inline")}</button></p>
       ${labels.length ? `<p class="quiet">${bi(["Suggested from the caption, not checked:", "Gợi ý từ chú thích, chưa kiểm tra:"], "span", "inline")} ${labels.map((pair) => bi(pair, "span", "inline")).join(" · ")}</p>` : ""}`;
   }
 
-  function show(index) {
+  const subject = (figure) => ({ kind: "figure", ref: figure.key, title: `${figure.label}. ${figure.article.title}`.slice(0, 300), detail: figure.caption.slice(0, 4000), image: figure.image, link: figure.page, credit: credit(figure).slice(0, 1200) });
+
+  // Watched once: the dialog stands outside the page and stays when the page changes.
+  byId("gallery-dialog").addEventListener("close", () => { open = -1; });
+  byId("gallery-dialog").addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (step && list[open + step]) show(open + step);
+  });
+
+  function show(index, from = list) {
+    list = from;
     open = index;
     const dialog = byId("gallery-dialog");
     dialog.innerHTML = viewer();
@@ -125,26 +138,34 @@ window.SANA_FIGURES = (ui) => {
     fill() {
       open = -1;
       load();
-      byId("gallery-dialog").addEventListener("close", () => { open = -1; });
-      byId("gallery-dialog").addEventListener("keydown", (event) => {
-        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (step && found.figures[open + step]) show(open + step);
-      });
     },
+    // Another page shows its own figures in the same viewer.
+    open(figures, index) { show(index, figures); },
+    source(code) { Object.assign(state, { source: code, words: "", kind: "", region: "", age: "" }); found = null; },
     click(target) {
       const at = (name) => target.closest(`[data-${name}]`);
-      if (at("figure")) show(Number(at("figure").dataset.figure));
+      if (at("source")) {
+        this.source(at("source").dataset.source);
+        byId("gallery-query").value = "";
+        byId("gallery-sources").innerHTML = sourceTabs();
+        draw();
+        load();
+      } else if (at("figure")) show(Number(at("figure").dataset.figure), found.figures);
       else if (at("step")) show(open + Number(at("step").dataset.step));
       else if (at("close-figure") || target.id === "gallery-dialog") close();
       else if (at("more-figures")) load(true);
       else if (at("held")) { state.kind = "clinical_photograph"; load(); }
       else if (at("credit")) {
         const button = at("credit");
-        navigator.clipboard.writeText(credit(found.figures[open])).then(() => { button.innerHTML = bi(["Copied", "Đã chép"], "span", "inline"); }, () => { button.innerHTML = bi(["Copying was blocked", "Trình duyệt chặn sao chép"], "span", "inline"); });
-      } else if (at("analyse")) {
-        const { analyse } = at("analyse").dataset;
+        navigator.clipboard.writeText(credit(list[open])).then(() => { button.innerHTML = bi(["Copied", "Đã chép"], "span", "inline"); }, () => { button.innerHTML = bi(["Copying was blocked", "Trình duyệt chặn sao chép"], "span", "inline"); });
+      } else if (at("read")) {
+        const key = at("read").dataset.read;
         close();
-        ui.analyse(analyse);
+        ui.read(key, state.source);
+      } else if (at("discuss-figure")) {
+        const about = subject(list[open]);
+        close();
+        ui.discuss(about);
       }
     },
     // True when the field belongs to the gallery.

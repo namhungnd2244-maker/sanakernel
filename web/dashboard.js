@@ -3,7 +3,7 @@
 window.SANA_DASHBOARD = (ui) => {
   "use strict";
 
-  const { bi, biHtml, esc, section, ask, isLocal, station, TERMS } = ui;
+  const { bi, biHtml, esc, section, ask, isLocal, station, lessons, TERMS } = ui;
 
   const number = (value) => `<span class="bi num"><span lang="en">${value.toLocaleString("en-US")}</span><span lang="vi">${value.toLocaleString("vi-VN")}</span></span>`;
   const sum = (counts) => Object.values(counts || {}).reduce((total, value) => total + value, 0);
@@ -34,7 +34,8 @@ window.SANA_DASHBOARD = (ui) => {
     return {
       items, kind, status, knowledge, official, taxonomy, library,
       topics: library ? library.topics.filter((topic) => topic.code !== "VN") : [],
-      proposals: held && held.proposals, pictures: held && held.figures,
+      proposals: held && held.proposals, pictures: held && held.figures, channels: held && held.channels.length ? held.channels : null, remarks: held && held.remarks,
+      lessons: { held: held && held.lessons ? held.lessons.held : lessons().length, passed: held && held.lessons ? held.lessons.passed : null },
       clinical: TERMS.clinical.terms.length
     };
   }
@@ -53,17 +54,17 @@ window.SANA_DASHBOARD = (ui) => {
   }
 
   function tiles(f) {
-    const guidelines = f.items.filter((item) => item.kind === "guideline");
-    const newest = Math.max(0, ...guidelines.map((item) => item.year || 0));
-    const waiting = f.proposals ? f.proposals.PROPOSED || 0 : null;
-    const drafts = f.knowledge ? sum(f.knowledge) - f.official : 0;
+    const waiting = f.proposals ? f.proposals.PROPOSED || 0 : 0;
+    const channelled = (name) => (f.channels ? f.channels.reduce((total, channel) => total + channel[name], 0) : 0);
+    const filling = f.channels && f.channels.some((channel) => channel.activity);
+    const pictures = f.status && f.status.figures !== undefined ? f.status.figures + channelled("figures") : null;
     return `<div class="tiles">
-      ${tile(f.library ? f.items.length : null, ["References", "Tài liệu tham khảo"], f.library ? [`in ${f.topics.length} topics`, `trong ${f.topics.length} chủ đề`] : ["library not connected", "chưa kết nối thư viện"], 'data-go="community"')}
+      ${tile(f.library ? f.items.length : null, ["References", "Tài liệu tham khảo"], f.library ? [`in ${f.topics.length} topics`, `trong ${f.topics.length} chủ đề`] : ["library not connected", "chưa kết nối thư viện"], 'data-go="documents"')}
+      ${tile(f.channels ? channelled("entries") : null, ["In reference channels", "Trong các kênh tham khảo"], f.channels ? (filling ? ["still being read", "đang đọc thêm"] : [`${f.channels.length} channels`, `${f.channels.length} kênh`]) : unknown, 'data-open-channel="epos"')}
+      ${tile(f.lessons.held, ["CME lessons", "Bài học CME"], f.lessons.passed === null ? ["no credit awarded", "không cấp tín chỉ"] : [`${f.lessons.passed} passed by you`, `bạn đã đạt ${f.lessons.passed} bài`], 'data-go="cme"')}
+      ${tile(pictures, ["Figures", "Hình ảnh"], pictures === null ? unknown : ["with source and licence", "kèm nguồn và giấy phép"], 'data-go="figures"')}
       ${tile(f.status ? f.status.found : null, ["Open PDFs", "PDF mở"], f.status ? pdfDetail(f.status) : unknown, 'data-filter-pdf')}
-      ${tile(f.library ? guidelines.length : null, ["Guidelines and consensus", "Khuyến cáo và đồng thuận"], f.library ? [`newest from ${newest}`, `mới nhất năm ${newest}`] : ["library not connected", "chưa kết nối thư viện"], 'data-filter-kind="guideline"')}
-      ${tile(f.knowledge ? f.official : null, ["Approved knowledge", "Tri thức đã phê duyệt"], f.knowledge ? [`${drafts} still in progress`, `${drafts} bản ghi đang xử lý`] : unknown, 'data-go="desk"')}
-      ${tile(f.clinical, ["Clinical terms", "Thuật ngữ lâm sàng"], ["not yet reviewed", "chưa thẩm định"], 'data-go="terms"')}
-      ${tile(waiting, ["Proposals waiting", "Đề xuất đang chờ"], f.proposals ? [`${sum(f.proposals)} received in all`, `đã nhận tổng cộng ${sum(f.proposals)}`] : unknown, 'data-go="community"')}
+      ${tile(f.remarks ? sum(f.remarks) : null, ["Comments", "Bình luận"], f.remarks ? [`${waiting} proposals waiting`, `${waiting} đề xuất đang chờ`] : unknown, 'data-go="discussion"')}
     </div>`;
   }
 
@@ -84,6 +85,14 @@ window.SANA_DASHBOARD = (ui) => {
     // The century is dropped on a narrow screen, where only the last two digits fit.
     return `<div class="panel wide">${bi(["Year of publication", "Năm xuất bản"], "h3", "stack")}<div class="columns-chart">${columns.map(({ year, sign, value, go }) =>
       `<button type="button" ${go} title="${sign}${year}: ${value}"><span>${sign}<em>${String(year).slice(0, 2)}</em>${String(year).slice(2)}</span> <b>${value}</b><i data-height="${Math.round(100 * value / most)}"></i></button>`).join("")}</div></div>`;
+  }
+
+  // The channels stand beside the library, each with its own list.
+  function channelPanel(f) {
+    if (!f.channels) return "";
+    const titles = { epos: ["ECR EPOS posters", "Poster ECR EPOS"], radiographics: ["RadioGraphics", "RadioGraphics"], assistant: ["Radiology Assistant", "Radiology Assistant"], cirse: ["CIRSE, paediatric intervention", "CIRSE, can thiệp nhi"] };
+    return section(["Reference channels", "Kênh tham khảo"], `<div class="panels">${bars(["Articles and posters", "Bài báo và poster"], f.channels.map((channel) => ({ name: titles[channel.id] || [channel.name, channel.name], value: channel.entries, go: `data-open-channel="${esc(channel.id)}"` })))}
+      ${bars(["Figures you can browse", "Hình xem được"], f.channels.map((channel) => ({ name: titles[channel.id] || [channel.name, channel.name], value: channel.figures, go: `data-open-channel="${esc(channel.id)}"` })))}</div>`, ["Each channel shows as much as its owner *allows*. New entries are looked for *by themselves* every month.", "Mỗi kênh hiển thị trong phạm vi chủ sở hữu *cho phép*. Bài mới được *tự động* tìm mỗi tháng."]);
   }
 
   function charts(f) {
@@ -109,15 +118,15 @@ window.SANA_DASHBOARD = (ui) => {
     if (f.library) {
       const bare = f.topics.filter((topic) => !topic.count("guideline"));
       add(bare.length, [`topics have no guideline yet: ${bare.map((topic) => topic.name[0]).join("; ")}.`, `chủ đề chưa có khuyến cáo nào: ${bare.map((topic) => topic.name[1]).join("; ")}.`], bare.length ? `data-open-topic="${esc(bare[0].code)}"` : "", ["Open the first", "Mở chủ đề đầu tiên"]);
-      add(f.items.filter((item) => item.vi).length, ["Vietnamese titles were translated by machine and wait for a reviewer.", "tên bài tiếng Việt do máy dịch, đang chờ người thẩm định."], 'data-go="community"', ["Open the library", "Mở thư viện"]);
+      add(f.items.filter((item) => item.vi).length, ["Vietnamese titles were translated by machine and wait for a reviewer.", "tên bài tiếng Việt do máy dịch, đang chờ người thẩm định."], 'data-go="documents"', ["Open the library", "Mở thư viện"]);
       const bareLinks = f.items.filter((item) => !item.doi && !item.pmid).length;
       add(bareLinks, ["references have no DOI or PubMed number, so they cannot be checked.", "tài liệu chưa có DOI hoặc mã PubMed nên chưa kiểm tra được."], "", null);
       if (f.library.excerpts === 0) found.push({ count: 0, text: ["sources may be quoted in knowledge records: no rights batch in PRKI-NETWORK is signed yet.", "nguồn được phép trích đoạn: chưa lô giấy phép nào trong PRKI-NETWORK được ký."], go: "", label: null });
     }
     const notices = f.status && f.status.notices;
-    if (notices) add(sum(notices), ["articles were retracted or questioned by their journal.", "bài đã bị rút hoặc bị tạp chí cảnh báo."], 'data-go="community"', ["Open the library", "Mở thư viện"]);
+    if (notices) add(sum(notices), ["articles were retracted or questioned by their journal.", "bài đã bị rút hoặc bị tạp chí cảnh báo."], 'data-go="documents"', ["Open the library", "Mở thư viện"]);
     if (f.knowledge && !f.official) found.push({ count: 0, text: ["approved knowledge records. Everything else here is a *reading list*, not reviewed knowledge.", "bản ghi tri thức đã phê duyệt. Mọi nội dung khác ở đây là *danh mục đọc*, chưa phải tri thức đã thẩm định."], go: 'data-go="desk"', label: ["Write the first", "Soạn bản đầu tiên"] });
-    add(f.proposals ? f.proposals.PROPOSED || 0 : 0, ["proposals wait for a steward.", "đề xuất đang chờ người quản lý tri thức."], 'data-go="community"', ["Open", "Mở"]);
+    add(f.proposals ? f.proposals.PROPOSED || 0 : 0, ["proposals wait for a steward.", "đề xuất đang chờ người quản lý tri thức."], 'data-go="discussion"', ["Open", "Mở"]);
     if (!found.length) return "";
     return section(["Needs attention", "Cần chú ý"], `<ul class="todo">${found.map((entry) => `<li><strong>${number(entry.count)}</strong>${bi(entry.text, "p", "columns")}${entry.go ? `<button type="button" class="button" ${entry.go}>${bi(entry.label, "span", "inline")}</button>` : ""}</li>`).join("")}</ul>`);
   }
@@ -143,14 +152,17 @@ window.SANA_DASHBOARD = (ui) => {
     const [proposals, proposalState] = counted(f.proposals, ["none yet", "chưa có"]);
     const parts = f.library ? f.library.topics.reduce((total, topic) => total + topic.parts.length, 0) : 0;
     const lines = [
-      ["community", ["References", "Tài liệu tham khảo"], f.library ? f.items.length : null, f.library ? ["reading list with links to the originals", "danh mục đọc, dẫn đến bản gốc"] : ["library not connected", "chưa kết nối thư viện"]],
-      ["community", ["Topics and sub-topics", "Chủ đề và mục nhỏ"], f.library ? f.library.topics.length + parts : null, f.library ? [`${f.library.topics.length} topics, ${parts} sub-topics`, `${f.library.topics.length} chủ đề, ${parts} mục nhỏ`] : ["library not connected", "chưa kết nối thư viện"]],
-      ["community", ["Open-access PDFs", "PDF truy cập mở"], f.status ? f.status.found : null, f.status ? (isLocal() ? [`${f.status.saved} saved here, ${gigabytes} GB`, `${f.status.saved} bài đã lưu, ${gigabytes} GB`] : ["Creative Commons licence confirmed twice", "giấy phép Creative Commons được xác nhận hai lần"]) : unknown],
-      ["community", ["Articles searchable inside", "Bài tìm được trong nội dung"], f.status && f.status.searchable !== undefined ? f.status.searchable : null, f.status && f.status.searchable !== undefined ? ["full text, on this computer only", "toàn văn, chỉ trên máy này"] : unknown],
+      ["documents", ["References", "Tài liệu tham khảo"], f.library ? f.items.length : null, f.library ? ["reading list with links to the originals", "danh mục đọc, dẫn đến bản gốc"] : ["library not connected", "chưa kết nối thư viện"]],
+      ["documents", ["Topics and sub-topics", "Chủ đề và mục nhỏ"], f.library ? f.library.topics.length + parts : null, f.library ? [`${f.library.topics.length} topics, ${parts} sub-topics`, `${f.library.topics.length} chủ đề, ${parts} mục nhỏ`] : ["library not connected", "chưa kết nối thư viện"]],
+      ["documents", ["Open-access PDFs", "PDF truy cập mở"], f.status ? f.status.found : null, f.status ? (isLocal() ? [`${f.status.saved} saved here, ${gigabytes} GB`, `${f.status.saved} bài đã lưu, ${gigabytes} GB`] : ["Creative Commons licence confirmed twice", "giấy phép Creative Commons được xác nhận hai lần"]) : unknown],
+      ["documents", ["Articles searchable inside", "Bài tìm được trong nội dung"], f.status && f.status.searchable !== undefined ? f.status.searchable : null, f.status && f.status.searchable !== undefined ? ["full text, on this computer only", "toàn văn, chỉ trên máy này"] : unknown],
       ["figures", ["Figures to browse", "Hình xem được"], f.status && f.status.figures !== undefined ? f.status.figures : null, f.status && f.status.figures !== undefined ? ["from the open articles, shown from PMC", "từ các bài mở, hiển thị từ PMC"] : unknown],
+      ["documents", ["Entries in the reference channels", "Mục trong các kênh tham khảo"], f.channels ? f.channels.reduce((total, channel) => total + channel.entries, 0) : null, f.channels ? ["ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE", "ECR EPOS, RadioGraphics, Radiology Assistant, CIRSE"] : unknown],
+      ["cme", ["CME lessons", "Bài học CME"], f.lessons.held, ["drafted with AI, not reviewed, no credit", "soạn với AI, chưa thẩm định, không cấp tín chỉ"]],
+      ["discussion", ["Comments", "Bình luận"], f.remarks ? sum(f.remarks) : null, f.remarks ? ["kept on this computer", "lưu trên máy này"] : unknown],
       ["desk", ["Knowledge records", "Bản ghi tri thức"], records, recordState],
       ["figures", ["Figure records", "Hồ sơ hình ảnh"], pictures, pictureState],
-      ["community", ["Community proposals", "Đề xuất của cộng đồng"], proposals, proposalState],
+      ["discussion", ["Community proposals", "Đề xuất của cộng đồng"], proposals, proposalState],
       ["terms", ["Clinical terms", "Thuật ngữ lâm sàng"], f.clinical, ["drafted with AI, not reviewed", "soạn với AI, chưa thẩm định"]],
       ["terms", ["Classification codes", "Mã phân loại"], f.taxonomy, ["fields, ages, techniques, regions and roles", "lĩnh vực, tuổi, kỹ thuật, vùng cơ thể và vai trò"]],
       ["governance", ["Governance standard (D2)", "Quy chế quản trị (D2)"], window.SANA_GOVERNANCE.sections.reduce((total, part) => total + part.rules.length, 0), [`rules, draft ${window.SANA_GOVERNANCE.version}, not in force`, `quy tắc, bản thảo ${window.SANA_GOVERNANCE.version}, chưa có hiệu lực`]]
@@ -162,7 +174,7 @@ window.SANA_DASHBOARD = (ui) => {
 
   function dashboard(data) {
     const f = figures(data);
-    return { head: tiles(f), body: `${inventory(f)}${charts(f)}${attention(f)}` };
+    return { head: tiles(f), body: `${channelPanel(f)}${inventory(f)}${charts(f)}${attention(f)}` };
   }
 
   function draw() {
@@ -182,7 +194,7 @@ window.SANA_DASHBOARD = (ui) => {
       // eslint-disable-next-line no-unsanitized/property -- built above; every outside value is escaped
       rest.innerHTML = body;
       draw();
-      if (held && held.shelf && held.shelf.activity) timer = setTimeout(() => this.fill(), 15000);
+      if (held && (held.shelf && held.shelf.activity || held.channels.some((channel) => channel.activity))) timer = setTimeout(() => this.fill(), 15000);
     }
   };
 };

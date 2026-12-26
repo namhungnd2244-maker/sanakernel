@@ -434,7 +434,7 @@ class SettingsTests(unittest.TestCase):
     def run_main(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            return web_server.main(list(args)), out.getvalue() + err.getvalue()
+            return web_server.main([*args, "--no-channels"]), out.getvalue() + err.getvalue()
 
     def test_a_remembered_address_is_used_at_the_next_start(self):
         self.assertEqual(self.run_main("--remember", "--email", "ops@example.org")[0], 0)

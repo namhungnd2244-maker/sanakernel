@@ -15,20 +15,25 @@ import sqlite3
 import sys
 import tempfile
 import threading
-from typing import Callable, Optional
+from typing import Any, Callable, Dict, Optional
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
+from . import epos
 from .article_intake import PMC_BUCKET, IntakeError, analyze_article, describe_source, find_by_title
+from .channels import IMAGE, Assistant, Channel, ChannelError, all_channels
 from .cli import DEFAULT_STORE
+from .cme import Academy, LessonError, read_shipped
 from .community import DEFAULT_INBOX, CommunityError, CommunityInbox, clean_proposal, find_new, load_library, write_library
+from .discussion import Discussion, clean_subject, subject_id
 from .desk import Desk, DeskError, SignInNeeded, read_identifier
 from .engine import KnowledgeEngine
 from .iam import IAMAuthenticationError, IAMSettings
 from .inventory import take_inventory
 from .models import ValidationError
-from .provenance import ProvenanceError, _provider_contact_email
-from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, item_key
+from .provenance import ProvenanceError, _http_get, _provider_contact_email
+from .reader import Reader, read_document
+from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, _spellings, item_key
 from .store import SQLiteStore
 
 CONTENT_TYPES = {
@@ -36,13 +41,14 @@ CONTENT_TYPES = {
     ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 }
 MAX_POST_BYTES = 100_000
+MAX_LESSON_BYTES = 1_000_000
 # "SANA" on a telephone keypad. Not 8080: PACS and RIS software in a hospital commonly uses it,
 # as DICOM and HL7 use 104, 2575, 4242, 8042, 8443 and 11112.
 DEFAULT_PORT = 17262
 MAX_LIBRARY_BYTES = 200_000_000
 SECURITY_HEADERS = {
     "Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
-                               f"connect-src 'self'; img-src 'self' {PMC_BUCKET}; base-uri 'none'; "
+                               f"connect-src 'self'; img-src 'self' {PMC_BUCKET} {epos.SITE} {Assistant.site}; base-uri 'none'; "
                                f"form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
 }
@@ -60,7 +66,8 @@ class Workbench(ThreadingHTTPServer):
     def __init__(self, port: int, web_root: Path, analyze: Callable = analyze_article, *,
                  find: Callable = find_by_title, library: Optional[dict] = None, shelf: Optional[Shelf] = None,
                  inbox: str | Path = DEFAULT_INBOX, store: str | Path = DEFAULT_STORE,
-                 desk: Optional[Desk] = None):
+                 desk: Optional[Desk] = None, channels: Optional[Dict[str, Channel]] = None,
+                 academy: Optional[Academy] = None, reader: Optional[Reader] = None, fetch: Callable = _http_get):
         self.web_root = Path(web_root).resolve()
         self.analyze = analyze
         self.find = find
@@ -70,6 +77,10 @@ class Workbench(ThreadingHTTPServer):
         self.library = library
         self.inbox = Path(inbox)
         self.shelf = shelf
+        self.channels = channels or {}
+        self.academy = academy or Academy(self.inbox.with_name("learning.sqlite3"), read_shipped(self.web_root / "cme-lessons.js"))
+        self.reader = reader or Reader(read_document)
+        self.fetch = fetch
         self.store = Path(store)
         super().__init__(("127.0.0.1", port), Handler)
         # Another site cannot reach this server under its own name (DNS rebinding).
@@ -77,6 +88,13 @@ class Workbench(ThreadingHTTPServer):
         self.keep_pdfs = True
         self.translator = ""
         self._syncing: Optional[threading.Thread] = None
+
+    def library_items(self) -> Dict[str, dict]:
+        return {item_key(item): item for item in (self.library or {"items": []})["items"]}
+
+    def fill_channels(self) -> None:
+        for channel in self.channels.values():
+            channel.start()
 
     def fill_shelf(self) -> None:
         """In the background: the page works at once, and any open PDF can be read before this ends."""
@@ -103,12 +121,38 @@ def _propose(server, value):
     return CommunityInbox(server.inbox).propose(proposal)
 
 
+def _add_lesson(server, value):
+    """A lesson somebody wrote. Its quotations are looked up in the article it names."""
+    lesson = value.get("lesson")
+    source = lesson.get("source") if isinstance(lesson, dict) else None
+    document = None
+    if isinstance(source, dict) and re.fullmatch(r"10\.\d{4,9}/\S+", str(source.get("doi"))) and re.fullmatch(r"PMC\d+", str(source.get("pmcid"))):
+        document = server.reader.open(str(source["doi"]).lower(), {"title": str(source.get("title") or ""), "doi": str(source["doi"])}, str(source["pmcid"]))
+    return server.academy.add(lesson, document)
+
+
+def _feedback(server, value):
+    server.academy.feedback(value.get("id"), value.get("answers"), value.get("comment", ""))
+    return {"received": True}
+
+
+def _remove_lesson(server, value):
+    server.academy.remove(value.get("id"))
+    return {"removed": True}
+
+
 def _text(value, name):
     return value[name].strip() if isinstance(value.get(name), str) else ""
 
 
 POST_ACTIONS = {
     "/api/proposals": _propose,
+    "/api/discussion/remark": lambda server, value: Discussion(server.inbox).remark(value),
+    "/api/discussion/withdraw": lambda server, value: Discussion(server.inbox).withdraw(value.get("id")),
+    "/api/cme/attempt": lambda server, value: server.academy.attempt(value.get("id"), value.get("answers"), value.get("seconds")),
+    "/api/cme/feedback": _feedback,
+    "/api/cme/add": _add_lesson,
+    "/api/cme/remove": _remove_lesson,
     "/api/desk/sign-in": lambda server, _value: server.desk.sign_in(),
     "/api/desk/sign-out": lambda server, _value: server.desk.sign_out(),
     "/api/desk/check": lambda server, value: server.desk.check(value.get("form")),
@@ -116,6 +160,66 @@ POST_ACTIONS = {
     "/api/desk/move": lambda server, value: server.desk.move(
         read_identifier(value.get("id")), _text(value, "target"), _text(value, "reason"),
         authority=_text(value, "authority"), reference=_text(value, "reference")),
+}
+
+
+def _document(server, asked):
+    """One article or poster laid out for reading."""
+    key, channel = asked.get("key", ""), server.channels.get(asked.get("channel", ""))
+    if channel is not None:
+        return server.reader.keep(f"{asked['channel']} {key}", lambda: channel.document(key))
+    item = server.library_items().get(key)
+    if item is None:
+        raise CommunityError("this article is not in the library")
+    return server.reader.open(key, item, server.shelf.pmcid_of(key) if server.shelf else "")
+
+
+def _channel(server, asked):
+    channel = server.channels.get(asked.get("id", ""))
+    if channel is None:
+        raise ChannelError("no such channel")
+    found = channel.search(asked["q"]) if asked.get("q") else None
+    return {"status": channel.status(), "entries": channel.entries(), "found": found}
+
+
+def _discussion(server, asked):
+    """What people talk about, and every figure of the lessons as a subject that waits for a remark."""
+    known = Discussion(server.inbox) if server.inbox.exists() else None
+    if asked.get("id"):
+        if known is None:
+            raise CommunityError("no such subject")
+        return known.subject(asked["id"])
+    figures = []
+    for lesson in [*server.academy.shipped.values(), *server.academy.own()]:
+        source = lesson["source"]
+        for section in lesson["sections"]:
+            for block in section["blocks"]:
+                if "figure" in block:
+                    figure = block["figure"]
+                    subject = clean_subject({
+                        "kind": "figure", "ref": lesson["id"], "title": f"{figure['label']}. {source['title']}"[:300], "detail": figure["caption"][:4000], "image": figure["image"], "link": figure["page"],
+                        "credit": f"{source['authors']} {source['journal']} {source['year']}. https://doi.org/{source['doi']}. {source['licence'][0]} ({source['licence'][1]})"[:1200]})
+                    figures.append({**subject, "id": subject_id(subject), "lesson": lesson["title"], "point": block["point"]})
+    return {"subjects": known.list() if known else [], "figures": figures}
+
+
+def _latest(server, _asked):
+    """The newest entries of each channel, for the first page."""
+    result = []
+    for number, channel in server.channels.items():
+        entries = sorted(channel.entries(), key=lambda entry: str(entry.get("date") or entry["year"]), reverse=True)
+        result.append({"id": number, "name": channel.source.name, "entries": [{name: entry[name] for name in ("key", "title", "authors", "year", "cover")} for entry in entries[:3]]})
+    return {"channels": result}
+
+
+READ_ACTIONS = {
+    "/api/channels": lambda server, _asked: {"channels": [channel.status() for channel in server.channels.values()]},
+    "/api/channel": _channel,
+    "/api/document": _document,
+    "/api/covers": lambda server, _asked: {"covers": server.shelf.covers() if server.shelf else {}},
+    "/api/discussion": _discussion,
+    "/api/latest": _latest,
+    "/api/cme": lambda server, _asked: {"own": server.academy.own(), "records": server.academy.records()},
 }
 
 
@@ -139,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         if refused or action is None:
             self.close_connection = True
             return self._json(403 if refused else 404, {"error": refused or "not found"})
-        if not length.isdigit() or int(length) > MAX_POST_BYTES:
+        if not length.isdigit() or int(length) > (MAX_LESSON_BYTES if self.path == "/api/cme/add" else MAX_POST_BYTES):
             self.close_connection = True
             return self._json(413, {"error": "the text is too long"})
         try:
@@ -152,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(201 if self.path == "/api/proposals" else 200, action(self.server, value))
         except SignInNeeded as exc:
             return self._json(401, {"error": str(exc)})
-        except (CommunityError, DeskError, ValidationError) as exc:
+        except (CommunityError, DeskError, LessonError, IntakeError, ProvenanceError, ValidationError) as exc:
             return self._json(422, {"error": str(exc)})
         except (OSError, sqlite3.Error) as exc:
             print(f"not saved: {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -216,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
             except (DeskError, ValidationError, sqlite3.Error) as exc:
                 return self._json(422, {"error": str(exc)})
         if url.path == "/api/overview":
-            return self._json(200, take_inventory(self.server.store, self.server.inbox, self.server.shelf))
+            return self._json(200, take_inventory(self.server.store, self.server.inbox, self.server.shelf, channels=self.server.channels, academy=self.server.academy))
         if url.path == "/api/knowledge":
             return self._json(200, {"records": self._approved()})
         if url.path == "/api/proposals":
@@ -230,6 +334,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices()})
         if url.path == "/api/figures":
             return self._figures({name: values[0][:200] for name, values in parse_qs(url.query).items()})
+        if url.path in READ_ACTIONS:
+            try:
+                return self._json(200, READ_ACTIONS[url.path](self.server, {name: values[0][:400] for name, values in parse_qs(url.query).items()}))
+            except (ChannelError, CommunityError, IntakeError, ProvenanceError) as exc:
+                return self._json(422, {"error": str(exc)})
+            except (OSError, sqlite3.Error) as exc:
+                print(f"{url.path} failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+                return self._json(500, {"error": "this could not be read"})
+        if url.path == "/api/image":
+            return self._image(parse_qs(url.query).get("url", [""])[0])
         if url.path == "/api/search":
             query = parse_qs(url.query).get("q", [""])[0][:200]
             return self._json(200, {"found": self.server.shelf.search(query) if self.server.shelf else []})
@@ -256,9 +370,14 @@ class Handler(BaseHTTPRequestHandler):
     def _figures(self, asked):
         """The figure library: open-access figures whose captions can be searched."""
         shelf = self.server.shelf
+        channel = self.server.channels.get(asked.get("source", ""))
+        if channel is not None:
+            words = [_spellings(word) for word in re.findall(r"\w+", asked.get("q", ""))[:12]]
+            start = int(asked["from"]) if re.fullmatch(r"\d{1,6}", asked.get("from", "")) else 0
+            return self._json(200, channel.figures(Shelf._phrase(asked.get("q", "")), words, asked, start))
         if shelf is None or self.server.library is None:
             return self._json(404, {"error": "no library is connected"})
-        items = {item_key(item): item for item in self.server.library["items"]}
+        items = self.server.library_items()
         notices = shelf.notices()
         start = int(asked.get("from", "0")) if re.fullmatch(r"\d{1,6}", asked.get("from", "0")) else 0
         result = shelf.figures(asked.get("q", ""), asked, {key: place for place, key in enumerate(items)},
@@ -268,6 +387,19 @@ class Handler(BaseHTTPRequestHandler):
             item = items.get(figure["key"], {})
             figure["article"] = {name: item.get(name) or "" for name in ("title", "by", "in", "year", "doi", "pmid")}
         return self._json(200, result)
+
+    def _image(self, address):
+        """A figure from one of the open collections, passed on so that the page may draw it into a video."""
+        if not IMAGE.fullmatch(address):
+            return self._json(404, {"error": "not found"})
+        try:
+            body = self.server.fetch(address)[0]
+        except ProvenanceError as exc:
+            return self._json(422, {"error": str(exc)})
+        kind = next((name for sign, name in ((b"\xff\xd8", "image/jpeg"), (b"\x89PNG", "image/png"), (b"GIF8", "image/gif")) if body.startswith(sign)), "")
+        if not kind:
+            return self._json(422, {"error": "this image cannot be read"})
+        return self._send(200, body, kind)
 
     def _approved(self):
         """Approved open knowledge, which anyone may read. The registry is never changed here."""
@@ -396,6 +528,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--shelf", type=Path, help="folder that keeps the open-access PDFs")
     parser.add_argument("--pdf-limit-gb", type=float, default=DEFAULT_LIMIT_GB, help="most disk space for PDFs")
     parser.add_argument("--no-pdf-download", action="store_true", help="fetch a PDF only when a reader opens it")
+    parser.add_argument("--no-channels", action="store_true", help="do not read ECR EPOS, RadioGraphics, Radiology Assistant and CIRSE in the background")
     parser.add_argument("--doi", help="analyse one article, print the result as JSON and exit")
     args = parser.parse_args(argv)
     saved = saved_settings()
@@ -437,8 +570,10 @@ def main(argv: Optional[list] = None) -> int:
         shelf = Shelf(args.shelf, limit_bytes=int(args.pdf_limit_gb * 1e9))
         desk = Desk(args.store, login_settings(args.issuer))
         args.port = args.port or free_port()
+        # The channels stand next to the shelf, so that a shortcut finds them from anywhere.
+        channels = all_channels(args.shelf.expanduser().parent / "channels")
         server = Workbench(args.port, args.web_root, library=library, inbox=args.inbox, shelf=shelf, store=args.store,
-                           desk=desk)
+                           desk=desk, channels=channels)
     except (CommunityError, IAMAuthenticationError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -447,14 +582,16 @@ def main(argv: Optional[list] = None) -> int:
             # A second double-click on the shortcut: show the workbench that is already open.
             print(f"SANA Kernel is already running at http://127.0.0.1:{args.port}/")
             if not args.no_browser:
-                webbrowser.open(f"http://127.0.0.1:{args.port}/#community")
+                webbrowser.open(f"http://127.0.0.1:{args.port}/#overview")
             return 0
         print(f"error: port {args.port} is not available: {exc.strerror}; choose another with --port", file=sys.stderr)
         return 2
-    address = f"http://127.0.0.1:{server.server_port}/#{'community' if library else 'evidence'}"
+    address = f"http://127.0.0.1:{server.server_port}/#overview"
     print(f"SANA Kernel workbench: {address}\nKeep this window open. Close it to stop.")
     server.keep_pdfs = not args.no_pdf_download
     server.translator = args.translator
+    if not args.no_channels:
+        server.fill_channels()
     if not args.email:
         print("Article analysis is off until a contact address is given with --email.")
     if library:
@@ -468,6 +605,8 @@ def main(argv: Optional[list] = None) -> int:
         pass
     finally:
         shelf.stopping.set()
+        for channel in channels.values():
+            channel.stop()
         server.server_close()
     return 0
 

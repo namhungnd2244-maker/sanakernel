@@ -28,7 +28,9 @@ MAX_SNAPSHOT_BYTES = 2_000_000
 USER_AGENT = "SANA-VKI-Provenance/1.1"
 _PROVIDER_LOCK = threading.Lock()
 _PROVIDER_NEXT_ALLOWED: Dict[str, float] = {}
-_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0,
+# A reader waits for the sections of a poster, so EPOS is asked a little faster than an unknown
+# site; what is read in the background pauses longer on top of this.
+_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0, "epos.myesr.org": 0.4,
                        "pmc-oa-opendata.s3.amazonaws.com": 0.005}
 _PROVIDER_MAX_RETRIES = 2
 _PROVIDER_REQUEST_STATE = threading.local()

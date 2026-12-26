@@ -247,6 +247,15 @@ class Shelf:
             return {**gallery.find(db, self._phrase(query), wanted, articles, hidden, titled, start),
                     "unread": len(gallery.unread(db)), "activity": self.activity}
 
+    def covers(self) -> Dict[str, List[Any]]:
+        with self._connect() as db:
+            return gallery.covers(db)
+
+    def pmcid_of(self, key: str) -> str:
+        with self._connect() as db:
+            row = db.execute("SELECT pmcid FROM articles WHERE key = ?", (key,)).fetchone()
+        return row["pmcid"] if row else ""
+
     # -- Keeping PDFs ----------------------------------------------------------------
 
     def open(self, pmcid: str) -> Path:

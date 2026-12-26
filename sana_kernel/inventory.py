@@ -29,15 +29,21 @@ def _count(path: Path, query: str) -> Optional[Dict[str, int]]:
         return None
 
 
-def take_inventory(store: str | Path, inbox: str | Path, shelf: Any = None) -> Dict[str, Any]:
+def take_inventory(store: str | Path, inbox: str | Path, shelf: Any = None, *, channels: Any = None, academy: Any = None) -> Dict[str, Any]:
     result: Dict[str, Any] = {
         "version": __version__,
         "knowledge": _count(Path(store), "SELECT status, COUNT(*) FROM knowledge_records GROUP BY status"),
         "figures": _count(Path(store), "SELECT status, COUNT(*) FROM visual_assets GROUP BY status"),
         "proposals": _count(Path(inbox), """SELECT COALESCE(d.decision, 'PROPOSED'), COUNT(*) FROM proposals p
             LEFT JOIN proposal_decisions d ON d.proposal_id = p.id GROUP BY 1"""),
+        "remarks": _count(Path(inbox), "SELECT 'remarks', COUNT(*) FROM remarks WHERE withdrawn_at = ''"),
         "shelf": None,
+        "channels": [channel.status() for channel in (channels or {}).values()],
+        "lessons": None,
     }
+    if academy is not None:
+        records = academy.records()
+        result["lessons"] = {"held": len(academy.shipped) + len(academy.own()), "passed": sum(record["passed"] for record in records.values())}
     if shelf is not None:
         result["shelf"] = {
             **shelf.status(),

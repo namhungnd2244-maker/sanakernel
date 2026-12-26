@@ -13,6 +13,12 @@
   <script src="./community.js" defer></script>
   <script src="./dashboard.js" defer></script>
   <script src="./figures.js" defer></script>
+  <script src="./documents.js" defer></script>
+  <script src="./cme-lessons.js" defer></script>
+  <script src="./video.js" defer></script>
+  <script src="./cme.js" defer></script>
+  <script src="./discussion.js" defer></script>
+  <script src="./today.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -21,16 +27,18 @@
       <a class="brand" href="#overview">SANA <span>Kernel</span></a>
       <nav id="nav">
         <button type="button" data-view="overview"></button>
-        <button type="button" data-view="community"></button>
+        <button type="button" data-view="documents"></button>
+        <button type="button" data-view="cme"></button>
+        <a id="nav-translator" target="_blank" rel="noopener noreferrer" hidden></a>
+        <button type="button" data-view="figures"></button>
+        <button type="button" data-view="discussion"></button>
         <button type="button" data-view="desk"></button>
         <button type="button" data-view="evidence"></button>
-        <button type="button" data-view="figures"></button>
         <button type="button" data-view="rights"></button>
         <button type="button" data-view="review"></button>
         <button type="button" data-view="audit"></button>
         <button type="button" data-view="governance"></button>
         <button type="button" data-view="terms"></button>
-        <a id="nav-translator" target="_blank" rel="noopener noreferrer" hidden></a>
       </nav>
       <p class="side-note bi"><span lang="en">For education and research. Not for clinical use.</span><span lang="vi">Dành cho học tập và nghiên cứu. Không dùng cho lâm sàng.</span></p>
     </aside>
@@ -72,5 +80,6 @@
     </header>
     <div id="command-list"></div>
   </dialog>
+  <dialog id="gallery-dialog" class="viewer" aria-labelledby="viewer-title"></dialog>
 </body>
 </html>

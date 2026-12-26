@@ -59,6 +59,13 @@ def count(db: sqlite3.Connection) -> int:
     return db.execute("SELECT COUNT(*) FROM figures").fetchone()[0]
 
 
+def covers(db: sqlite3.Connection) -> Dict[str, List[Any]]:
+    """For each article the figure to show in a list, and how many there are."""
+    return {row["key"]: [row["image"] or "", row["number"]] for row in db.execute("""SELECT f.key, COUNT(*) AS number,
+        (SELECT g.image FROM figures g WHERE g.key = f.key AND g.kind <> ? ORDER BY g.number LIMIT 1) AS image
+        FROM figures f JOIN articles a ON a.key = f.key WHERE a.state <> 'closed' GROUP BY f.key""", (HELD_BACK,))}
+
+
 def find(db: sqlite3.Connection, phrase: str, wanted: Dict[str, str], articles: Dict[str, int], hidden: Iterable[str],
          titled: Iterable[str] = (), start: int = 0, limit: int = 24) -> Dict[str, Any]:
     """One page of figures, and how many there are of each kind, region and age group.

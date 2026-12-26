@@ -53,7 +53,7 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "community", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
+            {"overview", "documents", "cme", "discussion", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
@@ -140,6 +140,17 @@ class GovernanceStandardTests(unittest.TestCase):
         self.assertIn("It takes effect only when *Owner_A* approves it", (WEB / "app.js").read_text(encoding="utf-8"))
 
 
+class NavigationTests(unittest.TestCase):
+    def test_the_menu_starts_with_what_a_reader_opens_every_day(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        menu = html.split('<nav id="nav">', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(re.findall(r'data-view="(\w+)"|id="(nav-translator)"', menu)[:6],
+                         [("overview", ""), ("documents", ""), ("cme", ""), ("", "nav-translator"), ("figures", ""), ("discussion", "")])
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        for name in ('documents: ["Documents", "Tài liệu"]', 'discussion: ["Discussion", "Thảo luận"]', 'cme: ["CME", "CME"]'):
+            self.assertIn(name, js)
+
+
 class FigureLibraryTests(unittest.TestCase):
     def test_every_figure_carries_its_credit_and_nothing_is_interpreted(self):
         js = (WEB / "figures.js").read_text(encoding="utf-8")
@@ -160,7 +171,9 @@ class DashboardTests(unittest.TestCase):
 
     def test_a_year_opens_that_year_and_not_a_text_search(self):
         self.assertIn('data-filter-year="${year}"', (WEB / "dashboard.js").read_text(encoding="utf-8"))
-        self.assertIn("(!state.year || item.year === state.year)", (WEB / "community.js").read_text(encoding="utf-8"))
+        documents = (WEB / "documents.js").read_text(encoding="utf-8")
+        self.assertIn('year: year ? String(year) : ""', documents)
+        self.assertIn("entry.facets[name].includes(value)", documents)
 
     def test_the_reading_list_is_never_counted_as_approved_knowledge(self):
         js = (WEB / "dashboard.js").read_text(encoding="utf-8")
@@ -179,7 +192,7 @@ class CommunityStationTests(unittest.TestCase):
     def test_station_says_what_its_content_is_not(self):
         for text in ("A reading list, not medical advice", "not that it is *approved knowledge*",
                      "does *not* mean no evidence exists", "*Never* include patient names"):
-            self.assertIn(text, self.js)
+            self.assertIn(text, self.js + (WEB / "documents.js").read_text(encoding="utf-8"))
 
     def test_every_study_type_of_the_library_has_a_name(self):
         kinds = self.js.split("const kinds = {", 1)[1].split("};", 1)[0]
@@ -200,7 +213,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js"))
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js", "documents.js", "cme.js", "video.js", "discussion.js", "today.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)
