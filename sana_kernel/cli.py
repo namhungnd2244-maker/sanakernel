@@ -12,6 +12,7 @@ from .models import STATUSES, KnowledgeRecord, ValidationError
 from .oidc_login import access_token_from_env_or_login
 from .rights_governance import RightsGovernanceStore
 from .store import RegistryUpgradeRequired, SQLiteStore
+from .timeline import LANGS, VIEWS, build_view, load_bundle, render_markdown
 from .visual_models import VisualValidationError
 from .visual_store import VisualSQLiteStore
 
@@ -20,6 +21,16 @@ DEFAULT_STORE = ".sana-kernel/knowledge.sqlite3"
 
 def _emit(value):
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
+
+
+def _write_utf8(text):
+    """Vietnamese text must survive a Windows console or pipe that is not UTF-8."""
+    try:
+        sys.stdout.write(text)
+    except UnicodeEncodeError:
+        sys.stdout.flush()
+        sys.stdout.buffer.write(text.encode("utf-8"))
+        sys.stdout.flush()
 
 
 def _read_json(path):
@@ -67,6 +78,14 @@ def build_parser():
     export.add_argument("destination")
     verify_export = sub.add_parser("verify-export", help="check an export file; needs no registry or login")
     verify_export.add_argument("json_file")
+    timeline = sub.add_parser(
+        "timeline", help="validate and show a disease history timeline; needs no registry or login",
+        description="Without a file, shows the packaged pilot (pediatric mediastinal tumours).")
+    timeline.add_argument("json_file", nargs="?", help="timeline bundle (sana-timeline/1 JSON)")
+    timeline.add_argument("--view", choices=VIEWS, default="resident",
+                          help="resident = key milestones; specialist = full timeline, trends and current practice")
+    timeline.add_argument("--format", choices=("json", "markdown"), default="json")
+    timeline.add_argument("--lang", choices=LANGS, default="both", help="language of the markdown output")
     return parser
 
 
@@ -91,6 +110,12 @@ def _run(args):
         record = KnowledgeRecord.from_dict(_read_json(args.json_file))
         _emit({"status": "VALID", "id": record.id, "record_status": record.status,
                "needed_for_approval": record.official_gaps()})
+        return 0
+    if args.command == "timeline":
+        view = build_view(load_bundle(args.json_file), args.view)
+        text = (render_markdown(view, args.lang) if args.format == "markdown"
+                else json.dumps(view, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+        _write_utf8(text)
         return 0
     if args.command == "verify-export":
         result = verify_bundle(args.json_file)
