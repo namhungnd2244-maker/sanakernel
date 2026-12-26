@@ -147,6 +147,7 @@ window.SANA_DASHBOARD = (ui) => {
       ["community", ["Topics and sub-topics", "Chủ đề và mục nhỏ"], f.library ? f.library.topics.length + parts : null, f.library ? [`${f.library.topics.length} topics, ${parts} sub-topics`, `${f.library.topics.length} chủ đề, ${parts} mục nhỏ`] : ["library not connected", "chưa kết nối thư viện"]],
       ["community", ["Open-access PDFs", "PDF truy cập mở"], f.status ? f.status.found : null, f.status ? (isLocal() ? [`${f.status.saved} saved here, ${gigabytes} GB`, `${f.status.saved} bài đã lưu, ${gigabytes} GB`] : ["Creative Commons licence confirmed twice", "giấy phép Creative Commons được xác nhận hai lần"]) : unknown],
       ["community", ["Articles searchable inside", "Bài tìm được trong nội dung"], f.status && f.status.searchable !== undefined ? f.status.searchable : null, f.status && f.status.searchable !== undefined ? ["full text, on this computer only", "toàn văn, chỉ trên máy này"] : unknown],
+      ["figures", ["Figures to browse", "Hình xem được"], f.status && f.status.figures !== undefined ? f.status.figures : null, f.status && f.status.figures !== undefined ? ["from the open articles, shown from PMC", "từ các bài mở, hiển thị từ PMC"] : unknown],
       ["desk", ["Knowledge records", "Bản ghi tri thức"], records, recordState],
       ["figures", ["Figure records", "Hồ sơ hình ảnh"], pictures, pictureState],
       ["community", ["Community proposals", "Đề xuất của cộng đồng"], proposals, proposalState],

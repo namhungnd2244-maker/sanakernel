@@ -137,7 +137,7 @@ REGION_RULES = (
     ("Musculoskeletal", r"\bbones?\b|\bwrists?\b|\bcarpal\w*|\bhand radiograph\w*|\bfemur\w*|\bfemoral\b|\bhips?\b|\bknees?\b|\belbows?\b|\bfractur\w+|\bskelet\w+|\bgrowth plates?\b|\bepiphys\w+|\bmuscles?\b|\btibia\w*"),
     ("Brain", r"\bbrain\b|\bcerebr\w+|\bcerebell\w+|\bintracranial\b|\bcorpus callosum\b|\bcavum septi\b|\blateral ventricles?\b|\bhydroceph\w+|\bhippocamp\w+"),
     ("Spine", r"\bspin(?:e|al)\b|\bvertebra\w*|\bscolio\w+|\btethered cord\b"),
-    ("Head and Neck", r"\bneck\b|\borbit\w*|\bparanasal\b|\btemporal bone\b|\binner ears?\b|\bcochlea\w*|\bthyroid\b|\bmandib\w+"),
+    ("Head and Neck", r"(?<!bladder )(?<!femoral )(?<!pancreatic )(?<!gallbladder )\bneck\b(?! of the (?:femur|bladder|pancreas|gallbladder))|\bneck (?:mass|lesion|ultrasound|US|MRI|CT)|\borbit\w*|\bparanasal\b|\btemporal bone\b|\binner ears?\b|\bcochlea\w*|\bthyroid\b|\bmandib\w+"),
 )
 TOPIC_RULES = (
     ("Fetal", r"\bfet(?:us|uses|al)\b|\bfoet(?:us|al)\b|\bprenatal\b|\bgestational age fetus\b"),
@@ -395,8 +395,9 @@ def open_pdf(full: Optional[Dict[str, Any]], licence: Dict[str, Any]) -> Optiona
 
 # -- Figures --------------------------------------------------------------------------
 
-def _figures(full: Dict[str, Any], article: Dict[str, Any], licence: Dict[str, Any]) -> List[Dict[str, Any]]:
-    root = full["root"]
+def read_figures(full: Dict[str, Any], licence: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Every captioned figure and table, with its image only where the licence covers it."""
+    root, pmcid = full["root"], full["base"].split(".")[0]
     skipped = {node for sub in root.iter("sub-article") for node in sub.iter()}
     figures = []
     for node in root.iter():
@@ -417,7 +418,7 @@ def _figures(full: Dict[str, Any], article: Dict[str, Any], licence: Dict[str, A
         anchor = node.get("id") or ""
         figures.append({
             "label": label or ("Table" if is_table else "Figure"), "caption": caption, "is_table": is_table,
-            "page_url": f"https://pmc.ncbi.nlm.nih.gov/articles/{article['pmcid']}/"
+            "page_url": f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
                         + (f"#{urllib.parse.quote(anchor)}" if anchor else ""),
             "image_url": f"{PMC_BUCKET}/{full['base']}/{urllib.parse.quote(name)}" if may_show else "",
             "image_status": "shown" if may_show else "third_party" if third_party else
@@ -425,6 +426,11 @@ def _figures(full: Dict[str, Any], article: Dict[str, Any], licence: Dict[str, A
             "third_party_words": third_party,
             "suggested": classify_caption(caption, is_table=is_table),
         })
+    return figures
+
+
+def _figures(full: Dict[str, Any], article: Dict[str, Any], licence: Dict[str, Any]) -> List[Dict[str, Any]]:
+    figures = read_figures(full, licence)
     for figure in figures:
         figure["draft"], figure["draft_problem"] = _draft(figure, article, licence)
         figure["needs_person"] = _needs_person(figure["suggested"])

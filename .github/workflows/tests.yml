@@ -38,7 +38,7 @@ jobs:
 
       - name: Check web JavaScript syntax
         id: node_check
-        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js && node --check web/desk.js && node --check web/dashboard.js && node --check translator/engine.js && node --check translator/app.js
+        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js && node --check web/desk.js && node --check web/dashboard.js && node --check web/figures.js && node --check translator/engine.js && node --check translator/app.js
 
       - name: Compile live-smoke entry points without running live checks
         id: smoke_compile
@@ -91,6 +91,10 @@ jobs:
           if (@($items).Count -ne 1) { throw "the workbench did not serve the library" }
           ./scripts/install_windows.ps1 -NoShortcut -NoStart
           Start-Sleep 1
+          ./scripts/update_windows.ps1 -NoStart
+          foreach ($name in "SANA Kernel.lnk", "SANA Kernel - Cap nhat.lnk") {
+            if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath("Desktop")) $name))) { throw "no shortcut $name" }
+          }
           if (Get-NetTCPConnection -LocalPort 8093 -State Listen -ErrorAction SilentlyContinue) { throw "the old workbench is still running" }
 
       - name: Write sanitized CI evidence manifest

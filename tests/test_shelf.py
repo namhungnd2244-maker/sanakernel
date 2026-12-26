@@ -13,7 +13,7 @@ import urllib.parse
 from sana_kernel import web_server
 from sana_kernel.provenance import ProvenanceError
 from sana_kernel.shelf import Shelf, ShelfError, download_file, item_key
-from test_article_intake import DOI, Providers
+from test_article_intake import DOI, Providers, figure
 
 PDF = b"%PDF-1.7 synthetic"
 ITEM = {"doi": DOI, "pmid": "99", "pmc": "PMC1"}
@@ -204,6 +204,62 @@ class PubMedTests(ShelfCase):
         self.assertEqual(self.shelf.notices(), {})
 
 
+class FigureTests(ShelfCase):
+    ORDER = {DOI: 0}
+
+    def figures(self, query="", **wanted):
+        titles = {DOI: "Synthetic chest imaging in children"}
+        return self.shelf.figures(query, wanted, self.ORDER, titles=titles)
+
+    def test_open_figures_are_listed_with_their_source(self):
+        self.shelf.sync([ITEM], save=False)
+        found = self.figures()
+        self.assertEqual((found["total"], found["unread"], self.shelf.status()["figures"]), (2, 0, 2))
+        first = found["figures"][0]
+        self.assertEqual((first["label"], first["kind"], first["regions"], first["ages"]), ("Fig. 1", "radiograph", ["Chest"], ["preschool"]))
+        self.assertTrue(first["image"].endswith("/PMC1.2/fig1.jpg"))
+        self.assertEqual((first["pmcid"], first["licence"][0]), ("PMC1", "CC BY 4.0"))
+        self.assertEqual(found["counts"]["kind"], {"radiograph": 1, "flowchart": 1})
+
+    def test_captions_and_titles_are_searched(self):
+        self.shelf.sync([ITEM], save=False)
+        self.assertEqual([f["label"] for f in self.figures("pneumonia")["figures"]], ["Fig. 1"])
+        self.assertEqual([f["label"] for f in self.figures("patient selection")["figures"]], ["Fig. 2"])
+        self.assertEqual(self.figures("synthetic")["total"], 2)  # From the title.
+        self.assertEqual(self.figures('nothing "AND')["total"], 0)
+        self.assertEqual(self.figures(kind="flowchart")["total"], 1)
+        self.assertEqual(self.figures(kind="flowchart", region="Chest")["total"], 0)
+
+    def test_figures_that_may_not_be_shown_are_left_out(self):
+        self.dataset.body = (figure(1, "Chest radiograph. Reproduced with permission from a publisher.")
+                             + figure(2, "Chest radiograph of a child."))
+        self.shelf.sync([ITEM], save=False)
+        self.assertEqual([f["label"] for f in self.figures()["figures"]], ["Fig. 2"])
+        self.assertEqual(self.shelf.figures("", {}, self.ORDER, [DOI])["total"], 0)
+        self.dataset.licence_code = "CC BY-NC"
+        self.shelf.check(ITEM, "PMC1")
+        self.assertEqual((self.figures()["total"], self.shelf.status()["figures"]), (0, 0))
+
+    def test_photographs_of_patients_are_shown_only_on_request(self):
+        self.dataset.body = figure(1, "Clinical photograph of an infant.") + figure(2, "Chest radiograph of a child.")
+        self.shelf.sync([ITEM], save=False)
+        found = self.figures()
+        self.assertEqual((found["total"], found["held_back"], found["figures"][0]["label"]), (1, 1, "Fig. 2"))
+        self.assertEqual(self.figures(kind="clinical_photograph")["figures"][0]["label"], "Fig. 1")
+
+    def test_a_shelf_from_before_the_figure_library_is_read_once(self):
+        self.shelf.sync([ITEM], save=False)
+        with self.shelf._connect() as db:
+            for table in ("figures", "figure_reads", "captions"):
+                db.execute(f"DELETE FROM {table}")
+        self.assertEqual(self.figures()["unread"], 1)
+        self.shelf.sync([ITEM], save=False)
+        self.assertEqual((self.figures()["total"], self.figures()["unread"]), (2, 0))
+        self.dataset.calls.clear()
+        self.shelf.sync([ITEM], save=False)
+        self.assertEqual([url for url in self.dataset.calls if "pmc-oa" in url], [])
+
+
 class ServingTests(ShelfCase):
     def setUp(self):
         super().setUp()
@@ -237,6 +293,18 @@ class ServingTests(ShelfCase):
     def test_an_analysed_article_joins_the_shelf(self):
         self.assertEqual(self.get("/api/article?doi=10.1/new", X_SANA_Request="1")[0], 200)
         self.assertEqual(self.get("/pdf/PMC7.pdf")[1], PDF)
+
+    def test_the_page_gets_figures_with_their_article(self):
+        allowed = {"X_SANA_Request": "1"}
+        self.assertEqual(self.get("/api/figures")[0], 403)
+        self.assertEqual(self.get("/api/figures", **allowed)[0], 404)
+        self.server.library = {"items": [{**ITEM, "title": "A title", "by": "A. Tester", "in": "J", "year": 2024}]}
+        answer = json.loads(self.get("/api/figures?q=pneumonia&kind=radiograph&from=x", **allowed)[1])
+        self.assertEqual((answer["total"], answer["figures"][0]["article"]["title"]), (1, "A title"))
+        self.assertEqual(json.loads(self.get("/api/figures?from=5", **allowed)[1])["figures"], [])
+        with self.shelf._connect() as db:
+            db.execute("INSERT INTO pubmed VALUES('99', '', 'retracted', '2026-01-01')")
+        self.assertEqual(json.loads(self.get("/api/figures", **allowed)[1])["total"], 0)
 
     def test_the_page_can_follow_the_shelf(self):
         answer = json.loads(self.get("/api/shelf", X_SANA_Request="1")[1])

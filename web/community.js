@@ -4,7 +4,7 @@
 window.SANA_COMMUNITY = (ui) => {
   "use strict";
 
-  const { bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
+  const { bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, translateLink, ask, isLocal, connected } = ui;
 
   const state = { topic: "", part: "", kind: "", words: "", label: "", year: 0, pdf: false, shown: 25, form: "source" };
   let library = null, problem = "", loading = null, done = false, proposals = [], approved = [], shelf = null, timer = 0;
@@ -181,7 +181,7 @@ window.SANA_COMMUNITY = (ui) => {
       <p class="quiet">${facts}</p>
       ${quote}${notice ? bi(notice, "p", "columns missing") : ""}
       <p class="ref-foot">${pdf ? pdfLink(pdf) : ""}${bi(kinds[item.kind], "b", "inline")}${labels.map((pair) => bi(pair, "span", "inline")).join("")}
-      ${item.doi ? `<button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}</p></li>`;
+      ${item.doi ? `<button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}${translateLink({ pmcid: (pdf && pdf.pmcid) || item.pmc, pmid: item.pmid })}</p></li>`;
   }
 
   // The full list appears only inside a topic or for a search.

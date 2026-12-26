@@ -62,6 +62,8 @@
     governance: ["Governance standard", "Quy chế quản trị"],
     terms: ["Medical terms", "Thuật ngữ y khoa"]
   };
+  // Opens on claude.ai, so it is a link and not one of the pages.
+  icons.translate = "M4 5h9M8.500 3v2M11 5c-1 4-3.500 7-7 9M6 8c1 2.500 3 4.500 5.500 5.500M12.500 21l4.200-10L21 21M14 17.500h5.500";
   const icon = (view) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[view]}"/></svg>`;
 
   // -- Overview ---------------------------------------------------------------
@@ -291,6 +293,12 @@
       }
       connected = true;
       translator = /^https:\/\/claude\.ai\//.test(status.translator) ? status.translator : "";
+      if (translator) {
+        const link = byId("nav-translator");
+        link.href = translator;
+        link.innerHTML = icon("translate") + bi(["Medical translation", "Dịch y khoa"], "span", "stack");
+        link.hidden = false;
+      }
       if (analysis === window.SANA_EXAMPLE) analysis = null;
       byId("preview").innerHTML = bi(["*Running on this computer.* Article analysis is on, and proposals you send are kept here. Never enter patient data.", "*Đang chạy trên máy này.* Đã bật phân tích bài báo, và đề xuất bạn gửi được lưu tại đây. Không nhập dữ liệu người bệnh."], "p");
       if (currentView === "evidence") setView("evidence", false);
@@ -380,7 +388,7 @@
     return `
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
-      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}${translator && (article.pmcid || article.pmid) ? safeLink(`${translator}#${article.pmcid || `PMID${article.pmid}`}`, bi(["Translate side by side", "Dịch song ngữ"], "span", "inline")) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
+      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}${translateLink(article)}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
       ${(result.problems || []).map((entry) => problemNote(entry, result.full_text.available)).join("")}
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
@@ -420,9 +428,12 @@
     const picker = ([field, group]) => `<fieldset><legend>${bi([TERMS[group].en, TERMS[group].vi], "span", "inline")}</legend><div class="chips">${
       TERMS[group].terms.map((term) => `<label><input type="radio" name="${field}" value="${esc(term[0])}"${choice[field] === term[0] ? " checked" : ""}>${bi([term[1], term[2]], "span", "inline")}</label>`).join("")}</div></fieldset>`;
     return `
-      ${heading(names.figures, ["Each figure has its own *source*, *caption* and *rights*. Verifying the article does not clear its figures.", "Mỗi hình có *nguồn*, *chú thích* và *quyền sử dụng* riêng. Xác minh bài báo không đồng nghĩa hình được phép dùng."])}
+      ${heading(names.figures, ["Figures from the *open-access* articles of your library, with their caption, source and licence. For *teaching and study*, not for diagnosis.", "Hình từ các bài *truy cập mở* trong thư viện của bạn, kèm chú thích, nguồn và giấy phép. Dùng để *học tập và giảng dạy*, không dùng để chẩn đoán."])}
+      <div class="wide">${gallery.page()}</div>
+      ${rule(["Before you reuse a figure", "Trước khi dùng lại một hình"], ["Keep the *credit line* and follow the licence: *NC* excludes commercial use and *ND* excludes changes. Labels come from words in the caption; the images were *not interpreted*.", "Giữ *dòng ghi công* và theo đúng giấy phép: *NC* không cho dùng thương mại, *ND* không cho chỉnh sửa. Nhãn được suy ra từ chú thích; hình ảnh *chưa được diễn giải*."])}
+      <details class="more"><summary>${bi(["For people who write figure records: choose the codes", "Dành cho người soạn hồ sơ hình: chọn mã phân loại"], "span", "inline")}</summary>
       ${section(["Classify a figure", "Phân loại một hình"], `<form class="tool classify" id="classify-form"><div>${Object.entries(choiceSource).map(picker).join("")}</div><output id="classify-result">${classification()}</output></form>`, ["Choose the terms and copy the *codes* into the figure's record.", "Chọn thuật ngữ rồi chép các *mã* vào bản ghi của hình."])}
-      ${section(["What a figure record holds", "Bản ghi của một hình gồm những gì"], rows(figureParts))}`;
+      ${section(["What a figure record holds", "Bản ghi của một hình gồm những gì"], rows(figureParts))}</details>`;
   }
 
   // -- Rights -----------------------------------------------------------------
@@ -570,11 +581,8 @@
       if (currentView === "community") setView("community", false);
       if (top) window.scrollTo(0, 0);
     },
-    analyse: (doi) => {
-      setView("evidence");
-      byId("evidence-query").value = doi;
-      showRecognition();
-    }
+    analyse: (doi) => openArticle(doi),
+    translateLink: (article) => translateLink(article)
   });
 
   // -- Knowledge desk ---------------------------------------------------------
@@ -600,6 +608,22 @@
     station.show(filter);
   }
 
+  // -- Figure library ---------------------------------------------------------
+
+  // The reader's own translation page on claude.ai, opened on the same article.
+  const translateLink = ({ pmcid, pmid }) => (translator && (pmcid || pmid) ? safeLink(`${translator}#${pmcid || `PMID${pmid}`}`, bi(["Translate side by side", "Dịch song ngữ"], "span", "inline")) : "");
+
+  const gallery = window.SANA_FIGURES({
+    bi, biHtml, esc, section, ask, toEnglish, term, TERMS, translateLink, safeLink,
+    isLocal: () => local, connected: () => connection, analyse: (doi) => openArticle(doi)
+  });
+
+  function openArticle(doi) {
+    setView("evidence");
+    byId("evidence-query").value = doi;
+    showRecognition();
+  }
+
   // -- Shell ------------------------------------------------------------------
 
   const renderers = { overview: overviewPage, community: station.page, desk: desk.page, evidence: evidencePage, figures: figuresPage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage };
@@ -620,6 +644,7 @@
     pageContent.dataset.page = key;
     station.draw();
     if (key === "overview") dashboard.fill();
+    if (key === "figures") gallery.fill();
     byId("breadcrumb-current").innerHTML = bi(names[key], "span", "inline");
     navButtons.forEach((button) => {
       if (button.dataset.view === key) button.setAttribute("aria-current", "page");
@@ -671,6 +696,7 @@
     }
     if (currentView === "community") station.click(event.target);
     else if (currentView === "desk") desk.click(event.target);
+    else if (currentView === "figures") gallery.click(event.target);
     else if (currentView === "overview") openFilter(event.target);
     if (event.target.closest("[data-cite]") && analysis) {
       desk.use(analysis.article);
@@ -735,6 +761,7 @@
       desk.input(event.target);
       return;
     }
+    if (currentView === "figures" && gallery.input(event.target)) return;
     if (id === "terms-query") termQuery = value;
     else if (name === "group") termGroup = value;
     else if (Object.hasOwn(choice, name)) {

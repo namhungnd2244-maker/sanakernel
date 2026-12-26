@@ -228,6 +228,8 @@ class Handler(BaseHTTPRequestHandler):
             if shelf is None:
                 return self._json(404, {"error": "the PDF shelf is off"})
             return self._json(200, {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices()})
+        if url.path == "/api/figures":
+            return self._figures({name: values[0][:200] for name, values in parse_qs(url.query).items()})
         if url.path == "/api/search":
             query = parse_qs(url.query).get("q", [""])[0][:200]
             return self._json(200, {"found": self.server.shelf.search(query) if self.server.shelf else []})
@@ -250,6 +252,22 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # The page needs an answer; the details stay on this computer.
             print(f"article analysis failed: {type(exc).__name__}: {exc}", file=sys.stderr)
             return self._json(500, {"error": f"unexpected {type(exc).__name__}"})
+
+    def _figures(self, asked):
+        """The figure library: open-access figures whose captions can be searched."""
+        shelf = self.server.shelf
+        if shelf is None or self.server.library is None:
+            return self._json(404, {"error": "no library is connected"})
+        items = {item_key(item): item for item in self.server.library["items"]}
+        notices = shelf.notices()
+        start = int(asked.get("from", "0")) if re.fullmatch(r"\d{1,6}", asked.get("from", "0")) else 0
+        result = shelf.figures(asked.get("q", ""), asked, {key: place for place, key in enumerate(items)},
+                               [key for key, item in items.items() if notices.get(item["pmid"]) == "retracted"],
+                               {key: item["title"] for key, item in items.items()}, start)
+        for figure in result["figures"]:
+            item = items.get(figure["key"], {})
+            figure["article"] = {name: item.get(name) or "" for name in ("title", "by", "in", "year", "doi", "pmid")}
+        return self._json(200, result)
 
     def _approved(self):
         """Approved open knowledge, which anyone may read. The registry is never changed here."""

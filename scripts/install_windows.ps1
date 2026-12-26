@@ -86,6 +86,15 @@ if (-not $NoShortcut) {
   $shortcut.Description = "SANA Kernel workbench"
   $shortcut.Save()
   Write-Host "Shortcut created: $path"
+  # A second one that fetches the newest version and starts it.
+  $path = Join-Path ([Environment]::GetFolderPath("Desktop")) "SANA Kernel - Cap nhat.lnk"
+  $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
+  $shortcut.TargetPath = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+  $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'update_windows.ps1')`""
+  $shortcut.WorkingDirectory = $root
+  $shortcut.Description = "Update SANA Kernel"
+  $shortcut.Save()
+  Write-Host "Shortcut created: $path"
 }
 if (-not $NoStart) {
   Write-Host "4/4  Opening SANA Kernel in the browser / Dang mo SANA Kernel trong trinh duyet"
