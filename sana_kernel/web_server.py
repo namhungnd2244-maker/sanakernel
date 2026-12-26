@@ -51,6 +51,9 @@ class Workbench(ThreadingHTTPServer):
     daemon_threads = True
     # On Windows this option lets two programs share a port, and a second start would seem to work.
     allow_reuse_address = os.name != "nt"
+    # A page asks for about 20 files at once. Windows refuses what does not fit in the default queue of 5,
+    # and one missing script stops the whole page.
+    request_queue_size = 128
 
     def __init__(self, port: int, web_root: Path, analyze: Callable = analyze_article, *,
                  find: Callable = find_by_title, library: Optional[dict] = None, shelf: Optional[Shelf] = None,

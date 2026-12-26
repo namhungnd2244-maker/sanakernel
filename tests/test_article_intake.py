@@ -377,6 +377,13 @@ class SettingsTests(unittest.TestCase):
                 self.assertIn("--port", text)
             browser.assert_called_once()
 
+    def test_a_whole_page_of_requests_can_wait_at_once(self):
+        # The server is not answering yet, so every connection has to wait in the queue.
+        server = web_server.Workbench(0, self.home)
+        self.addCleanup(server.server_close)
+        for _ in range(40):
+            self.addCleanup(socket.create_connection(("127.0.0.1", server.server_port), timeout=5).close)
+
     def test_wrong_settings_are_refused_and_damaged_ones_ignored(self):
         for args in (("--email", "nobody"), ("--library", str(self.home / "missing.sqlite"))):
             self.assertEqual(self.run_main("--remember", *args)[0], 2, args)
