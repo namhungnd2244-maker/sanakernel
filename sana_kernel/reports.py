@@ -1,7 +1,9 @@
 """Report templates: their form, the reader's own wording, and figures pinned for comparison.
 
-The templates come with the program in web/report-data.js. They are drafts written with AI. What a
-reader changes or pins stays in a file on this computer and never in the program itself.
+The templates come with the program in web/report-data.js and the files in web/reports/, which are
+read after it: a condition or exam there replaces the one with the same id, or is added. They are
+drafts written with AI. What a reader changes or pins stays in a file on this computer and never in
+the program itself.
 """
 from __future__ import annotations
 
@@ -109,9 +111,40 @@ def check_templates(data: Dict[str, Any]) -> Dict[str, int]:
     return {"exams": len(exams), "conditions": len(seen), "variants": variants, "quotes": quotes}
 
 
-def read_shipped(path: Path) -> Dict[str, Any]:
+PART = "(window.SANA_REPORT_PARTS = window.SANA_REPORT_PARTS || []).push("
+
+
+def merge_parts(data: Dict[str, Any], parts: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """The list as the page sees it: each part replaces exams and conditions of the same id, in place, or adds them."""
+    merged = {**data, "exams": list(data["exams"]), "conditions": list(data["conditions"]), "refs": dict(data["refs"]), "labels": dict(data.get("labels", {}))}
+    for part in parts:
+        for name in ("exams", "conditions"):
+            places = {item["id"]: number for number, item in enumerate(merged[name])}
+            for item in part.get(name, []):
+                if item["id"] in places:
+                    merged[name][places[item["id"]]] = item
+                else:
+                    places[item["id"]] = len(merged[name])
+                    merged[name].append(item)
+        merged["refs"].update(part.get("refs", {}))
+        merged["labels"].update(part.get("labels", {}))
+    return merged
+
+
+def read_part(path: Path) -> Dict[str, Any]:
     text = Path(path).read_text(encoding="utf-8")
-    return json.loads(text.split("window.SANA_REPORTS = ", 1)[1].rstrip().rstrip(";"))
+    return json.loads(text.split(PART, 1)[1].rstrip().removesuffix(";").rstrip().removesuffix(")"))
+
+
+def part_files(path: Path) -> List[Path]:
+    """The files of web/reports/ in the order the page loads them."""
+    return sorted((Path(path).parent / "reports").glob("*.js"))
+
+
+def read_shipped(path: Path, parts: bool = True) -> Dict[str, Any]:
+    text = Path(path).read_text(encoding="utf-8")
+    data = json.loads(text.split("window.SANA_REPORTS = ", 1)[1].rstrip().rstrip(";"))
+    return merge_parts(data, [read_part(one) for one in part_files(path)]) if parts else data
 
 
 class ReportDesk:

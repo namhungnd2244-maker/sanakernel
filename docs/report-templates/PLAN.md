@@ -1,0 +1,53 @@
+# Report templates: target and batches / Kết quả mẫu: mục tiêu và các đợt
+
+**DRAFT, AI-assisted, for Hung to change. / BẢN NHÁP, có AI hỗ trợ, để Hưng điều chỉnh.**
+
+**Source / Nguồn:** the Documents page reads *Pediatric Radiology* from 2010 on, 4,849 articles on PubMed
+(checked 2026-12-27), plus RadioGraphics, ECR EPOS, Radiology Assistant and CIRSE. Templates cite
+PubMed abstracts: each cited note carries a short quotation checked against the abstract; the rest is
+paraphrased, never copied. / Trang Tài liệu đọc tạp chí *Pediatric Radiology* từ 2010, 4.849 bài trên
+PubMed, cùng RadioGraphics, ECR EPOS, Radiology Assistant và CIRSE. Mỗi ghi chú có trích dẫn kèm một câu
+ngắn đối chiếu với tóm tắt PubMed; phần còn lại viết lại bằng lời mình, không chép.
+
+## Target / Mục tiêu
+
+| | Before / Trước | Target / Mục tiêu |
+|---|---|---|
+| Conditions / Bệnh lý | 82 | about 150 / khoảng 150 |
+| Variants / Biến thể (giai đoạn, biến chứng, giống bệnh, âm tính) | 202 | about 550 / khoảng 550 |
+| Quoted notes / Ghi chú có trích dẫn | 91 | about 450 / khoảng 450 |
+
+Why this size / Vì sao: every row of `docs/timeline/top-100.md` (on main) that imaging reports on, plus about
+40 common findings and incidental findings, with 3 to 5 variants each: typical, stages or complications,
+a mimic, and a negative or equivocal result, because these are the reports written every day.
+Mọi dòng của danh sách 100 bệnh có vai trò chẩn đoán hình ảnh, thêm khoảng 40 dấu hiệu thường gặp và
+phát hiện tình cờ, mỗi bệnh 3 đến 5 biến thể: điển hình, giai đoạn hoặc biến chứng, bệnh giống, và kết
+quả âm tính hoặc không kết luận được, vì đây là những phiếu viết hằng ngày.
+
+Each new or rewritten condition has at least 3 variants, at least 3 quoted notes, and notes for the
+clinical setting, differential and next step (checked by `tests/test_reports.py`).
+Mỗi bệnh mới hoặc viết lại có ít nhất 3 biến thể, 3 ghi chú có trích dẫn, và có bối cảnh lâm sàng, chẩn
+đoán phân biệt, hướng xử trí.
+
+## How the files work / Cách tổ chức tệp
+
+`web/report-data.js` stays as it is. Each batch adds one file in `web/reports/`, loaded after it in
+`index.html`. A condition or exam there with the same id replaces the old one; a new id is added.
+So batches do not edit the large file and conflict little with other work.
+`web/report-data.js` giữ nguyên. Mỗi đợt thêm một tệp trong `web/reports/`, nạp sau tệp cũ. Bệnh lý
+hoặc loại khảo sát trùng mã sẽ thay thế bản cũ; mã mới được thêm vào.
+
+## Batches / Các đợt
+
+| # | Area / Nhóm | Status / Trạng thái |
+|---|---|---|
+| 1 | Digestive tract, newborn and child / Tiêu hóa sơ sinh và trẻ em (+ dengue) | this PR / PR này |
+| 2 | Chest and airway / Ngực và đường thở | planned / dự kiến |
+| 3 | Kidney, urinary tract, genital / Thận, tiết niệu, sinh dục | planned |
+| 4 | Brain: newborn and child / Não sơ sinh và trẻ em | planned |
+| 5 | Spine, head and neck / Cột sống, đầu mặt cổ | planned |
+| 6 | Bones and joints / Cơ xương khớp | planned |
+| 7 | Heart / Tim mạch | planned |
+| 8 | Tumours and blood / U bướu, huyết học | planned |
+| 9 | Liver, bile ducts, pancreas, trauma / Gan mật tụy, chấn thương | planned |
+| 10 | Incidental findings and the rest of the old list / Phát hiện tình cờ và phần còn lại | planned |

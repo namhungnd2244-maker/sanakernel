@@ -7,7 +7,15 @@ window.SANA_REPORT_PAGE = (ui) => {
 
   const byId = (id) => document.getElementById(id);
   const sizes = window.SANA_NORMALS_PANEL({ bi, esc, safeLink });
-  const DATA = window.SANA_REPORTS;
+  // The files in reports/ come after report-data.js: an exam or condition there replaces the one with the same id.
+  const DATA = (window.SANA_REPORT_PARTS || []).reduce((all, part) => {
+    const merged = { ...all, exams: [...all.exams], conditions: [...all.conditions], refs: { ...all.refs, ...(part.refs || {}) }, labels: { ...(all.labels || {}), ...(part.labels || {}) } };
+    for (const name of ["exams", "conditions"]) for (const item of part[name] || []) {
+      const place = merged[name].findIndex((one) => one.id === item.id);
+      if (place < 0) merged[name].push(item); else merged[name][place] = item;
+    }
+    return merged;
+  }, window.SANA_REPORTS);
   const exams = Object.fromEntries(DATA.exams.map((exam) => [exam.id, exam]));
   const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null };
   let mine = { own: [], pins: {} }, similar = null, asked = 0, sheet = null, compare = null, own = "";
@@ -118,7 +126,7 @@ window.SANA_REPORT_PAGE = (ui) => {
       if (node.field === "opp") return esc(blank("opp"));
       if (node.field === "side") return `<select data-side aria-label="${at() ? "Bên" : "Side"}">${Object.entries(sides).map(([code, name]) => `<option value="${code}"${state.values.side === code ? " selected" : ""}>${esc(name[at()])}</option>`).join("")}</select>`;
       if (node.field) {
-        const label = (labels[node.field.replace(/\d+$/, "")] || ["Value", "Giá trị"])[at()], value = state.values[node.field] || "";
+        const label = ({ ...labels, ...DATA.labels }[node.field.replace(/\d+$/, "")] || ["Value", "Giá trị"])[at()], value = state.values[node.field] || "";
         return `<input type="text" data-blank="${esc(node.field)}" value="${esc(value)}" size="${Math.max(3, value.length + 1)}" maxlength="60" placeholder="…" autocomplete="off" title="${esc(label)}" aria-label="${esc(label)}">`;
       }
       const place = Math.min(state.picks[node.key] || 0, node.options.length - 1), chosen = node.options[place];
