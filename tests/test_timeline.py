@@ -30,6 +30,8 @@ PUBMED_PRINT_DATES = {
     "71004": "1977-09", "2437455": "1987-06", "3040921": "1987-08", "1326777": "1992-09",
     "9053482": "1997-02", "9308448": "1997-10", "10673525": "2000-02", "11150432": "2001-01",
     "15226336": "2004-07", "16735707": "2006-06", "25452439": "2015-01", "33822655": "2021-05",
+    # added after the acceptance review
+    "30442501": "2018-12", "28471719": "2017-08", "36493793": "2023-01", "37946058": "2023-12",
 }
 
 
@@ -64,8 +66,8 @@ class PilotTimelineTests(unittest.TestCase):
         self.assertTrue(PILOT.is_file())
         self.assertEqual(self.bundle.disease_id, "peds-mediastinal-tumour")
 
-    def test_pilot_holds_thirty_two_milestones_and_six_trends(self):
-        self.assertEqual(len(self.bundle.milestones), 32)
+    def test_pilot_holds_thirty_four_milestones_and_six_trends(self):
+        self.assertEqual(len(self.bundle.milestones), 34)
         self.assertEqual(len(self.bundle.trends), 6)
         self.assertEqual(self.bundle.entities, ["germ cell", "lymphoma", "neuroblastic"])
 
@@ -163,7 +165,7 @@ class PilotTimelineTests(unittest.TestCase):
 
     def test_specialist_view_holds_everything(self):
         view = build_view(self.bundle, "specialist")
-        self.assertEqual(len(view["milestones"]), 32)
+        self.assertEqual(len(view["milestones"]), 34)
         self.assertEqual(len(view["trends"]), 6)
         self.assertTrue(view["current_practice"])
         self.assertTrue(view["gaps"])

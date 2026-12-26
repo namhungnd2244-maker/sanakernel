@@ -14,10 +14,12 @@ import re
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
+from .advice import advice_in
 from .models import KnowledgeRecord, ValidationError, _bilingual, _valid_date
 
 SCHEMA = "sana-timeline/1"
-MAX_KEY_MILESTONES = 7
+MAX_KEY_MILESTONES = 7  # in the view of one tumour type
+MAX_KEY_TOTAL = 10  # in the whole resident view
 # Without a declared vocabulary, these groups are shown with every tumour type.
 CROSS_CUTTING_ENTITIES = {"all mediastinal", "anterior mediastinal mass"}
 VIEWS = ("resident", "specialist")
@@ -25,6 +27,8 @@ LANGS = ("en", "vi", "both")
 PILOT_DIR = Path(__file__).with_name("timelines")
 PILOT = PILOT_DIR / "peds-mediastinal-tumour.json"
 IMPORT_KEYS = {"from", "id", "entity", "key_milestone"}
+# Carried by most records as a standing reminder; the notice at the top of a view says the same.
+STANDING_LIMITATION = "Historical milestone: describes what changed, not what to do today."
 _SLUG = r"[a-z0-9]+(-[a-z0-9]+)*"
 
 _LABELS = {
@@ -36,19 +40,67 @@ _LABELS = {
     "unverified": {"en": "Unverified", "vi": "Chưa kiểm chứng"},
     "replaced_by": {"en": "replaced by", "vi": "đã thay bởi"},
     "review_due": {"en": "review due", "vi": "rà soát lại"},
-    "as_of": {"en": "as of", "vi": "tính đến"},
+    "as_of": {"en": "checked as of", "vi": "kiểm tra tính đến"},
+    "published": {"en": "source published", "vi": "nguồn xuất bản"},
+    "certainty": {"en": "certainty", "vi": "độ chắc chắn"},
+    "status_note": {"en": "Since then", "vi": "Về sau"},
+    "local_caveat": {"en": "In this timeline", "vi": "Trong trục này"},
+    "legend": {"en": "What the status words mean", "vi": "Ý nghĩa các trạng thái"},
     "draft": {"en": "draft", "vi": "bản nháp"},
     "ai": {"en": "AI-assisted", "vi": "có AI hỗ trợ"},
     "overdue": {"en": "review overdue", "vi": "quá hạn rà soát"},
     "population": {"en": "Evidence from {pop} populations, not children alone", "vi": "Bằng chứng từ quần thể {pop}, không riêng trẻ em"},
     "pop_mixed": {"en": "mixed", "vi": "hỗn hợp"},
     "pop_adult": {"en": "adult", "vi": "người lớn"},
+    "population_unknown": {"en": "Population behind this evidence not assessed",
+                           "vi": "Chưa đánh giá quần thể của bằng chứng này"},
     "limitations": {"en": "Limitations", "vi": "Hạn chế"},
     "correction": {"en": "correction", "vi": "đính chính"},
     "imported": {"en": "shared with", "vi": "dùng chung với"},
     "no_advice": {"en": "This timeline explains how practice got here. It gives no recommendation.",
                   "vi": "Trục thời gian này giải thích vì sao thực hành ngày nay như vậy. Nó không đưa ra khuyến cáo."},
 }
+
+# What each historical status is called and what it claims. "current" is the easiest to misread,
+# so every view spells it out.
+STATUS_LABELS = {
+    "current": {"en": "not replaced in this timeline", "vi": "chưa có mốc thay thế trong trục này"},
+    "replaced": {"en": "replaced", "vi": "đã được thay thế"},
+    "historical": {"en": "historical step", "vi": "mốc lịch sử"},
+    "abandoned": {"en": "abandoned", "vi": "đã bỏ"},
+    "emerging": {"en": "emerging", "vi": "mới nổi"},
+}
+STATUS_MEANINGS = {
+    "current": {"en": "no later milestone here replaces it; this does not say it is valid practice today",
+                "vi": "không có mốc nào sau đó trong trục này thay thế; không có nghĩa đây là thực hành đúng ngày nay"},
+    "replaced": {"en": "a later milestone in this timeline, named beside it, took its place",
+                 "vi": "một mốc sau trong trục này, ghi ngay bên cạnh, đã thay thế"},
+    "historical": {"en": "later work moved on from it, as its note says",
+                   "vi": "các công trình sau đã đi tiếp, xem ghi chú đi kèm"},
+    "abandoned": {"en": "given up without a replacement", "vi": "đã bỏ mà không có mốc thay thế"},
+    "emerging": {"en": "early evidence, not established", "vi": "bằng chứng ban đầu, chưa được khẳng định"},
+}
+_WORDS_VI = {
+    # milestone types
+    "classification": "phân loại", "imaging_method": "phương pháp hình ảnh", "discovery": "phát hiện",
+    "treatment_trial": "nghiên cứu điều trị", "safety": "an toàn", "guideline": "hướng dẫn",
+    # evidence designs
+    "rct": "thử nghiệm ngẫu nhiên có đối chứng", "non_randomised_trial": "thử nghiệm không ngẫu nhiên",
+    "cohort": "nghiên cứu đoàn hệ", "case_series": "loạt ca", "laboratory": "nghiên cứu phòng thí nghiệm",
+    "consensus": "đồng thuận", "technical_report": "báo cáo kỹ thuật", "workshop_report": "báo cáo hội thảo",
+    "editorial": "bài xã luận", "review": "tổng quan",
+    # populations
+    "pediatric": "trẻ em", "adult": "người lớn", "mixed": "hỗn hợp", "not_applicable": "không áp dụng",
+    # certainty
+    "high": "cao", "moderate": "trung bình", "low": "thấp", "very_low": "rất thấp", "not_assessed": "chưa đánh giá",
+}
+
+
+def _word(value: str, lang: str) -> str:
+    """A vocabulary word (type, design, population, certainty) in the reader's language."""
+    english = value.replace("_", " ")
+    vietnamese = _WORDS_VI.get(value, english)
+    return {"en": english, "vi": vietnamese}.get(lang, f"{english} / {vietnamese}")
 
 
 class TimelineBundle:
@@ -107,7 +159,7 @@ class TimelineBundle:
         if not isinstance(raw, dict):
             raise ValidationError("timeline bundle must be a JSON object")
         unknown = set(raw) - {"schema", "disease_id", "title", "scope", "prepared_at", "current_practice", "gaps",
-                              "records", "entities", "shared_entities", "imports"}
+                              "records", "entities", "shared_entities", "imports", "local_caveats"}
         if unknown:
             need(f"unknown fields: {', '.join(sorted(unknown))}")
         if raw.get("schema") != SCHEMA:
@@ -122,6 +174,12 @@ class TimelineBundle:
         gaps = raw.get("gaps", [])
         if not isinstance(gaps, list) or not all(_bilingual(g) for g in gaps):
             need("gaps must be bilingual notes")
+        else:
+            for gap in gaps:
+                self._refuse_advice("gaps", gap)
+        for name in ("title", "scope"):
+            if _bilingual(raw.get(name)):
+                self._refuse_advice(name, raw[name])
         self._validate_current_practice(raw.get("current_practice", []))
         records = raw.get("records")
         if not isinstance(records, list) or not records:
@@ -147,15 +205,41 @@ class TimelineBundle:
             self.records.append(record)
         self._resolve_imports(seen)
         self._validate_vocabulary()
+        self._validate_local_caveats()
         if not self.problems:
             self._validate_links()
+
+    def _refuse_advice(self, name: str, pair: Dict[str, str]) -> None:
+        for text in pair.values():
+            words = advice_in(text)
+            if words:
+                self.problems.append(f"{name} reads as advice ({words!r}); link current practice instead")
+
+    def _validate_local_caveats(self) -> None:
+        """Caveats that hold only in this timeline, such as "not specific to this organ".
+
+        They are kept in the bundle, not in the record, so they never travel with a shared record.
+        """
+        need, caveats = self.problems.append, self.raw.get("local_caveats", {})
+        if not isinstance(caveats, dict):
+            need("local_caveats must map record ids to bilingual notes")
+            return
+        known = {r.id for r in self.records}
+        for rid, note in caveats.items():
+            if rid not in known:
+                need(f"local_caveats names {rid}, which is not in this timeline")
+            if not _bilingual(note):
+                need(f"local_caveats {rid}: needs non-empty en and vi text")
+            else:
+                self._refuse_advice(f"local_caveats {rid}", note)
 
     def _resolve_imports(self, seen: set) -> None:
         """Share a record with another timeline instead of copying it.
 
         The record is read from the other packaged timeline at load time, so a correction made
-        there reaches both. Only the tumour type it is shown under and whether it is a key
-        milestone here can be set; its content, sources and verification stay the source's.
+        there reaches both. The tumour type it is shown under can be set, and whether a milestone
+        is key must be said here: that choice belongs to each timeline, so changing it at the
+        source never changes this resident view. Content, sources and verification stay the source's.
         """
         need, imports = self.problems.append, self.raw.get("imports", [])
         if not isinstance(imports, list):
@@ -197,6 +281,9 @@ class TimelineBundle:
                     need(f"import {rid}: only a milestone can be a key milestone")
                     continue
                 data["timeline"]["key_milestone"] = item["key_milestone"]
+            elif data["record_type"] == "HISTORY_MILESTONE":
+                need(f"import {rid}: say whether it is a key_milestone in this timeline")
+                continue
             try:
                 record = KnowledgeRecord.from_dict(data)
             except ValidationError as exc:
@@ -221,7 +308,7 @@ class TimelineBundle:
         else:
             need(f"import source {origin} not found next to this timeline or among the packaged ones")
             return None
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
         if isinstance(raw, dict) and raw.get("imports"):
             # One level only: no chains to follow and no loops between timelines.
             need(f"import source {origin} imports records itself; share from the timeline that owns them")
@@ -246,7 +333,7 @@ class TimelineBundle:
             need("entities must map each tumour type to a bilingual label")
             return
         if not isinstance(shared, dict) or not all(
-                isinstance(v, list) and v and all(t in declared for t in v) for v in shared.values()):
+                isinstance(v, list) and v and all(isinstance(t, str) and t in declared for t in v) for v in shared.values()):
             need("shared_entities must map each shared group to declared tumour types")
             return
         if set(declared) & set(shared):
@@ -266,6 +353,7 @@ class TimelineBundle:
             if not isinstance(group, dict) or not _bilingual(group.get("topic")) or not isinstance(group.get("links"), list) or not group["links"]:
                 need("each current_practice entry needs a bilingual topic and links")
                 continue
+            self._refuse_advice("current_practice topic", group["topic"])
             for link in group["links"]:
                 ok = isinstance(link, dict) and isinstance(link.get("title"), str) and link["title"].strip()
                 doi, pmid = (link.get("doi"), link.get("pmid")) if isinstance(link, dict) else (None, None)
@@ -290,6 +378,8 @@ class TimelineBundle:
             if len(shown) > MAX_KEY_MILESTONES:
                 label = entity or "all"
                 need(f"the key-milestone view for {label} must hold at most {MAX_KEY_MILESTONES} milestones, not {len(shown)}")
+        if len(keys) > MAX_KEY_TOTAL:
+            need(f"the resident view must hold at most {MAX_KEY_TOTAL} key milestones, not {len(keys)}")
         for record in milestones.values():
             for target_id in record.timeline.get("replaced_by", []):
                 target = milestones.get(target_id)
@@ -329,7 +419,7 @@ def load_bundle(path: Optional[Union[str, Path]] = None, disease: Optional[str] 
         target = PILOT_DIR / f"{disease}.json"
     else:
         target = Path(path) if path else PILOT
-    return TimelineBundle(json.loads(target.read_text(encoding="utf-8")), base_dir=target.parent)
+    return TimelineBundle(json.loads(target.read_text(encoding="utf-8-sig")), base_dir=target.parent)
 
 
 def _source_refs(record: KnowledgeRecord) -> List[Dict[str, Any]]:
@@ -338,7 +428,9 @@ def _source_refs(record: KnowledgeRecord) -> List[Dict[str, Any]]:
 
 
 def _population_caveat(record: KnowledgeRecord) -> Optional[Dict[str, Any]]:
-    """Adult or mixed evidence is flagged in every view, with the record's own appraisal."""
+    """Evidence that is not from children alone, or not assessed, is flagged in every view."""
+    if record.evidence_population == "not_assessed":
+        return {"label": _LABELS["population_unknown"], "appraisal": (record.pediatric_appraisal or "").strip() or None}
     if record.evidence_population not in {"adult", "mixed"}:
         return None
     pop = _LABELS["pop_" + record.evidence_population]
@@ -347,25 +439,30 @@ def _population_caveat(record: KnowledgeRecord) -> Optional[Dict[str, Any]]:
 
 
 def _milestone_entry(record: KnowledgeRecord, full: bool, titles: Dict[str, str],
-                     imported_from: Optional[str] = None) -> Dict[str, Any]:
+                     imported_from: Optional[str] = None, local_caveat: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     t = record.timeline
     entry = {
         "id": record.id, "title": record.title, "event_date": t["event_date"],
         "date_precision": t["date_precision"], "milestone_type": t["milestone_type"], "entity": t["entity"],
         "what_changed": t["what_changed"], "milestone_status": t["milestone_status"],
+        "milestone_status_label": STATUS_LABELS[t["milestone_status"]], "status_note": t.get("status_note"),
         "replaced_by": [{"id": rid, "title": titles.get(rid, "")} for rid in t.get("replaced_by", [])],
         "sources": _source_refs(record),
         # Provenance travels with every entry, in every view: a trainee view that drops it
         # would let draft, AI-assisted history read like settled guidance.
         "governance_status": record.status, "ai_assisted": record.ai_assisted,
         "evidence_population": record.evidence_population,
+        # How strong the evidence is matters most to the reader who sees the least of it.
+        "evidence_design": t["evidence_design"], "certainty": record.certainty,
+        "limitations": [x for x in record.limitations if x != STANDING_LIMITATION],
+        "local_caveat": local_caveat,
         "population_caveat": _population_caveat(record),
         "unverified": t["verification"].get("unverified", []),
         "imported_from": imported_from,
     }
     if full:
         entry.update({
-            "people_as_listed": t["people_as_listed"], "evidence_design": t["evidence_design"],
+            "people_as_listed": t["people_as_listed"],
             "pediatric_appraisal": record.pediatric_appraisal,
             "key_milestone": t["key_milestone"], "imaging_thread": t["imaging_thread"],
             "limitations": record.limitations, "verification": t["verification"],
@@ -412,17 +509,25 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
         milestones = [r for r in milestones if r.timeline["key_milestone"]]
     trends = [r for r in bundle.trends if bundle.matches(r.timeline.get("entity"), entity)] if full else []
     titles = {r.id: r.title for r in bundle.milestones}
+    local = bundle.raw.get("local_caveats", {})
+    shown = {r.timeline["milestone_status"] for r in milestones}
     result = {
         "disease_id": bundle.disease_id, "view": view, "entity": entity, "title": bundle.raw["title"],
         "scope": bundle.raw["scope"], "prepared_at": bundle.raw["prepared_at"],
         "notice": _LABELS["no_advice"],
+        "status_legend": {name: {"label": STATUS_LABELS[name], "meaning": STATUS_MEANINGS[name]}
+                          for name in STATUS_LABELS if name in shown},
         "content_status": content_status(milestones + trends),
-        "milestones": [_milestone_entry(r, full, titles, bundle.imported.get(r.id)) for r in milestones],
+        "milestones": [_milestone_entry(r, full, titles, bundle.imported.get(r.id), local.get(r.id)) for r in milestones],
     }
     if full:
         result["trends"] = [{
             "id": r.id, "title": r.title, "entity": r.timeline.get("entity"),
             "statement": r.timeline["statement"], "as_of": r.timeline["as_of"],
+            # as_of is when the source was checked; the finding itself is as old as the source.
+            "source_years": sorted({s["year"] for s in r.sources if s.get("year")}),
+            "certainty": r.certainty, "limitations": r.limitations,
+            "unverified": r.timeline["verification"].get("unverified", []), "local_caveat": local.get(r.id),
             "review_due": r.review_due, "review_overdue": r.review_overdue(today),
             "governance_status": r.status, "ai_assisted": r.ai_assisted,
             "population_caveat": _population_caveat(r), "sources": _source_refs(r),
@@ -481,23 +586,35 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
         lines.append("")
     for code in langs:
         lines.append(f"_{view['notice'][code]}_")
+    lines += ["", f"**{_text(_LABELS['legend'], lang)}**", ""]
+    for item in view["status_legend"].values():
+        for code in langs:
+            lines.append(f"- _{item['label'][code]}_: {item['meaning'][code]}")
     lines.append("")
     for m in view["milestones"]:
-        status = m["milestone_status"]
+        status = _text(m["milestone_status_label"], lang)
         if m["replaced_by"]:
             names = ", ".join(f"{r['title']} ({r['id']})" if r["title"] else r["id"] for r in m["replaced_by"])
             status += f" ({_text(_LABELS['replaced_by'], lang)} {names})"
         lines.append(f"## {m['event_date']} · {m['title']}")
         shared = f" · {_text(_LABELS['imported'], lang)} {m['imported_from']}" if m.get("imported_from") else ""
-        lines.append(f"`{m['id']}` · {m['milestone_type']} · {m['entity']} · {status} · {_provenance(m, lang)}{shared}")
+        lines.append(f"`{m['id']}` · {_word(m['milestone_type'], lang)} · {m['entity']} · {status} · {_provenance(m, lang)}{shared}")
         for code in langs:
             lines.append(f"- **{code.upper()}:** {m['what_changed'][code]}")
+        if m["status_note"]:
+            for code in langs:
+                lines.append(f"- **{_LABELS['status_note'][code]}:** {m['status_note'][code]}")
+        if m["local_caveat"]:
+            for code in langs:
+                lines.append(f"- {_LABELS['local_caveat'][code]}: {m['local_caveat'][code]}")
         if m["population_caveat"]:
             lines.append(f"- {_caveat(m['population_caveat'], lang)}")
         if "people_as_listed" in m:
-            lines.append(f"- {', '.join(m['people_as_listed'])} · {m['evidence_design']} · {m['evidence_population']}")
-            for item in m["limitations"]:
-                lines.append(f"- {_text(_LABELS['limitations'], lang)}: {item}")
+            lines.append(f"- {', '.join(m['people_as_listed'])}")
+        lines.append(f"- {_word(m['evidence_design'], lang)} · {_word(m['evidence_population'], lang)} · "
+                     f"{_text(_LABELS['certainty'], lang)}: {_word(m['certainty'], lang)}")
+        for item in m["limitations"]:
+            lines.append(f"- {_text(_LABELS['limitations'], lang)}: {item}")
         for ref in m["sources"]:
             lines.append(f"- {_cite(ref, lang)}")
         for note in m["unverified"]:
@@ -509,13 +626,23 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
             due = f"{_text(_LABELS['review_due'], lang)} {t['review_due']}"
             if t["review_overdue"]:
                 due += f", **{_text(_LABELS['overdue'], lang)}**"
-            lines.append(f"- **{t['title']}** ({_text(_LABELS['as_of'], lang)} {t['as_of']}, {due}) · {_provenance(t, lang)}")
+            years = ", ".join(str(y) for y in t["source_years"])
+            published = f"{_text(_LABELS['published'], lang)} {years}, " if years else ""
+            lines.append(f"- **{t['title']}** ({published}{_text(_LABELS['as_of'], lang)} {t['as_of']}, {due}) · {_provenance(t, lang)}")
             for code in langs:
                 lines.append(f"    - **{code.upper()}:** {t['statement'][code]}")
+            if t["local_caveat"]:
+                for code in langs:
+                    lines.append(f"    - {_LABELS['local_caveat'][code]}: {t['local_caveat'][code]}")
             if t["population_caveat"]:
                 lines.append(f"    - {_caveat(t['population_caveat'], lang)}")
+            lines.append(f"    - {_text(_LABELS['certainty'], lang)}: {_word(t['certainty'], lang)}")
+            for item in t["limitations"]:
+                lines.append(f"    - {_text(_LABELS['limitations'], lang)}: {item}")
             for ref in t["sources"]:
                 lines.append(f"    - {_cite(ref, lang)}")
+            for note in t["unverified"]:
+                lines.append(f"    - {_text(_LABELS['unverified'], lang)}: {note}")
         lines += ["", f"## {_text(_LABELS['current'], lang)}", ""]
         for group in view["current_practice"]:
             lines.append(f"- **{_text(group['topic'], lang)}**")

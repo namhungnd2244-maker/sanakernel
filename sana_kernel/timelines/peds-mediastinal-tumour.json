@@ -72,6 +72,20 @@
   },
   {
    "topic": {
+    "en": "Neuroblastoma response criteria",
+    "vi": "Tiêu chuẩn đáp ứng điều trị u nguyên bào thần kinh"
+   },
+   "links": [
+    {
+     "title": "Revisions to the International Neuroblastoma Response Criteria: A Consensus Statement From the National Cancer Institute Clinical Trials Planning Meeting.",
+     "pmid": "28471719",
+     "year": 2017,
+     "doi": "10.1200/JCO.2016.72.0177"
+    }
+   ]
+  },
+  {
+   "topic": {
     "en": "Lymphoma staging and PET response (adult-focused)",
     "vi": "Phân giai đoạn lymphoma và đáp ứng PET (hướng người lớn)"
    },
@@ -226,8 +240,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "entity": "lymphoma",
-    "event_date": "1971",
-    "date_precision": "year",
+    "event_date": "1971-11",
+    "date_precision": "month",
     "milestone_type": "classification",
     "what_changed": {
      "en": "Committee report on the staging classification of Hodgkin's disease, widely called the Ann Arbor classification; the 2014 Lugano classification keeps a modification of the Ann Arbor terminology.",
@@ -449,8 +463,8 @@
    "timeline": {
     "disease_id": "peds-mediastinal-tumour",
     "entity": "lymphoma",
-    "event_date": "1980",
-    "date_precision": "year",
+    "event_date": "1980-09",
+    "date_precision": "month",
     "milestone_type": "classification",
     "what_changed": {
      "en": "Classification and staging of childhood non-Hodgkin lymphoma, stressing how it differs from adult lymphoma; the 2015 revision describes the St Jude staging as developed over 35 years earlier.",
@@ -798,6 +812,13 @@
      "source_ids": [
       "PMID-20879881"
      ]
+    },
+    {
+     "text": "In a 2018 trial of 406 randomised patients, adding subcutaneous interleukin-2 to the anti-GD2 antibody dinutuximab beta did not improve 3-year event-free survival (60% with versus 56% without) and brought more toxicity.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-30442501"
+     ]
     }
    ],
    "age_groups": [
@@ -817,6 +838,16 @@
      "first_author": "Yu AL",
      "publication_type": "randomized_controlled_trial",
      "doi": "10.1056/NEJMoa0911123"
+    },
+    {
+     "id": "PMID-30442501",
+     "title": "Interleukin 2 with anti-GD2 antibody ch14.18/CHO (dinutuximab beta) in patients with high-risk neuroblastoma (HR-NBL1/SIOPEN): a multicentre, randomised, phase 3 trial.",
+     "pmid": "30442501",
+     "year": 2018,
+     "journal": "Lancet Oncol",
+     "first_author": "Ladenstein R",
+     "publication_type": "journal_article",
+     "doi": "10.1016/S1470-2045(18)30578-3"
     }
    ],
    "certainty": "not_assessed",
@@ -839,10 +870,11 @@
     },
     "people_as_listed": [
      "Yu AL",
-     "et al."
+     "et al.",
+     "Ladenstein R (2018)"
     ],
     "evidence_design": "rct",
-    "milestone_status": "current",
+    "milestone_status": "historical",
     "replaced_by": [],
     "key_milestone": false,
     "imaging_thread": false,
@@ -852,8 +884,12 @@
       "PubMed"
      ],
      "unverified": [
-      "Not yet checked against newer trials."
+      "No systematic search for trials after 2018 was made."
      ]
+    },
+    "status_note": {
+     "en": "In a 2018 randomised trial (PMID 30442501, 406 patients), adding subcutaneous interleukin-2 to the antibody dinutuximab beta did not improve 3-year event-free survival (60% with versus 56% without) and brought more toxicity.",
+     "vi": "Trong một thử nghiệm ngẫu nhiên năm 2018 (PMID 30442501, 406 bệnh nhân), thêm interleukin-2 tiêm dưới da vào kháng thể dinutuximab beta không cải thiện sống không biến cố 3 năm (60% khi có so với 56% khi không) và gây nhiều độc tính hơn."
     }
    }
   },
@@ -1145,7 +1181,7 @@
    "limitations": [
     "Retrospective cohort; reasons for the scans were not known for every patient."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -1175,7 +1211,8 @@
      ],
      "unverified": []
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the cohort was younger than 22 at the CT scan, so it includes young adults; most of the age range is childhood."
   },
   {
    "id": "SANA-HIS-D02-0014",
@@ -1414,7 +1451,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "A published correction (PMID 27411915) has no abstract in PubMed and was not read; the figures quoted here may be affected."
+     ]
     }
    },
    "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult-focused (the 2015 pediatric NHL revision says so); pediatric Hodgkin trials use its PET response grading."
@@ -1525,7 +1564,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -1555,7 +1594,8 @@
      ],
      "unverified": []
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): patients were 2 to 21 years old in a pediatric cooperative-group trial; the abstract does not give results for children alone."
   },
   {
    "id": "SANA-HIS-D02-0019",
@@ -1565,7 +1605,7 @@
    "summary": "Response-adapted omission of radiotherapy in pediatric classical Hodgkin lymphoma.",
    "claims": [
     {
-     "text": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded radiotherapy could be omitted, with more treatment for patients with risk factors.",
+     "text": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded that radiotherapy could be omitted, though patients with risk factors might need stronger treatment.",
      "kind": "evidence",
      "source_ids": [
       "PMID-34895479",
@@ -1622,8 +1662,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded radiotherapy could be omitted, with more treatment for patients with risk factors.",
-     "vi": "EuroNet-PHL-C1 bỏ xạ trị ở trẻ có đáp ứng hình thái và PET đầy đủ. Ở giai đoạn trung gian và tiến triển, sống không biến cố 5 năm khi không xạ trị là 90,1%. Ở giai đoạn sớm là 86,5%, thấp hơn mục tiêu 90%; tác giả vẫn kết luận có thể bỏ xạ trị, và cần điều trị mạnh hơn cho trẻ có yếu tố nguy cơ."
+     "en": "EuroNet-PHL-C1 omitted radiotherapy in children with an adequate morphological and PET response. In intermediate and advanced stage, 5-year event-free survival without radiotherapy was 90.1%. In early stage it was 86.5%, below the 90% target; the authors still concluded that radiotherapy could be omitted, though patients with risk factors might need stronger treatment.",
+     "vi": "EuroNet-PHL-C1 bỏ xạ trị ở trẻ có đáp ứng hình thái và PET đầy đủ. Ở giai đoạn trung gian và tiến triển, sống không biến cố 5 năm khi không xạ trị là 90,1%. Ở giai đoạn sớm là 86,5%, thấp hơn mục tiêu 90%; tác giả vẫn kết luận rằng có thể bỏ xạ trị, còn trẻ có yếu tố nguy cơ có thể cần điều trị mạnh hơn."
     },
     "people_as_listed": [
      "Mauz-Körholz C",
@@ -1682,7 +1722,7 @@
    "limitations": [
     "22 patients at one centre; ferumoxytol used off-label."
    ],
-   "evidence_population": "pediatric",
+   "evidence_population": "mixed",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
@@ -1713,7 +1753,8 @@
      ],
      "unverified": []
     }
-   }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): children and young adults were studied together; the abstract does not give results for children alone."
   },
   {
    "id": "SANA-HIS-D02-0021",
@@ -1723,7 +1764,7 @@
    "summary": "Cisplatin-based combination chemotherapy in 50 patients with disseminated testicular cancer.",
    "claims": [
     {
-     "text": "Cisplatin, vinblastine and bleomycin in 50 patients with disseminated testicular cancer gave 74% complete and 26% partial remissions; with surgery for residual disease, 85% became disease-free. Toxicity was significant, with two drug-related deaths.",
+     "text": "Cisplatin, vinblastine and bleomycin in 50 patients with disseminated testicular cancer gave 74% complete and 26% partial remissions (3 patients could not be evaluated because of early death); with surgery for residual disease, 85% became disease-free. Toxicity was significant, with two drug-related deaths.",
      "kind": "evidence",
      "source_ids": [
       "PMID-71004"
@@ -1761,8 +1802,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "Cisplatin, vinblastine and bleomycin in 50 patients with disseminated testicular cancer gave 74% complete and 26% partial remissions; with surgery for residual disease, 85% became disease-free. Toxicity was significant, with two drug-related deaths.",
-     "vi": "Cisplatin, vinblastine và bleomycin ở 50 bệnh nhân ung thư tinh hoàn lan tỏa cho 74% lui bệnh hoàn toàn và 26% lui bệnh một phần; kèm phẫu thuật tổn thương tồn dư, 85% hết bệnh. Độc tính đáng kể, có hai ca tử vong do thuốc."
+     "en": "Cisplatin, vinblastine and bleomycin in 50 patients with disseminated testicular cancer gave 74% complete and 26% partial remissions (3 patients could not be evaluated because of early death); with surgery for residual disease, 85% became disease-free. Toxicity was significant, with two drug-related deaths.",
+     "vi": "Cisplatin, vinblastine và bleomycin ở 50 bệnh nhân ung thư tinh hoàn lan tỏa cho 74% lui bệnh hoàn toàn và 26% lui bệnh một phần (3 bệnh nhân không đánh giá được vì tử vong sớm); kèm phẫu thuật tổn thương tồn dư, 85% hết bệnh. Độc tính đáng kể, có hai ca tử vong do thuốc."
     },
     "people_as_listed": [
      "Einhorn LH",
@@ -2235,7 +2276,7 @@
    "summary": "Secondary analysis of 36 children with malignant mediastinal germ cell tumours in POG 9049/CCG 8882.",
    "claims": [
     {
-     "text": "Among 36 children with malignant mediastinal germ cell tumours, 4-year survival was 71%; tumours often regressed incompletely with chemotherapy alone, yolk sac tumour was the only malignant element in girls, and all five deaths from tumour were in boys aged 15 or older.",
+     "text": "Among 36 children with malignant mediastinal germ cell tumours, 4-year survival was 71%; tumours often regressed incompletely with chemotherapy alone, yolk sac tumour was the only malignant element in girls, and ten children died: five of tumour (all boys aged 15 or older), two of sepsis and three of a second malignancy.",
      "kind": "evidence",
      "source_ids": [
       "PMID-11150432"
@@ -2278,8 +2319,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "Among 36 children with malignant mediastinal germ cell tumours, 4-year survival was 71%; tumours often regressed incompletely with chemotherapy alone, yolk sac tumour was the only malignant element in girls, and all five deaths from tumour were in boys aged 15 or older.",
-     "vi": "Ở 36 trẻ có u tế bào mầm ác tính trung thất, sống còn 4 năm là 71%; u thường thoái lui không hoàn toàn khi chỉ hóa trị, u túi noãn hoàng là thành phần ác tính duy nhất ở trẻ gái, và cả năm ca tử vong do u đều là trẻ trai từ 15 tuổi trở lên."
+     "en": "Among 36 children with malignant mediastinal germ cell tumours, 4-year survival was 71%; tumours often regressed incompletely with chemotherapy alone, yolk sac tumour was the only malignant element in girls, and ten children died: five of tumour (all boys aged 15 or older), two of sepsis and three of a second malignancy.",
+     "vi": "Ở 36 trẻ có u tế bào mầm ác tính trung thất, sống còn 4 năm là 71%; u thường thoái lui không hoàn toàn khi chỉ hóa trị, u túi noãn hoàng là thành phần ác tính duy nhất ở trẻ gái, và mười trẻ tử vong: năm do u (đều là trẻ trai từ 15 tuổi trở lên), hai do nhiễm khuẩn huyết và ba do ung thư thứ hai."
     },
     "people_as_listed": [
      "Billmire D",
@@ -2596,10 +2637,183 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "A published correction (PMID 35793564) has no abstract in PubMed and was not read; the figures quoted here may be affected."
+     ]
     }
    },
    "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): adult men with testicular or metastatic germ cell tumours; pediatric germ cell trials (SANA-HIS-D02-0029, -0031) used cisplatin-based regimens and pediatric risk groups."
+  },
+  {
+   "id": "SANA-HIS-D02-0068",
+   "title": "Revised International Neuroblastoma Response Criteria (2017)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Consensus revision of how treatment response in neuroblastoma is assessed, with functional imaging.",
+   "claims": [
+    {
+     "text": "The revised response criteria combine the primary tumour, soft tissue and bone metastases, and bone marrow. 123I-MIBG scans, or FDG PET when the tumour does not take up MIBG, replaced technetium-99m bone scintigraphy for bone and marrow metastases; soft tissue is measured by RECIST with MIBG or FDG PET; marrow with 5% tumour or less counts as minimal disease; and urinary catecholamines were left out.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-28471719"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "nuclear medicine",
+    "PET"
+   ],
+   "sources": [
+    {
+     "id": "PMID-28471719",
+     "title": "Revisions to the International Neuroblastoma Response Criteria: A Consensus Statement From the National Cancer Institute Clinical Trials Planning Meeting.",
+     "pmid": "28471719",
+     "year": 2017,
+     "journal": "J Clin Oncol",
+     "first_author": "Park JR",
+     "publication_type": "consensus_statement",
+     "doi": "10.1200/JCO.2016.72.0177"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "neuroblastic",
+    "event_date": "2017-08",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The revised response criteria combine the primary tumour, soft tissue and bone metastases, and bone marrow. 123I-MIBG scans, or FDG PET when the tumour does not take up MIBG, replaced technetium-99m bone scintigraphy for bone and marrow metastases; soft tissue is measured by RECIST with MIBG or FDG PET; marrow with 5% tumour or less counts as minimal disease; and urinary catecholamines were left out.",
+     "vi": "Tiêu chuẩn đáp ứng sửa đổi kết hợp u nguyên phát, di căn mô mềm và xương, và tủy xương. Xạ hình 123I-MIBG, hoặc PET FDG khi u không bắt MIBG, thay xạ hình xương technetium-99m để đánh giá di căn xương và tủy; mô mềm được đo theo RECIST cùng MIBG hoặc PET FDG; tủy có từ 5% tế bào u trở xuống được xếp là bệnh tối thiểu; và catecholamine nước tiểu không còn được tính."
+    },
+    "people_as_listed": [
+     "Park JR",
+     "Bagatell R",
+     "Cohn SL",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Only the abstract was read."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0069",
+   "title": "EPI-CT: brain and blood cancers after CT in childhood and youth (2023)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "European cohort linking CT dose before age 22 with later brain and blood cancers.",
+   "claims": [
+    {
+     "text": "The EPI-CT cohort followed people scanned by CT before age 22 in nine European countries. Cumulative dose was associated with brain cancer (excess relative risk 1.27 per 100 mGy, 95% confidence interval 0.51 to 2.69; 165 cases among 658,752 people) and with blood cancers (1.96 per 100 mGy, 1.10 to 3.12; 790 cases among 948,174 people). For blood cancers the authors estimated 1 to 2 extra cases per 10,000 children examined today over the following 12 years.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-36493793",
+      "PMID-37946058"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "CT"
+   ],
+   "sources": [
+    {
+     "id": "PMID-36493793",
+     "title": "Brain cancer after radiation exposure from CT examinations of children and young adults: results from the EPI-CT cohort study.",
+     "pmid": "36493793",
+     "year": 2023,
+     "journal": "Lancet Oncol",
+     "first_author": "Hauptmann M",
+     "publication_type": "journal_article",
+     "doi": "10.1016/S1470-2045(22)00655-6"
+    },
+    {
+     "id": "PMID-37946058",
+     "title": "Risk of hematological malignancies from CT radiation exposure in children, adolescents and young adults.",
+     "pmid": "37946058",
+     "year": 2023,
+     "journal": "Nat Med",
+     "first_author": "Bosch de Basea M",
+     "publication_type": "journal_article",
+     "doi": "10.1038/s41591-023-02620-0",
+     "correction": {
+      "pmid": "40217080",
+      "doi": "10.1038/s41591-025-03689-5"
+     }
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Observational cohort: doses were estimated from reconstructed scan settings, and the reason for a scan may itself relate to cancer risk."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-mediastinal-tumour",
+    "entity": "all mediastinal",
+    "event_date": "2023-01",
+    "date_precision": "month",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "The EPI-CT cohort followed people scanned by CT before age 22 in nine European countries. Cumulative dose was associated with brain cancer (excess relative risk 1.27 per 100 mGy, 95% confidence interval 0.51 to 2.69; 165 cases among 658,752 people) and with blood cancers (1.96 per 100 mGy, 1.10 to 3.12; 790 cases among 948,174 people). For blood cancers the authors estimated 1 to 2 extra cases per 10,000 children examined today over the following 12 years.",
+     "vi": "Đoàn hệ EPI-CT theo dõi những người được chụp CT trước 22 tuổi ở chín nước châu Âu. Liều tích lũy có liên quan với ung thư não (nguy cơ tương đối tăng thêm 1,27 cho mỗi 100 mGy, khoảng tin cậy 95% 0,51 đến 2,69; 165 ca trong 658.752 người) và với ung thư máu (1,96 cho mỗi 100 mGy, 1,10 đến 3,12; 790 ca trong 948.174 người). Với ung thư máu, các tác giả ước tính thêm 1 đến 2 ca trên 10.000 trẻ được chụp ngày nay trong 12 năm tiếp theo."
+    },
+    "people_as_listed": [
+     "Hauptmann M (brain cancer)",
+     "Bosch de Basea M (blood cancers)",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the cohort was younger than 22 at the CT scan, so it includes young adults."
   },
   {
    "id": "SANA-TRN-D02-0001",
@@ -2663,7 +2877,7 @@
   },
   {
    "id": "SANA-TRN-D02-0002",
-   "title": "CT first, MRI to solve problems in the prevascular mediastinum",
+   "title": "CT and problem-solving MRI in the prevascular mediastinum: a 2020 review",
    "record_type": "TREND_NOTE",
    "domain": "D02",
    "summary": "A 2020 review states that for prevascular masses CT remains the method of choice, MRI is a problem-solving tool for cyst versus solid and for minimal fat in teratoma and thymic rebound, and the role of PET/CT outside lymphoma is still debated.",
@@ -2701,7 +2915,7 @@
     "Drawn from one review; not a systematic search."
    ],
    "evidence_population": "mixed",
-   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): review covers all ages; the pediatric reviews in this timeline describe the same CT-first, MRI problem-solving approach.",
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the review covers all ages. Its CT-led approach was not checked against pediatric practice; the 2022 pediatric review in this timeline (SANA-TRN-D02-0001) describes the advantages of MRI in children.",
    "ai_assisted": true,
    "status": "DRAFT",
    "rights": "unknown",
