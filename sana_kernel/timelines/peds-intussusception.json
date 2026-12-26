@@ -1,0 +1,1151 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-intussusception",
+ "title": {
+  "en": "Intussusception in children",
+  "vi": "Lồng ruột ở trẻ em"
+ },
+ "scope": {
+  "en": "Ileocolic intussusception in infants and young children: how enema reduction and then ultrasound changed diagnosis and treatment, the rotavirus vaccine signal, and reports from Vietnam. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Lồng ruột hồi - đại tràng ở nhũ nhi và trẻ nhỏ: tháo lồng bằng thụt rồi siêu âm đã thay đổi chẩn đoán và điều trị ra sao, tín hiệu an toàn của vắc xin rota, và các báo cáo từ Việt Nam. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "intussusception": {
+   "en": "Intussusception",
+   "vi": "Lồng ruột"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Management of intussusception in children",
+    "vi": "Xử trí lồng ruột ở trẻ em"
+   },
+   "links": [
+    {
+     "title": "Management of intussusception in children: A systematic review.",
+     "pmid": "33158508",
+     "year": 2021,
+     "doi": "10.1016/j.jpedsurg.2020.09.055"
+    },
+    {
+     "title": "Management for intussusception in children.",
+     "pmid": "28567798",
+     "year": 2017,
+     "doi": "10.1002/14651858.CD006476.pub3"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Emergency department approach",
+    "vi": "Tiếp cận tại khoa cấp cứu"
+   },
+   "links": [
+    {
+     "title": "High risk and low incidence diseases: Pediatric intussusception.",
+     "pmid": "39987626",
+     "year": 2025,
+     "doi": "10.1016/j.ajem.2025.02.020"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Nineteenth-century and early surgical history, and enema reduction before 1948, are not sourced yet.",
+   "vi": "Lịch sử thế kỷ 19, lịch sử phẫu thuật ban đầu và tháo lồng bằng thụt trước năm 1948 chưa có nguồn."
+  },
+  {
+   "en": "The Korean and Chinese reports that preceded the 1986 and 1988 papers were not searched outside PubMed.",
+   "vi": "Các báo cáo của Hàn Quốc và Trung Quốc có trước hai bài năm 1986 và 1988 chưa được tìm ngoài PubMed."
+  },
+  {
+   "en": "Intussusception with a pathologic lead point, small-bowel intussusception and delayed repeat enema have no milestone.",
+   "vi": "Chưa có mốc về lồng ruột có nguyên nhân thực thể, lồng ruột non và thụt tháo lặp lại sau trì hoãn."
+  },
+  {
+   "en": "Current-practice links were not checked for newer versions; sources were read as PubMed abstracts, not full papers.",
+   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn; nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0101",
+   "title": "Barium enema reduction studied clinically and experimentally (1948)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Ravitch and McCune's paper in Annals of Surgery on reducing intussusception by barium enema.",
+   "claims": [
+    {
+     "text": "Ravitch and McCune published a clinical and experimental study of reducing intussusception by barium enema.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-17859248"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-17859248",
+     "title": "Reduction of Intussusception by Barium Enema : A Clinical and Experimental Study.",
+     "pmid": "17859248",
+     "year": 1948,
+     "journal": "Ann Surg",
+     "first_author": "Ravitch MM",
+     "publication_type": "journal_article",
+     "doi": "10.1097/00000658-194811000-00003"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1948-11",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Ravitch and McCune published a clinical and experimental study of reducing intussusception by barium enema.",
+     "vi": "Ravitch và McCune công bố một nghiên cứu lâm sàng và thực nghiệm về tháo lồng ruột bằng thụt barium."
+    },
+    "people_as_listed": [
+     "Ravitch MM",
+     "McCune RM"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The fluoroscopy tag is the editor's inference from 'barium enema'.",
+      "The status 'current' refers to enema reduction as such; no source here states how far air or saline has taken the place of barium."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0102",
+   "title": "Ultrasound findings of an ileocolic intussusception described in an adult (1977)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Case report of the sonographic appearance of ileocolic intussusception.",
+   "claims": [
+    {
+     "text": "Burke and Clark described the ultrasound findings of ileocolic intussusception in a case report of an older man.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-410843"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-410843",
+     "title": "Ileocolic intussusception--a case report.",
+     "pmid": "410843",
+     "year": 1977,
+     "journal": "J Clin Ultrasound",
+     "first_author": "Burke LF",
+     "publication_type": "journal_article",
+     "doi": "10.1002/jcu.1870050514"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "A single case."
+   ],
+   "evidence_population": "adult",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1977-10",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Burke and Clark described the ultrasound findings of ileocolic intussusception in a case report of an older man.",
+     "vi": "Burke và Clark mô tả hình ảnh siêu âm của lồng ruột hồi - đại tràng trong một báo cáo ca ở nam giới lớn tuổi."
+    },
+    "people_as_listed": [
+     "Burke LF",
+     "Clark E"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): one older adult; it shows the appearance on ultrasound and says nothing about accuracy in children, which the 1985 and 1992 milestones address."
+  },
+  {
+   "id": "SANA-HIS-D02-0103",
+   "title": "The doughnut and pseudokidney signs explained (1985)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Swischuk, Hayden and Boulden on the ultrasound signs of intussusception.",
+   "claims": [
+    {
+     "text": "From the literature and 14 of their own patients, Swischuk and colleagues proposed ultrasound as a general screening test for suspected intussusception and offered a new explanation of the doughnut and pseudokidney signs.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3903639"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3903639",
+     "title": "Intussusception: indications for ultrasonography and an explanation of the doughnut and pseudokidney signs.",
+     "pmid": "3903639",
+     "year": 1985,
+     "journal": "Pediatr Radiol",
+     "first_author": "Swischuk LE",
+     "publication_type": "journal_article",
+     "doi": "10.1007/BF02388356"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Small series of 14 patients."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1985",
+    "date_precision": "year",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "From the literature and 14 of their own patients, Swischuk and colleagues proposed ultrasound as a general screening test for suspected intussusception and offered a new explanation of the doughnut and pseudokidney signs.",
+     "vi": "Từ y văn và 14 bệnh nhân của mình, Swischuk và cộng sự đề xuất dùng siêu âm để sàng lọc chung khi nghi lồng ruột và đưa ra cách giải thích mới cho dấu hiệu bánh doughnut và dấu hiệu giả thận."
+    },
+    "people_as_listed": [
+     "Swischuk LE",
+     "Hayden CK",
+     "Boulden T"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0104",
+   "title": "Air enema in 6,396 cases from Shanghai (1986)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Thirteen years of air pressure enema reduction at Shanghai Children's Hospital.",
+   "claims": [
+    {
+     "text": "Guo and colleagues reported 13 years of treating intussusception at Shanghai Children's Hospital, 6,396 cases, in a paper on reduction by air pressure enema.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3794988"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3794988",
+     "title": "Results of air pressure enema reduction of intussusception: 6,396 cases in 13 years.",
+     "pmid": "3794988",
+     "year": 1986,
+     "journal": "J Pediatr Surg",
+     "first_author": "Guo JZ",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(86)90040-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1986-12",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Guo and colleagues reported 13 years of treating intussusception at Shanghai Children's Hospital, 6,396 cases, in a paper on reduction by air pressure enema.",
+     "vi": "Guo và cộng sự báo cáo 13 năm điều trị lồng ruột tại Bệnh viện Nhi Thượng Hải với 6.396 ca, trong bài báo về tháo lồng bằng áp lực hơi."
+    },
+    "people_as_listed": [
+     "Guo JZ",
+     "Ma XY",
+     "Zhou QH"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The PubMed abstract gives the case numbers and ages but no success or perforation rate, so none is quoted here."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0105",
+   "title": "Saline enema under ultrasound guidance: 377 cases without x-rays (1988)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Wang and Liu's series of hydrostatic reduction watched by ultrasound.",
+   "claims": [
+    {
+     "text": "In 377 children treated from 1985 to 1987 with a normal saline enema under ultrasound guidance, Wang and Liu reported successful reduction in 95.5%, with no x-ray exposure.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3054041"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3054041",
+     "title": "Enema reduction of intussusception by hydrostatic pressure under ultrasound guidance: a report of 377 cases.",
+     "pmid": "3054041",
+     "year": 1988,
+     "journal": "J Pediatr Surg",
+     "first_author": "Wang GD",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3468(88)80229-x"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Single-centre series without a comparison group."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1988-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 377 children treated from 1985 to 1987 with a normal saline enema under ultrasound guidance, Wang and Liu reported successful reduction in 95.5%, with no x-ray exposure.",
+     "vi": "Ở 377 trẻ được điều trị từ 1985 đến 1987 bằng thụt nước muối sinh lý dưới hướng dẫn siêu âm, Wang và Liu báo cáo tháo lồng thành công 95,5%, không phơi nhiễm tia X."
+    },
+    "people_as_listed": [
+     "Wang GD",
+     "Liu SJ"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0106",
+   "title": "Ultrasound missed none of the intussusceptions in a prospective comparison (1992)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prospective comparison of ultrasound with enema in suspected intussusception.",
+   "claims": [
+    {
+     "text": "In 83 episodes of suspected intussusception studied with both ultrasound and enema, ultrasound had a sensitivity of 100% and a specificity of 88%, and most scans were initially done by residents; the authors concluded that ultrasound could select the children who needed an enema.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1509059"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-1509059",
+     "title": "Intussusception in children: reliability of US in diagnosis--a prospective study.",
+     "pmid": "1509059",
+     "year": 1992,
+     "journal": "Radiology",
+     "first_author": "Verschelden P",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.184.3.1509059"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Single centre, 83 episodes."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1992-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 83 episodes of suspected intussusception studied with both ultrasound and enema, ultrasound had a sensitivity of 100% and a specificity of 88%, and most scans were initially done by residents; the authors concluded that ultrasound could select the children who needed an enema.",
+     "vi": "Trong 83 đợt nghi lồng ruột được làm cả siêu âm và thụt, siêu âm có độ nhạy 100% và độ đặc hiệu 88%, phần lớn do bác sĩ nội trú thực hiện ban đầu; tác giả kết luận siêu âm có thể chọn ra những trẻ cần thụt."
+    },
+    "people_as_listed": [
+     "Verschelden P",
+     "Filiatrault D",
+     "Garel L",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0107",
+   "title": "Randomised trial: air and liquid enemas had similar reduction rates (1993)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Boston trial of air versus liquid contrast for diagnosis and reduction.",
+   "claims": [
+    {
+     "text": "In a randomised study of 101 patients, reduction succeeded in 19 of 25 with air and 17 of 27 with liquid contrast (P = .31); fluoroscopy was shorter with air in patients without intussusception and when the radiologist had done four or more air enemas.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8327705"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8327705",
+     "title": "Air and liquid contrast agents in the management of intussusception: a controlled, randomized trial.",
+     "pmid": "8327705",
+     "year": 1993,
+     "journal": "Radiology",
+     "first_author": "Meyer JS",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1148/radiology.188.2.8327705"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Only 52 patients had an intussusception, so a moderate difference could be missed."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1993-08",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In a randomised study of 101 patients, reduction succeeded in 19 of 25 with air and 17 of 27 with liquid contrast (P = .31); fluoroscopy was shorter with air in patients without intussusception and when the radiologist had done four or more air enemas.",
+     "vi": "Trong một nghiên cứu ngẫu nhiên 101 bệnh nhân, tháo lồng thành công ở 19 trên 25 ca dùng hơi và 17 trên 27 ca dùng chất cản quang lỏng (P = 0,31); thời gian chiếu ngắn hơn với hơi ở bệnh nhân không có lồng ruột và khi bác sĩ đã làm từ bốn lần thụt hơi trở lên."
+    },
+    "people_as_listed": [
+     "Meyer JS",
+     "Dangman BC",
+     "Buonomo C",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0108",
+   "title": "Air, barium and ultrasound-guided saline compared in Cairo (1999)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prospective comparison of three ways of enema reduction.",
+   "claims": [
+    {
+     "text": "In 147 children, reduction succeeded in 45 of 50 with air, 35 of 50 with barium and 32 of 47 with saline under ultrasound; perforations numbered none, three and two.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-10052810"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy",
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-10052810",
+     "title": "Childhood intussusception: a comparative study of nonsurgical management.",
+     "pmid": "10052810",
+     "year": 1999,
+     "journal": "J Pediatr Surg",
+     "first_author": "Hadidi AT",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3468(99)90196-3"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Single centre; the 2018 trial in this timeline found the opposite order for saline and air."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "1999-02",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 147 children, reduction succeeded in 45 of 50 with air, 35 of 50 with barium and 32 of 47 with saline under ultrasound; perforations numbered none, three and two.",
+     "vi": "Ở 147 trẻ, tháo lồng thành công ở 45 trên 50 ca dùng hơi, 35 trên 50 ca dùng barium và 32 trên 47 ca dùng nước muối dưới siêu âm; số ca thủng lần lượt là không, ba và hai."
+    },
+    "people_as_listed": [
+     "Hadidi AT",
+     "El Shal N"
+    ],
+    "evidence_design": "non_randomised_trial",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed labels the study a randomised trial, but its abstract only says prospective and comparative; the design is recorded cautiously here."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0109",
+   "title": "A rotavirus vaccine is linked to intussusception (2001)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "United States investigation of the tetravalent rhesus-human rotavirus vaccine.",
+   "claims": [
+    {
+     "text": "In 429 infants with intussusception and 1,763 controls, the risk was raised 3 to 14 days after the initial dose of the tetravalent rhesus-human rotavirus vaccine (adjusted odds ratio 21.7); the authors estimated one attributable case for every 4,670 to 9,474 infants vaccinated.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11207352"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-11207352",
+     "title": "Intussusception among infants given an oral rotavirus vaccine.",
+     "pmid": "11207352",
+     "year": 2001,
+     "journal": "N Engl J Med",
+     "first_author": "Murphy TV",
+     "publication_type": "journal_article",
+     "doi": "10.1056/NEJM200102223440804",
+     "correction": {
+      "pmid": "11357164"
+     }
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Concerns one earlier vaccine (RRV-TV); it does not measure the risk of the vaccines used later.",
+    "The design was case-control and case-series; 'cohort' is the closest label this format offers."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "2001-02-22",
+    "date_precision": "day",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "In 429 infants with intussusception and 1,763 controls, the risk was raised 3 to 14 days after the initial dose of the tetravalent rhesus-human rotavirus vaccine (adjusted odds ratio 21.7); the authors estimated one attributable case for every 4,670 to 9,474 infants vaccinated.",
+     "vi": "Ở 429 nhũ nhi lồng ruột và 1.763 trẻ chứng, nguy cơ tăng từ ngày 3 đến ngày 14 sau liều khởi đầu của vắc xin rota tứ giá tái tổ hợp khỉ - người (tỉ số chênh hiệu chỉnh 21,7); tác giả ước tính cứ 4.670 đến 9.474 trẻ tiêm chủng có một ca quy cho vắc xin."
+    },
+    "people_as_listed": [
+     "Murphy TV",
+     "Gargiullo PM",
+     "Massoudi MS",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0110",
+   "title": "Ultrasound accuracy confirmed in Hanoi (2007)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Prospective study at the National Hospital for Paediatrics, Hanoi.",
+   "claims": [
+    {
+     "text": "In 640 children under 2 with signs of intussusception in Hanoi, 533 of them confirmed by air enema or surgery, ultrasound was 97.5% sensitive (466 of 478) and 99% specific (106 of 107).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-17180657"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-17180657",
+     "title": "Accuracy of ultrasonography for the diagnosis of intussusception in infants in Vietnam.",
+     "pmid": "17180657",
+     "year": 2007,
+     "journal": "Pediatr Radiol",
+     "first_author": "Justice FA",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-006-0381-1"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Single tertiary hospital; ultrasound results are reported for 585 of the 640 children."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "2007-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 640 children under 2 with signs of intussusception in Hanoi, 533 of them confirmed by air enema or surgery, ultrasound was 97.5% sensitive (466 of 478) and 99% specific (106 of 107).",
+     "vi": "Ở 640 trẻ dưới 2 tuổi có dấu hiệu lồng ruột tại Hà Nội, 533 trẻ được xác nhận bằng thụt hơi hoặc phẫu thuật, siêu âm có độ nhạy 97,5% (466 trên 478) và độ đặc hiệu 99% (106 trên 107)."
+    },
+    "people_as_listed": [
+     "Justice FA",
+     "de Campo M",
+     "Liem NT",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0111",
+   "title": "High incidence and enema-based care measured in Ho Chi Minh City (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Hospitalisations at the two large children's hospitals, 2009 to 2011.",
+   "claims": [
+    {
+     "text": "At two large children's hospitals in Ho Chi Minh City, 869 infants with intussusception were identified over three years, an annual rate of 296 per 100,000 infants; ultrasound made the diagnosis in 97% and air enema was used in more than 95%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-24238857"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-24238857",
+     "title": "Incidence and Epidemiology of Intussusception among Infants in Ho Chi Minh City, Vietnam.",
+     "pmid": "24238857",
+     "year": 2014,
+     "journal": "J Pediatr",
+     "first_author": "Van Trang N",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.jpeds.2013.10.006"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors suggest that better and earlier detection may explain part of the high rate."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "2014-02",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "At two large children's hospitals in Ho Chi Minh City, 869 infants with intussusception were identified over three years, an annual rate of 296 per 100,000 infants; ultrasound made the diagnosis in 97% and air enema was used in more than 95%.",
+     "vi": "Tại hai bệnh viện nhi lớn ở Thành phố Hồ Chí Minh, 869 nhũ nhi lồng ruột được ghi nhận trong ba năm, tương đương 296 trên 100.000 nhũ nhi mỗi năm; siêu âm giúp chẩn đoán ở 97% và thụt hơi được dùng ở hơn 95%."
+    },
+    "people_as_listed": [
+     "Van Trang N",
+     "Le Nguyen NT",
+     "Dao HT",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0112",
+   "title": "Randomised trial: ultrasound-guided saline succeeded more often than air (2018)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Trial at West China Hospital, 2014 to 2015.",
+   "claims": [
+    {
+     "text": "In 124 randomised children, reduction succeeded in 96.77% with saline under ultrasound and 83.87% with air under x-ray (p=0.015); the single perforation was in the air group.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-28827051"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-28827051",
+     "title": "A randomized trial of pneumatic reduction versus hydrostatic reduction for intussusception in pediatric patients.",
+     "pmid": "28827051",
+     "year": 2018,
+     "journal": "J Pediatr Surg",
+     "first_author": "Xie X",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/j.jpedsurg.2017.08.005"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Single centre; earlier comparisons in this timeline favoured air or found no difference."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "event_date": "2018-08",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 124 randomised children, reduction succeeded in 96.77% with saline under ultrasound and 83.87% with air under x-ray (p=0.015); the single perforation was in the air group.",
+     "vi": "Ở 124 trẻ được phân nhóm ngẫu nhiên, tháo lồng thành công 96,77% với nước muối dưới siêu âm và 83,87% với hơi dưới tia X (p=0,015); ca thủng duy nhất thuộc nhóm dùng hơi."
+    },
+    "people_as_listed": [
+     "Xie X",
+     "Wu Y",
+     "Wang Q",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0101",
+   "title": "Care after enema reduction of intussusception",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2021 systematic review by an American Pediatric Surgical Association committee reports that antibiotics before radiologic reduction do not decrease complications, that repeated enema attempts have a place when clinically appropriate, and that children were safely observed in the emergency department after reduction instead of being admitted.",
+   "claims": [
+    {
+     "text": "A 2021 systematic review by an American Pediatric Surgical Association committee reports that antibiotics before radiologic reduction do not decrease complications, that repeated enema attempts have a place when clinically appropriate, and that children were safely observed in the emergency department after reduction instead of being admitted.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-33158508"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33158508",
+     "title": "Management of intussusception in children: A systematic review.",
+     "pmid": "33158508",
+     "year": 2021,
+     "journal": "J Pediatr Surg",
+     "first_author": "Kelley-Quon LI",
+     "publication_type": "review",
+     "doi": "10.1016/j.jpedsurg.2020.09.055"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The review rates its evidence as mainly level 3 to 4."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "statement": {
+     "en": "A 2021 systematic review by an American Pediatric Surgical Association committee reports that antibiotics before radiologic reduction do not decrease complications, that repeated enema attempts have a place when clinically appropriate, and that children were safely observed in the emergency department after reduction instead of being admitted.",
+     "vi": "Một tổng quan hệ thống năm 2021 của một ủy ban thuộc Hội Phẫu thuật Nhi Hoa Kỳ ghi nhận kháng sinh trước khi tháo lồng không làm giảm biến chứng, thụt lặp lại có chỗ đứng khi lâm sàng phù hợp, và trẻ được theo dõi an toàn tại khoa cấp cứu sau tháo lồng thay vì nhập viện."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0102",
+   "title": "Bedside ultrasound by emergency physicians",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2020 meta-analysis of six studies (1,303 children) reports that point-of-care ultrasound by emergency physicians was 94.9% sensitive and 99.1% specific for intussusception.",
+   "claims": [
+    {
+     "text": "A 2020 meta-analysis of six studies (1,303 children) reports that point-of-care ultrasound by emergency physicians was 94.9% sensitive and 99.1% specific for intussusception.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-32726276"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32726276",
+     "title": "Diagnostic Accuracy of Point-of-Care Ultrasound for Intussusception in Children Presenting to the Emergency Department: A Systematic Review and Meta-analysis.",
+     "pmid": "32726276",
+     "year": 2020,
+     "journal": "West J Emerg Med",
+     "first_author": "Lin-Martore M",
+     "publication_type": "review",
+     "doi": "10.5811/westjem.2020.4.46241"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Six studies; not a comparison with radiology-performed ultrasound."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "statement": {
+     "en": "A 2020 meta-analysis of six studies (1,303 children) reports that point-of-care ultrasound by emergency physicians was 94.9% sensitive and 99.1% specific for intussusception.",
+     "vi": "Một phân tích gộp năm 2020 gồm sáu nghiên cứu (1.303 trẻ) ghi nhận siêu âm tại giường do bác sĩ cấp cứu thực hiện có độ nhạy 94,9% và độ đặc hiệu 99,1% với lồng ruột."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0103",
+   "title": "Air or liquid for enema reduction remains uncertain",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2017 Cochrane review finds that air may reduce intussusception more often than liquid, on low-quality evidence from two trials (199 participants); a 2026 meta-analysis of 22 studies in infants under 12 months reports 80% success and 2% perforation with ultrasound-guided liquid reduction, also with low certainty.",
+   "claims": [
+    {
+     "text": "A 2017 Cochrane review finds that air may reduce intussusception more often than liquid, on low-quality evidence from two trials (199 participants); a 2026 meta-analysis of 22 studies in infants under 12 months reports 80% success and 2% perforation with ultrasound-guided liquid reduction, also with low certainty.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-28567798",
+      "PMID-42536183"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "sources": [
+    {
+     "id": "PMID-28567798",
+     "title": "Management for intussusception in children.",
+     "pmid": "28567798",
+     "year": 2017,
+     "journal": "Cochrane Database Syst Rev",
+     "first_author": "Gluckman S",
+     "publication_type": "review",
+     "doi": "10.1002/14651858.CD006476.pub3"
+    },
+    {
+     "id": "PMID-42536183",
+     "title": "Ultrasound-guided hydrostatic enema reduction for intussusception in children younger than 12 months: a systematic review and meta-analysis.",
+     "pmid": "42536183",
+     "year": 2026,
+     "journal": "Pediatr Surg Int",
+     "first_author": "Alansari AN",
+     "publication_type": "review",
+     "doi": "10.1007/s00383-026-06546-9"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The two reviews ask different questions; the Cochrane search ended in 2016 and does not include the 2018 trial in this timeline."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-intussusception",
+    "entity": "intussusception",
+    "statement": {
+     "en": "A 2017 Cochrane review finds that air may reduce intussusception more often than liquid, on low-quality evidence from two trials (199 participants); a 2026 meta-analysis of 22 studies in infants under 12 months reports 80% success and 2% perforation with ultrasound-guided liquid reduction, also with low certainty.",
+     "vi": "Một tổng quan Cochrane năm 2017 nhận thấy hơi có thể tháo lồng thành công nhiều hơn chất lỏng, với bằng chứng chất lượng thấp từ hai thử nghiệm (199 người tham gia); một phân tích gộp năm 2026 gồm 22 nghiên cứu ở trẻ dưới 12 tháng ghi nhận 80% thành công và 2% thủng khi tháo bằng chất lỏng dưới siêu âm, cũng với độ chắc chắn thấp."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}

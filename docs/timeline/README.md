@@ -105,3 +105,17 @@ milestones (7 for Wilms tumour, 6 for other renal tumours). Same status: DRAFT, 
 checked on PubMed on 2026-12-26. / U thận trẻ em, trọng tâm u Wilms: 21 mốc (17 mốc riêng và 4 mốc
 hình ảnh dùng chung), 2 xu hướng; mô tả cả hai truyền thống NWTS/COG và SIOP/SIOP-RTSG mà không chọn
 bên nào.
+
+## Top 100 common pediatric diseases / 100 bệnh nhi thường gặp
+
+[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batch 1
+adds three, each with 7 key milestones, all DRAFT, AI-assisted and checked on PubMed (abstracts or
+titles, not full papers) on 2026-12-26. / Danh sách 100 bệnh dự kiến kèm căn cứ; đợt 1 thêm ba trục,
+mỗi trục 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
+không phải toàn văn).
+
+| Timeline / Trục | Milestones / Mốc | Trends / Xu hướng |
+|---|---|---|
+| `peds-intussusception.json`: intussusception / lồng ruột | 12 (1948–2018) | 3 |
+| `peds-pyloric-stenosis.json`: hypertrophic pyloric stenosis / hẹp phì đại môn vị | 9 (1977–2019) | 3 |
+| `peds-hip-dysplasia.json`: developmental dysplasia of the hip / loạn sản phát triển khớp háng | 12 (1957–2019) | 2 |

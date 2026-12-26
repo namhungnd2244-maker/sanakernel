@@ -1,0 +1,1099 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-hip-dysplasia",
+ "title": {
+  "en": "Developmental dysplasia of the hip",
+  "vi": "Loạn sản phát triển khớp háng (DDH)"
+ },
+ "scope": {
+  "en": "Developmental dysplasia of the hip in infants: clinical tests and the harness, then ultrasound (Graf's static and Harcke's real-time methods), and the unsettled question of universal or selective ultrasound screening, told from both sides without choosing between them. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Loạn sản phát triển khớp háng ở nhũ nhi: các nghiệm pháp lâm sàng và đai, sau đó là siêu âm (phương pháp tĩnh của Graf và phương pháp thời gian thực của Harcke), cùng câu hỏi chưa ngã ngũ về sàng lọc siêu âm toàn bộ hay chọn lọc, được kể từ cả hai phía mà không chọn bên nào. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "hip dysplasia": {
+   "en": "Developmental dysplasia of the hip",
+   "vi": "Loạn sản phát triển khớp háng"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Screening and referral (American Academy of Pediatrics)",
+    "vi": "Sàng lọc và chuyển tuyến (Viện Hàn lâm Nhi khoa Hoa Kỳ)"
+   },
+   "links": [
+    {
+     "title": "Evaluation and Referral for Developmental Dysplasia of the Hip in Infants.",
+     "pmid": "27940740",
+     "year": 2016,
+     "doi": "10.1542/peds.2016-3107"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Universal ultrasound screening (international consensus group)",
+    "vi": "Sàng lọc siêu âm toàn bộ (nhóm đồng thuận quốc tế)"
+   },
+   "links": [
+    {
+     "title": "International Interdisciplinary Consensus Meeting on the Evaluation of Developmental Dysplasia of the Hip.",
+     "pmid": "31195424",
+     "year": 2019,
+     "doi": "10.1055/a-0924-5491"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Ultrasound technique and other imaging",
+    "vi": "Kỹ thuật siêu âm và các phương tiện hình ảnh khác"
+   },
+   "links": [
+    {
+     "title": "Developmental dysplasia of the hip: ultrasound evaluation.",
+     "pmid": "40728539",
+     "year": 2025,
+     "doi": "10.1007/s00247-025-06334-y"
+    },
+    {
+     "title": "Imaging of developmental dysplasia of the hip: ultrasound, radiography and magnetic resonance imaging.",
+     "pmid": "31686171",
+     "year": 2019,
+     "doi": "10.1007/s00247-019-04504-3"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Ortolani's 1937 description, Barlow's 1962 paper and Salter's osteotomy (1961) were not found on PubMed; Ortolani and Barlow are cited through later papers of their own.",
+   "vi": "Mô tả năm 1937 của Ortolani, bài năm 1962 của Barlow và phẫu thuật đục xương chậu của Salter (1961) không tìm thấy trên PubMed; Ortolani và Barlow được trích qua các bài sau này của chính họ."
+  },
+  {
+   "en": "Radiographic measurements (acetabular index), arthrography, surgery and avascular necrosis have no milestone.",
+   "vi": "Chưa có mốc về các số đo trên X-quang (chỉ số ổ cối), chụp khớp cản quang, phẫu thuật và hoại tử vô mạch."
+  },
+  {
+   "en": "National results of universal screening, for example in Austria and Germany, are only touched on in a trend.",
+   "vi": "Kết quả quốc gia của sàng lọc toàn bộ, ví dụ ở Áo và Đức, mới chỉ được nhắc trong một xu hướng."
+  },
+  {
+   "en": "No Vietnamese or regional milestone yet.",
+   "vi": "Chưa có mốc của Việt Nam hay khu vực."
+  },
+  {
+   "en": "Current-practice links were not checked for newer versions; sources were read as PubMed abstracts, not full papers.",
+   "vi": "Các liên kết thực hành hiện tại chưa được kiểm tra phiên bản mới hơn; nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0122",
+   "title": "Pavlik's strap harness as functional treatment (1957)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Pavlik's German-language paper on functional treatment with a strap harness.",
+   "claims": [
+    {
+     "text": "Pavlik described functional treatment with a strap harness as a principle of conservative therapy for congenital dislocation of the hip in infants; the paper was reprinted in English as a classic in 1992.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-13531504",
+      "PMID-1499225"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-13531504",
+     "title": "[Method of functional therapy with strap braces as a principle of conservative therapy of congenital dislocation of the hip in infants].",
+     "pmid": "13531504",
+     "year": 1957,
+     "journal": "Z Orthop Ihre Grenzgeb",
+     "first_author": "Pavlik A",
+     "publication_type": "journal_article"
+    },
+    {
+     "id": "PMID-1499225",
+     "title": "The functional method of treatment using a harness with stirrups as the primary method of conservative therapy for infants with congenital dislocation of the hip. 1957.",
+     "pmid": "1499225",
+     "year": 1992,
+     "journal": "Clin Orthop Relat Res",
+     "first_author": "Pavlik A",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1957",
+    "date_precision": "year",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Pavlik described functional treatment with a strap harness as a principle of conservative therapy for congenital dislocation of the hip in infants; the paper was reprinted in English as a classic in 1992.",
+     "vi": "Pavlik mô tả điều trị chức năng bằng đai như một nguyên tắc điều trị bảo tồn trật khớp háng bẩm sinh ở nhũ nhi; bài báo được in lại bằng tiếng Anh như một bài kinh điển năm 1992."
+    },
+    "people_as_listed": [
+     "Pavlik A"
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The same holds for the 1992 reprint."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0123",
+   "title": "Barlow on early diagnosis and treatment in the newborn (1963)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Barlow's paper in the Proceedings of the Royal Society of Medicine.",
+   "claims": [
+    {
+     "text": "Barlow presented the early diagnosis and treatment of congenital dislocation of the hip in the Proceedings of the Royal Society of Medicine.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-14080075"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-14080075",
+     "title": "EARLY DIAGNOSIS AND TREATMENT OF CONGENITAL DISLOCATION OF THE HIP.",
+     "pmid": "14080075",
+     "year": 1963,
+     "journal": "Proc R Soc Med",
+     "first_author": "Barlow TG",
+     "publication_type": "journal_article",
+     "doi": "10.1177/003591576305600920"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1963-09",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Barlow presented the early diagnosis and treatment of congenital dislocation of the hip in the Proceedings of the Royal Society of Medicine.",
+     "vi": "Barlow trình bày chẩn đoán và điều trị sớm trật khớp háng bẩm sinh trong kỷ yếu của Hội Y học Hoàng gia Anh."
+    },
+    "people_as_listed": [
+     "Barlow TG"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. His 1962 paper was not found on PubMed.",
+      "The study design is assumed from the title."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0124",
+   "title": "Ortolani sums up 40 years of early diagnosis by the click sign (1976)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Ortolani's review of about 8,000 children.",
+   "claims": [
+    {
+     "text": "Ortolani summarised 40 years of experience with about 8,000 children treated from birth or very early, called the click sign the most reliable sign at birth, and argued for examining every newborn and repeating the examination at one and three months.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-954324"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-954324",
+     "title": "Congenital hip dysplasia in the light of early and very early diagnosis.",
+     "pmid": "954324",
+     "year": 1976,
+     "journal": "Clin Orthop Relat Res",
+     "first_author": "Ortolani M",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One expert's experience; the sign was described decades before this paper."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1976-09",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Ortolani summarised 40 years of experience with about 8,000 children treated from birth or very early, called the click sign the most reliable sign at birth, and argued for examining every newborn and repeating the examination at one and three months.",
+     "vi": "Ortolani tổng kết 40 năm kinh nghiệm với khoảng 8.000 trẻ được điều trị từ lúc sinh hoặc rất sớm, coi dấu hiệu tiếng click là dấu hiệu đáng tin cậy nhất lúc sinh, và ủng hộ khám mọi trẻ sơ sinh rồi khám lại lúc một và ba tháng."
+    },
+    "people_as_listed": [
+     "Ortolani M"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The original date of the sign (1937 in common accounts) was not checked against a source."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0125",
+   "title": "Graf brings ultrasound to the infant hip (1980)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Graf's paper on compound ultrasound of the infant hip.",
+   "claims": [
+    {
+     "text": "Graf described how to examine the infant hip with compound ultrasound, reported 18 months of practical results, and judged the method harmless and attractive for screening, while warning about small structures and limited resolution.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-7458597"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-7458597",
+     "title": "The diagnosis of congenital hip-joint dislocation by the ultrasonic Combound treatment.",
+     "pmid": "7458597",
+     "year": 1980,
+     "journal": "Arch Orthop Trauma Surg (1978)",
+     "first_author": "Graf R",
+     "publication_type": "journal_article",
+     "doi": "10.1007/BF00450934"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract gives no accuracy figures."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1980",
+    "date_precision": "year",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Graf described how to examine the infant hip with compound ultrasound, reported 18 months of practical results, and judged the method harmless and attractive for screening, while warning about small structures and limited resolution.",
+     "vi": "Graf mô tả cách khám khớp háng nhũ nhi bằng siêu âm compound, báo cáo kết quả thực tế trong 18 tháng, và đánh giá phương pháp này vô hại, hấp dẫn cho sàng lọc, đồng thời lưu ý cấu trúc nhỏ và độ phân giải hạn chế."
+    },
+    "people_as_listed": [
+     "Graf R"
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0126",
+   "title": "Real-time ultrasound of the infant hip (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Harcke and colleagues use a real-time sector scanner in two orientations.",
+   "claims": [
+    {
+     "text": "Harcke and colleagues examined the infant hip with a real-time sector scanner using two transducer orientations; in 100 hip examinations the method failed to recognise an abnormal hip once.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6726860"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-6726860",
+     "title": "Examination of the infant hip with real-time ultrasonography.",
+     "pmid": "6726860",
+     "year": 1984,
+     "journal": "J Ultrasound Med",
+     "first_author": "Harcke HT",
+     "publication_type": "journal_article",
+     "doi": "10.7863/jum.1984.3.3.131"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "100 hip examinations at one centre."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1984-03",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Harcke and colleagues examined the infant hip with a real-time sector scanner using two transducer orientations; in 100 hip examinations the method failed to recognise an abnormal hip once.",
+     "vi": "Harcke và cộng sự khám khớp háng nhũ nhi bằng đầu dò quét rẻ quạt thời gian thực với hai hướng đặt đầu dò; trong 100 lần khám khớp háng, phương pháp chỉ bỏ sót một khớp bất thường."
+    },
+    "people_as_listed": [
+     "Harcke HT",
+     "Clarke NM",
+     "Lee MS",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0127",
+   "title": "From 'congenital dislocation' to 'developmental dysplasia' (1989)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Klisic's brief report on the name of the condition.",
+   "claims": [
+    {
+     "text": "Klisic called 'congenital dislocation of the hip' a misleading term; by 2000 the American Academy of Pediatrics preferred 'developmental dysplasia of the hip', because many findings may be absent at birth.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2914985",
+      "PMID-10742345"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-2914985",
+     "title": "Congenital dislocation of the hip--a misleading term: brief report.",
+     "pmid": "2914985",
+     "year": 1989,
+     "journal": "J Bone Joint Surg Br",
+     "first_author": "Klisic PJ",
+     "publication_type": "journal_article",
+     "doi": "10.1302/0301-620X.71B1.2914985"
+    },
+    {
+     "id": "PMID-10742345",
+     "title": "Clinical practice guideline: early detection of developmental dysplasia of the hip. Committee on Quality Improvement, Subcommittee on Developmental Dysplasia of the Hip. American Academy of Pediatrics.",
+     "pmid": "10742345",
+     "year": 2000,
+     "journal": "Pediatrics",
+     "first_author": "American Academy of Pediatrics",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.105.4.896"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1989-01",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Klisic called 'congenital dislocation of the hip' a misleading term; by 2000 the American Academy of Pediatrics preferred 'developmental dysplasia of the hip', because many findings may be absent at birth.",
+     "vi": "Klisic cho rằng 'trật khớp háng bẩm sinh' là thuật ngữ gây hiểu lầm; đến năm 2000 Viện Hàn lâm Nhi khoa Hoa Kỳ ưu tiên dùng 'loạn sản phát triển khớp háng', vì nhiều dấu hiệu có thể chưa có lúc sinh."
+    },
+    "people_as_listed": [
+     "Klisic PJ"
+    ],
+    "evidence_design": "editorial",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for Klisic's report; only its title was read. The 2000 guideline was read as an abstract."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0128",
+   "title": "Randomised trial in Bergen: universal ultrasound raised treatment, late cases fell without significance (1994)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Three-group trial of general, selective or no ultrasound screening.",
+   "claims": [
+    {
+     "text": "In 11,925 newborns, general ultrasound screening led to more treatment (3.4% versus 2.0% with selective and 1.8% with no ultrasound), while late subluxation or dislocation was 0.3, 0.7 and 1.3 per 1,000, a difference that was not statistically significant (P = .11).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8008537"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8008537",
+     "title": "Ultrasound screening for developmental dysplasia of the hip in the neonate: the effect on treatment rate and prevalence of late cases.",
+     "pmid": "8008537",
+     "year": 1994,
+     "journal": "Pediatrics",
+     "first_author": "Rosendahl K",
+     "publication_type": "randomized_controlled_trial"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Late cases are rare, so even a trial this large had limited power."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "1994-07",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 11,925 newborns, general ultrasound screening led to more treatment (3.4% versus 2.0% with selective and 1.8% with no ultrasound), while late subluxation or dislocation was 0.3, 0.7 and 1.3 per 1,000, a difference that was not statistically significant (P = .11).",
+     "vi": "Ở 11.925 trẻ sơ sinh, sàng lọc siêu âm toàn bộ dẫn đến điều trị nhiều hơn (3,4% so với 2,0% khi chọn lọc và 1,8% khi không siêu âm), trong khi bán trật hoặc trật khớp phát hiện muộn là 0,3, 0,7 và 1,3 trên 1.000, khác biệt không có ý nghĩa thống kê (P = 0,11)."
+    },
+    "people_as_listed": [
+     "Rosendahl K",
+     "Markestad T",
+     "Lie RT"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The remark on limited power is the editor's appraisal."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0129",
+   "title": "Randomised trial in Trondheim: universal or selective ultrasound (2002)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Trial of 15,529 newborns followed for 6 to 11 years.",
+   "claims": [
+    {
+     "text": "In 15,529 newborns examined clinically with high quality, late-detected dysplasia occurred in 0.13 per 1,000 with universal and 0.65 per 1,000 with selective ultrasound (p = 0.22); the authors judged the added effect of universal ultrasound marginal under those conditions.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-12211684"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-12211684",
+     "title": "Universal or selective screening of the neonatal hip using ultrasound? A prospective, randomised trial of 15,529 newborn infants.",
+     "pmid": "12211684",
+     "year": 2002,
+     "journal": "J Bone Joint Surg Br",
+     "first_author": "Holen KJ",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1302/0301-620x.84b6.12093"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Six late cases in all (one versus five)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "2002-08",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 15,529 newborns examined clinically with high quality, late-detected dysplasia occurred in 0.13 per 1,000 with universal and 0.65 per 1,000 with selective ultrasound (p = 0.22); the authors judged the added effect of universal ultrasound marginal under those conditions.",
+     "vi": "Ở 15.529 trẻ sơ sinh được khám lâm sàng chất lượng cao, loạn sản phát hiện muộn là 0,13 trên 1.000 khi siêu âm toàn bộ và 0,65 trên 1.000 khi siêu âm chọn lọc (p = 0,22); tác giả đánh giá hiệu quả cộng thêm của siêu âm toàn bộ là không đáng kể trong điều kiện đó."
+    },
+    "people_as_listed": [
+     "Holen KJ",
+     "Tegnander A",
+     "Bredland T",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0130",
+   "title": "UK Hip Trial: ultrasound reduced splinting in unstable hips (2002)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Trial in 33 centres of infants with clinical hip instability.",
+   "claims": [
+    {
+     "text": "In 629 infants with clinical hip instability, ultrasound examination led to less abduction splinting than clinical assessment alone (relative risk 0.78), with the same number of abnormal hips on radiographs by 2 years (21 children in each group).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-12504396"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-12504396",
+     "title": "Ultrasonography in the diagnosis and management of developmental hip dysplasia (UK Hip Trial): clinical and economic results of a multicentre randomised controlled trial.",
+     "pmid": "12504396",
+     "year": 2002,
+     "journal": "Lancet",
+     "first_author": "Elbourne D",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/s0140-6736(02)12024-1"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Concerns infants with instability already found on examination; it is no trial of screening."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "2002-12",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 629 infants with clinical hip instability, ultrasound examination led to less abduction splinting than clinical assessment alone (relative risk 0.78), with the same number of abnormal hips on radiographs by 2 years (21 children in each group).",
+     "vi": "Ở 629 nhũ nhi có mất vững khớp háng trên lâm sàng, khám siêu âm giúp giảm nẹp dạng háng so với chỉ đánh giá lâm sàng (nguy cơ tương đối 0,78), với số trẻ có khớp háng bất thường trên X-quang lúc 2 tuổi bằng nhau (21 trẻ mỗi nhóm)."
+    },
+    "people_as_listed": [
+     "Elbourne D",
+     "Dezateux C",
+     "Arthur R",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0131",
+   "title": "Randomised trial: watching mild dysplasia by ultrasound halved treatment (2010)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Immediate abduction treatment versus sonographic surveillance.",
+   "claims": [
+    {
+     "text": "In 128 newborns with mild dysplasia (alpha angle 43 to 49 degrees), immediate abduction treatment and ultrasound surveillance gave the same mean acetabular inclination at one year (24.2 degrees), and 47% of the surveillance group went on to treatment.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-20026501"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-20026501",
+     "title": "Immediate treatment versus sonographic surveillance for mild hip dysplasia in newborns.",
+     "pmid": "20026501",
+     "year": 2010,
+     "journal": "Pediatrics",
+     "first_author": "Rosendahl K",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1542/peds.2009-0357"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Dislocatable hips were excluded; outcome at one year only."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "2010-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 128 newborns with mild dysplasia (alpha angle 43 to 49 degrees), immediate abduction treatment and ultrasound surveillance gave the same mean acetabular inclination at one year (24.2 degrees), and 47% of the surveillance group went on to treatment.",
+     "vi": "Ở 128 trẻ sơ sinh loạn sản nhẹ (góc alpha 43 đến 49 độ), điều trị dạng háng ngay và theo dõi bằng siêu âm cho cùng độ nghiêng ổ cối trung bình lúc một tuổi (24,2 độ), và 47% nhóm theo dõi về sau cần điều trị."
+    },
+    "people_as_listed": [
+     "Rosendahl K",
+     "Dezateux C",
+     "Fosse KR",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0132",
+   "title": "American Academy of Pediatrics report on evaluation and referral (2016)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Clinical report updating the Academy's 2000 guideline.",
+   "claims": [
+    {
+     "text": "The Academy's report updated its 2000 guideline, noting that many mild forms resolve without treatment, that ultrasound criteria for disease versus normal variation are not agreed, and that no screening program has eliminated late dislocation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-27940740"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-27940740",
+     "title": "Evaluation and Referral for Developmental Dysplasia of the Hip in Infants.",
+     "pmid": "27940740",
+     "year": 2016,
+     "journal": "Pediatrics",
+     "first_author": "Shaw BA",
+     "publication_type": "review",
+     "doi": "10.1542/peds.2016-3107"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "2016-12",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The Academy's report updated its 2000 guideline, noting that many mild forms resolve without treatment, that ultrasound criteria for disease versus normal variation are not agreed, and that no screening program has eliminated late dislocation.",
+     "vi": "Báo cáo của Viện Hàn lâm cập nhật hướng dẫn năm 2000, ghi nhận nhiều thể nhẹ tự khỏi không cần điều trị, tiêu chuẩn siêu âm phân biệt bệnh với biến thể bình thường chưa được thống nhất, và chưa chương trình sàng lọc nào loại bỏ được trật khớp phát hiện muộn."
+    },
+    "people_as_listed": [
+     "Shaw BA",
+     "Segal LS"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0133",
+   "title": "International consensus group favours universal Graf screening (2019)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Consensus meeting in Csolyospalos, Hungary, September 2018.",
+   "claims": [
+    {
+     "text": "An international group strongly favoured universal ultrasound screening with the Graf technique, no later than the sixth week of age, and called for standard teaching and certification; this differs from the American report of 2016.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-31195424"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-31195424",
+     "title": "International Interdisciplinary Consensus Meeting on the Evaluation of Developmental Dysplasia of the Hip.",
+     "pmid": "31195424",
+     "year": 2019,
+     "journal": "Ultraschall Med",
+     "first_author": "O'Beirne JG",
+     "publication_type": "consensus_statement",
+     "doi": "10.1055/a-0924-5491"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Expert consensus; the randomised trials in this timeline did not show a significant fall in late cases."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "event_date": "2019-08",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "An international group strongly favoured universal ultrasound screening with the Graf technique, no later than the sixth week of age, and called for standard teaching and certification; this differs from the American report of 2016.",
+     "vi": "Một nhóm quốc tế ủng hộ mạnh việc sàng lọc siêu âm toàn bộ bằng kỹ thuật Graf, không muộn hơn tuần tuổi thứ sáu, và kêu gọi chuẩn hóa đào tạo và chứng nhận; điều này khác với báo cáo của Hoa Kỳ năm 2016."
+    },
+    "people_as_listed": [
+     "O'Beirne JG",
+     "Chlapoutakis K",
+     "Alshryda S",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0107",
+   "title": "Universal or selective screening: reviews disagree",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review argues that general Graf screening does reduce treatment, its invasiveness and late presentation.",
+   "claims": [
+    {
+     "text": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review argues that general Graf screening does reduce treatment, its invasiveness and late presentation.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-35980635",
+      "PMID-36074166"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "sources": [
+    {
+     "id": "PMID-35980635",
+     "title": "Incidence of Neonatal Developmental Dysplasia of the Hip and Late Detection Rates Based on Screening Strategy: A Systematic Review and Meta-analysis.",
+     "pmid": "35980635",
+     "year": 2022,
+     "journal": "JAMA Netw Open",
+     "first_author": "Kuitunen I",
+     "publication_type": "review",
+     "doi": "10.1001/jamanetworkopen.2022.27638"
+    },
+    {
+     "id": "PMID-36074166",
+     "title": "[Status quo of screening for hip dysplasia].",
+     "pmid": "36074166",
+     "year": 2022,
+     "journal": "Orthopadie (Heidelb)",
+     "first_author": "Seidl T",
+     "publication_type": "review",
+     "doi": "10.1007/s00132-022-04298-7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The meta-analysis pooled observational studies with wide confidence intervals; the German review is a narrative argument."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "statement": {
+     "en": "A 2022 meta-analysis of 76 studies (16.9 million infants) reports more early detection and more nonoperative treatment with universal ultrasound screening, with late detection and operative treatment similar to other strategies; a 2022 German-language review argues that general Graf screening does reduce treatment, its invasiveness and late presentation.",
+     "vi": "Một phân tích gộp năm 2022 gồm 76 nghiên cứu (16,9 triệu nhũ nhi) ghi nhận sàng lọc siêu âm toàn bộ phát hiện sớm nhiều hơn và điều trị không mổ nhiều hơn, còn tỉ lệ phát hiện muộn và phẫu thuật tương tự các chiến lược khác; một tổng quan tiếng Đức năm 2022 lại lập luận rằng sàng lọc toàn bộ theo Graf có làm giảm điều trị, mức độ xâm lấn và số ca phát hiện muộn."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The German-language review was read only as its English abstract."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0108",
+   "title": "Which imaging at which age",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2019 imaging review reports ultrasound for infants younger than 4 months who have risk factors or doubtful or positive findings, radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
+   "claims": [
+    {
+     "text": "A 2019 imaging review reports ultrasound for infants younger than 4 months who have risk factors or doubtful or positive findings, radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-31686171"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "sources": [
+    {
+     "id": "PMID-31686171",
+     "title": "Imaging of developmental dysplasia of the hip: ultrasound, radiography and magnetic resonance imaging.",
+     "pmid": "31686171",
+     "year": 2019,
+     "journal": "Pediatr Radiol",
+     "first_author": "Barrera CA",
+     "publication_type": "review",
+     "doi": "10.1007/s00247-019-04504-3"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Drawn from one North American review; European screening practice differs."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-hip-dysplasia",
+    "entity": "hip dysplasia",
+    "statement": {
+     "en": "A 2019 imaging review reports ultrasound for infants younger than 4 months who have risk factors or doubtful or positive findings, radiography for infants older than 4 to 6 months, and MRI rather than CT after surgical reduction, with routine contrast-enhanced MRI still controversial.",
+     "vi": "Một tổng quan hình ảnh năm 2019 ghi nhận siêu âm cho trẻ dưới 4 tháng có yếu tố nguy cơ hoặc khám nghi ngờ hay dương tính, X-quang cho trẻ lớn hơn 4 đến 6 tháng, và MRI thay vì CT sau nắn chỉnh phẫu thuật, còn việc dùng MRI có thuốc tương phản thường quy vẫn gây tranh cãi."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}
