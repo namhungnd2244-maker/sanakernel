@@ -16,12 +16,13 @@ RENAL_PRINT_DATES = {
     "9672980": "1998", "10348287": "1999-06", "11208843": "2001-01", "16129848": "2005-10",
     "22422736": "2012-10", "26164096": "2015-09", "28795993": "2017-09", "28674120": "2017-07",
     "29659330": "2018-06", "25135711": "2015-02", "10632483": "2000-01", "16234525": "2005-10",
-    "18278810": "2008-04", "36349564": "2023-05",
+    "18278810": "2008-04", "36349564": "2023-05", "6321673": "1983-10", "2156243": "1990",
+    "29089605": "2017-12", "34134020": "2021-08", "39320341": "2024-12",
 }
 ADVICE = re.compile(r"\b(is enough|can be|should|must|recommended)\b|, not ", re.IGNORECASE)
-OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in range(46, 63)}
+OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in (*range(46, 68),)}
 NORTH_AMERICAN = {"SANA-HIS-D02-0046", "SANA-HIS-D02-0048", "SANA-HIS-D02-0053", "SANA-HIS-D02-0056", "SANA-HIS-D02-0058"}
-EUROPEAN = {"SANA-HIS-D02-0047", "SANA-HIS-D02-0052", "SANA-HIS-D02-0055"}
+EUROPEAN = {"SANA-HIS-D02-0047", "SANA-HIS-D02-0063", "SANA-HIS-D02-0067", "SANA-HIS-D02-0052", "SANA-HIS-D02-0055"}
 
 
 class RenalTimelineTests(unittest.TestCase):
@@ -34,7 +35,7 @@ class RenalTimelineTests(unittest.TestCase):
         self.assertTrue((PILOT_DIR / f"{DISEASE}.json").is_file())
 
     def test_counts_and_tumour_types(self):
-        self.assertEqual(len(self.bundle.milestones), 21)
+        self.assertEqual(len(self.bundle.milestones), 27)
         self.assertEqual(len(self.bundle.trends), 2)
         self.assertEqual(self.bundle.entities, ["other renal", "wilms"])
         self.assertEqual({r.id for r in self.bundle.milestones} - set(self.bundle.imported), OWN_IDS)
@@ -49,7 +50,7 @@ class RenalTimelineTests(unittest.TestCase):
             self.assertIn(rid, self.by_id)
         key = {m["id"] for m in build_view(self.bundle, "resident")["milestones"]}
         self.assertIn("SANA-HIS-D02-0046", key)  # NWTS-1, immediate nephrectomy
-        self.assertIn("SANA-HIS-D02-0047", key)  # SIOP, treatment before surgery
+        self.assertIn("SANA-HIS-D02-0063", key)  # SIOP, chemotherapy before surgery
         scope = self.bundle.raw["scope"]["en"]
         self.assertIn("without choosing between them", scope)
         topics = " ".join(g["topic"]["en"] for g in self.bundle.raw["current_practice"])

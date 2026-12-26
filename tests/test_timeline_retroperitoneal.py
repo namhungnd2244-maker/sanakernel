@@ -18,9 +18,9 @@ RETRO_PRINT_DATES = {
     "6589432": "1984-08", "10421273": "1999-07", "10519894": "1999-10", "11932470": "2002-04",
     "11932471": "2002-04", "19047291": "2009-01", "22964741": "2012-10", "2664866": "1989-08",
     "31239061": "2019-07", "3275486": "1988-01", "11408506": "2001-06", "17502193": "2007-05",
-    "31786124": "2020-01", "34137936": "2021-09",
+    "31786124": "2020-01", "34137936": "2021-09", "31454045": "2019-08", "23526739": "2013-09",
 }
-OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in range(33, 46)}
+OWN_IDS = {f"SANA-HIS-D02-{n:04d}" for n in (*range(33, 46), 70)}
 
 
 def content(record):
@@ -59,11 +59,11 @@ class RetroperitonealTimelineTests(unittest.TestCase):
         self.assertEqual(self.bundle.disease_id, DISEASE)
 
     def test_counts_and_tumour_types(self):
-        self.assertEqual(len(self.bundle.milestones), 26)
+        self.assertEqual(len(self.bundle.milestones), 29)
         self.assertEqual(len(self.bundle.trends), 3)
         self.assertEqual(self.bundle.entities, ["germ cell", "neuroblastic", "sarcoma"])
         self.assertEqual(set(self.bundle.imported), {r.id for r in self.bundle.milestones} - OWN_IDS)
-        self.assertEqual(len(self.bundle.imported), 13)
+        self.assertEqual(len(self.bundle.imported), 15)
 
     def test_wilms_and_renal_tumours_are_left_out(self):
         for record in self.bundle.records:
@@ -129,7 +129,7 @@ class RetroperitonealTimelineTests(unittest.TestCase):
 
     def test_site_agnostic_sarcoma_evidence_says_so(self):
         for rid in ("SANA-HIS-D02-0042", "SANA-HIS-D02-0044", "SANA-HIS-D02-0045"):
-            self.assertTrue(any("Not specific to the retroperitoneum" in x for x in self.by_id[rid].limitations), rid)
+            self.assertIn("Not specific to the retroperitoneum", self.bundle.raw["local_caveats"][rid]["en"], rid)
 
 
 class SharedRecordTests(unittest.TestCase):
@@ -162,7 +162,7 @@ class SharedRecordTests(unittest.TestCase):
 
     def test_the_mediastinal_timeline_is_unchanged(self):
         mediastinal = load_bundle()
-        self.assertEqual(len(mediastinal.milestones), 32)
+        self.assertEqual(len(mediastinal.milestones), 34)
         self.assertEqual(mediastinal.imported, {})
         self.assertEqual(len(build_view(mediastinal, "resident")["milestones"]), 10)
 
@@ -291,7 +291,7 @@ class DiseaseOptionTests(unittest.TestCase):
 
     def test_bundle_without_a_folder_reads_packaged_sources(self):
         bundle = TimelineBundle(retro_raw())
-        self.assertEqual(len(bundle.imported), 13)
+        self.assertEqual(len(bundle.imported), 15)
 
 
 if __name__ == "__main__":
