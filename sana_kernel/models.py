@@ -77,7 +77,7 @@ TREND_SOURCE_TYPES = {"review", "guideline", "consensus_statement"}
 # A trend older than this is stale history, not a trend.
 TREND_MAX_REVIEW_DAYS = 731
 # Priority words need the source's own words behind them: "firsts" are often mis-credited.
-PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|lần đầu|tiên phong|phát minh", re.IGNORECASE)
+PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|lần đầu|sớm nhất|tiên phong|phát minh", re.IGNORECASE)
 # A history entry is never clinical sign-off, whatever its review state.
 TIMELINE_BLOCKED_STATUSES = {"CLINICALLY_APPROVED"}
 
@@ -198,6 +198,9 @@ def timeline_problems(record: "KnowledgeRecord", today: Optional[date] = None) -
     for source in record.sources:
         if not (source.get("doi") or source.get("pmid")):
             problems.append(f"timeline source {source.get('id')} needs a DOI or PMID")
+        year = source.get("year")
+        if year is not None and (type(year) is not int or not 1800 <= year <= today.year + 1):
+            problems.append(f"timeline source {source.get('id')} year must be a whole number such as 2021")
         correction = source.get("correction")
         if correction is not None and not (
                 isinstance(correction, dict) and (correction.get("pmid") or correction.get("doi"))

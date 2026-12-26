@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from .advice import advice_in
 from .models import KnowledgeRecord, ValidationError, _bilingual, _valid_date
+from .timeline_vi import VI_STATUS, load_translations
 
 SCHEMA = "sana-timeline/1"
 MAX_KEY_MILESTONES = 7  # in the view of one tumour type
@@ -57,6 +58,12 @@ _LABELS = {
     "limitations": {"en": "Limitations", "vi": "Hạn chế"},
     "correction": {"en": "correction", "vi": "đính chính"},
     "imported": {"en": "shared with", "vi": "dùng chung với"},
+    "english_title": {"en": "English title", "vi": "Tiêu đề gốc tiếng Anh"},
+    "untranslated": {"en": "not translated yet", "vi": "chưa dịch"},
+    "translation": {"en": ("The Vietnamese text is an AI draft translation that nobody has reviewed. "
+                           "Where the two differ, the English text is the original."),
+                    "vi": ("Phần tiếng Việt là bản dịch nháp do AI làm, chưa có người duyệt. "
+                           "Nếu hai bản khác nhau, bản tiếng Anh là bản gốc.")},
     "no_advice": {"en": "This timeline explains how practice got here. It gives no recommendation.",
                   "vi": "Trục thời gian này giải thích vì sao thực hành ngày nay như vậy. Nó không đưa ra khuyến cáo."},
 }
@@ -113,6 +120,9 @@ class TimelineBundle:
         self.records: List[KnowledgeRecord] = []
         # Records shared from another timeline, by id: which timeline they come from.
         self.imported: Dict[str, str] = {}
+        # Vietnamese for the English-only texts, and for the names of shared groups.
+        self.vi_texts: Dict[str, str] = {}
+        self.vi_groups: Dict[str, str] = {}
         self._validate()
         if self.problems:
             raise ValidationError("timeline bundle: " + "; ".join(self.problems))
@@ -208,6 +218,35 @@ class TimelineBundle:
         self._validate_local_caveats()
         if not self.problems:
             self._validate_links()
+            self._load_vietnamese()
+
+    def _load_vietnamese(self) -> None:
+        """Translations are optional: a text without one is shown in English and says so."""
+        for disease in dict.fromkeys((*self.imported.values(), self.disease_id)):
+            for folder in dict.fromkeys((self.base_dir, PILOT_DIR)):
+                path = folder / "vi" / f"{disease}.json"
+                if path.is_file():
+                    texts, groups, problems = load_translations(path, disease)
+                    self.vi_texts.update(texts)
+                    self.vi_groups.update(groups)
+                    self.problems += problems
+                    break
+
+    def entity_label(self, entity: Optional[str]) -> Dict[str, Optional[str]]:
+        """A tumour type or shared group as shown to readers; vi is None when there is no translation."""
+        label = (self.raw.get("entities") or {}).get(entity)
+        return label or {"en": entity, "vi": self.vi_groups.get(entity)}
+
+    def vietnamese(self, record: KnowledgeRecord, limitations: List[str], titles: List[str]) -> Dict[str, Any]:
+        """The record's English-only texts in Vietnamese, None where not translated yet."""
+        find = self.vi_texts.get
+        return {
+            "title": find(record.title),
+            "limitations": [find(x) for x in limitations],
+            "unverified": [find(x) for x in record.timeline["verification"].get("unverified", [])],
+            "pediatric_appraisal": find((record.pediatric_appraisal or "").strip()),
+            "replaced_by": [find(x) for x in titles],
+        }
 
     def _refuse_advice(self, name: str, pair: Dict[str, str]) -> None:
         for text in pair.values():
@@ -520,6 +559,9 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
         "content_status": content_status(milestones + trends),
         "milestones": [_milestone_entry(r, full, titles, bundle.imported.get(r.id), local.get(r.id)) for r in milestones],
     }
+    for entry, record in zip(result["milestones"], milestones):
+        entry["entity_label"] = bundle.entity_label(entry["entity"])
+        entry["vi"] = bundle.vietnamese(record, entry["limitations"], [r["title"] for r in entry["replaced_by"]])
     if full:
         result["trends"] = [{
             "id": r.id, "title": r.title, "entity": r.timeline.get("entity"),
@@ -532,14 +574,40 @@ def build_view(bundle: TimelineBundle, view: str = "resident", today: Optional[d
             "governance_status": r.status, "ai_assisted": r.ai_assisted,
             "population_caveat": _population_caveat(r), "sources": _source_refs(r),
             "imported_from": bundle.imported.get(r.id),
+            "vi": bundle.vietnamese(r, r.limitations, []),
         } for r in trends]
         result["current_practice"] = bundle.raw.get("current_practice", [])
         result["gaps"] = bundle.raw.get("gaps", [])
+    result["entity_label"] = bundle.entity_label(entity) if entity else None
+    result["translation"] = {"status": VI_STATUS, "notice": _LABELS["translation"], "untranslated": _untranslated(result)}
     return result
+
+
+def _untranslated(view: Dict[str, Any]) -> int:
+    """How many texts a Vietnamese reader will meet in English."""
+    count = 0
+    for entry in view["milestones"] + view.get("trends", []):
+        vi, caveat = entry["vi"], entry["population_caveat"]
+        shown = [vi["title"], *vi["limitations"], *vi["unverified"], *vi["replaced_by"]]
+        if caveat and caveat["appraisal"]:
+            shown.append(vi["pediatric_appraisal"])
+        if "entity_label" in entry:
+            shown.append(entry["entity_label"]["vi"])
+        count += sum(1 for text in shown if text is None)
+    return count
 
 
 def _text(pair: Dict[str, str], lang: str) -> str:
     return f"{pair['en']} / {pair['vi']}" if lang == "both" else pair[lang]
+
+
+def _translated(english: str, vietnamese: Optional[str], lang: str) -> str:
+    """An English text and its translation; without one, the English stays and is marked in a Vietnamese view."""
+    if lang == "en":
+        return english
+    if not vietnamese:
+        return f"{english} ({_LABELS['untranslated']['vi']})"
+    return vietnamese if lang == "vi" or vietnamese == english else f"{english} / {vietnamese}"
 
 
 def _cite(ref: Dict[str, Any], lang: str = "en") -> str:
@@ -556,9 +624,9 @@ def _cite(ref: Dict[str, Any], lang: str = "en") -> str:
     return ", ".join(p for p in parts if p)
 
 
-def _caveat(caveat: Dict[str, Any], lang: str) -> str:
+def _caveat(caveat: Dict[str, Any], vietnamese: Optional[str], lang: str) -> str:
     text = f"⚠ {_text(caveat['label'], lang)}"
-    return text + (f": {caveat['appraisal']}" if caveat["appraisal"] else "")
+    return text + (f": {_translated(caveat['appraisal'], vietnamese, lang)}" if caveat["appraisal"] else "")
 
 
 def _provenance(entry: Dict[str, Any], lang: str) -> str:
@@ -577,7 +645,7 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
     langs = ("en", "vi") if lang == "both" else (lang,)
     heading = f"# {_text(view['title'], lang)}: {_text(_LABELS[view['view']], lang)}"
     if view.get("entity"):
-        heading += f" ({view['entity']})"
+        heading += f" ({_translated(view['entity'], view['entity_label']['vi'], lang)})"
     lines = [heading, ""]
     banner = view["content_status"]["banner"]
     if banner:
@@ -586,6 +654,10 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
         lines.append("")
     for code in langs:
         lines.append(f"_{view['notice'][code]}_")
+    if lang != "en":
+        lines.append("")
+        for code in langs:
+            lines.append(f"> {view['translation']['notice'][code]}")
     lines += ["", f"**{_text(_LABELS['legend'], lang)}**", ""]
     for item in view["status_legend"].values():
         for code in langs:
@@ -594,11 +666,14 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
     for m in view["milestones"]:
         status = _text(m["milestone_status_label"], lang)
         if m["replaced_by"]:
-            names = ", ".join(f"{r['title']} ({r['id']})" if r["title"] else r["id"] for r in m["replaced_by"])
+            names = ", ".join(f"{_translated(r['title'], vi, lang)} ({r['id']})" if r["title"] else r["id"]
+                              for r, vi in zip(m["replaced_by"], m["vi"]["replaced_by"]))
             status += f" ({_text(_LABELS['replaced_by'], lang)} {names})"
-        lines.append(f"## {m['event_date']} · {m['title']}")
+        lines.append(f"## {m['event_date']} · {_translated(m['title'], m['vi']['title'], lang)}")
         shared = f" · {_text(_LABELS['imported'], lang)} {m['imported_from']}" if m.get("imported_from") else ""
-        lines.append(f"`{m['id']}` · {_word(m['milestone_type'], lang)} · {m['entity']} · {status} · {_provenance(m, lang)}{shared}")
+        lines.append(f"`{m['id']}` · {_word(m['milestone_type'], lang)} · {_translated(m['entity'], m['entity_label']['vi'], lang)} · {status} · {_provenance(m, lang)}{shared}")
+        if lang == "vi" and m["vi"]["title"]:
+            lines.append(f"- {_LABELS['english_title']['vi']}: {m['title']}")
         for code in langs:
             lines.append(f"- **{code.upper()}:** {m['what_changed'][code]}")
         if m["status_note"]:
@@ -608,17 +683,17 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
             for code in langs:
                 lines.append(f"- {_LABELS['local_caveat'][code]}: {m['local_caveat'][code]}")
         if m["population_caveat"]:
-            lines.append(f"- {_caveat(m['population_caveat'], lang)}")
+            lines.append(f"- {_caveat(m['population_caveat'], m['vi']['pediatric_appraisal'], lang)}")
         if "people_as_listed" in m:
             lines.append(f"- {', '.join(m['people_as_listed'])}")
         lines.append(f"- {_word(m['evidence_design'], lang)} · {_word(m['evidence_population'], lang)} · "
                      f"{_text(_LABELS['certainty'], lang)}: {_word(m['certainty'], lang)}")
-        for item in m["limitations"]:
-            lines.append(f"- {_text(_LABELS['limitations'], lang)}: {item}")
+        for item, vi in zip(m["limitations"], m["vi"]["limitations"]):
+            lines.append(f"- {_text(_LABELS['limitations'], lang)}: {_translated(item, vi, lang)}")
         for ref in m["sources"]:
             lines.append(f"- {_cite(ref, lang)}")
-        for note in m["unverified"]:
-            lines.append(f"- {_text(_LABELS['unverified'], lang)}: {note}")
+        for note, vi in zip(m["unverified"], m["vi"]["unverified"]):
+            lines.append(f"- {_text(_LABELS['unverified'], lang)}: {_translated(note, vi, lang)}")
         lines.append("")
     if view["view"] == "specialist":
         lines += [f"## {_text(_LABELS['trends'], lang)}", ""]
@@ -628,21 +703,23 @@ def render_markdown(view: Dict[str, Any], lang: str = "both") -> str:
                 due += f", **{_text(_LABELS['overdue'], lang)}**"
             years = ", ".join(str(y) for y in t["source_years"])
             published = f"{_text(_LABELS['published'], lang)} {years}, " if years else ""
-            lines.append(f"- **{t['title']}** ({published}{_text(_LABELS['as_of'], lang)} {t['as_of']}, {due}) · {_provenance(t, lang)}")
+            lines.append(f"- **{_translated(t['title'], t['vi']['title'], lang)}** ({published}{_text(_LABELS['as_of'], lang)} {t['as_of']}, {due}) · {_provenance(t, lang)}")
+            if lang == "vi" and t["vi"]["title"]:
+                lines.append(f"    - {_LABELS['english_title']['vi']}: {t['title']}")
             for code in langs:
                 lines.append(f"    - **{code.upper()}:** {t['statement'][code]}")
             if t["local_caveat"]:
                 for code in langs:
                     lines.append(f"    - {_LABELS['local_caveat'][code]}: {t['local_caveat'][code]}")
             if t["population_caveat"]:
-                lines.append(f"    - {_caveat(t['population_caveat'], lang)}")
+                lines.append(f"    - {_caveat(t['population_caveat'], t['vi']['pediatric_appraisal'], lang)}")
             lines.append(f"    - {_text(_LABELS['certainty'], lang)}: {_word(t['certainty'], lang)}")
-            for item in t["limitations"]:
-                lines.append(f"    - {_text(_LABELS['limitations'], lang)}: {item}")
+            for item, vi in zip(t["limitations"], t["vi"]["limitations"]):
+                lines.append(f"    - {_text(_LABELS['limitations'], lang)}: {_translated(item, vi, lang)}")
             for ref in t["sources"]:
                 lines.append(f"    - {_cite(ref, lang)}")
-            for note in t["unverified"]:
-                lines.append(f"    - {_text(_LABELS['unverified'], lang)}: {note}")
+            for note, vi in zip(t["unverified"], t["vi"]["unverified"]):
+                lines.append(f"    - {_text(_LABELS['unverified'], lang)}: {_translated(note, vi, lang)}")
         lines += ["", f"## {_text(_LABELS['current'], lang)}", ""]
         for group in view["current_practice"]:
             lines.append(f"- **{_text(group['topic'], lang)}**")
