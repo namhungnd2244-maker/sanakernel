@@ -44,8 +44,8 @@ hoặc loại khảo sát trùng mã sẽ thay thế bản cũ; mã mới đư�
 | 1 | Digestive tract, newborn and child / Tiêu hóa sơ sinh và trẻ em (+ dengue) | merged / đã gộp, PR #33 |
 | 2 | Chest and airway / Ngực và đường thở | merged / đã gộp, PR #34 |
 | 3 | Kidney, urinary tract, genital / Thận, tiết niệu, sinh dục | merged / đã gộp, PR #35 |
-| 4 | Brain: newborn and child / Não sơ sinh và trẻ em | this PR / PR này |
-| 5 | Spine, head and neck / Cột sống, đầu mặt cổ | planned |
+| 4 | Brain: newborn and child / Não sơ sinh và trẻ em | merged / đã gộp, PR #36 |
+| 5 | Spine, head and neck / Cột sống, đầu mặt cổ | this PR / PR này |
 | 6 | Bones and joints / Cơ xương khớp | planned |
 | 7 | Heart / Tim mạch | planned |
 | 8 | Tumours and blood / U bướu, huyết học | planned |
