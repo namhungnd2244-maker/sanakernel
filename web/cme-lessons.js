@@ -8547,5 +8547,6333 @@ window.SANA_CME = [
    ]
   },
   "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-vascular-tumours-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Vascular tumours in children: haemangioma, its look-alikes and when imaging matters",
+   "U mạch máu ở trẻ em: u máu, các bệnh giống u máu và khi nào cần chẩn đoán hình ảnh"
+  ],
+  "audience": [
+   "Paediatric radiologists, dermatologists, paediatricians and residents who see infants with vascular lumps",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ da liễu, bác sĩ nhi và bác sĩ nội trú khám trẻ có khối mạch máu"
+  ],
+  "needs": [
+   "Vascular tumours and vascular malformations are often confused, and the wrong name leads to the wrong treatment. This lesson answers the need to classify them by ISSVA, to know when an infantile haemangioma needs no imaging, and to recognise the rare tumours that do.",
+   "U mạch máu và dị dạng mạch máu thường bị nhầm lẫn, và gọi sai tên dẫn đến điều trị sai. Bài này đáp ứng nhu cầu phân loại theo ISSVA, biết khi nào u máu trẻ nhũ nhi không cần chụp, và nhận ra các u hiếm cần chụp."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-019-0718-6",
+   "pmid": "30868300",
+   "pmcid": "PMC6419671",
+   "title": "Vascular tumors in infants and adolescents",
+   "authors": "Moritz Wildgruber, Maliha Sadick, René Müller-Wille, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2019",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Infantile haemangioma",
+    "U máu trẻ nhũ nhi"
+   ],
+   [
+    "Vascular anomalies",
+    "Bất thường mạch máu"
+   ],
+   [
+    "ISSVA",
+    "ISSVA"
+   ],
+   [
+    "Ultrasound",
+    "Siêu âm"
+   ],
+   [
+    "Kasabach-Merritt phenomenon",
+    "Hiện tượng Kasabach-Merritt"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Distinguish vascular tumours from vascular malformations and use ISSVA terms",
+    "Phân biệt u mạch máu với dị dạng mạch máu và dùng thuật ngữ ISSVA"
+   ],
+   [
+    "Describe the course of infantile haemangioma and when imaging is needed",
+    "Mô tả diễn tiến của u máu trẻ nhũ nhi và khi nào cần chẩn đoán hình ảnh"
+   ],
+   [
+    "Tell congenital haemangioma and pyogenic granuloma from infantile haemangioma",
+    "Phân biệt u máu bẩm sinh và u hạt sinh mủ với u máu trẻ nhũ nhi"
+   ],
+   [
+    "Recognise kaposiform haemangioendothelioma and the Kasabach-Merritt phenomenon",
+    "Nhận ra u nội mô mạch máu dạng Kaposi và hiện tượng Kasabach-Merritt"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Moritz Wildgruber, Maliha Sadick, René Müller-Wille, et al. Vascular tumors in infants and adolescents. Insights into Imaging, 2019.",
+    "doi": "10.1186/s13244-019-0718-6",
+    "pmid": "30868300"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Tumour or malformation?",
+     "U hay dị dạng?"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Malformations are often misdiagnosed as tumours such as infantile haemangiomas, and the reverse also happens.",
+       "Dị dạng thường bị chẩn đoán nhầm là u như u máu trẻ nhũ nhi, và điều ngược lại cũng xảy ra."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Benign vascular tumors can be mistaken for vascular malformations, but even more frequently vascular malformations are misdiagnosed as vascular tumors, such as infantile hemangiomas."
+     },
+     {
+      "text": [
+       "Tumours are neoplastic, with proliferating endothelial cells.",
+       "U là tân sinh, có tế bào nội mô tăng sinh."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Vascular tumors are neoplastic, characterized by increased proliferation rates of endothelial and other vascular cells"
+     },
+     {
+      "text": [
+       "Malformations are congenital, grow with the child and cannot involute.",
+       "Dị dạng là bẩm sinh, lớn theo trẻ và không thể thoái triển."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "vascular malformations are congenital vascular lesions, grow commensurately with the child, cannot involute"
+     },
+     {
+      "text": [
+       "Ultrasound is the first choice; it shows whether a lesion is cystic, favouring malformation, or solid, favouring haemangioma.",
+       "Siêu âm là lựa chọn đầu tiên; siêu âm cho biết tổn thương dạng nang, nghiêng về dị dạng, hay đặc, nghiêng về u máu."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "performing US can clearly discriminate if the lesion in question is cystic (rather malformation) or solid (rather hemangioma)"
+     },
+     {
+      "text": [
+       "CT should generally be avoided in children because of radiation.",
+       "Nhìn chung nên tránh CT ở trẻ em vì tia xạ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "In general, computed tomography (CT) should be avoided in children and adolescents due to increased susceptibility to ionizing radiation."
+     }
+    ]
+   },
+   {
+    "title": [
+     "Infantile haemangioma",
+     "U máu trẻ nhũ nhi"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Infantile haemangioma is the most frequent benign tumour of infancy, about 4 to 5%, and more common in girls and preterm babies.",
+       "U máu trẻ nhũ nhi là u lành tính thường gặp nhất ở tuổi nhũ nhi, khoảng 4 đến 5%, hay gặp hơn ở bé gái và trẻ sinh non."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Infantile hemangiomas are the most frequent benign tumors of infancy, with a prevalence of 4–5%"
+     },
+     {
+      "text": [
+       "It grows fast in the first months, mostly finished by 3 to 6 months, then regresses.",
+       "U phát triển nhanh trong những tháng đầu, phần lớn ngừng lớn khi 3 đến 6 tháng, rồi thoái triển."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Subsequent growth of hemangiomas is not linear but frequently completed by the age of 3–6 months"
+     },
+     {
+      "text": [
+       "The diagnosis is clinical; imaging is for difficult sites, doubt or complications.",
+       "Chẩn đoán dựa vào lâm sàng; chẩn đoán hình ảnh dành cho vị trí khó, khi còn nghi ngờ hoặc có biến chứng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Only in cases of difficult anatomical locations, diagnostic uncertainty, or associated complications, imaging is indicated."
+     },
+     {
+      "text": [
+       "On ultrasound and MRI it is a well-defined solid lesion.",
+       "Trên siêu âm và MRI đó là tổn thương đặc, giới hạn rõ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Hemangiomas typically are well-defined solid lesions both on ultrasound (US) as well as on magnetic resonance imaging (MRI)."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6419671.1/13244_2019_718_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "Infantile hemangioma in an 8-month-old boy. The tumor is superficially visible through disseminated red papules (a). On MRI, the tumor showed a typical homogeneous signal on T2w (b) and a corresponding homogeneous enhancement after Gadolinium administration (c)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6419671/#Fig1"
+      },
+      "point": [
+       "An 8-month-old: red papules on the skin, homogeneous T2 signal and homogeneous enhancement.",
+       "Trẻ 8 tháng: sẩn đỏ trên da, tín hiệu T2 đồng nhất và ngấm thuốc đồng nhất."
+      ]
+     },
+     {
+      "text": [
+       "More than ten skin haemangiomas raise the question of liver involvement.",
+       "Trên mười u máu ở da gợi ý khả năng có tổn thương gan."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Multifocal infantile hemangiomas, presenting disseminated as more than ten tumors, are frequently associated with visceral (typically hepatic) involvement"
+     },
+     {
+      "text": [
+       "Treatment is only for complicated cases or dangerous sites; propranolol is the drug of choice.",
+       "Chỉ điều trị khi có biến chứng hoặc ở vị trí nguy hiểm; propranolol là thuốc được chọn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Propranolol has emerged as the drug of choice for complicated infantile hemangiomas"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6419671.1/13244_2019_718_Fig2_HTML.jpg",
+       "label": "Fig. 2",
+       "caption": "Infantile hemangioma in a 5-month-old boy invading the eyelid (a). The hemangioma exhibits a homogeneous architecture with only a few flow voids within the lesion (b–d). Similarly, a homogeneous contrast enhancement is visible after gadolinium administration (e–g). Two years later, the hemangioma involuted completely without any residual mass (h)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6419671/#Fig2"
+      },
+      "point": [
+       "A 5-month-old with an eyelid haemangioma, a site where vision is at risk.",
+       "Trẻ 5 tháng có u máu mi mắt, vị trí đe dọa thị lực."
+      ]
+     },
+     {
+      "ask": [
+       "A 2-month-old has a growing raspberry-red patch on the arm with a sharp margin. Does she need MRI?",
+       "Trẻ 2 tháng có mảng đỏ màu dâu tây đang lớn ở cánh tay, bờ rõ. Trẻ có cần chụp MRI không?"
+      ],
+      "answer": [
+       "No. This is a clinical diagnosis of infantile haemangioma. Image only for a difficult site, doubt or complications.",
+       "Không. Đây là chẩn đoán lâm sàng u máu trẻ nhũ nhi. Chỉ chụp khi vị trí khó, còn nghi ngờ hoặc có biến chứng."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Look-alikes and borderline tumours",
+     "Bệnh giống u máu và u ranh giới"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Congenital haemangiomas are fully formed at birth and do not grow afterwards.",
+       "U máu bẩm sinh đã phát triển đầy đủ lúc sinh và không lớn thêm sau đó."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Congenital hemangiomas are fully developed at birth (Fig. 3) and do not proliferate any more thereafter"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6419671.1/13244_2019_718_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "Rapid-involuting hemangioma (RICH) in a newborn. Ultrasound depicted a heterogeneous, fully developed mass invading large parts of the right liver lobe (a) with no flow-signal on Doppler ultrasound (b). MRI showed a rather homogeneous mass (c, d) with uniform enhancement after gadolinium administration (e). The tumor did not increase in size after birth and at the age of 8 months had decreases from 3.7 cm in maximum diameter at birth to 2.0 cm without the need for surgical or interventional treatment",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6419671/#Fig3"
+      },
+      "point": [
+       "A rapidly involuting congenital haemangioma filling much of the right liver lobe in a newborn.",
+       "U máu bẩm sinh thoái triển nhanh chiếm phần lớn thùy gan phải ở trẻ sơ sinh."
+      ]
+     },
+     {
+      "text": [
+       "Pyogenic granuloma rarely appears before 4 months, often after minor injury.",
+       "U hạt sinh mủ hiếm khi xuất hiện trước 4 tháng, thường sau chấn thương nhỏ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "pyogenic granuloma rarely manifest before the age of 4 months"
+     },
+     {
+      "text": [
+       "Tufted angioma and kaposiform haemangioendothelioma are one spectrum and can cause the Kasabach-Merritt phenomenon.",
+       "U mạch dạng búi và u nội mô mạch máu dạng Kaposi là một phổ bệnh và có thể gây hiện tượng Kasabach-Merritt."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Rather than being two distinct entities, tufted angioma (TA) and kaposiform hemangioendothelioma (KHE) are nowadays understood as a spectrum of the same disease."
+     },
+     {
+      "text": [
+       "MRI shows a poorly circumscribed mass crossing tissue planes; unlike arteriovenous malformations there is no shunting.",
+       "MRI thấy khối bờ không rõ, xâm lấn qua các lớp mô; khác với dị dạng động tĩnh mạch, không có thông nối."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The mass is poorly circumscribed and diffusely permeates soft tissues without reference to defined tissue planes with potential destruction of adjacent bones."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6419671.1/13244_2019_718_Fig6_HTML.jpg",
+       "label": "Fig. 6",
+       "caption": "Kaposiform Hemangioendothelioma in a 13-month-old boy with moderate Kasabach-Merrit phenomenon (platelet count at 70,000/μl at admission). The boy presented with a large mass at the right upper arm, extending toward the elbow circumference of the distal humerus. The mass included severe purpura and ecchymoses, was tensely swollen with accompanying lymphedema (a). Arterial feeders to the lesion could be identified on MRA (b). A massive tumor blush was observed during the later arterial contrast phase (c). Fluid-sensitive sequences (d, e) revealed extended edema with characteristic septa perpendicular to the skin surface that showed contrast enhancement on delayed-phase T1w (f). Dilated veins were present around the primary tumor (g). Following an interdisciplinary consensus, it was decided to proceed with embolization, accompanied by treatment acetylsalicylate acid and sirolimus. Angiogram confirmed hypertrophic arterial feeders directed toward the lesion, but absent arterio-venous shunting (h). Onyx embolization was performed to exclude ~ 75% of the arterial tumor vasculature (i, j). Kasabach-Merrit phenomenon resolved with thrombocyte levels returned to normal 3 weeks after embolization. Three months after embolization and start of ASS and sirolimus treatment, the lesion had markedly regressed in size, the lymphedema had disappeared, and discoloration was regressing (k), 6 months later a mild discoloration persisted, without residual mass (l). Similarly, there was no relapse of the Kasabach-Merrit phenomenon",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6419671/#Fig6"
+      },
+      "point": [
+       "Kaposiform haemangioendothelioma of the arm in a 13-month-old with a low platelet count.",
+       "U nội mô mạch máu dạng Kaposi ở cánh tay trẻ 13 tháng có tiểu cầu thấp."
+      ]
+     },
+     {
+      "text": [
+       "Malignant vascular tumours are rare in children and more frequent in adults.",
+       "U mạch máu ác tính hiếm gặp ở trẻ em và thường gặp hơn ở người lớn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Malignant vascular tumors are rare in children and are more frequent in adults."
+     },
+     {
+      "ask": [
+       "A 1-year-old has a firm, purplish arm mass and a platelet count of 70,000. MRI shows a poorly defined mass crossing tissue planes. What do you suspect?",
+       "Trẻ 1 tuổi có khối cứng màu tím ở cánh tay và tiểu cầu 70.000. MRI thấy khối bờ không rõ xâm lấn qua các lớp mô. Bạn nghi bệnh gì?"
+      ],
+      "answer": [
+       "Kaposiform haemangioendothelioma with the Kasabach-Merritt phenomenon. It needs specialised, interdisciplinary care, not a wait-and-see plan.",
+       "U nội mô mạch máu dạng Kaposi kèm hiện tượng Kasabach-Merritt. Bệnh cần chăm sóc chuyên sâu đa chuyên khoa, không theo dõi chờ đợi."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Tumours proliferate; malformations grow with the child and never involute.",
+    "U thì tăng sinh; dị dạng lớn theo trẻ và không bao giờ thoái triển."
+   ],
+   [
+    "Infantile haemangioma is a clinical diagnosis and usually needs no imaging or treatment.",
+    "U máu trẻ nhũ nhi là chẩn đoán lâm sàng và thường không cần chụp hay điều trị."
+   ],
+   [
+    "Ultrasound first: cystic suggests malformation, solid suggests haemangioma.",
+    "Siêu âm trước: dạng nang gợi ý dị dạng, dạng đặc gợi ý u máu."
+   ],
+   [
+    "More than ten skin haemangiomas: look at the liver.",
+    "Trên mười u máu ở da: kiểm tra gan."
+   ],
+   [
+    "A poorly defined mass with low platelets suggests kaposiform haemangioendothelioma.",
+    "Khối bờ không rõ kèm tiểu cầu thấp gợi ý u nội mô mạch máu dạng Kaposi."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Which feature belongs to vascular malformations rather than vascular tumours?",
+     "Đặc điểm nào thuộc về dị dạng mạch máu chứ không phải u mạch máu?"
+    ],
+    "options": [
+     [
+      "Rapid early growth then regression",
+      "Lớn nhanh lúc đầu rồi thoái triển"
+     ],
+     [
+      "Proliferating endothelial cells",
+      "Tế bào nội mô tăng sinh"
+     ],
+     [
+      "Growth in step with the child and no involution",
+      "Lớn theo trẻ và không thoái triển"
+     ],
+     [
+      "Response to propranolol",
+      "Đáp ứng với propranolol"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 0,
+    "why": [
+     "Malformations are congenital, grow with the child and cannot involute; tumours proliferate.",
+     "Dị dạng là bẩm sinh, lớn theo trẻ và không thoái triển; u thì tăng sinh."
+    ],
+    "quote": "vascular malformations are congenital vascular lesions, grow commensurately with the child, cannot involute"
+   },
+   {
+    "stem": [
+     "When is imaging indicated for an infantile haemangioma?",
+     "Khi nào cần chẩn đoán hình ảnh cho u máu trẻ nhũ nhi?"
+    ],
+    "options": [
+     [
+      "Always, to confirm the diagnosis",
+      "Luôn luôn, để xác định chẩn đoán"
+     ],
+     [
+      "Difficult location, diagnostic doubt or complications",
+      "Vị trí khó, chẩn đoán còn nghi ngờ hoặc có biến chứng"
+     ],
+     [
+      "Only after regression",
+      "Chỉ sau khi thoái triển"
+     ],
+     [
+      "Never",
+      "Không bao giờ"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 1,
+    "why": [
+     "The diagnosis is clinical; imaging is reserved for difficult sites, uncertainty or complications.",
+     "Chẩn đoán dựa vào lâm sàng; chụp hình chỉ dành cho vị trí khó, nghi ngờ hoặc biến chứng."
+    ],
+    "quote": "Only in cases of difficult anatomical locations, diagnostic uncertainty, or associated complications, imaging is indicated."
+   },
+   {
+    "stem": [
+     "A newborn has a fully developed vascular mass at birth that does not grow afterwards. What is it most likely?",
+     "Trẻ sơ sinh có khối mạch máu đã phát triển đầy đủ lúc sinh và không lớn thêm. Nhiều khả năng là gì?"
+    ],
+    "options": [
+     [
+      "Congenital haemangioma",
+      "U máu bẩm sinh"
+     ],
+     [
+      "Infantile haemangioma",
+      "U máu trẻ nhũ nhi"
+     ],
+     [
+      "Pyogenic granuloma",
+      "U hạt sinh mủ"
+     ],
+     [
+      "Angiosarcoma",
+      "Sarcoma mạch máu"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 2,
+    "why": [
+     "Congenital haemangiomas are fully formed at birth and do not proliferate; infantile ones grow after birth.",
+     "U máu bẩm sinh đã đầy đủ lúc sinh và không tăng sinh; u máu trẻ nhũ nhi lớn sau sinh."
+    ],
+    "quote": "Congenital hemangiomas are fully developed at birth (Fig. 3) and do not proliferate any more thereafter"
+   },
+   {
+    "stem": [
+     "Which ultrasound finding favours a vascular malformation over a haemangioma?",
+     "Dấu hiệu siêu âm nào nghiêng về dị dạng mạch máu hơn là u máu?"
+    ],
+    "options": [
+     [
+      "A well-defined solid mass",
+      "Khối đặc giới hạn rõ"
+     ],
+     [
+      "Homogeneous echogenicity",
+      "Hồi âm đồng nhất"
+     ],
+     [
+      "High flow in a solid mass",
+      "Dòng chảy cao trong khối đặc"
+     ],
+     [
+      "A cystic lesion",
+      "Tổn thương dạng nang"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 0,
+    "why": [
+     "Cystic suggests malformation; solid suggests haemangioma.",
+     "Dạng nang gợi ý dị dạng; dạng đặc gợi ý u máu."
+    ],
+    "quote": "performing US can clearly discriminate if the lesion in question is cystic (rather malformation) or solid (rather hemangioma)"
+   },
+   {
+    "stem": [
+     "Which tumours can cause the Kasabach-Merritt phenomenon?",
+     "U nào có thể gây hiện tượng Kasabach-Merritt?"
+    ],
+    "options": [
+     [
+      "Infantile haemangioma",
+      "U máu trẻ nhũ nhi"
+     ],
+     [
+      "Pyogenic granuloma",
+      "U hạt sinh mủ"
+     ],
+     [
+      "Tufted angioma and kaposiform haemangioendothelioma",
+      "U mạch dạng búi và u nội mô mạch máu dạng Kaposi"
+     ],
+     [
+      "Venous malformation",
+      "Dị dạng tĩnh mạch"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 3,
+    "why": [
+     "These locally aggressive tumours can cause life-threatening consumptive coagulopathy with severe thrombocytopenia.",
+     "Các u xâm lấn tại chỗ này có thể gây rối loạn đông máu tiêu thụ đe dọa tính mạng với giảm tiểu cầu nặng."
+    ],
+    "quote": "Both are locally aggressive tumors that can be accompanied by life-threatening consumptive coagulopathy"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-oncology-emergencies-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Emergencies at presentation of childhood cancer: what the radiologist must not miss",
+   "Cấp cứu khi trẻ mới phát hiện ung thư: những điều bác sĩ chẩn đoán hình ảnh không được bỏ sót"
+  ],
+  "audience": [
+   "General and paediatric radiologists, emergency physicians, oncologists and residents on call",
+   "Bác sĩ chẩn đoán hình ảnh tổng quát và nhi khoa, bác sĩ cấp cứu, bác sĩ ung bướu và bác sĩ nội trú trực"
+  ],
+  "needs": [
+   "A child with an undiagnosed cancer may first present to a non-specialist centre with a life-threatening complication. This lesson answers the need to recognise cord compression, airway compression by a mediastinal mass, intussusception with a lead point and other emergencies, and to choose the right test quickly.",
+   "Trẻ có ung thư chưa được chẩn đoán có thể đến lần đầu tại cơ sở không chuyên với biến chứng đe dọa tính mạng. Bài này đáp ứng nhu cầu nhận ra chèn ép tủy, chèn ép đường thở do khối trung thất, lồng ruột có điểm dẫn và các cấp cứu khác, và chọn đúng kỹ thuật nhanh chóng."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-019-0796-5",
+   "pmid": "31853747",
+   "pmcid": "PMC6920284",
+   "title": "Emergency imaging in paediatric oncology: a pictorial review",
+   "authors": "Trevor Gaunt, Felice D’Arco, Anne M. Smets, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2019",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Oncological emergency",
+    "Cấp cứu ung bướu"
+   ],
+   [
+    "Spinal cord compression",
+    "Chèn ép tủy"
+   ],
+   [
+    "Mediastinal mass",
+    "Khối trung thất"
+   ],
+   [
+    "Burkitt lymphoma",
+    "U lympho Burkitt"
+   ],
+   [
+    "Ultrasound",
+    "Siêu âm"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Recognise neurological emergencies, including hydrocephalus and spinal cord compression, and the right imaging",
+    "Nhận ra cấp cứu thần kinh, gồm não úng thủy và chèn ép tủy, và kỹ thuật hình ảnh phù hợp"
+   ],
+   [
+    "Manage imaging of a child with an anterior mediastinal mass and airway compression safely",
+    "Chụp hình an toàn cho trẻ có khối trung thất trước gây chèn ép đường thở"
+   ],
+   [
+    "Identify abdominal emergencies such as intussusception with a lead point and abdominal compartment syndrome",
+    "Nhận ra cấp cứu ổ bụng như lồng ruột có điểm dẫn và hội chứng chèn ép khoang bụng"
+   ],
+   [
+    "Recall the haematological and vascular emergencies of childhood cancer",
+    "Nhớ các cấp cứu huyết học và mạch máu trong ung thư trẻ em"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Trevor Gaunt, Felice D’Arco, Anne M. Smets, et al. Emergency imaging in paediatric oncology: a pictorial review. Insights into Imaging, 2019.",
+    "doi": "10.1186/s13244-019-0796-5",
+    "pmid": "31853747"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Brain and spine",
+     "Não và tủy sống"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Brain tumours are the leading cause of cancer deaths in children, and most lie below the tentorium.",
+       "U não là nguyên nhân hàng đầu gây tử vong do ung thư ở trẻ em, và phần lớn nằm dưới lều tiểu não."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Tumours of the central nervous system are the leading cause of cancer-related deaths in children"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6920284.1/13244_2019_796_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "Three examples of causes of obstructive hydrocephalus in different patients due to different intracranial tumours. a Sagittal post-contrast T1-weighted MRI image showing a medulloblastoma in the fourth ventricle with mass effect on the brainstem (solid white arrow). There are no early signs of hydrocephalus—the floor of the third ventricle is not bulging inferiorly (dashed white arrow)—despite the compression of the brainstem. b Axial T2-weighted MRI image in patient with a pilocytic astrocytoma in the posterior fossa (black arrow) with signs of hydrocephalus and dilatation of the temporal horns (solid white arrow) of the lateral ventricles and inferior dilatation of the third ventricle (dashed white arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6920284/#Fig1"
+      },
+      "point": [
+       "Three tumours causing obstructive hydrocephalus, including a fourth ventricular medulloblastoma.",
+       "Ba khối u gây não úng thủy tắc nghẽn, có u nguyên bào tủy ở não thất bốn."
+      ]
+     },
+     {
+      "text": [
+       "Unenhanced CT quickly shows shift, haemorrhage, oedema and hydrocephalus.",
+       "CT không tiêm thuốc nhanh chóng cho thấy di lệch, xuất huyết, phù và não úng thủy."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Unenhanced computed tomography (CT) allows for rapid identification of intracranial shift, haemorrhage, oedema and hydrocephalus"
+     },
+     {
+      "text": [
+       "Cord compression occurs in 3 to 5% of children with cancer at diagnosis and can cause permanent damage within hours.",
+       "Chèn ép tủy gặp ở 3 đến 5% trẻ ung thư lúc chẩn đoán và có thể gây tổn thương vĩnh viễn trong vài giờ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Prolonged compression can progress to irreversible neurological damage within hours"
+     },
+     {
+      "text": [
+       "Spine radiographs are generally unhelpful; MRI of the whole neuraxis is the ideal test.",
+       "X-quang cột sống nhìn chung không giúp ích; MRI toàn bộ trục thần kinh là kỹ thuật lý tưởng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "In the above scenarios, plain radiographs of the spine are generally unhelpful. MRI imaging is the ideal modality and should include the entire neuraxis (the brain and whole spine)"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6920284.1/13244_2019_796_Fig2_HTML.jpg",
+       "label": "Fig. 2",
+       "caption": "A 9-month-old boy with paravertebral dumbbell neuroblastoma. a Sagittal T2-weighted fat-saturated MR image shows a large soft tissue mass occupying and expanding the spinal canal from T12 to S3 levels (arrows), also causing compression of the spinal cord. b Axial T1 post-contrast imaging reveals a large right paravertebral mass (arrows) with intraspinal extension, occupying the entire right-sided neural foramen. Urgent spinal laminectomy and decompression was subsequently performed",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6920284/#Fig2"
+      },
+      "point": [
+       "A 9-month-old with a dumbbell neuroblastoma filling the spinal canal and compressing the cord.",
+       "Trẻ 9 tháng có u nguyên bào thần kinh hình quả tạ lấp đầy ống sống và chèn ép tủy."
+      ]
+     },
+     {
+      "ask": [
+       "A 2-year-old with an abdominal mass now refuses to walk and has back pain. What imaging do you arrange and how fast?",
+       "Trẻ 2 tuổi có khối ở bụng nay không chịu đi và đau lưng. Bạn chỉ định chụp gì và nhanh đến mức nào?"
+      ],
+      "answer": [
+       "Urgent MRI of the whole spine and brain, today. Neuroblastoma can compress the cord and cause permanent damage within hours.",
+       "MRI cấp cứu toàn bộ cột sống và não, ngay trong ngày. U nguyên bào thần kinh có thể chèn ép tủy và gây tổn thương vĩnh viễn trong vài giờ."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "The chest",
+     "Lồng ngực"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "A child's small, compressible trachea makes airway obstruction by an anterior mediastinal mass more likely.",
+       "Khí quản trẻ em nhỏ và dễ bị ép nên khối trung thất trước dễ gây tắc nghẽn đường thở."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The smaller diameter and compressible nature of the trachea in children places them at increased risk of airway obstruction with anterior mediastinal masses."
+     },
+     {
+      "text": [
+       "Symptoms correlate poorly with the degree of airway narrowing.",
+       "Triệu chứng tương quan kém với mức độ hẹp đường thở."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "with poor correlation between the severity of symptoms and degree of airway obstruction"
+     },
+     {
+      "text": [
+       "A chest radiograph shows the mass in 97% of cases.",
+       "X-quang ngực thấy được khối ở 97% trường hợp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Plain chest radiographs identify mediastinal masses in 97% of cases"
+     },
+     {
+      "text": [
+       "CT or MRI may need to be done semi-upright or prone when lying flat compromises breathing.",
+       "Có thể phải chụp CT hoặc MRI ở tư thế nửa ngồi hoặc nằm sấp khi nằm ngửa làm khó thở."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "In such cases, imaging may need to be obtained with the patient in a semi-upright or prone position"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6920284.1/13244_2019_796_Fig7_HTML.jpg",
+       "label": "Fig. 7",
+       "caption": "A 15-year-old boy with difficulty breathing and stridor presented with a large anterior mediastinal mass secondary to Hodgkin’s lymphoma. a Erect plain chest radiograph reveals a widened mediastinum (arrows). b Lateral view of the topogram from the CT scout image demonstrates the semi-upright positioning of the patient in the scanner because of reduced air entry on lying supine. c Axial CT imaging (lung windows) at the carina demonstrates marked airway compression of the main bronchi (black arrows) from the anterior mediastinal mass",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6920284/#Fig7"
+      },
+      "point": [
+       "A 15-year-old with stridor: a widened mediastinum from Hodgkin lymphoma.",
+       "Trẻ 15 tuổi thở rít: trung thất rộng do u lympho Hodgkin."
+      ]
+     },
+     {
+      "text": [
+       "Use general anaesthesia only if absolutely necessary; a trachea under 30% of normal carries more risk.",
+       "Chỉ gây mê toàn thân khi thật sự cần; khí quản dưới 30% bình thường có nguy cơ cao hơn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "General anaesthesia should only be used if absolutely necessary"
+     },
+     {
+      "ask": [
+       "A 12-year-old with a large anterior mediastinal mass becomes breathless when lying flat for CT. What do you do?",
+       "Trẻ 12 tuổi có khối trung thất trước lớn bị khó thở khi nằm ngửa chụp CT. Bạn làm gì?"
+      ],
+      "answer": [
+       "Do not force the supine position. Scan semi-upright or prone, handle the child minimally, and avoid general anaesthesia unless essential.",
+       "Không ép trẻ nằm ngửa. Chụp ở tư thế nửa ngồi hoặc nằm sấp, hạn chế đụng chạm trẻ, và tránh gây mê toàn thân trừ khi bắt buộc."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Abdomen, blood and vessels",
+     "Ổ bụng, máu và mạch máu"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Intussusception after 2 years of age should raise concern for a lead point such as Burkitt lymphoma.",
+       "Lồng ruột sau 2 tuổi cần nghĩ đến điểm dẫn như u lympho Burkitt."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "occurrence in children over 2 years of age should raise concerns for an underlying neoplastic lead point such as Burkitt’s lymphoma"
+     },
+     {
+      "text": [
+       "Ultrasound finds the intussusception and may show the lead point.",
+       "Siêu âm phát hiện lồng ruột và có thể thấy điểm dẫn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Ultrasound is the primary modality for identifying an intussusception and it may also demonstrate the lead point"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6920284.1/13244_2019_796_Fig13_HTML.jpg",
+       "label": "Fig. 13",
+       "caption": "A 10-year-old boy with B-cell non-Hodgkin’s lymphoma, presenting with abdominal pain. a, b Initial transverse and longitudinal ultrasound views of the right paracolic gutter demonstrated a large complex mass (white arrows), suspected to represent an intussusception. c Axial contrast-enhanced CT of the abdomen, confirmed the finding of the intussusception (white arrow) with adjacent areas of inflamed and matted bowel loops, likely to represent an infiltrative process such as lymphoma. Further areas of extensive lymphadenopathy, predominantly in the pelvis and around the mesenteric vessels (yellow arrows) with compression of the IVC (red arrow), were also noted as ileo-colic intussusception. Given the age, size of the patient and subacute clinical history, air-reduction enema was deemed inappropriate and the patient underwent a surgical reduction of the intussusception",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6920284/#Fig13"
+      },
+      "point": [
+       "A 10-year-old with B-cell lymphoma: a complex mass in the right paracolic gutter, first read as intussusception.",
+       "Trẻ 10 tuổi u lympho tế bào B: khối phức tạp ở rãnh đại tràng phải, ban đầu được đọc là lồng ruột."
+      ]
+     },
+     {
+      "text": [
+       "Abdominal compartment syndrome can kill up to 60%; ultrasound or CT showing IVC compression helps raise the alarm.",
+       "Hội chứng chèn ép khoang bụng có tỷ lệ tử vong tới 60%; siêu âm hoặc CT thấy tĩnh mạch chủ dưới bị ép giúp cảnh báo."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Abdominal compartment syndrome is a potentially life-threatening complication carrying a mortality rate of up to 60%"
+     },
+     {
+      "text": [
+       "Biliary rhabdomyosarcoma is the primary tumour most likely to obstruct the bile ducts.",
+       "Sarcoma cơ vân đường mật là u nguyên phát hay gây tắc đường mật nhất."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Biliary rhabdomyosarcoma (RMS) is a rare primary malignancy, but the most likely primary tumour to cause biliary tract obstruction"
+     },
+     {
+      "text": [
+       "Children with cancer have a much higher thrombosis risk than healthy children.",
+       "Trẻ ung thư có nguy cơ huyết khối cao hơn nhiều so với trẻ khỏe mạnh."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "the incidence of thromboembolism (both deep venous thromboembolism and pulmonary emboli) in children with cancer is still higher than that seen within their healthy counterparts"
+     },
+     {
+      "text": [
+       "In children, a pre-contrast CT phase is generally avoided; arterial and portal venous phases suffice.",
+       "Ở trẻ em thường tránh pha trước tiêm; pha động mạch và tĩnh mạch cửa là đủ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "this is generally avoided in paediatric imaging with only the arterial and portal venous phase imaging being sufficient"
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Suspected cord compression: urgent MRI of the whole neuraxis, not radiographs.",
+    "Nghi chèn ép tủy: MRI cấp cứu toàn trục thần kinh, không chụp X-quang."
+   ],
+   [
+    "Anterior mediastinal mass: symptoms understate airway narrowing; avoid lying flat and anaesthesia if possible.",
+    "Khối trung thất trước: triệu chứng đánh giá thấp mức hẹp đường thở; tránh nằm ngửa và gây mê nếu có thể."
+   ],
+   [
+    "A chest radiograph finds 97% of mediastinal masses.",
+    "X-quang ngực phát hiện 97% khối trung thất."
+   ],
+   [
+    "Intussusception after 2 years: look for a lead point such as Burkitt lymphoma.",
+    "Lồng ruột sau 2 tuổi: tìm điểm dẫn như u lympho Burkitt."
+   ],
+   [
+    "Skip the pre-contrast phase in children's CT.",
+    "Bỏ pha trước tiêm khi chụp CT cho trẻ."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Which imaging is ideal for suspected spinal cord compression in a child with cancer?",
+     "Kỹ thuật nào lý tưởng khi nghi chèn ép tủy ở trẻ ung thư?"
+    ],
+    "options": [
+     [
+      "Spine radiographs",
+      "X-quang cột sống"
+     ],
+     [
+      "Ultrasound of the spine",
+      "Siêu âm cột sống"
+     ],
+     [
+      "MRI of the brain and whole spine",
+      "MRI não và toàn bộ cột sống"
+     ],
+     [
+      "Bone scintigraphy",
+      "Xạ hình xương"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 0,
+    "why": [
+     "Radiographs are generally unhelpful; MRI of the entire neuraxis is ideal.",
+     "X-quang nhìn chung không giúp ích; MRI toàn bộ trục thần kinh là lý tưởng."
+    ],
+    "quote": "MRI imaging is the ideal modality and should include the entire neuraxis (the brain and whole spine)"
+   },
+   {
+    "stem": [
+     "Why are children at higher risk of airway obstruction from anterior mediastinal masses?",
+     "Vì sao trẻ em có nguy cơ cao bị tắc đường thở do khối trung thất trước?"
+    ],
+    "options": [
+     [
+      "Their trachea is smaller and compressible",
+      "Khí quản nhỏ và dễ bị ép"
+     ],
+     [
+      "Their masses are always malignant",
+      "Khối u luôn ác tính"
+     ],
+     [
+      "They breathe faster",
+      "Trẻ thở nhanh hơn"
+     ],
+     [
+      "They cannot have chest radiographs",
+      "Trẻ không thể chụp X-quang ngực"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 1,
+    "why": [
+     "The smaller, compressible trachea narrows easily under mass effect.",
+     "Khí quản nhỏ và dễ ép nên dễ hẹp lại dưới tác động của khối."
+    ],
+    "quote": "The smaller diameter and compressible nature of the trachea in children places them at increased risk of airway obstruction with anterior mediastinal masses."
+   },
+   {
+    "stem": [
+     "A child with a mediastinal mass becomes breathless supine. How can cross-sectional imaging still be done?",
+     "Trẻ có khối trung thất khó thở khi nằm ngửa. Làm sao vẫn chụp cắt lớp được?"
+    ],
+    "options": [
+     [
+      "Under general anaesthesia in all cases",
+      "Gây mê toàn thân trong mọi trường hợp"
+     ],
+     [
+      "Only after chemotherapy",
+      "Chỉ sau hóa trị"
+     ],
+     [
+      "By ultrasound only",
+      "Chỉ bằng siêu âm"
+     ],
+     [
+      "In a semi-upright or prone position",
+      "Ở tư thế nửa ngồi hoặc nằm sấp"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 1,
+    "why": [
+     "Imaging may need to be obtained semi-upright or prone when lying flat compromises breathing.",
+     "Có thể phải chụp ở tư thế nửa ngồi hoặc nằm sấp khi nằm ngửa làm khó thở."
+    ],
+    "quote": "imaging may need to be obtained with the patient in a semi-upright or prone position"
+   },
+   {
+    "stem": [
+     "A 7-year-old has an intussusception. What should this age prompt you to look for?",
+     "Trẻ 7 tuổi bị lồng ruột. Tuổi này gợi ý bạn cần tìm gì?"
+    ],
+    "options": [
+     [
+      "Nothing; it is typical",
+      "Không gì cả; điều này điển hình"
+     ],
+     [
+      "A neoplastic lead point such as Burkitt lymphoma",
+      "Điểm dẫn là khối u như u lympho Burkitt"
+     ],
+     [
+      "Malrotation",
+      "Ruột quay bất toàn"
+     ],
+     [
+      "Pyloric stenosis",
+      "Hẹp môn vị"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 2,
+    "why": [
+     "Intussusception over 2 years should raise concern for a lead point; Burkitt lymphoma presents this way in 18%.",
+     "Lồng ruột trên 2 tuổi cần nghĩ đến điểm dẫn; u lympho Burkitt biểu hiện như vậy ở 18% ca."
+    ],
+    "quote": "occurrence in children over 2 years of age should raise concerns for an underlying neoplastic lead point"
+   },
+   {
+    "stem": [
+     "Which CT phases are generally enough in an acutely bleeding child with cancer?",
+     "Pha CT nào thường là đủ ở trẻ ung thư đang chảy máu cấp?"
+    ],
+    "options": [
+     [
+      "Pre-contrast, arterial, portal venous and delayed",
+      "Trước tiêm, động mạch, tĩnh mạch cửa và muộn"
+     ],
+     [
+      "Pre-contrast only",
+      "Chỉ pha trước tiêm"
+     ],
+     [
+      "Arterial and portal venous",
+      "Động mạch và tĩnh mạch cửa"
+     ],
+     [
+      "Delayed only",
+      "Chỉ pha muộn"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 3,
+    "why": [
+     "The pre-contrast phase routine in adults is avoided in children; arterial and portal venous phases suffice.",
+     "Pha trước tiêm thường quy ở người lớn được tránh ở trẻ em; pha động mạch và tĩnh mạch cửa là đủ."
+    ],
+    "quote": "only the arterial and portal venous phase imaging being sufficient"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-birth-trauma-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Mechanical birth trauma in the newborn: scalp, skull, brain, nerves and bones on imaging",
+   "Chấn thương cơ học khi sinh ở trẻ sơ sinh: da đầu, hộp sọ, não, thần kinh và xương trên hình ảnh"
+  ],
+  "audience": [
+   "Paediatric radiologists, neonatologists, obstetricians and residents who image newborns after a difficult delivery",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ sơ sinh, bác sĩ sản và bác sĩ nội trú chụp hình trẻ sơ sinh sau đẻ khó"
+  ],
+  "needs": [
+   "Birth injuries are usually mild but can disable or kill, and some must be told from abuse. This lesson answers the need to know the risk factors, the imaging of scalp, intracranial, nerve, bone and visceral injuries, and which findings are expected after a normal birth.",
+   "Chấn thương khi sinh thường nhẹ nhưng có thể gây tàn tật hoặc tử vong, và một số cần phân biệt với bạo hành. Bài này đáp ứng nhu cầu biết yếu tố nguy cơ, hình ảnh tổn thương da đầu, nội sọ, thần kinh, xương và tạng, và những dấu hiệu có thể gặp sau một cuộc sinh bình thường."
+  ],
+  "source": {
+   "doi": "10.1007/s13244-017-0586-x",
+   "pmid": "29356945",
+   "pmcid": "PMC5825313",
+   "title": "Mechanical birth-related trauma to the neonate: An imaging perspective",
+   "authors": "Apeksha Chaturvedi, Abhishek Chaturvedi, A. Luana Stanescu, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2018",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Birth trauma",
+    "Chấn thương khi sinh"
+   ],
+   [
+    "Neonate",
+    "Trẻ sơ sinh"
+   ],
+   [
+    "Brachial plexus palsy",
+    "Liệt đám rối cánh tay"
+   ],
+   [
+    "Subgaleal haemorrhage",
+    "Xuất huyết dưới cân Galea"
+   ],
+   [
+    "Clavicle fracture",
+    "Gãy xương đòn"
+   ]
+  ],
+  "outcomes": [
+   [
+    "List the fetal, maternal and obstetric risk factors for birth trauma",
+    "Liệt kê các yếu tố nguy cơ chấn thương khi sinh từ thai, mẹ và sản khoa"
+   ],
+   [
+    "Recognise scalp, skull and intracranial birth injuries and know which bleeds are common after normal birth",
+    "Nhận ra tổn thương da đầu, sọ và nội sọ khi sinh và biết loại xuất huyết nào thường gặp sau sinh bình thường"
+   ],
+   [
+    "Describe brachial plexus and phrenic nerve injuries and their imaging",
+    "Mô tả tổn thương đám rối cánh tay và thần kinh hoành và hình ảnh của chúng"
+   ],
+   [
+    "Identify birth fractures, fibromatosis colli and visceral injuries",
+    "Nhận ra gãy xương khi sinh, u xơ cơ ức đòn chũm và tổn thương tạng"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Apeksha Chaturvedi, Abhishek Chaturvedi, A. Luana Stanescu, et al. Mechanical birth-related trauma to the neonate: An imaging perspective. Insights into Imaging, 2018.",
+    "doi": "10.1007/s13244-017-0586-x",
+    "pmid": "29356945"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Risk and the head",
+     "Nguy cơ và vùng đầu"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Birth trauma is more common with risk factors: macrosomia, malpresentation, shoulder dystocia, maternal diabetes, a small pelvis and instrumental delivery.",
+       "Chấn thương khi sinh hay gặp hơn khi có yếu tố nguy cơ: thai to, ngôi bất thường, kẹt vai, mẹ đái tháo đường, khung chậu hẹp và sinh có can thiệp dụng cụ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Birth-related trauma can occur without identifiable risk factors; however, it is more common in context of predisposing feto-maternal risk factors."
+     },
+     {
+      "text": [
+       "Scalp bleeds are usually diagnosed clinically and resolve, but a large subgaleal bleed can lose much blood.",
+       "Xuất huyết da đầu thường chẩn đoán bằng lâm sàng và tự hết, nhưng xuất huyết dưới cân Galea lớn có thể mất nhiều máu."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The diagnosis is usually clinical; imaging plays a supplemental role."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5825313.1/13244_2017_586_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "Caput succedaneum and subgaleal hemorrhage Grayscale ultrasound images (a-c) of the scalp in a newborn male demonstrate a fluid collection that crosses midline, is deep to the subcutaneous fat/galeal aponeurosis and superficial to the periosteum/calvarium (noted as thick echogenic interface) consistent with a subgaleal hemorrhage. Axial CT (d) image in a 1-day-old male with history of traumatic delivery demonstrate scalp soft tissue overlying bilateral parietal regions and crossing the sagittal suture (arrows). Follow-up coronal MR image (e) demonstrates a deep subaponeurotic scalp fluid collection crossing the sagittal suture and extending anteriorly into the right temporal region, consistent with subgaleal hematoma (arrows). A more superficial overlying fluid collection with a similar distribution also noted (arrowheads). This collection is within the subcutaneous fibrofatty tissues superficial to galea aponeurosis and is consistent with caput succedaneum",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5825313/#Fig3"
+      },
+      "point": [
+       "A collection crossing the midline, deep to the galea and superficial to the periosteum: subgaleal haemorrhage.",
+       "Ổ dịch vượt qua đường giữa, nằm dưới cân Galea và nông hơn màng xương: xuất huyết dưới cân Galea."
+      ]
+     },
+     {
+      "text": [
+       "A neonatal depressed skull fracture is an inward buckle of soft bone, not a break.",
+       "Lún sọ ở trẻ sơ sinh là sự lõm vào của xương mềm, không phải đứt gãy."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Neonatal depressed skull fracture implies inward buckling of the very soft neonatal skull and not bony discontinuity."
+     },
+     {
+      "text": [
+       "A growing fracture, or leptomeningeal cyst, enlarges because torn meninges are trapped in the defect.",
+       "Gãy xương tiến triển, hay nang màng mềm, lớn dần vì màng não rách bị kẹt trong chỗ khuyết."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Leptomeningeal cysts or growing fractures are a unique entity seen among children"
+     },
+     {
+      "text": [
+       "About a quarter of asymptomatic term babies after normal vaginal birth had intracranial haemorrhage, mostly subdural and infratentorial, without consequence.",
+       "Khoảng một phần tư trẻ đủ tháng không triệu chứng sau sinh thường có xuất huyết nội sọ, chủ yếu dưới màng cứng và dưới lều, không để lại hậu quả."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The majority of these hemorrhages were found to be subdural and infratentorial. These were found to be without clinical consequence"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5825313.1/13244_2017_586_Fig8_HTML.jpg",
+       "label": "Fig. 8",
+       "caption": "Subdural Hematoma Brain MRI in a 6-day-old term neonate with history of vacuum-assisted delivery. Sagittal T1 (a) MR image demonstrates subdural hematomas tracking along bilateral occipital lobes and along the tentorium. Another 8-day-old term neonate with history of prolonged rupture of membranes shows subdural hemorrhage (b) layering along the occipital-parietal convexities and along the tentorium (arrows). Corresponding axial gradient-recalled echo (susceptibility-weighted) image (c) at a slightly more cephalad level reveals hemosiderin staining along the tentorium and posterior convexities of the brain (arrows)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5825313/#Fig8"
+      },
+      "point": [
+       "Subdural blood along the occipital lobes and tentorium after vacuum delivery.",
+       "Máu dưới màng cứng dọc thùy chẩm và lều tiểu não sau sinh giác hút."
+      ]
+     },
+     {
+      "ask": [
+       "A 2-day-old born by vacuum is well. MRI for another reason shows a thin infratentorial subdural haemorrhage. How do you read it?",
+       "Trẻ 2 ngày tuổi sinh giác hút khỏe mạnh. MRI vì lý do khác thấy xuất huyết dưới màng cứng mỏng dưới lều. Bạn hiểu thế nào?"
+      ],
+      "answer": [
+       "Small subdural infratentorial bleeds are common after birth and usually without consequence. Report it with the delivery history, and look for other injuries.",
+       "Xuất huyết dưới màng cứng nhỏ dưới lều thường gặp sau sinh và thường không để lại hậu quả. Báo cáo kèm tiền sử sinh, và tìm các tổn thương khác."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Nerves",
+     "Thần kinh"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Brachial plexus palsy occurs in about 1 to 1.5 per 1,000 births, and macrosomia is the commonest fetal risk.",
+       "Liệt đám rối cánh tay gặp ở khoảng 1 đến 1,5 trên 1.000 trẻ sinh, và thai to là yếu tố nguy cơ hay gặp nhất."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The commonest fetal risk factor is macrosomia"
+     },
+     {
+      "text": [
+       "C5 and C6 injury gives Erb palsy; C7 and T1 injury gives Klumpke palsy.",
+       "Tổn thương C5 và C6 gây liệt Erb; tổn thương C7 và T1 gây liệt Klumpke."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Involvement of C5/6 results in Erb’s palsy and lack of Moro’s reflex, whereas involvement of C7/T1 results in Klumpke’s palsy"
+     },
+     {
+      "text": [
+       "Heavily T2-weighted MRI shows pseudomeningoceles, missing rootlets and cord signal change.",
+       "MRI T2 nặng cho thấy giả thoát vị màng tủy, mất rễ thần kinh và thay đổi tín hiệu tủy."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "High resolution heavily T2-weighted MR can show a traumatic pseudomeningocele"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5825313.1/13244_2017_586_Fig13_HTML.jpg",
+       "label": "Fig. 13",
+       "caption": "Peripheral nerve/Brachial plexus injury in two neonates Illustration (a) depicting normal brachial plexus. Image parts (b-f) High-resolution, steady state free precession (SSFP) MR images (b-d) in a 4-month-old boy with clinically suspected brachial plexus palsy shows a right-sided pseudomeningocele at C8-T1 level. The C8 nerve root was avulsed. Axial MR SSFP image of the cervical spine (e) in another 2-month-old female with left brachial plexus palsy demonstrated pseudomeningocele formation at the level of C8 (arrow) with disruption of the ventral nerve root (arrowhead). Sagittal MR SSFP image (f) shows disorganized soft tissue within the left C8 foramen with focal enlargement of the nerve at the exit of the neural foramen, consistent with neuroma formation (arrowhead). A smaller pseudomeningocele is also noted at C7 (arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5825313/#Fig13"
+      },
+      "point": [
+       "The brachial plexus drawn, and MRI showing a traumatic pseudomeningocele with absent roots.",
+       "Sơ đồ đám rối cánh tay, và MRI thấy giả thoát vị màng tủy do chấn thương với rễ thần kinh bị mất."
+      ]
+     },
+     {
+      "text": [
+       "About a quarter keep shoulder changes; MRI is the gold standard for the glenohumeral joint.",
+       "Khoảng một phần tư còn biến đổi khớp vai; MRI là tiêu chuẩn vàng cho khớp ổ chảo - cánh tay."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "MRI is the gold standard for glenohumeral joint evaluation"
+     },
+     {
+      "text": [
+       "Phrenic nerve palsy raises one diaphragm; real-time ultrasound shows reduced motion.",
+       "Liệt thần kinh hoành làm vòm hoành một bên nâng cao; siêu âm thời gian thực thấy giảm vận động."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Chest radiographs (Fig. 15) may reveal asymmetrical elevation of the affected diaphragm."
+     }
+    ]
+   },
+   {
+    "title": [
+     "Bones, neck and organs",
+     "Xương, cổ và tạng"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Birth fractures are easy to miss because cartilage is unossified, and must be told from abuse.",
+       "Gãy xương khi sinh dễ bỏ sót vì sụn chưa cốt hóa, và cần phân biệt với bạo hành."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "increased likelihood of missing them due to unossified cartilage and necessity of differentiating these from abusive trauma"
+     },
+     {
+      "text": [
+       "The clavicle is the commonest site, at 2.7 to 5.7 per 1,000 births.",
+       "Xương đòn là vị trí hay gặp nhất, 2,7 đến 5,7 trên 1.000 trẻ sinh."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Incidence is 2.7–5.7/1000 live births"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5825313.1/13244_2017_586_Fig16_HTML.jpg",
+       "label": "Fig. 16",
+       "caption": "Clavicle fracture, shoulder dystocia Macrosomic infant of diabetic mother presented with mildly displaced fracture of the left clavicle after a delivery complicated by shoulder dystocia. Patient also had neonatal brachial plexus palsy from which he subsequently recovered",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5825313/#Fig16"
+      },
+      "point": [
+       "A mildly displaced left clavicle fracture after shoulder dystocia in a macrosomic infant.",
+       "Gãy xương đòn trái di lệch nhẹ sau kẹt vai ở trẻ thai to."
+      ]
+     },
+     {
+      "text": [
+       "Distal humeral epiphyseal separation causes swelling and pain at the elbow, unlike the floppy arm of plexus palsy.",
+       "Bong sụn đầu dưới xương cánh tay gây sưng đau khuỷu, khác với cánh tay mềm nhũn của liệt đám rối."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "which is an important differentiating feature from the hypomobility of brachial plexus palsy"
+     },
+     {
+      "text": [
+       "Fibromatosis colli appears at 4 to 8 weeks as a neck mass or torticollis; ultrasound is the test of choice.",
+       "U xơ cơ ức đòn chũm xuất hiện lúc 4 đến 8 tuần dưới dạng khối ở cổ hoặc vẹo cổ; siêu âm là kỹ thuật được chọn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "this entity manifests between the first 4–8 weeks of life as a neck mass or torticollis"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5825313.1/13244_2017_586_Fig19_HTML.jpg",
+       "label": "Fig. 19",
+       "caption": "Fibromatosis colli Neck ultrasound obtained in a 6-week-old revealed fusiform enlargement of the left sternocleidomastoid without discernible underlying masses. Patient was diagnosed with fibromatosis colli. This patient had a history of dytocic birth",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5825313/#Fig19"
+      },
+      "point": [
+       "Fusiform enlargement of the left sternocleidomastoid without a separate mass.",
+       "Cơ ức đòn chũm trái to hình thoi, không có khối riêng biệt."
+      ]
+     },
+     {
+      "text": [
+       "Subcutaneous emphysema or pneumomediastinum soon after a difficult birth should raise suspicion of tracheal rupture.",
+       "Tràn khí dưới da hoặc tràn khí trung thất ngay sau đẻ khó cần nghĩ đến vỡ khí quản."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "should be promptly suspected in neonates who develop subcutaneous emphysema or pneumomediastinum shortly after birth"
+     },
+     {
+      "ask": [
+       "After shoulder dystocia, a newborn does not move the right arm, and the elbow is swollen and tender. Plexus palsy or something else?",
+       "Sau kẹt vai, trẻ sơ sinh không cử động tay phải, khuỷu sưng và đau khi chạm. Liệt đám rối hay bệnh khác?"
+      ],
+      "answer": [
+       "Think of distal humeral epiphyseal separation or fracture: swelling and pain point to bone injury, while plexus palsy gives a painless floppy arm. Ultrasound can show the unossified epiphysis.",
+       "Nghĩ đến bong sụn đầu dưới hoặc gãy xương cánh tay: sưng và đau gợi ý tổn thương xương, còn liệt đám rối cho tay mềm nhũn không đau. Siêu âm có thể thấy đầu xương chưa cốt hóa."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Macrosomia, shoulder dystocia and instrumental delivery raise the risk.",
+    "Thai to, kẹt vai và sinh có dụng cụ làm tăng nguy cơ."
+   ],
+   [
+    "Small infratentorial subdural bleeds are common after normal birth.",
+    "Xuất huyết dưới màng cứng nhỏ dưới lều thường gặp sau sinh bình thường."
+   ],
+   [
+    "Erb palsy is C5 and C6; MRI shows root avulsion and pseudomeningocele.",
+    "Liệt Erb là C5 và C6; MRI thấy đứt rễ và giả thoát vị màng tủy."
+   ],
+   [
+    "The clavicle is the commonest fracture; tell birth fractures from abuse.",
+    "Xương đòn là gãy hay gặp nhất; phân biệt gãy xương khi sinh với bạo hành."
+   ],
+   [
+    "Emphysema soon after a difficult birth: think tracheal rupture.",
+    "Tràn khí ngay sau đẻ khó: nghĩ đến vỡ khí quản."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Which is a fetal risk factor for mechanical birth trauma?",
+     "Yếu tố nào là yếu tố nguy cơ từ thai gây chấn thương cơ học khi sinh?"
+    ],
+    "options": [
+     [
+      "Low birth weight",
+      "Cân nặng thấp"
+     ],
+     [
+      "Cephalic presentation",
+      "Ngôi đầu"
+     ],
+     [
+      "Macrosomia",
+      "Thai to"
+     ],
+     [
+      "Prematurity alone",
+      "Chỉ sinh non"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 0,
+    "why": [
+     "Fetal risks include macrosomia over 4,500 g, malpresentation and shoulder dystocia.",
+     "Yếu tố nguy cơ từ thai gồm thai to trên 4.500 g, ngôi bất thường và kẹt vai."
+    ],
+    "quote": "Risk factors can be fetal (macrosomia-birth weight > 4500 g, malpresentation or shoulder dystocia"
+   },
+   {
+    "stem": [
+     "What did a study of asymptomatic term neonates after normal vaginal birth find?",
+     "Nghiên cứu ở trẻ đủ tháng không triệu chứng sau sinh thường cho thấy gì?"
+    ],
+    "options": [
+     [
+      "No intracranial bleeds at all",
+      "Không có xuất huyết nội sọ nào"
+     ],
+     [
+      "About 26% had mostly subdural infratentorial bleeds without consequence",
+      "Khoảng 26% có xuất huyết, chủ yếu dưới màng cứng dưới lều, không để lại hậu quả"
+     ],
+     [
+      "Most had large parenchymal haemorrhages",
+      "Phần lớn có xuất huyết nhu mô lớn"
+     ],
+     [
+      "All had skull fractures",
+      "Tất cả đều gãy sọ"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 1,
+    "why": [
+     "The prevalence was about 26%, mostly subdural and infratentorial, and clinically silent.",
+     "Tỷ lệ khoảng 26%, chủ yếu dưới màng cứng và dưới lều, không có biểu hiện lâm sàng."
+    ],
+    "quote": "the prevalence of intracranial hemorrhage was estimated to be 26%"
+   },
+   {
+    "stem": [
+     "Injury to which roots causes Erb palsy?",
+     "Tổn thương rễ nào gây liệt Erb?"
+    ],
+    "options": [
+     [
+      "C5 and C6",
+      "C5 và C6"
+     ],
+     [
+      "C7 and T1",
+      "C7 và T1"
+     ],
+     [
+      "T2 to T4",
+      "T2 đến T4"
+     ],
+     [
+      "L4 and L5",
+      "L4 và L5"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 2,
+    "why": [
+     "C5 and C6 injury gives Erb palsy; C7 and T1 injury gives Klumpke palsy.",
+     "Tổn thương C5 và C6 gây liệt Erb; C7 và T1 gây liệt Klumpke."
+    ],
+    "quote": "Involvement of C5/6 results in Erb’s palsy"
+   },
+   {
+    "stem": [
+     "What is the commonest birth fracture?",
+     "Gãy xương nào hay gặp nhất khi sinh?"
+    ],
+    "options": [
+     [
+      "Femur",
+      "Xương đùi"
+     ],
+     [
+      "Skull",
+      "Xương sọ"
+     ],
+     [
+      "Rib",
+      "Xương sườn"
+     ],
+     [
+      "Clavicle",
+      "Xương đòn"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 3,
+    "why": [
+     "Clavicle fractures occur in 2.7 to 5.7 per 1,000 births, often with dystocia or forceps.",
+     "Gãy xương đòn gặp ở 2,7 đến 5,7 trên 1.000 trẻ sinh, thường kèm đẻ khó hoặc forceps."
+    ],
+    "quote": "Clavicular fractures (Fig. 16) can occur with dystocic birth or with forceps delivery."
+   },
+   {
+    "stem": [
+     "Which test is first choice for a neck mass at 6 weeks suspected to be fibromatosis colli?",
+     "Kỹ thuật nào được chọn đầu tiên cho khối ở cổ lúc 6 tuần nghi u xơ cơ ức đòn chũm?"
+    ],
+    "options": [
+     [
+      "CT neck",
+      "CT cổ"
+     ],
+     [
+      "Ultrasound",
+      "Siêu âm"
+     ],
+     [
+      "MRI under anaesthesia",
+      "MRI có gây mê"
+     ],
+     [
+      "Neck radiograph",
+      "X-quang cổ"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 3,
+    "why": [
+     "Ultrasound is the imaging study of choice and shows fusiform enlargement of the muscle.",
+     "Siêu âm là kỹ thuật được chọn và thấy cơ to hình thoi."
+    ],
+    "quote": "Ultrasound (Fig. 19) is the imaging study of choice"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-brainstem-mri-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "The paediatric brainstem on MRI: vascular, demyelinating, metabolic, infectious and tumour patterns",
+   "Thân não trẻ em trên MRI: các kiểu mạch máu, mất myelin, chuyển hóa, nhiễm trùng và u"
+  ],
+  "audience": [
+   "Paediatric radiologists, neuroradiologists, paediatric neurologists and residents who report brainstem MRI in children",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, chẩn đoán hình ảnh thần kinh, bác sĩ thần kinh nhi và bác sĩ nội trú đọc MRI thân não ở trẻ em"
+  ],
+  "needs": [
+   "Many brainstem diseases in children look alike clinically and on imaging, and biopsy is risky. This lesson answers the need to use MRI patterns, diffusion and the clinical setting to sort vascular, demyelinating, metabolic, infectious and tumour causes.",
+   "Nhiều bệnh thân não ở trẻ em giống nhau trên lâm sàng và hình ảnh, và sinh thiết có nhiều nguy cơ. Bài này đáp ứng nhu cầu dùng kiểu hình MRI, khuếch tán và bối cảnh lâm sàng để phân loại nguyên nhân mạch máu, mất myelin, chuyển hóa, nhiễm trùng và u."
+  ],
+  "source": {
+   "doi": "10.1007/s13244-016-0496-3",
+   "pmid": "27216793",
+   "pmcid": "PMC4956624",
+   "title": "Paediatric brainstem: A comprehensive review of pathologies on MR imaging",
+   "authors": "Chandan Kakkar, Shruti Kakkar, Kavita Saggar, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2016",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Brainstem",
+    "Thân não"
+   ],
+   [
+    "Diffusion-weighted imaging",
+    "Hình ảnh khuếch tán"
+   ],
+   [
+    "Brainstem glioma",
+    "U thần kinh đệm thân não"
+   ],
+   [
+    "Osmotic demyelination",
+    "Hủy myelin do thẩm thấu"
+   ],
+   [
+    "Leigh syndrome",
+    "Hội chứng Leigh"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Choose MRI and diffusion-weighted imaging to localise and characterise brainstem disease",
+    "Chọn MRI và hình ảnh khuếch tán để định vị và mô tả bệnh thân não"
+   ],
+   [
+    "Recognise vascular causes: stroke, hypoxic injury and slow-flow malformations",
+    "Nhận ra nguyên nhân mạch máu: đột quỵ, tổn thương thiếu oxy và dị dạng dòng chảy chậm"
+   ],
+   [
+    "Describe the patterns of demyelinating and metabolic brainstem disease",
+    "Mô tả kiểu hình của bệnh thân não mất myelin và chuyển hóa"
+   ],
+   [
+    "Tell diffuse pontine glioma from tectal glioma and from non-tumour mimics",
+    "Phân biệt u thần kinh đệm lan tỏa cầu não với u mái trung não và với các tổn thương giống u"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Chandan Kakkar, Shruti Kakkar, Kavita Saggar, et al. Paediatric brainstem: A comprehensive review of pathologies on MR imaging. Insights into Imaging, 2016.",
+    "doi": "10.1007/s13244-016-0496-3",
+    "pmid": "27216793"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Approach and vascular disease",
+     "Cách tiếp cận và bệnh mạch máu"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "MRI is the best test to localise and diagnose brainstem disease.",
+       "MRI là kỹ thuật tốt nhất để định vị và chẩn đoán bệnh thân não."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "MRI is the best modality for the localisation and diagnosis of brainstem pathologies."
+     },
+     {
+      "text": [
+       "Diffusion-weighted imaging helps most in vascular and metabolic disorders.",
+       "Hình ảnh khuếch tán giúp ích nhiều nhất trong bệnh mạch máu và chuyển hóa."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Diffusion-weighted imaging is useful in the diagnosis of vascular and metabolic disorders."
+     },
+     {
+      "text": [
+       "An acute infarct is T2 and FLAIR bright with restricted diffusion.",
+       "Nhồi máu cấp tăng tín hiệu trên T2 và FLAIR với khuếch tán hạn chế."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Thromboembolic infarcts usually manifest as a focal area of hyperintensity on T2-weighted and fluid attenuation inversion recovery (FLAIR) sequences in the involved region with diffusion restriction in acute stages"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4956624.1/13244_2016_496_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "An 8-year-old patient with known acute leukaemia on induction therapy presented with bradycardia and hypotension: a–b Axial T2- and diffusion-weighted images reveal focal hyperintensity (arrow) showing diffusion restriction consistent with an acute infarct",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956624/#Fig1"
+      },
+      "point": [
+       "A focal pontine infarct with restricted diffusion in a child on leukaemia induction therapy.",
+       "Nhồi máu cầu não khu trú có khuếch tán hạn chế ở trẻ đang điều trị tấn công bạch cầu cấp."
+      ]
+     },
+     {
+      "text": [
+       "In neonatal hypoxic injury, ADC tends to normalise at 7 to 10 days, so early diffusion is key.",
+       "Trong tổn thương thiếu oxy sơ sinh, ADC thường trở về bình thường sau 7 đến 10 ngày, nên khuếch tán sớm là then chốt."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "After an initial progression the apparent diffusion coefficient (ADC) tends to normalise at 7–10 days."
+     },
+     {
+      "text": [
+       "A cavernoma has a popcorn appearance with a haemosiderin rim and blooming on susceptibility imaging.",
+       "U mạch thể hang có hình bỏng ngô với viền hemosiderin và nở rộng tín hiệu trên chuỗi xung nhạy từ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "They classically have a rim of signal loss (haemosiderin rim) on T2-weighted images and exhibit prominent blooming on susceptibility-weighted sequences"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4956624.1/13244_2016_496_Fig5_HTML.jpg",
+       "label": "Fig. 5",
+       "caption": "A 16-year-old patient with acute onset headache: a Susceptibility-weighted image shows prominent blooming in the pons (arrow). b T1-weighted images show heterogeneous areas of mixed hyper- and hypointensity consistent with blood degradation products giving a “popcorn appearance.” c Heterogeneous lesion with a prominent haemosiderin rim (dotted arrow) in keeping with cavernoma. There is an associated subacute haemorrhage in the superior aspect of the lesion",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956624/#Fig5"
+      },
+      "point": [
+       "A pontine cavernoma with blooming on susceptibility-weighted imaging and mixed blood products on T1.",
+       "U mạch thể hang cầu não nở rộng tín hiệu trên chuỗi xung nhạy từ và sản phẩm máu hỗn hợp trên T1."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Demyelination and metabolic disease",
+     "Mất myelin và bệnh chuyển hóa"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "In ADEM, brainstem involvement is uncommon and isolated brainstem disease is rare.",
+       "Trong ADEM, tổn thương thân não không thường gặp và tổn thương thân não đơn độc rất hiếm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Although the deep grey matter nuclei such as the basal ganglia and thalami may frequently become involved, brainstem involvement is quite uncommon"
+     },
+     {
+      "text": [
+       "Steroid response and serial MRI are needed to make a definite diagnosis.",
+       "Cần đáp ứng với corticoid và MRI theo dõi để chẩn đoán chắc chắn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Clinical response to steroids and serial MR imaging needs to be used for establishing a definite diagnosis"
+     },
+     {
+      "text": [
+       "Osmotic demyelination brightens the central pons on T2 and spares the ventrolateral pons and corticospinal tracts.",
+       "Hủy myelin do thẩm thấu làm tăng tín hiệu trung tâm cầu não trên T2 và chừa cầu não bụng bên và bó vỏ - tủy."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The ventrolateral pons and corticospinal tracts are characteristically spared"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4956624.1/13244_2016_496_Fig11_HTML.jpg",
+       "label": "Fig. 11",
+       "caption": "A 15-year-old female with electrolyte imbalance and altered sensorium: a–b Axial FLAIR and T2-weighted images show increased signal in central pons (asterisk) with characteristic sparing of the periphery. c No significant post-contrast enhancement is seen",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956624/#Fig11"
+      },
+      "point": [
+       "Central pontine T2 and FLAIR signal with a spared rim in a girl with electrolyte imbalance.",
+       "Tăng tín hiệu trung tâm cầu não trên T2 và FLAIR với viền được chừa ở bé gái rối loạn điện giải."
+      ]
+     },
+     {
+      "text": [
+       "Leigh syndrome gives symmetrical T2 signal in the periaqueductal region, medulla, midbrain and putamen.",
+       "Hội chứng Leigh cho tăng tín hiệu T2 đối xứng ở quanh cống não, hành não, trung não và nhân bèo."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "MR imaging reveals characteristic symmetrical T2-weighted high signal intensity in the periaqueductal white matter, medulla, midbrain and putamen"
+     },
+     {
+      "text": [
+       "Maple syrup urine disease shows swelling and restricted diffusion in myelinated areas such as the dorsal brainstem.",
+       "Bệnh nước tiểu siro phong cho phù và khuếch tán hạn chế ở vùng đã myelin hóa như thân não lưng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Classically, MR imaging reveals diffuse brain swelling and diffusion restriction in myelinated brain areas"
+     },
+     {
+      "ask": [
+       "A neonate with poor feeding and ketoacidosis has restricted diffusion in the dorsal brainstem and cerebellar white matter. What do you suggest?",
+       "Trẻ sơ sinh bú kém và nhiễm toan ceton có khuếch tán hạn chế ở thân não lưng và chất trắng tiểu não. Bạn gợi ý gì?"
+      ],
+      "answer": [
+       "Maple syrup urine disease, which restricts diffusion in myelinated areas. Suggest urgent metabolic testing.",
+       "Bệnh nước tiểu siro phong, gây khuếch tán hạn chế ở vùng đã myelin hóa. Đề nghị xét nghiệm chuyển hóa khẩn."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Tumours and mimics",
+     "U và tổn thương giống u"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Brainstem gliomas make up 10 to 20% of childhood intracranial tumours, peaking at 3 to 7 years.",
+       "U thần kinh đệm thân não chiếm 10 đến 20% u nội sọ ở trẻ em, đỉnh 3 đến 7 tuổi."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "These lesions comprise 10–20 % of the intracranial tumours in the paediatric age group"
+     },
+     {
+      "text": [
+       "Diffuse pontine tumours expand the pons and engulf the basilar artery.",
+       "U lan tỏa cầu não làm cầu não to ra và bao quanh động mạch thân nền."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "These lesions expand the pons and cause anterior displacement of the basilar artery, which appears engulfed by the lesion."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4956624.1/13244_2016_496_Fig25_HTML.jpg",
+       "label": "Fig. 25",
+       "caption": "A 9-year-old child with headache and vomiting: a Sagittal T1-weighted image shows expansion of the pons with hypointense signal (asterisk). b Axial T2-weighted image shows increased signal intensity involving the pons (asterisk) with the basilar artery (arrow) appearing engulfed by the lesion. Posteriorly the fourth ventricle is compressed (dotted arrow) (flat fourth ventricle sign). c No significant contrast enhancement is noted within the lesion",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956624/#Fig25"
+      },
+      "point": [
+       "An expanded, T2-bright pons engulfing the basilar artery in a 9-year-old.",
+       "Cầu não to ra, tăng tín hiệu T2, bao quanh động mạch thân nền ở trẻ 9 tuổi."
+      ]
+     },
+     {
+      "text": [
+       "Tectal gliomas are focal, low grade and have a better prognosis, but can block the aqueduct.",
+       "U mái trung não khu trú, độ thấp và tiên lượng tốt hơn, nhưng có thể làm tắc cống não."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Tectal gliomas tend to be focal and have a better prognosis as these are low-grade astrocytomas."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4956624.1/13244_2016_496_Fig26_HTML.jpg",
+       "label": "Fig. 26",
+       "caption": "A 16-year-old male with headache and vomiting: a–b Axial FLAIR and T2-weighted sagittal MRI shows a relatively well-defined hyperintense lesion involving the tectum (arrow). The aqueduct is encased and compressed (dotted arrow) with resultant dilatation of the temporal horns (block arrow). c No significant contrast enhancement is noted in keeping with a glioma",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956624/#Fig26"
+      },
+      "point": [
+       "A non-enhancing tectal lesion compressing the aqueduct with hydrocephalus.",
+       "Tổn thương mái trung não không ngấm thuốc chèn ép cống não gây não úng thủy."
+      ]
+     },
+     {
+      "text": [
+       "Demyelination and tumour can occasionally look the same on imaging.",
+       "Mất myelin và u đôi khi có hình ảnh giống nhau."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Occasionally, demyelination and neoplasms can be indistinguishable on imaging."
+     },
+     {
+      "text": [
+       "Neurofibromatosis type 1 can enlarge the brainstem without tumour.",
+       "U xơ thần kinh type 1 có thể làm thân não to ra mà không có u."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Pseudotumoral focal or diffuse enlargement of the brainstem (without neoplastic involvement) can be encountered in neurofibromatosis type I."
+     },
+     {
+      "ask": [
+       "A 16-year-old has headache and hydrocephalus. MRI shows a small non-enhancing T2-bright lesion in the tectum narrowing the aqueduct. How do you frame it?",
+       "Trẻ 16 tuổi đau đầu và não úng thủy. MRI thấy tổn thương nhỏ mái trung não, tăng T2, không ngấm thuốc, làm hẹp cống não. Bạn nhận định thế nào?"
+      ],
+      "answer": [
+       "A tectal glioma, usually a low-grade astrocytoma with a better prognosis than a diffuse pontine tumour. The hydrocephalus is the urgent problem.",
+       "U mái trung não, thường là u sao bào độ thấp với tiên lượng tốt hơn u lan tỏa cầu não. Não úng thủy là vấn đề cần xử trí khẩn."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "MRI with diffusion is the key test for the paediatric brainstem.",
+    "MRI có khuếch tán là kỹ thuật then chốt cho thân não trẻ em."
+   ],
+   [
+    "Cavernoma: haemosiderin rim and susceptibility blooming.",
+    "U mạch thể hang: viền hemosiderin và nở rộng tín hiệu nhạy từ."
+   ],
+   [
+    "Osmotic demyelination spares the ventrolateral pons.",
+    "Hủy myelin do thẩm thấu chừa cầu não bụng bên."
+   ],
+   [
+    "Diffuse pontine glioma engulfs the basilar artery; tectal glioma is focal and low grade.",
+    "U lan tỏa cầu não bao quanh động mạch thân nền; u mái trung não khu trú và độ thấp."
+   ],
+   [
+    "Demyelination can mimic tumour; NF1 can enlarge the brainstem without tumour.",
+    "Mất myelin có thể giống u; NF1 có thể làm to thân não mà không có u."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Which sequence is most sensitive for early ischaemic necrosis after neonatal hypoxia?",
+     "Chuỗi xung nào nhạy nhất với hoại tử thiếu máu sớm sau thiếu oxy sơ sinh?"
+    ],
+    "options": [
+     [
+      "Diffusion-weighted imaging",
+      "Hình ảnh khuếch tán"
+     ],
+     [
+      "Post-contrast T1",
+      "T1 sau tiêm thuốc"
+     ],
+     [
+      "MR angiography",
+      "Chụp mạch MR"
+     ],
+     [
+      "Proton density",
+      "Mật độ proton"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 0,
+    "why": [
+     "Diffusion-weighted imaging is the most sensitive for early ischaemic necrosis.",
+     "Hình ảnh khuếch tán nhạy nhất với hoại tử thiếu máu sớm."
+    ],
+    "quote": "Diffusion-weighted imaging has the highest sensitivity in detecting early ischaemic necrosis"
+   },
+   {
+    "stem": [
+     "A pontine lesion shows a popcorn appearance with a dark rim on T2. What is it?",
+     "Tổn thương cầu não có hình bỏng ngô với viền tối trên T2. Đó là gì?"
+    ],
+    "options": [
+     [
+      "Diffuse pontine glioma",
+      "U lan tỏa cầu não"
+     ],
+     [
+      "Osmotic demyelination",
+      "Hủy myelin do thẩm thấu"
+     ],
+     [
+      "Cavernoma",
+      "U mạch thể hang"
+     ],
+     [
+      "ADEM",
+      "ADEM"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 1,
+    "why": [
+     "A cavernoma has a popcorn or berry appearance with a haemosiderin rim.",
+     "U mạch thể hang có hình bỏng ngô hoặc quả mọng với viền hemosiderin."
+    ],
+    "quote": "Cavernoma or cavernous haemangiomas are a cluster of thin-walled capillaries, which typically demonstrate a characteristic “popcorn” or “berry” appearance"
+   },
+   {
+    "stem": [
+     "Which feature is typical of osmotic demyelination of the pons?",
+     "Đặc điểm nào điển hình của hủy myelin do thẩm thấu ở cầu não?"
+    ],
+    "options": [
+     [
+      "Ring enhancement",
+      "Ngấm thuốc viền"
+     ],
+     [
+      "Sparing of the ventrolateral pons and corticospinal tracts",
+      "Chừa cầu não bụng bên và bó vỏ - tủy"
+     ],
+     [
+      "Haemosiderin rim",
+      "Viền hemosiderin"
+     ],
+     [
+      "Engulfed basilar artery",
+      "Động mạch thân nền bị bao quanh"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 2,
+    "why": [
+     "The central pons is bright on T2 with characteristic sparing of the ventrolateral pons and corticospinal tracts.",
+     "Trung tâm cầu não tăng tín hiệu T2 với đặc trưng chừa cầu não bụng bên và bó vỏ - tủy."
+    ],
+    "quote": "The ventrolateral pons and corticospinal tracts are characteristically spared (Fig. 11)."
+   },
+   {
+    "stem": [
+     "Which describes a tectal glioma?",
+     "Mô tả nào phù hợp u mái trung não?"
+    ],
+    "options": [
+     [
+      "Diffuse, high grade and engulfing the basilar artery",
+      "Lan tỏa, độ cao và bao quanh động mạch thân nền"
+     ],
+     [
+      "Avidly enhancing with haemosiderin",
+      "Ngấm thuốc mạnh với hemosiderin"
+     ],
+     [
+      "Always a metastasis",
+      "Luôn là di căn"
+     ],
+     [
+      "Focal, low grade, may narrow the aqueduct",
+      "Khu trú, độ thấp, có thể làm hẹp cống não"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 3,
+    "why": [
+     "Tectal gliomas are focal low-grade tumours that mildly expand the tectal plate and can cause obstructive hydrocephalus.",
+     "U mái trung não là u khu trú độ thấp làm mái trung não to nhẹ và có thể gây não úng thủy tắc nghẽn."
+    ],
+    "quote": "These lesions typically cause mild expansion of the tectal plate resulting in narrowing of the aqueduct and obstructive hydrocephalus."
+   },
+   {
+    "stem": [
+     "Which condition can enlarge the brainstem without any tumour?",
+     "Bệnh nào có thể làm thân não to ra mà không có u?"
+    ],
+    "options": [
+     [
+      "Neurofibromatosis type 1",
+      "U xơ thần kinh type 1"
+     ],
+     [
+      "Capillary telangiectasia",
+      "Giãn mao mạch"
+     ],
+     [
+      "Medulloblastoma",
+      "U nguyên tủy bào"
+     ],
+     [
+      "Cerebral malaria",
+      "Sốt rét thể não"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 3,
+    "why": [
+     "NF1 can cause pseudotumoral brainstem enlargement with T2 bright foci.",
+     "NF1 có thể gây to thân não giả u với các ổ tăng tín hiệu T2."
+    ],
+    "quote": "Pseudotumoral focal or diffuse enlargement of the brainstem (without neoplastic involvement) can be encountered in neurofibromatosis type I."
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-benign-bone-tumours-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Benign bone tumours in children: typical looks, atypical evolution and normal variants",
+   "U xương lành tính ở trẻ em: hình ảnh điển hình, diễn tiến không điển hình và biến thể bình thường"
+  ],
+  "audience": [
+   "Paediatric radiologists, orthopaedic surgeons and residents who meet focal bone lesions in children",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, phẫu thuật viên chỉnh hình và bác sĩ nội trú gặp tổn thương xương khu trú ở trẻ em"
+  ],
+  "needs": [
+   "Benign bone lesions are common in children, but fracture, healing and growth change their look, and normal variants are mistaken for tumours. This lesson answers the need to read the radiograph first, know the pitfalls of each common lesion and order only the imaging that answers a question.",
+   "Tổn thương xương lành tính thường gặp ở trẻ em, nhưng gãy xương, quá trình lành và sự tăng trưởng làm thay đổi hình ảnh, và các biến thể bình thường bị nhầm với u. Bài này đáp ứng nhu cầu đọc phim X-quang trước tiên, biết các bẫy của từng tổn thương hay gặp và chỉ định hình ảnh bổ sung khi nó trả lời một câu hỏi cụ thể."
+  ],
+  "source": {
+   "doi": "10.1007/s13244-014-0356-y",
+   "pmid": "25256565",
+   "pmcid": "PMC4263798",
+   "title": "Pitfalls in the diagnosis of common benign bone tumours in children",
+   "authors": "Dana I. Dumitriu, Renaud Menten, Philippe Clapuyt.",
+   "journal": "Insights into Imaging",
+   "year": "2014",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Benign bone tumour",
+    "U xương lành tính"
+   ],
+   [
+    "Non-ossifying fibroma",
+    "U xơ không cốt hóa"
+   ],
+   [
+    "Aneurysmal bone cyst",
+    "Nang xương phình mạch"
+   ],
+   [
+    "Osteoid osteoma",
+    "U xương dạng xương"
+   ],
+   [
+    "Fluid-fluid level",
+    "Mức dịch - dịch"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Use the radiograph as the main test and know when CT, MRI or biopsy add value",
+    "Dùng X-quang làm kỹ thuật chính và biết khi nào CT, MRI hoặc sinh thiết có giá trị"
+   ],
+   [
+    "Recognise normal variants and leave-me-alone lesions that mimic tumours",
+    "Nhận ra biến thể bình thường và tổn thương không cần can thiệp giống u"
+   ],
+   [
+    "Explain how fracture, healing and growth change fibrous and cartilage lesions",
+    "Giải thích gãy xương, lành xương và tăng trưởng làm thay đổi tổn thương xơ và sụn như thế nào"
+   ],
+   [
+    "Interpret fluid-fluid levels and the nidus of osteoid osteoma correctly",
+    "Diễn giải đúng mức dịch - dịch và ổ nidus của u xương dạng xương"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Dana I. Dumitriu, Renaud Menten, Philippe Clapuyt. Pitfalls in the diagnosis of common benign bone tumours in children. Insights into Imaging, 2014.",
+    "doi": "10.1007/s13244-014-0356-y",
+    "pmid": "25256565"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Approach and normal variants",
+     "Cách tiếp cận và biến thể bình thường"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "The radiograph is still the most important test and should always be part of the work-up.",
+       "X-quang vẫn là kỹ thuật quan trọng nhất và luôn phải có trong quy trình đánh giá."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Conventional X-ray is still the most important imaging technique for bone lesions"
+     },
+     {
+      "text": [
+       "Extra imaging is usually unnecessary and must answer a specific question.",
+       "Hình ảnh bổ sung thường không cần thiết và phải trả lời một câu hỏi cụ thể."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Imaging techniques complementary to X-ray are most often not necessary, but when performed, must provide the answer to a specific question."
+     },
+     {
+      "text": [
+       "Some normal variants are often mistaken for tumours.",
+       "Một số biến thể bình thường thường bị nhầm với u."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Some normal variants are commonly misinterpreted as tumours."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4263798.1/13244_2014_356_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "Normal variants commonly misinterpreted as bone tumours: a Asymmetric closure of the ischio-pubic synchondrosis, with a pseudotumoral aspect on the left side (arrow). b Supra-condylar process of the humerus (arrowhead). c, d Cortical desmoid of the distal femoral metaphysis (arrows). e Ultrasound: longitudinal scan of the posterior femoral metaphysis demonstrates the bone irregularity of a cortical desmoid (arrowhead) and the insertion of the medial gastrocnemius head (arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4263798/#Fig1"
+      },
+      "point": [
+       "Normal variants: asymmetric ischiopubic synchondrosis, supracondylar process and cortical desmoid.",
+       "Biến thể bình thường: khớp sụn ngồi - mu không đối xứng, mỏm trên lồi cầu và tổn thương dạng xơ vỏ xương."
+      ]
+     },
+     {
+      "text": [
+       "A cortical desmoid of the distal femur is diagnosed by its typical place and cortical origin on a lateral view.",
+       "Tổn thương dạng xơ vỏ xương đầu dưới xương đùi được chẩn đoán dựa vào vị trí điển hình và nguồn gốc từ vỏ xương trên phim nghiêng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The diagnosis of a cortical desmoid relies on the typical location and the confirmation of its cortical origin on a lateral X-ray."
+     }
+    ]
+   },
+   {
+    "title": [
+     "Fibrous and cartilage lesions",
+     "Tổn thương xơ và sụn"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Fibrous cortical defect and non-ossifying fibroma differ only by size, with 2 cm as the cut-off.",
+       "Khuyết vỏ xương dạng xơ và u xơ không cốt hóa chỉ khác nhau về kích thước, với ngưỡng 2 cm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The difference between the two entities is the size, with lesions under 2 cm being considered FCDs and lesions over 2 cm NOFs"
+     },
+     {
+      "text": [
+       "Over time they become sclerotic and move away from the physis.",
+       "Theo thời gian chúng xơ hóa và di chuyển xa sụn tăng trưởng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "in time they become increasingly sclerotic and move away from the physis with progressive bone growth"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4263798.1/13244_2014_356_Fig2_HTML.jpg",
+       "label": "Fig. 2",
+       "caption": "Frontal (a) and lateral (b) X-rays of the right knee: Non-ossifying fibroma—typical radiological aspect",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4263798/#Fig2"
+      },
+      "point": [
+       "A non-ossifying fibroma around the knee: an eccentric, well-defined metaphyseal lucency.",
+       "U xơ không cốt hóa quanh gối: vùng sáng hành xương lệch tâm, bờ rõ."
+      ]
+     },
+     {
+      "text": [
+       "On MRI they vary in signal, and contrast enhancement is common and should not mislead.",
+       "Trên MRI tín hiệu thay đổi, và ngấm thuốc thường gặp, không nên gây nhầm lẫn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Contrast enhancement is common [4] and should not be a cause for misinterpretation."
+     },
+     {
+      "text": [
+       "For an exostosis, show continuity with the parent cortex; ultrasound measures the cartilage cap, which should not exceed 1 cm.",
+       "Với lồi xương, cần cho thấy sự liên tục với vỏ xương gốc; siêu âm đo mũ sụn, không nên vượt quá 1 cm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "ultrasound is a perfect tool for the measurement of the cartilage cap, which should not exceed 1 cm in thickness"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4263798.1/13244_2014_356_Fig5_HTML.jpg",
+       "label": "Fig. 5",
+       "caption": "Pedunculated exostosis: a Frontal X-ray of the left knee demonstrates the typical features of exostosis (arrow); also note the cortical defect on the lateral femoral metaphysis (arrowhead). b Ultrasound measurement of the hypointense cartilage cap (between calipers)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4263798/#Fig5"
+      },
+      "point": [
+       "A pedunculated exostosis growing away from the joint, and its cartilage cap measured on ultrasound.",
+       "Lồi xương có cuống mọc hướng xa khớp, và mũ sụn được đo trên siêu âm."
+      ]
+     },
+     {
+      "text": [
+       "Chondroblastoma is an epiphyseal lytic lesion; periosteal reaction without a soft tissue mass is not a sign of malignancy.",
+       "U nguyên bào sụn là tổn thương tiêu xương ở đầu xương; phản ứng màng xương không có khối mô mềm không phải dấu hiệu ác tính."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "It may be associated with cortical interruption and periosteal reaction, which should not be interpreted as signs of malignancy in the absence of a soft tissue mass."
+     },
+     {
+      "ask": [
+       "A 13-year-old has a well-defined lytic lesion in the distal femoral epiphysis with marked surrounding oedema on MRI and no signs of infection. What is likely?",
+       "Trẻ 13 tuổi có tổn thương tiêu xương bờ rõ ở đầu dưới xương đùi, phù quanh tổn thương rõ trên MRI và không có dấu hiệu nhiễm trùng. Khả năng cao là gì?"
+      ],
+      "answer": [
+       "Chondroblastoma: an epiphyseal lesion in the second decade with an intense inflammatory reaction on MRI.",
+       "U nguyên bào sụn: tổn thương đầu xương ở thập niên thứ hai với phản ứng viêm mạnh trên MRI."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Cysts and osteoid osteoma",
+     "Nang xương và u xương dạng xương"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Simple bone cysts present most often with a pathological fracture, and fluid-fluid levels are not uncommon.",
+       "Nang xương đơn thuần hay biểu hiện bằng gãy xương bệnh lý, và mức dịch - dịch không hiếm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Bleeding may occur within the cystic cavity and fluid-fluid levels are not uncommon"
+     },
+     {
+      "text": [
+       "An aneurysmal bone cyst is an eccentric, expansile, multiloculated lesion with many fluid-fluid levels.",
+       "Nang xương phình mạch là tổn thương lệch tâm, phồng, nhiều thùy với nhiều mức dịch - dịch."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Typically, it is an eccentric expansile multiloculated lesion, often located in the metaphysis of a long bone"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4263798.1/13244_2014_356_Fig14_HTML.jpg",
+       "label": "Fig. 14",
+       "caption": "Transverse T2-weighted MRI: aneurysmal bone cyst of the left pubic branch, with multiple small fluid-fluid levels",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4263798/#Fig14"
+      },
+      "point": [
+       "Multiple small fluid-fluid levels in an aneurysmal bone cyst of the pubic bone on T2 MRI.",
+       "Nhiều mức dịch - dịch nhỏ trong nang xương phình mạch xương mu trên MRI T2."
+      ]
+     },
+     {
+      "text": [
+       "Histology is always needed to exclude the rare telangiectatic osteosarcoma.",
+       "Luôn cần mô bệnh học để loại trừ sarcoma xương thể giãn mạch hiếm gặp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "histological confirmation is always necessary, especially to differentiate ABCs from the rare telangiectatic osteosarcoma"
+     },
+     {
+      "text": [
+       "Fluid-fluid levels only show internal bleeding and occur in benign and malignant lesions alike.",
+       "Mức dịch - dịch chỉ cho thấy chảy máu bên trong và gặp ở cả tổn thương lành và ác tính."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Fluid-fluid levels should not be considered more than a suggestive element"
+     },
+     {
+      "text": [
+       "CT is the best test to find the nidus of an osteoid osteoma and guides radiofrequency ablation.",
+       "CT là kỹ thuật tốt nhất để tìm ổ nidus của u xương dạng xương và hướng dẫn đốt sóng cao tần."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The most adequate technique to correctly identify the nidus is CT"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4263798.1/13244_2014_356_Fig15_HTML.jpg",
+       "label": "Fig. 15",
+       "caption": "Osteoid osteoma of the antero-lateral tibial shaft: Frontal (a) and lateral (b) X-rays of the left tibia: osteosclerotic thickening of the antero-medial diaphyseal cortex. c Axial CT slice of the tibial shaft identifies a small lucent nidus (arrow) within the intense sclerotic cortical proliferation",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4263798/#Fig15"
+      },
+      "point": [
+       "Cortical thickening of the tibia on radiographs, and a small lucent nidus found on CT.",
+       "Dày vỏ xương chày trên X-quang, và ổ nidus sáng nhỏ tìm thấy trên CT."
+      ]
+     },
+     {
+      "text": [
+       "Intra-articular osteoid osteomas are hard because the sclerotic reaction is slight.",
+       "U xương dạng xương trong khớp khó chẩn đoán vì phản ứng xơ hóa ít."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "This occurs especially in the case of intra- or juxta-articular osteoid osteomas"
+     },
+     {
+      "ask": [
+       "MRI of a 12-year-old's femur shows a multiloculated expansile metaphyseal lesion with many fluid-fluid levels. Can you call it an aneurysmal bone cyst and stop there?",
+       "MRI xương đùi trẻ 12 tuổi thấy tổn thương hành xương phồng, nhiều thùy với nhiều mức dịch - dịch. Có thể kết luận nang xương phình mạch và dừng lại không?"
+      ],
+      "answer": [
+       "No. Fluid-fluid levels only show bleeding, and histology is needed to exclude telangiectatic osteosarcoma.",
+       "Không. Mức dịch - dịch chỉ cho thấy chảy máu, và cần mô bệnh học để loại trừ sarcoma xương thể giãn mạch."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "The radiograph comes first; extra imaging must answer a question.",
+    "X-quang trước tiên; hình ảnh bổ sung phải trả lời một câu hỏi."
+   ],
+   [
+    "Know the normal variants, such as the cortical desmoid.",
+    "Biết các biến thể bình thường như tổn thương dạng xơ vỏ xương."
+   ],
+   [
+    "Non-ossifying fibromas sclerose and migrate; MRI enhancement is not a red flag.",
+    "U xơ không cốt hóa xơ hóa và di chuyển; ngấm thuốc trên MRI không phải dấu hiệu cảnh báo."
+   ],
+   [
+    "Fluid-fluid levels mean bleeding, not a diagnosis; aneurysmal bone cysts need histology.",
+    "Mức dịch - dịch nghĩa là chảy máu, không phải chẩn đoán; nang xương phình mạch cần mô bệnh học."
+   ],
+   [
+    "CT finds the osteoid osteoma nidus.",
+    "CT tìm ổ nidus của u xương dạng xương."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "What is the main imaging test for a focal bone lesion in a child?",
+     "Kỹ thuật hình ảnh chính cho tổn thương xương khu trú ở trẻ em là gì?"
+    ],
+    "options": [
+     [
+      "Bone scan",
+      "Xạ hình xương"
+     ],
+     [
+      "Radiograph",
+      "X-quang"
+     ],
+     [
+      "PET-CT",
+      "PET-CT"
+     ],
+     [
+      "MRI only",
+      "Chỉ MRI"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 0,
+    "why": [
+     "The radiograph shows defining features and should always be part of the work-up.",
+     "X-quang cho thấy các đặc điểm then chốt và luôn phải có trong quy trình đánh giá."
+    ],
+    "quote": "X-ray is the main imaging tool for focal bone lesions."
+   },
+   {
+    "stem": [
+     "A round lucency on the posteromedial distal femur cortex is seen on a knee radiograph. How is a cortical desmoid confirmed?",
+     "Thấy vùng sáng tròn ở vỏ sau trong đầu dưới xương đùi trên phim gối. Xác nhận tổn thương dạng xơ vỏ xương bằng cách nào?"
+    ],
+    "options": [
+     [
+      "Biopsy",
+      "Sinh thiết"
+     ],
+     [
+      "Contrast MRI",
+      "MRI có tiêm thuốc"
+     ],
+     [
+      "Typical site and cortical origin on a lateral view",
+      "Vị trí điển hình và nguồn gốc vỏ xương trên phim nghiêng"
+     ],
+     [
+      "Bone scan",
+      "Xạ hình xương"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 1,
+    "why": [
+     "The typical site and a cortical origin on the lateral view make the diagnosis; ultrasound helps in doubt.",
+     "Vị trí điển hình và nguồn gốc vỏ xương trên phim nghiêng cho chẩn đoán; siêu âm giúp ích khi còn nghi ngờ."
+    ],
+    "quote": "The diagnosis of a cortical desmoid relies on the typical location and the confirmation of its cortical origin on a lateral X-ray."
+   },
+   {
+    "stem": [
+     "How does a non-ossifying fibroma change with growth?",
+     "U xơ không cốt hóa thay đổi thế nào khi trẻ lớn?"
+    ],
+    "options": [
+     [
+      "It grows into the epiphysis",
+      "Nó lan vào đầu xương"
+     ],
+     [
+      "It develops a soft tissue mass",
+      "Nó tạo khối mô mềm"
+     ],
+     [
+      "It becomes aggressive",
+      "Nó trở nên xâm lấn"
+     ],
+     [
+      "It becomes sclerotic and moves away from the physis",
+      "Nó xơ hóa và di chuyển xa sụn tăng trưởng"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 2,
+    "why": [
+     "With growth, NOFs become sclerotic and move away from the physis.",
+     "Khi trẻ lớn, u xơ không cốt hóa xơ hóa và di chuyển xa sụn tăng trưởng."
+    ],
+    "quote": "in time they become increasingly sclerotic and move away from the physis with progressive bone growth"
+   },
+   {
+    "stem": [
+     "What does a fluid-fluid level in a bone lesion show?",
+     "Mức dịch - dịch trong tổn thương xương cho thấy điều gì?"
+    ],
+    "options": [
+     [
+      "Internal bleeding, in benign or malignant lesions",
+      "Chảy máu bên trong, ở tổn thương lành hoặc ác tính"
+     ],
+     [
+      "Always an aneurysmal bone cyst",
+      "Luôn là nang xương phình mạch"
+     ],
+     [
+      "Infection",
+      "Nhiễm trùng"
+     ],
+     [
+      "A cartilage matrix",
+      "Chất nền sụn"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 3,
+    "why": [
+     "Fluid-fluid levels are not specific; they show internal bleeding.",
+     "Mức dịch - dịch không đặc hiệu; chúng cho thấy chảy máu bên trong."
+    ],
+    "quote": "which are by no means specific to any given bone lesion, but merely demonstrate the occurrence of internal bleeding"
+   },
+   {
+    "stem": [
+     "Which test best shows the nidus of an osteoid osteoma?",
+     "Kỹ thuật nào cho thấy rõ nhất ổ nidus của u xương dạng xương?"
+    ],
+    "options": [
+     [
+      "Ultrasound",
+      "Siêu âm"
+     ],
+     [
+      "Bone scan",
+      "Xạ hình xương"
+     ],
+     [
+      "CT",
+      "CT"
+     ],
+     [
+      "Plain radiograph alone",
+      "Chỉ X-quang"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 3,
+    "why": [
+     "CT best identifies the nidus and guides radiofrequency ablation.",
+     "CT nhận diện ổ nidus tốt nhất và hướng dẫn đốt sóng cao tần."
+    ],
+    "quote": "which is also used subsequently to guide radiofrequency ablation therapy"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-cno-wbmri-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Chronic non-bacterial osteomyelitis in children: whole-body MRI for diagnosis, differential and follow-up",
+   "Viêm xương tủy không do vi khuẩn mạn tính ở trẻ em: MRI toàn thân để chẩn đoán, chẩn đoán phân biệt và theo dõi"
+  ],
+  "audience": [
+   "Paediatric radiologists, paediatric rheumatologists, orthopaedic surgeons and residents who see children with bone pain",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ thấp khớp nhi, phẫu thuật viên chỉnh hình và bác sĩ nội trú khám trẻ đau xương"
+  ],
+  "needs": [
+   "Chronic non-bacterial osteomyelitis is often diagnosed late, and relapses and deformities follow. This lesson answers the need to know why radiographs miss it, how whole-body MRI shows its pattern, which diseases it mimics and how imaging guides treatment.",
+   "Viêm xương tủy không do vi khuẩn mạn tính thường được chẩn đoán muộn, dẫn đến tái phát và biến dạng. Bài này đáp ứng nhu cầu biết vì sao X-quang bỏ sót, MRI toàn thân cho thấy kiểu hình bệnh ra sao, bệnh giống những bệnh nào và hình ảnh hướng dẫn điều trị thế nào."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-021-01059-6",
+   "pmid": "34370119",
+   "pmcid": "PMC8353023",
+   "title": "Imaging in non-bacterial osteomyelitis in children and adolescents: diagnosis, differential diagnosis and follow-up—an educational review based on a literature survey and own clinical experiences",
+   "authors": "Matthias C. Schaal, Liya Gendler, Bettina Ammann, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2021",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Chronic non-bacterial osteomyelitis",
+    "Viêm xương tủy không do vi khuẩn mạn tính"
+   ],
+   [
+    "CRMO",
+    "CRMO"
+   ],
+   [
+    "Whole-body MRI",
+    "MRI toàn thân"
+   ],
+   [
+    "STIR",
+    "STIR"
+   ],
+   [
+    "Bone marrow oedema",
+    "Phù tủy xương"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Explain the clinical picture of CNO and why radiographs and bone scans are limited",
+    "Giải thích bệnh cảnh lâm sàng của CNO và vì sao X-quang và xạ hình xương bị hạn chế"
+   ],
+   [
+    "Describe the typical sites and pattern of CNO on whole-body MRI",
+    "Mô tả vị trí và kiểu hình điển hình của CNO trên MRI toàn thân"
+   ],
+   [
+    "List the main differential diagnoses and when biopsy is needed",
+    "Liệt kê các chẩn đoán phân biệt chính và khi nào cần sinh thiết"
+   ],
+   [
+    "Use MRI to monitor treatment and know that marrow change can outlast symptoms",
+    "Dùng MRI để theo dõi điều trị và biết rằng thay đổi tủy xương có thể kéo dài hơn triệu chứng"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Matthias C. Schaal, Liya Gendler, Bettina Ammann, et al. Imaging in non-bacterial osteomyelitis in children and adolescents: diagnosis, differential diagnosis and follow-up—an educational review based on a literature survey and own clinical experiences. Insights into Imaging, 2021.",
+    "doi": "10.1186/s13244-021-01059-6",
+    "pmid": "34370119"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "The disease and the old tests",
+     "Bệnh và các kỹ thuật cũ"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "CNO is a chronic autoinflammatory bone disease of children and adolescents of unknown cause.",
+       "CNO là bệnh xương tự viêm mạn tính ở trẻ em và thanh thiếu niên, chưa rõ nguyên nhân."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Chronic non-bacterial osteomyelitis (CNO, often synonymous with non-bacterial osteitis, NBO) is a chronic autoinflammatory disease."
+     },
+     {
+      "text": [
+       "Relapse is common despite treatment, and diagnosis is often late.",
+       "Tái phát thường gặp dù đã điều trị, và chẩn đoán thường muộn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "However, in spite of therapy, the relapse rate of symptoms with unfavorable outcomes is high"
+     },
+     {
+      "text": [
+       "The long bones of the legs, the spine, the clavicles and the mandible are most often affected, and symmetry is typical.",
+       "Xương dài chi dưới, cột sống, xương đòn và xương hàm dưới hay bị nhất, và đối xứng là đặc trưng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Symmetric involvement is considered characteristic for CNO."
+     },
+     {
+      "text": [
+       "Radiographs are of minor use, with up to 80% false negatives.",
+       "X-quang ít giá trị, âm tính giả đến 80%."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Due to its low sensitivity (up to 80% false negative results), conventional radiographs are of only minor utility"
+     },
+     {
+      "text": [
+       "Bone scans are limited by normal uptake at the growth plates.",
+       "Xạ hình xương bị hạn chế do bắt xạ sinh lý ở sụn tăng trưởng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "However, it is limited secondary to symmetric physiologic tracer uptake at the physes"
+     },
+     {
+      "text": [
+       "MRI shows the typical marrow oedema on STIR without contrast and finds silent lesions.",
+       "MRI cho thấy phù tủy điển hình trên STIR không cần thuốc và phát hiện tổn thương không triệu chứng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "MRI imaging also shows asymptomatic bone changes, which may develop clinical symptoms as the disease progresses."
+     }
+    ]
+   },
+   {
+    "title": [
+     "The pattern on whole-body MRI",
+     "Kiểu hình trên MRI toàn thân"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "MRI found significantly more lesions than radiographs and bone scans in every study.",
+       "MRI phát hiện nhiều tổn thương hơn rõ rệt so với X-quang và xạ hình xương trong mọi nghiên cứu."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "All studies that used MRI and other imaging modalities described a significantly higher lesion detection rate with MRI compared to conventional radiography and bone scintigraphy"
+     },
+     {
+      "text": [
+       "Lesions favour three sites: around the knee, the pelvis and the spine.",
+       "Tổn thương ưu thế ba vị trí: quanh gối, khung chậu và cột sống."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "CNO lesions show a high predilection for three specific anatomic locations: around the knee (femora, tibiae, fibulae), pelvis (including sacrum and hip) and spine."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8353023.1/13244_2021_1059_Fig2_HTML.jpg",
+       "label": "Fig. 2",
+       "caption": "An 8-year-old girl without previous history of MSK pathologies and pain at multiple body regions (back, lower extremities). MRI shows bone marrow edema, affecting the long bones (with focus on epiphyseal and metaphyseal areas) and pelvis (acetabulum)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8353023/#Fig2"
+      },
+      "point": [
+       "Bilateral juxtaphyseal marrow oedema in the long bones and acetabulum in an 8-year-old girl.",
+       "Phù tủy cạnh sụn tăng trưởng hai bên ở xương dài và ổ cối ở bé gái 8 tuổi."
+      ]
+     },
+     {
+      "text": [
+       "Patchy marrow signal in the hands and feet can be normal, so read those areas with care.",
+       "Tín hiệu tủy loang lổ ở bàn tay và bàn chân có thể bình thường, nên đọc các vùng này thận trọng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Bone marrow alterations within the hands and feet can pose a diagnostic dilemma, as physiologic patchy bone marrow signal occur frequently at these locations."
+     },
+     {
+      "text": [
+       "Diffusion weighting can help separate inflammation from malignancy.",
+       "Hình ảnh khuếch tán có thể giúp phân biệt viêm với ác tính."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Diffusion weighting can be helpful in distinguishing between benign inflammatory processes and malignancy."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8353023.1/13244_2021_1059_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "An 11-year-old boy also without previous history of MSK pathologies and pain at multiple body regions (lower extremities, especially knees and feet). MRI shows bone marrow edema—more subtle than in Fig. 1, affecting the long bones (with focus on epiphyseal and metaphyseal areas) and MT",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8353023/#Fig3"
+      },
+      "point": [
+       "Subtle patchy marrow changes around both knees and in the feet of an 11-year-old boy.",
+       "Thay đổi tủy loang lổ kín đáo quanh hai gối và ở bàn chân của bé trai 11 tuổi."
+      ]
+     },
+     {
+      "ask": [
+       "A 10-year-old has leg and back pain. Radiographs are normal. What imaging do you suggest, and why?",
+       "Trẻ 10 tuổi đau chân và lưng. X-quang bình thường. Bạn đề nghị kỹ thuật hình ảnh nào, và vì sao?"
+      ],
+      "answer": [
+       "Whole-body MRI with STIR, no contrast needed. Radiographs miss up to 80% of lesions, and MRI shows the multifocal, often symmetric pattern and silent lesions.",
+       "MRI toàn thân với STIR, không cần thuốc. X-quang bỏ sót đến 80% tổn thương, còn MRI cho thấy kiểu hình đa ổ, thường đối xứng và các tổn thương không triệu chứng."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Differential and follow-up",
+     "Chẩn đoán phân biệt và theo dõi"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "The differential includes leukaemia, lymphoma, Langerhans cell histiocytosis, osteoid osteoma, osteomyelitis and septic arthritis.",
+       "Chẩn đoán phân biệt gồm bạch cầu cấp, lymphoma, mô bào Langerhans, u xương dạng xương, viêm xương tủy và viêm khớp nhiễm khuẩn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "These include leukemia, lymphoma, Langerhans cell histiocytosis (LCH), osteoid osteoma, osteomyelitis and septic arthritis."
+     },
+     {
+      "text": [
+       "Biopsy is recommended when clinical work-up and imaging are inconclusive.",
+       "Sinh thiết được khuyến cáo khi thăm khám lâm sàng và hình ảnh chưa kết luận được."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Biopsy is recommended in all studies, if results of clinical work-up and imaging are inconclusive."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8353023.1/13244_2021_1059_Fig7_HTML.jpg",
+       "label": "Fig. 7",
+       "caption": "Flowcharts for diagnostic work-up (a), MRI algorithms in primary diagnosis and follow-up (b) and imaging hallmarks for differential diagnosis between non-bacterial (CNO), bacterial osteomyelitis and malignant bone lesions (c)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8353023/#Fig7"
+      },
+      "point": [
+       "Flowcharts for work-up, an MRI algorithm, and hallmarks separating CNO, bacterial osteomyelitis and malignancy.",
+       "Lưu đồ thăm khám, thuật toán MRI, và các dấu hiệu phân biệt CNO, viêm xương tủy vi khuẩn và ác tính."
+      ]
+     },
+     {
+      "text": [
+       "Up to half of children relapse in the second year.",
+       "Đến một nửa số trẻ tái phát trong năm thứ hai."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "longer-follow-up studies show that up to 50% of cases result in a \"clinical\" relapse in the second year"
+     },
+     {
+      "text": [
+       "Imaging and clinical change can disagree during treatment.",
+       "Thay đổi trên hình ảnh và lâm sàng có thể không tương đồng khi điều trị."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "There may be discrepancies between changes in lesion load on imaging versus changes in clinical examination."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8353023.1/13244_2021_1059_Fig5_HTML.jpg",
+       "label": "Fig. 5",
+       "caption": "A 16-year-old adolescent with exhaustion for 2 months, bone and muscle pain. MRI showed extensive bone marrow edema in the distal femora and tibiae, marked concomitant soft tissue reaction within the left femur and less marked in the left tibia. After bone biopsy (femur) and diagnosis of CNO, initial therapy with naproxen yields clinical regression. MRI demonstrated regression. Under naproxen therapy asymptomatic patient with still visible lesions",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8353023/#Fig5"
+      },
+      "point": [
+       "Extensive diaphyseal marrow oedema that regresses on naproxen but persists despite clinical remission.",
+       "Phù tủy thân xương lan rộng giảm khi dùng naproxen nhưng vẫn còn dù đã lui bệnh lâm sàng."
+      ]
+     },
+     {
+      "text": [
+       "Marrow change can persist even in complete clinical remission.",
+       "Thay đổi tủy xương có thể còn tồn tại ngay cả khi đã lui bệnh hoàn toàn trên lâm sàng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "bone marrow changes might persist even in complete clinical remission"
+     },
+     {
+      "ask": [
+       "A girl on naproxen for CNO is pain-free, but follow-up MRI still shows marrow oedema. How do you report it?",
+       "Bé gái điều trị CNO bằng naproxen đã hết đau, nhưng MRI theo dõi vẫn còn phù tủy. Bạn báo cáo thế nào?"
+      ],
+      "answer": [
+       "Compare lesion load with the prior scan and say whether lesions shrank, persisted or are new. Marrow change can outlast symptoms, so imaging and clinical findings are weighed together.",
+       "So sánh gánh nặng tổn thương với lần chụp trước và nêu tổn thương nhỏ lại, còn nguyên hay mới xuất hiện. Thay đổi tủy có thể kéo dài hơn triệu chứng, nên cần cân nhắc hình ảnh cùng lâm sàng."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "CNO is autoinflammatory, often late to diagnose and often relapses.",
+    "CNO là bệnh tự viêm, thường chẩn đoán muộn và hay tái phát."
+   ],
+   [
+    "Radiographs miss up to 80%; whole-body STIR MRI is first line.",
+    "X-quang bỏ sót đến 80%; MRI toàn thân STIR là lựa chọn đầu tiên."
+   ],
+   [
+    "Look around the knee, pelvis and spine; symmetry is typical.",
+    "Tìm quanh gối, khung chậu và cột sống; đối xứng là đặc trưng."
+   ],
+   [
+    "Biopsy when work-up is inconclusive, to exclude infection and malignancy.",
+    "Sinh thiết khi thăm khám chưa kết luận, để loại trừ nhiễm trùng và ác tính."
+   ],
+   [
+    "Marrow change can persist after symptoms settle.",
+    "Thay đổi tủy có thể còn sau khi hết triệu chứng."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Why are radiographs of limited use in CNO?",
+     "Vì sao X-quang ít giá trị trong CNO?"
+    ],
+    "options": [
+     [
+      "They have up to 80% false negatives",
+      "Âm tính giả đến 80%"
+     ],
+     [
+      "They always show sclerosis",
+      "Luôn thấy xơ hóa"
+     ],
+     [
+      "They need contrast",
+      "Cần tiêm thuốc"
+     ],
+     [
+      "They overestimate lesions",
+      "Đánh giá quá mức tổn thương"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 0,
+    "why": [
+     "Radiographs are insensitive, with up to 80% false negatives.",
+     "X-quang kém nhạy, âm tính giả đến 80%."
+    ],
+    "quote": "Due to its low sensitivity (up to 80% false negative results), conventional radiographs are of only minor utility"
+   },
+   {
+    "stem": [
+     "Which three areas are most often involved in CNO on MRI?",
+     "Ba vùng nào hay bị nhất trong CNO trên MRI?"
+    ],
+    "options": [
+     [
+      "Skull, ribs and hands",
+      "Sọ, sườn và bàn tay"
+     ],
+     [
+      "Shoulder, elbow and wrist",
+      "Vai, khuỷu và cổ tay"
+     ],
+     [
+      "Around the knee, pelvis and spine",
+      "Quanh gối, khung chậu và cột sống"
+     ],
+     [
+      "Mandible, sternum and skull",
+      "Xương hàm dưới, xương ức và sọ"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 1,
+    "why": [
+     "CNO favours the knee region, the pelvis and the spine.",
+     "CNO ưu thế vùng gối, khung chậu và cột sống."
+    ],
+    "quote": "CNO lesions show a high predilection for three specific anatomic locations"
+   },
+   {
+    "stem": [
+     "Which sequence is the core of CNO MRI protocols?",
+     "Chuỗi xung nào là cốt lõi của quy trình MRI cho CNO?"
+    ],
+    "options": [
+     [
+      "Gradient echo T2*",
+      "T2* gradient echo"
+     ],
+     [
+      "STIR or TIRM",
+      "STIR hoặc TIRM"
+     ],
+     [
+      "Time-of-flight angiography",
+      "Chụp mạch time-of-flight"
+     ],
+     [
+      "T1 only",
+      "Chỉ T1"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 1,
+    "why": [
+     "Fluid-sensitive STIR or TIRM sequences show marrow oedema without contrast.",
+     "Chuỗi xung nhạy dịch STIR hoặc TIRM cho thấy phù tủy mà không cần thuốc."
+    ],
+    "quote": "Where specified (9/15) all studies applied STIR or TIRM sequences."
+   },
+   {
+    "stem": [
+     "When is biopsy recommended in suspected CNO?",
+     "Khi nào khuyến cáo sinh thiết khi nghi CNO?"
+    ],
+    "options": [
+     [
+      "Always, before any imaging",
+      "Luôn luôn, trước mọi hình ảnh"
+     ],
+     [
+      "Never",
+      "Không bao giờ"
+     ],
+     [
+      "Only after relapse",
+      "Chỉ sau khi tái phát"
+     ],
+     [
+      "When clinical work-up and imaging are inconclusive",
+      "Khi thăm khám lâm sàng và hình ảnh chưa kết luận"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 2,
+    "why": [
+     "Biopsy is recommended when work-up and imaging are inconclusive, for example a solitary or atypical lesion.",
+     "Sinh thiết được khuyến cáo khi thăm khám và hình ảnh chưa kết luận, ví dụ tổn thương đơn độc hoặc không điển hình."
+    ],
+    "quote": "Biopsy was suggested for atypical findings such as solitary lesion or multifocal atypical lesions."
+   },
+   {
+    "stem": [
+     "A child with CNO is in complete clinical remission but marrow changes remain on MRI. What is true?",
+     "Trẻ CNO đã lui bệnh hoàn toàn trên lâm sàng nhưng MRI vẫn còn thay đổi tủy. Điều nào đúng?"
+    ],
+    "options": [
+     [
+      "This must be a new tumour",
+      "Chắc chắn là u mới"
+     ],
+     [
+      "Marrow changes can persist despite remission",
+      "Thay đổi tủy có thể còn dù đã lui bệnh"
+     ],
+     [
+      "MRI is useless for follow-up",
+      "MRI vô ích khi theo dõi"
+     ],
+     [
+      "Treatment has failed",
+      "Điều trị đã thất bại"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 3,
+    "why": [
+     "Bone marrow changes can persist even in complete clinical remission.",
+     "Thay đổi tủy xương có thể còn ngay cả khi lui bệnh hoàn toàn trên lâm sàng."
+    ],
+    "quote": "with persistence of bone marrow changes on the second post-treatment scan despite of complete clinical regression"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-gi-tumours-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Gastrointestinal tract tumours in children and adolescents: lymphoma, carcinoma, GIST and their mimics",
+   "U đường tiêu hóa ở trẻ em và thanh thiếu niên: lymphoma, ung thư biểu mô, GIST và các bệnh giống u"
+  ],
+  "audience": [
+   "Paediatric radiologists, paediatric gastroenterologists and surgeons, and residents who image children with abdominal pain or bleeding",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ tiêu hóa và phẫu thuật nhi, và bác sĩ nội trú chụp hình trẻ đau bụng hoặc xuất huyết tiêu hóa"
+  ],
+  "needs": [
+   "Gastrointestinal tumours are rare in children and their symptoms mimic common acute abdominal problems, so they are diagnosed late. This lesson answers the need to know the commonest tumours and sites, their ultrasound, CT and MRI signs, and when to go beyond a normal ultrasound.",
+   "U đường tiêu hóa hiếm ở trẻ em và triệu chứng giống các bệnh bụng cấp thường gặp, nên thường chẩn đoán muộn. Bài này đáp ứng nhu cầu biết các u và vị trí hay gặp, dấu hiệu trên siêu âm, CT và MRI, và khi nào cần chụp thêm dù siêu âm bình thường."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-022-01193-9",
+   "pmid": "35316432",
+   "pmcid": "PMC8941063",
+   "title": "Imaging findings of gastrointestinal tract tumors in children and adolescents",
+   "authors": "H. Nursun Özcan, Özlem Özkale Yavuz, Saniye Ekinci, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2022",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Gastrointestinal tumour",
+    "U đường tiêu hóa"
+   ],
+   [
+    "Burkitt lymphoma",
+    "Lymphoma Burkitt"
+   ],
+   [
+    "Colorectal carcinoma",
+    "Ung thư đại trực tràng"
+   ],
+   [
+    "GIST",
+    "U mô đệm đường tiêu hóa"
+   ],
+   [
+    "Bowel wall thickening",
+    "Dày thành ruột"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Name the commonest gastrointestinal tumours of childhood and their usual sites",
+    "Kể tên các u đường tiêu hóa hay gặp ở trẻ em và vị trí thường gặp"
+   ],
+   [
+    "Recognise the imaging features of intestinal lymphoma",
+    "Nhận ra đặc điểm hình ảnh của lymphoma ruột"
+   ],
+   [
+    "Describe colorectal and gastric carcinoma in the young and why outcomes are worse",
+    "Mô tả ung thư đại trực tràng và dạ dày ở người trẻ và vì sao tiên lượng xấu hơn"
+   ],
+   [
+    "Describe GIST and inflammatory myofibroblastic tumour and choose the imaging sequence",
+    "Mô tả GIST và u nguyên bào sợi cơ viêm và chọn trình tự hình ảnh"
+   ]
+  ],
+  "references": [
+   {
+    "text": "H. Nursun Özcan, Özlem Özkale Yavuz, Saniye Ekinci, et al. Imaging findings of gastrointestinal tract tumors in children and adolescents. Insights into Imaging, 2022.",
+    "doi": "10.1186/s13244-022-01193-9",
+    "pmid": "35316432"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Overview and lymphoma",
+     "Tổng quan và lymphoma"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "No more than 5% of childhood tumours arise in the gastrointestinal tract.",
+       "Không quá 5% u ở trẻ em xuất phát từ đường tiêu hóa."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "No more than 5% of childhood tumors are seen in the GI tract"
+     },
+     {
+      "text": [
+       "Ultrasound comes first; CT and MRI follow when the clinical suspicion stays.",
+       "Siêu âm là bước đầu; CT và MRI tiếp theo khi lâm sàng vẫn còn nghi ngờ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Most GI tract tumors in children are diagnosed by US after which CT and MRI should follow in clinically suspected cases."
+     },
+     {
+      "text": [
+       "Non-Hodgkin lymphoma, mostly Burkitt, is the commonest gastrointestinal tumour in children.",
+       "Lymphoma không Hodgkin, phần lớn là Burkitt, là u đường tiêu hóa hay gặp nhất ở trẻ em."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Non-Hodgkin’s lymphoma (NHL) is the most frequent tumor of the GI tract in children, and it is frequently of B cell origin."
+     },
+     {
+      "text": [
+       "The distal ileum, caecum, appendix and ascending colon are the usual sites.",
+       "Hồi tràng đoạn xa, manh tràng, ruột thừa và đại tràng lên là vị trí thường gặp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Distal ileum, cecum, appendix, and ascending colon are the most common sites of involvement"
+     },
+     {
+      "text": [
+       "Lymphoma gives hypoechoic circumferential wall thickening, may dilate the lumen and can lead an intussusception.",
+       "Lymphoma cho dày thành ruột chu vi giảm âm, có thể làm giãn lòng ruột và có thể là điểm dẫn lồng ruột."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "US can also demonstrate the aneurysmal dilatation of the bowel lumen and intussusception"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8941063.1/13244_2022_1193_Fig7_HTML.jpg",
+       "label": "Fig. 7",
+       "caption": "a, b A 11-year-old girl with Burkitt lymphoma. She complained of abdominal pain for the last 2 months. a US image demonstrates pathological diffuse thickening of the intestinal wall (arrow) causing intussusception at the level of the ileal loops and appearance of a pseudo-mass. b Axial post-contrast CT image shows mass lesion (arrow) in the right lower quadrant in the intestinal wall. Also note the pelvic fluid",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8941063/#Fig7"
+      },
+      "point": [
+       "Burkitt lymphoma: thickened ileal wall leading an intussusception on ultrasound, with a mass on CT.",
+       "Lymphoma Burkitt: thành hồi tràng dày làm điểm dẫn lồng ruột trên siêu âm, kèm khối trên CT."
+      ]
+     },
+     {
+      "text": [
+       "Preserved fat planes, several sites and bulky nodes favour lymphoma.",
+       "Lớp mỡ được bảo tồn, nhiều vị trí và hạch to gợi ý lymphoma."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "a bulky mass or diffuse infiltration with preservation of fat planes, multiple site involvement, and associated bulky lymphadenopathies are suggestive for lymphoma"
+     },
+     {
+      "ask": [
+       "A 7-year-old has ileocolic intussusception. Ultrasound shows a thick hypoechoic ileal wall at the lead point. What do you add to the report?",
+       "Trẻ 7 tuổi bị lồng hồi - đại tràng. Siêu âm thấy thành hồi tràng dày giảm âm tại điểm dẫn. Bạn thêm gì vào báo cáo?"
+      ],
+      "answer": [
+       "Raise a pathological lead point, with lymphoma first, since an older child with a thick ileal wall fits Burkitt lymphoma. Suggest cross-sectional imaging rather than assuming idiopathic intussusception.",
+       "Nêu khả năng điểm dẫn bệnh lý, nghĩ đến lymphoma trước, vì trẻ lớn có thành hồi tràng dày phù hợp lymphoma Burkitt. Đề nghị chụp cắt lớp thay vì mặc định lồng ruột vô căn."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Carcinoma of the colon and stomach",
+     "Ung thư biểu mô đại tràng và dạ dày"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Colorectal carcinoma in children mimics an acute abdomen, including intussusception, obstruction and appendicitis.",
+       "Ung thư đại trực tràng ở trẻ em giống bụng cấp, gồm lồng ruột, tắc ruột và viêm ruột thừa."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Signs and symptoms of the colorectal carcinoma in the pediatric age group are nonspecific and can mimic those of acute abdomen"
+     },
+     {
+      "text": [
+       "Half are mucinous, and the prognosis is worse than in adults, mainly because of late diagnosis.",
+       "Một nửa là thể nhầy, và tiên lượng xấu hơn người lớn, chủ yếu do chẩn đoán muộn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The poor prognosis is usually related to diagnostic delays."
+     },
+     {
+      "text": [
+       "On ultrasound the normal colon wall is 2 to 3 mm; carcinoma is hypoechoic thickening with lost layers.",
+       "Trên siêu âm thành đại tràng bình thường 2 đến 3 mm; ung thư là dày thành giảm âm mất cấu trúc lớp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "In US imaging, the colon wall is normally 2–3 mm thick and has 5–8 layers."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8941063.1/13244_2022_1193_Fig5_HTML.jpg",
+       "label": "Fig. 5",
+       "caption": "a, b A 14-year-old boy with colon mucinous adenocarcinoma. He had back pain and loss of appetite for the last 1.5 months. His father and uncle had colon carcinoma. a Axial fat-saturated T2-weighted image demonstrates diffuse increased wall thickening at the sigmoid colon (arrows). b Post-contrast T1-weighted image shows hypoenhancing liver metastases",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8941063/#Fig5"
+      },
+      "point": [
+       "Mucinous adenocarcinoma of the colon with diffuse wall thickening on T2 in a boy with a family history.",
+       "Ung thư biểu mô tuyến nhầy đại tràng với dày thành lan tỏa trên T2 ở bé trai có tiền sử gia đình."
+      ]
+     },
+     {
+      "text": [
+       "On CT, focal gastric thickening over 5 mm in a distended stomach suggests a tumour.",
+       "Trên CT, dày khu trú thành dạ dày trên 5 mm khi dạ dày căng gợi ý u."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Focal thickening greater than 5 mm on CT in a distended stomach indicates a neoplastic lesion"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8941063.1/13244_2022_1193_Fig10_HTML.jpg",
+       "label": "Fig. 10",
+       "caption": "a, b A 12-year-old girl with gastric adenocarcinoma (signet ring cell carcinoma). She had complaints of abdominal pain, vomiting and weight loss that started 3 months ago. a, b Axial contrast-enhanced CT images demonstrate hypodense tumor at the antrum of the stomach (arrows) observed as pathological wall thickening",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8941063/#Fig10"
+      },
+      "point": [
+       "Signet ring cell carcinoma of the gastric antrum as hypodense wall thickening on CT.",
+       "Ung thư biểu mô tế bào nhẫn hang vị dạ dày dưới dạng dày thành giảm đậm độ trên CT."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "GIST, pseudotumour and the rule of thumb",
+     "GIST, giả u và nguyên tắc chung"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "GISTs arise mostly in the stomach, and children usually present with anaemia from bleeding.",
+       "GIST chủ yếu ở dạ dày, và trẻ thường biểu hiện thiếu máu do xuất huyết."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The frequent finding in childhood GIST is anemia (86.4%)"
+     },
+     {
+      "text": [
+       "GISTs enhance in the arterial phase and are relatively hypoenhancing in the portal venous phase.",
+       "GIST ngấm thuốc ở thì động mạch và tương đối kém ngấm ở thì tĩnh mạch cửa."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "GIST tumors are hypervascular on early arterial phase and hypoenhancing as compared to the surrounding tissues on portal venous phase"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8941063.1/13244_2022_1193_Fig13_HTML.jpg",
+       "label": "Fig. 13",
+       "caption": "a, b A 3-year-old boy with duodenal gastrointestinal stromal tumor who had been complaining of vomiting for 3 months. The mass was palpable in physical examination. a, b Contrast-enhanced axial CT images show duodenal tumor with calcifications (arrows)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8941063/#Fig13"
+      },
+      "point": [
+       "A duodenal GIST with calcifications on contrast CT in a 3-year-old.",
+       "GIST tá tràng có vôi hóa trên CT tiêm thuốc ở trẻ 3 tuổi."
+      ]
+     },
+     {
+      "text": [
+       "Inflammatory myofibroblastic tumour has non-specific imaging and recurs more often in the bowel.",
+       "U nguyên bào sợi cơ viêm có hình ảnh không đặc hiệu và tái phát nhiều hơn ở ruột."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The radiologic features are non-specific and include wall infiltration and extraluminal extension"
+     },
+     {
+      "text": [
+       "Lower ADC favours adenocarcinoma over lymphoma.",
+       "ADC thấp hơn gợi ý ung thư biểu mô tuyến hơn là lymphoma."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Another distinctive sign is significantly lower apparent diffusion coefficient values in adenocarcinoma as compared to those of lymphoma"
+     },
+     {
+      "text": [
+       "Even after a normal ultrasound, CT or MRI should follow when suspicion remains.",
+       "Dù siêu âm bình thường, vẫn nên chụp CT hoặc MRI khi còn nghi ngờ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "We strongly imply that—despite a normal US evaluation—CT and MRI should be performed in clinically suspected cases"
+     },
+     {
+      "ask": [
+       "A 9-year-old has recurrent melena and iron-deficiency anaemia, and endoscopy is unrevealing. A well-defined hypervascular gastric wall mass is seen on arterial-phase CT. What is likely?",
+       "Trẻ 9 tuổi đi ngoài phân đen tái diễn và thiếu máu thiếu sắt, nội soi không thấy gì. CT thì động mạch thấy khối thành dạ dày bờ rõ, tăng sinh mạch. Khả năng cao là gì?"
+      ],
+      "answer": [
+       "A GIST: anaemia from bleeding is the common presentation, and the tumour is hypervascular in the arterial phase. Leiomyoma and schwannoma are in the differential.",
+       "GIST: thiếu máu do xuất huyết là biểu hiện thường gặp, và u tăng sinh mạch ở thì động mạch. Chẩn đoán phân biệt gồm u cơ trơn và u bao schwann."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Under 5% of childhood tumours are gastrointestinal; lymphoma leads.",
+    "Dưới 5% u trẻ em ở đường tiêu hóa; lymphoma đứng đầu."
+   ],
+   [
+    "Think lymphoma for ileocaecal wall thickening or a lead point in an older child.",
+    "Nghĩ lymphoma khi dày thành hồi manh tràng hoặc điểm dẫn ở trẻ lớn."
+   ],
+   [
+    "Childhood colorectal carcinoma mimics an acute abdomen and is found late.",
+    "Ung thư đại trực tràng trẻ em giống bụng cấp và được phát hiện muộn."
+   ],
+   [
+    "GIST: anaemia, arterial-phase hypervascular mass.",
+    "GIST: thiếu máu, khối tăng sinh mạch thì động mạch."
+   ],
+   [
+    "A normal ultrasound does not end the work-up if suspicion stays.",
+    "Siêu âm bình thường không kết thúc việc thăm khám nếu còn nghi ngờ."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "What is the commonest gastrointestinal tumour in children?",
+     "U đường tiêu hóa hay gặp nhất ở trẻ em là gì?"
+    ],
+    "options": [
+     [
+      "Adenocarcinoma",
+      "Ung thư biểu mô tuyến"
+     ],
+     [
+      "Non-Hodgkin lymphoma",
+      "Lymphoma không Hodgkin"
+     ],
+     [
+      "GIST",
+      "GIST"
+     ],
+     [
+      "Leiomyosarcoma",
+      "Sarcoma cơ trơn"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 0,
+    "why": [
+     "Non-Hodgkin lymphoma, frequently Burkitt, is the commonest.",
+     "Lymphoma không Hodgkin, thường là Burkitt, hay gặp nhất."
+    ],
+    "quote": "Burkitt lymphoma is the most frequent subtype of non-Hodgkin's lymphoma in childhood."
+   },
+   {
+    "stem": [
+     "Which finding favours lymphoma over other bowel tumours?",
+     "Dấu hiệu nào gợi ý lymphoma hơn các u ruột khác?"
+    ],
+    "options": [
+     [
+      "Short annular stricture with obstruction",
+      "Hẹp vòng ngắn gây tắc"
+     ],
+     [
+      "Hypervascular arterial-phase mass",
+      "Khối tăng sinh mạch thì động mạch"
+     ],
+     [
+      "Bulky infiltration with preserved fat planes and bulky nodes",
+      "Thâm nhiễm lớn, lớp mỡ bảo tồn và hạch to"
+     ],
+     [
+      "Coarse calcification",
+      "Vôi hóa thô"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 1,
+    "why": [
+     "Without obstruction, bulky infiltration with preserved fat planes, several sites and bulky nodes suggest lymphoma.",
+     "Không tắc ruột, thâm nhiễm lớn với lớp mỡ bảo tồn, nhiều vị trí và hạch to gợi ý lymphoma."
+    ],
+    "quote": "Fat planes surrounding the tumor are preserved."
+   },
+   {
+    "stem": [
+     "Why is the prognosis of colorectal carcinoma worse in children than in adults?",
+     "Vì sao tiên lượng ung thư đại trực tràng ở trẻ em xấu hơn người lớn?"
+    ],
+    "options": [
+     [
+      "Diagnostic delay and aggressive mucinous variants",
+      "Chẩn đoán muộn và thể nhầy hung hãn"
+     ],
+     [
+      "It is always metastatic at birth",
+      "Luôn di căn từ khi sinh"
+     ],
+     [
+      "Chemotherapy does not work in children",
+      "Hóa trị không có tác dụng ở trẻ em"
+     ],
+     [
+      "It only occurs in the oesophagus",
+      "Chỉ xảy ra ở thực quản"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 2,
+    "why": [
+     "Late diagnosis and the mucinous or signet ring variants explain the worse prognosis.",
+     "Chẩn đoán muộn và thể nhầy hoặc tế bào nhẫn giải thích tiên lượng xấu hơn."
+    ],
+    "quote": "In children and adolescents, the prognosis of colorectal carcinoma is worse than in adults."
+   },
+   {
+    "stem": [
+     "What is the commonest presenting finding of GIST in children?",
+     "Biểu hiện hay gặp nhất của GIST ở trẻ em là gì?"
+    ],
+    "options": [
+     [
+      "Jaundice",
+      "Vàng da"
+     ],
+     [
+      "Constipation",
+      "Táo bón"
+     ],
+     [
+      "Haematuria",
+      "Tiểu máu"
+     ],
+     [
+      "Anaemia from bleeding",
+      "Thiếu máu do xuất huyết"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 3,
+    "why": [
+     "Anaemia from mucosal ulceration and bleeding is the commonest finding.",
+     "Thiếu máu do loét niêm mạc và xuất huyết là biểu hiện hay gặp nhất."
+    ],
+    "quote": "which manifests as acute or subacute bleeding due to the mucosal ulceration"
+   },
+   {
+    "stem": [
+     "Which feature helps tell adenocarcinoma from lymphoma on MRI?",
+     "Đặc điểm nào giúp phân biệt ung thư biểu mô tuyến với lymphoma trên MRI?"
+    ],
+    "options": [
+     [
+      "Higher T1 signal",
+      "Tín hiệu T1 cao hơn"
+     ],
+     [
+      "Lower ADC values in adenocarcinoma",
+      "ADC thấp hơn ở ung thư biểu mô tuyến"
+     ],
+     [
+      "Presence of fat",
+      "Có mỡ"
+     ],
+     [
+      "Lack of enhancement",
+      "Không ngấm thuốc"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 3,
+    "why": [
+     "ADC values are significantly lower in adenocarcinoma than in lymphoma.",
+     "Giá trị ADC thấp hơn rõ rệt ở ung thư biểu mô tuyến so với lymphoma."
+    ],
+    "quote": "Another distinctive sign is significantly lower apparent diffusion coefficient values in adenocarcinoma as compared to those of lymphoma"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-testicular-tumours-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Testicular tumours in boys: ultrasound patterns, tumour markers and the benign or malignant question",
+   "U tinh hoàn ở bé trai: kiểu hình siêu âm, chất chỉ điểm u và câu hỏi lành hay ác tính"
+  ],
+  "audience": [
+   "Paediatric radiologists, paediatric urologists and surgeons, and residents who scan the scrotum in boys",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ tiết niệu và phẫu thuật nhi, và bác sĩ nội trú siêu âm bìu ở bé trai"
+  ],
+  "needs": [
+   "Testicular tumours are rare in children, and many prepubertal tumours are benign and can be treated with testis-sparing surgery. This lesson answers the need to combine age, ultrasound pattern and tumour markers to suggest a benign or malignant tumour before surgery.",
+   "U tinh hoàn hiếm ở trẻ em, và nhiều u trước dậy thì là lành tính, có thể phẫu thuật bảo tồn tinh hoàn. Bài này đáp ứng nhu cầu kết hợp tuổi, kiểu hình siêu âm và chất chỉ điểm u để gợi ý u lành hay ác tính trước phẫu thuật."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-020-00867-6",
+   "pmid": "32462465",
+   "pmcid": "PMC7253550",
+   "title": "Testicular tumours in children: an approach to diagnosis and management with pathologic correlation",
+   "authors": "Cinta Sangüesa, Diana Veiga, Margarita Llavador, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2020",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Testicular tumour",
+    "U tinh hoàn"
+   ],
+   [
+    "Yolk sac tumour",
+    "U túi noãn hoàng"
+   ],
+   [
+    "Prepubertal teratoma",
+    "U quái trước dậy thì"
+   ],
+   [
+    "Epidermoid cyst",
+    "Nang thượng bì"
+   ],
+   [
+    "Alpha-fetoprotein",
+    "Alpha-fetoprotein"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Relate age and risk factors to the likely type of testicular tumour",
+    "Liên hệ tuổi và yếu tố nguy cơ với loại u tinh hoàn có khả năng"
+   ],
+   [
+    "Use ultrasound and Doppler as the first test and know when MRI helps",
+    "Dùng siêu âm và Doppler làm kỹ thuật đầu tiên và biết khi nào MRI có ích"
+   ],
+   [
+    "Recognise the ultrasound patterns of yolk sac tumour, teratoma and epidermoid cyst",
+    "Nhận ra kiểu hình siêu âm của u túi noãn hoàng, u quái và nang thượng bì"
+   ],
+   [
+    "Recognise stromal tumours and leukaemic infiltration, and use tumour markers",
+    "Nhận ra u mô đệm và thâm nhiễm bạch cầu, và sử dụng chất chỉ điểm u"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Cinta Sangüesa, Diana Veiga, Margarita Llavador, et al. Testicular tumours in children: an approach to diagnosis and management with pathologic correlation. Insights into Imaging, 2020.",
+    "doi": "10.1186/s13244-020-00867-6",
+    "pmid": "32462465"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Who gets which tumour",
+     "Ai mắc loại u nào"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Testicular tumours are 2 to 4% of childhood cancers, with peaks in the newborn and at puberty.",
+       "U tinh hoàn chiếm 2 đến 4% ung thư trẻ em, với đỉnh ở sơ sinh và tuổi dậy thì."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "They have two peaks of incidence in paediatric population: neonatal and puberty."
+     },
+     {
+      "text": [
+       "Benign tumours are commoner before puberty and malignant ones after.",
+       "U lành tính hay gặp hơn trước dậy thì và u ác tính sau dậy thì."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Benign tumours are more frequent in prepuberal boys and malignant tumours in pubertal boys."
+     },
+     {
+      "text": [
+       "Most present as a painless mass.",
+       "Phần lớn biểu hiện là khối không đau."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "TTs usually manifest as painless testicular mass (82–90%)"
+     },
+     {
+      "text": [
+       "Cryptorchidism and gonadal dysgenesis raise the risk.",
+       "Tinh hoàn ẩn và loạn sản tuyến sinh dục làm tăng nguy cơ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "An increased risk of TT is associated with cryptorchidism and gonadal dysgenesis"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7253550.1/13244_2020_867_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "Cystic mature teratoma in cryptorchidism. A 10-month-old boy with right cryptorchidism. a Sonography identifies the right testis (arrows) in the inguinal canal presenting two cystic lesions (arrowheads). b Surgical procedure shows the testis during tumourectomy where cystic lesions are visible. c Cystic mature teratoma is the definitive histopathologic result. Microscopic view of the tumour shows squamous, digestive and ciliated columnar epithelium. No immature elements are identified",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7253550/#Fig1"
+      },
+      "point": [
+       "A cystic mature teratoma in an undescended testis of a 10-month-old.",
+       "U quái trưởng thành dạng nang trong tinh hoàn ẩn của trẻ 10 tháng."
+      ]
+     },
+     {
+      "text": [
+       "Ultrasound is the test of choice, with near 100% sensitivity; MRI is kept for inconclusive cases.",
+       "Siêu âm là kỹ thuật được chọn, với độ nhạy gần 100%; MRI dành cho trường hợp chưa kết luận."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Ultrasonography (US) is the imaging modality of choice for studying TTs with a 100 % sensitive and a negative-predictive value of almost 100%"
+     },
+     {
+      "text": [
+       "Most malignant masses are hypervascular; benign ones are usually well-circumscribed with less flow.",
+       "Phần lớn khối ác tính tăng sinh mạch; khối lành tính thường bờ rõ và ít dòng chảy."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Doppler and Power colour demonstrate the elevated blood perfusion in most malignant masses while benign tumours are normally well-circumscribed with decreased blood flow"
+     }
+    ]
+   },
+   {
+    "title": [
+     "Germ cell tumours of childhood",
+     "U tế bào mầm ở trẻ em"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Yolk sac tumour is the commonest malignant testicular tumour under 2 years, and AFP is raised in 95 to 98%.",
+       "U túi noãn hoàng là u tinh hoàn ác tính hay gặp nhất dưới 2 tuổi, và AFP tăng ở 95 đến 98%."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Elevated AFP is present in 95–98% of the cases"
+     },
+     {
+      "text": [
+       "On ultrasound it is a large homogeneous hypoechoic hypervascular mass, sometimes only an enlarged testis.",
+       "Trên siêu âm là khối lớn giảm âm đồng nhất tăng sinh mạch, đôi khi chỉ là tinh hoàn to."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "sometimes the only US finding may be testicular diffuse enlargement"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7253550.1/13244_2020_867_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "Yolk sac tumour. A 15-month-old boy with a painless swollen left testicle. a Longitudinal view of the left testis shows near-complete replacement by a hypoechoic solid mass (arrows) with a rim of normal parenchyma (arrowheads). b Power Doppler reveals increased blood flow within the tumour. c Elastography shows heterogeneous with high strain of the mass. The boy has a very high level of alphaphetoprotein and inguinal orchiectomy is practised. Yolk sac tumour is the definitive pathologic diagnosis",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7253550/#Fig3"
+      },
+      "point": [
+       "A yolk sac tumour replacing almost all of the left testis in a 15-month-old.",
+       "U túi noãn hoàng thay thế gần toàn bộ tinh hoàn trái ở trẻ 15 tháng."
+      ]
+     },
+     {
+      "text": [
+       "Prepubertal teratoma is the commonest testicular tumour in children and does not metastasise.",
+       "U quái trước dậy thì là u tinh hoàn hay gặp nhất ở trẻ em và không di căn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Prepubertal-type teratomas are those non-associated with GCNIS; they do not have significant cellular atypia and no metastasis"
+     },
+     {
+      "text": [
+       "Teratomas are well-defined complex masses with cysts, fat, cartilage or calcification.",
+       "U quái là khối phức tạp bờ rõ có nang, mỡ, sụn hoặc vôi hóa."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "On US, they generally form heterogeneous masses, well defined, single- or multiseptated, with complex architecture"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7253550.1/13244_2020_867_Fig6_HTML.jpg",
+       "label": "Fig. 6",
+       "caption": "Mature teratomas, prepubertal-type: ultrasound appearances. a, b Ultrasound and colour Doppler of a 10-month-old boy with a swollen and tender left testis show an avascular cystic mass completely replacing the testicular parenchyma, an orchiectomy being required. Right testis (discontinuous arrow). c, d Ultrasound and colour Doppler of a 8-month-old boy with a painless scrotal left mass show a mixed solid-cystic mass (arrows) without blood flow in the solid part of the lesion. Orchiectomy is practised because of the big size of the lesion. e, f Ultrasound and colour Doppler of a 8-year-old boy with a swollen and hard right testis show a heterogeneous solid mass, calcifications (arrow) and blood flow inside. A testis sparing surgery is practised since sufficient salvage parenchyma is visible",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7253550/#Fig6"
+      },
+      "point": [
+       "Mature prepubertal teratomas: well-defined complex masses with cystic parts.",
+       "U quái trưởng thành trước dậy thì: khối phức tạp bờ rõ có phần nang."
+      ]
+     },
+     {
+      "text": [
+       "An epidermoid cyst is an avascular mass with concentric onion rings.",
+       "Nang thượng bì là khối vô mạch với các vòng đồng tâm hình củ hành."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "On US, the typical appearance is a well-circumscribed avascular heterogeneous mass with concentric rings of hypoechogenicity and hyperechogenicity (“onion ring” appearance)"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7253550.1/13244_2020_867_Fig8_HTML.jpg",
+       "label": "Fig. 8",
+       "caption": "Epidermoid cyst. A 9-year-old boy with scrotal traumatism several days ago. a Longitudinal view of ultrasound colour Doppler image of the left testis shows an avascular intratesticular mass with alternating hyperechoic and hypoechoic rings (onion ring) (arrows). b Enucleated lesion seems a pearl because of its keratin component. A testis sparing surgery is practised. c Microscopic view of the pathologic specimen shows the cyst lined by squamous epithelium",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7253550/#Fig8"
+      },
+      "point": [
+       "An epidermoid cyst with an onion-ring pattern and no internal flow.",
+       "Nang thượng bì có hình củ hành và không có dòng chảy bên trong."
+      ]
+     },
+     {
+      "ask": [
+       "A 14-month-old has a painless swollen testis. Ultrasound shows a homogeneous hypoechoic hypervascular mass. Which blood test do you suggest?",
+       "Trẻ 14 tháng có tinh hoàn sưng không đau. Siêu âm thấy khối giảm âm đồng nhất tăng sinh mạch. Bạn đề nghị xét nghiệm máu nào?"
+      ],
+      "answer": [
+       "Alpha-fetoprotein, since yolk sac tumour is the commonest malignant tumour under 2 and raises AFP in almost all cases.",
+       "Alpha-fetoprotein, vì u túi noãn hoàng là u ác tính hay gặp nhất dưới 2 tuổi và làm tăng AFP gần như mọi trường hợp."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Stromal tumours and leukaemia",
+     "U mô đệm và bệnh bạch cầu"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Leydig cell tumour is a small, sharp, peripheral hypoechoic mass, and about 30% show early puberty or gynaecomastia.",
+       "U tế bào Leydig là khối giảm âm nhỏ, bờ sắc, ở ngoại vi, và khoảng 30% có dậy thì sớm hoặc vú to."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "On US, it is an isolated hypoechoic small solid mass, sharply defined, and normally located in the periphery of the testicle"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7253550.1/13244_2020_867_Fig12_HTML.jpg",
+       "label": "Fig. 12",
+       "caption": "Leydig cell tumour. A 7-year-old boy with precious puberty. High level of testosterone (3.762 ng/mL). a Transverse ultrasound view of the right testis shows a hypoechoic lesion (arrow). b Colour Doppler imaging demonstrates an increased tumour vascularization. A testis sparing surgery with tumour enucleation is practised. Leydig cell tumour is the definitive pathologic diagnosis",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7253550/#Fig12"
+      },
+      "point": [
+       "A small peripheral Leydig cell tumour in a 7-year-old with precocious puberty and high testosterone.",
+       "U tế bào Leydig nhỏ ở ngoại vi ở trẻ 7 tuổi dậy thì sớm và testosterone cao."
+      ]
+     },
+     {
+      "text": [
+       "Bilateral Leydig tumours are rare and call for exclusion of Peutz-Jeghers syndrome.",
+       "U Leydig hai bên hiếm và cần loại trừ hội chứng Peutz-Jeghers."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Bilateral testicular Leydig cell tumours are rare (3%) and require exclusion of Peutz-Jeghers syndrome."
+     },
+     {
+      "text": [
+       "Juvenile granulosa cell tumour is the commonest congenital tumour: a multilocular cystic mass with thick septa.",
+       "U tế bào hạt thể thiếu niên là u bẩm sinh hay gặp nhất: khối nang nhiều thùy có vách dày."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "On US, it presents a characteristic aspect as a well-circumscribed non-invasive multilocular cystic mass with thick septations"
+     },
+     {
+      "text": [
+       "Leukaemic infiltration is the commonest secondary tumour, a painless mass with a large scrotum.",
+       "Thâm nhiễm bạch cầu là u thứ phát hay gặp nhất, khối không đau với bìu to."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The most common secondary tumour is the leukemic infiltration."
+     },
+     {
+      "ask": [
+       "A 7-year-old has precocious puberty and high testosterone. Ultrasound shows a 6 mm sharply defined peripheral hypoechoic testicular nodule. What is likely, and what is the surgical aim?",
+       "Trẻ 7 tuổi dậy thì sớm và testosterone cao. Siêu âm thấy nốt giảm âm 6 mm bờ sắc ở ngoại vi tinh hoàn. Khả năng cao là gì, và mục tiêu phẫu thuật là gì?"
+      ],
+      "answer": [
+       "A Leydig cell tumour. As a small benign-looking tumour in a child, testis-sparing surgery is the usual aim.",
+       "U tế bào Leydig. Là u nhỏ có hình ảnh lành tính ở trẻ em, mục tiêu thường là phẫu thuật bảo tồn tinh hoàn."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Prepubertal tumours are mostly benign; pubertal ones mostly malignant.",
+    "U trước dậy thì phần lớn lành tính; u tuổi dậy thì phần lớn ác tính."
+   ],
+   [
+    "Ultrasound is the first and main test; MRI for inconclusive cases.",
+    "Siêu âm là kỹ thuật đầu tiên và chính; MRI cho trường hợp chưa kết luận."
+   ],
+   [
+    "Under 2 years with a solid hypoechoic mass: yolk sac tumour, check AFP.",
+    "Dưới 2 tuổi có khối đặc giảm âm: u túi noãn hoàng, kiểm tra AFP."
+   ],
+   [
+    "Onion rings without flow: epidermoid cyst.",
+    "Hình củ hành không có dòng chảy: nang thượng bì."
+   ],
+   [
+    "Precocious puberty with a small peripheral nodule: Leydig cell tumour.",
+    "Dậy thì sớm với nốt nhỏ ở ngoại vi: u tế bào Leydig."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Which statement about age and testicular tumours in boys is right?",
+     "Phát biểu nào về tuổi và u tinh hoàn ở bé trai là đúng?"
+    ],
+    "options": [
+     [
+      "Malignant tumours are commoner before puberty",
+      "U ác tính hay gặp hơn trước dậy thì"
+     ],
+     [
+      "Age does not matter",
+      "Tuổi không quan trọng"
+     ],
+     [
+      "Benign tumours are commoner before puberty",
+      "U lành tính hay gặp hơn trước dậy thì"
+     ],
+     [
+      "Tumours never occur in newborns",
+      "U không bao giờ gặp ở sơ sinh"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 0,
+    "why": [
+     "Benign tumours predominate in prepubertal boys and malignant tumours in pubertal boys.",
+     "U lành tính chiếm ưu thế ở bé trai trước dậy thì và u ác tính ở tuổi dậy thì."
+    ],
+    "quote": "The malignant potential of germinal cell tumours (GCTs) increases rapidly after this age, while benign tumours are more frequent in younger boys"
+   },
+   {
+    "stem": [
+     "When is MRI used for a testicular mass in a child?",
+     "Khi nào dùng MRI cho khối tinh hoàn ở trẻ em?"
+    ],
+    "options": [
+     [
+      "When scrotal ultrasound is inconclusive",
+      "Khi siêu âm bìu chưa kết luận"
+     ],
+     [
+      "Always, before ultrasound",
+      "Luôn luôn, trước siêu âm"
+     ],
+     [
+      "Never",
+      "Không bao giờ"
+     ],
+     [
+      "Only for epidermoid cysts",
+      "Chỉ cho nang thượng bì"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 1,
+    "why": [
+     "MRI is a supplement when ultrasound is inconclusive, and for abdominal cryptorchidism and staging.",
+     "MRI bổ sung khi siêu âm chưa kết luận, và cho tinh hoàn ẩn trong bụng và đánh giá giai đoạn."
+    ],
+    "quote": "MR can be necessary as an adjunct method when scrotal US findings are uncertain."
+   },
+   {
+    "stem": [
+     "Which tumour marker is raised in almost all yolk sac tumours?",
+     "Chất chỉ điểm u nào tăng trong gần như mọi u túi noãn hoàng?"
+    ],
+    "options": [
+     [
+      "Beta-hCG",
+      "Beta-hCG"
+     ],
+     [
+      "Testosterone",
+      "Testosterone"
+     ],
+     [
+      "CA 19-9",
+      "CA 19-9"
+     ],
+     [
+      "Alpha-fetoprotein",
+      "Alpha-fetoprotein"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 3,
+    "why": [
+     "AFP is raised in 95 to 98% and is used for diagnosis and follow-up.",
+     "AFP tăng ở 95 đến 98% và được dùng để chẩn đoán và theo dõi."
+    ],
+    "quote": "Elevated AFP is present in 95–98% of the cases"
+   },
+   {
+    "stem": [
+     "What is the typical ultrasound look of an epidermoid cyst?",
+     "Hình ảnh siêu âm điển hình của nang thượng bì là gì?"
+    ],
+    "options": [
+     [
+      "Hypervascular solid mass",
+      "Khối đặc tăng sinh mạch"
+     ],
+     [
+      "Avascular mass with onion rings",
+      "Khối vô mạch hình củ hành"
+     ],
+     [
+      "Multilocular cyst with thick vascular septa",
+      "Nang nhiều thùy vách dày có mạch"
+     ],
+     [
+      "Diffuse enlargement only",
+      "Chỉ to lan tỏa"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 2,
+    "why": [
+     "An avascular well-circumscribed mass with concentric rings, the onion-ring sign.",
+     "Khối vô mạch bờ rõ với các vòng đồng tâm, dấu hiệu củ hành."
+    ],
+    "quote": "concentric rings of hypoechogenicity and hyperechogenicity (“onion ring” appearance) due to the keratin layers"
+   },
+   {
+    "stem": [
+     "What is the commonest secondary testicular tumour in children?",
+     "U tinh hoàn thứ phát hay gặp nhất ở trẻ em là gì?"
+    ],
+    "options": [
+     [
+      "Neuroblastoma metastasis",
+      "Di căn u nguyên bào thần kinh"
+     ],
+     [
+      "Wilms tumour metastasis",
+      "Di căn u Wilms"
+     ],
+     [
+      "Leukaemic infiltration",
+      "Thâm nhiễm bạch cầu"
+     ],
+     [
+      "Lymphangioma",
+      "U bạch mạch"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 3,
+    "why": [
+     "Leukaemic infiltration is the commonest, often a painless unilateral or bilateral mass.",
+     "Thâm nhiễm bạch cầu hay gặp nhất, thường là khối không đau một hoặc hai bên."
+    ],
+    "quote": "The typical clinical presentation is as unilateral or bilateral painless testicular mass."
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-enteric-duplication-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Enteric duplication cysts in children: the gut signature, the five layers and complicated cysts",
+   "Nang đôi ống tiêu hóa ở trẻ em: dấu hiệu thành ruột, năm lớp và nang biến chứng"
+  ],
+  "audience": [
+   "Paediatric radiologists, fetal medicine specialists, paediatric surgeons and residents who scan abdominal cysts in children",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ y học bào thai, phẫu thuật viên nhi và bác sĩ nội trú siêu âm nang ổ bụng ở trẻ em"
+  ],
+  "needs": [
+   "Duplication cysts can cause obstruction, bleeding and intussusception, and they look like other abdominal cysts, especially when complicated. This lesson answers the need to recognise the ultrasound signs that prove a gut origin, the patterns of complicated cysts and when CT or MRI help before surgery.",
+   "Nang đôi có thể gây tắc ruột, xuất huyết và lồng ruột, và trông giống các nang ổ bụng khác, nhất là khi có biến chứng. Bài này đáp ứng nhu cầu nhận ra dấu hiệu siêu âm chứng minh nguồn gốc ruột, kiểu hình của nang biến chứng và khi nào CT hoặc MRI có ích trước phẫu thuật."
+  ],
+  "source": {
+   "doi": "10.1007/s13244-018-0660-z",
+   "pmid": "30311079",
+   "pmcid": "PMC6269332",
+   "title": "Enteric duplication cysts in children: varied presentations, varied imaging findings",
+   "authors": "Cinta Sangüesa Nebot, Roberto Llorens Salvador, Elena Carazo Palacios, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2018",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Enteric duplication cyst",
+    "Nang đôi ống tiêu hóa"
+   ],
+   [
+    "Double-wall sign",
+    "Dấu hiệu hai lớp thành"
+   ],
+   [
+    "Five-layered wall",
+    "Thành năm lớp"
+   ],
+   [
+    "Y configuration",
+    "Hình chữ Y"
+   ],
+   [
+    "Intussusception",
+    "Lồng ruột"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Describe where duplication cysts occur, their forms and associated anomalies",
+    "Mô tả vị trí nang đôi, các dạng và dị tật đi kèm"
+   ],
+   [
+    "Recognise the ultrasound signs that prove a duplication cyst",
+    "Nhận ra các dấu hiệu siêu âm khẳng định nang đôi"
+   ],
+   [
+    "Recognise complicated cysts and duplication as a lead point",
+    "Nhận ra nang biến chứng và nang đôi làm điểm dẫn lồng ruột"
+   ],
+   [
+    "Know when CT or MRI add value and why early resection is favoured",
+    "Biết khi nào CT hoặc MRI có giá trị và vì sao ưu tiên cắt bỏ sớm"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Cinta Sangüesa Nebot, Roberto Llorens Salvador, Elena Carazo Palacios, et al. Enteric duplication cysts in children: varied presentations, varied imaging findings. Insights into Imaging, 2018.",
+    "doi": "10.1007/s13244-018-0660-z",
+    "pmid": "30311079"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "What they are and where",
+     "Bản chất và vị trí"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Duplication cysts occur anywhere from mouth to rectum, most often in the ileum.",
+       "Nang đôi gặp ở bất kỳ đâu từ miệng đến trực tràng, hay gặp nhất ở hồi tràng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "most commonly in the ileum (33%), followed by the oesophagus (20%), colon (13%), jejunum (10%), stomach (7%) and duodenum (5%)"
+     },
+     {
+      "text": [
+       "They have gut mucosa, a smooth muscle coat and a wall shared with the bowel.",
+       "Chúng có niêm mạc ống tiêu hóa, lớp cơ trơn và chung thành với ruột."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "EDCs must have three characteristics: an epithelial lining containing the mucosa of the alimentary tract, an envelope of smooth muscle, and the cyst must be closely attached to the GT by sharing a common wall"
+     },
+     {
+      "text": [
+       "Ectopic gastric mucosa is found in 20 to 30% and can bleed.",
+       "Niêm mạc dạ dày lạc chỗ gặp ở 20 đến 30% và có thể gây chảy máu."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Ectopic gastric mucosa is found in 20–30% of these cysts"
+     },
+     {
+      "text": [
+       "Most are spherical and do not communicate; tubular ones run beside the bowel and connect with it.",
+       "Phần lớn dạng cầu và không thông; dạng ống chạy dọc ruột và thông với ruột."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Spherical cysts are the most common duplications (80%) and typically do not communicate with the adjacent lumen."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6269332.1/13244_2018_660_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "Types of duplication cysts seen in the abdominal US. a Spherical EDC in gastric antrum (arrows). S stomach. b Tubular EDC (arrows) next to the descending colon (DC)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6269332/#Fig3"
+      },
+      "point": [
+       "A spherical duplication cyst at the gastric antrum and a tubular one beside the descending colon.",
+       "Nang đôi dạng cầu ở hang vị dạ dày và nang dạng ống cạnh đại tràng xuống."
+      ]
+     },
+     {
+      "text": [
+       "Other anomalies, such as spinal, cardiac and urinary, occur in 16 to 26%, so look for them.",
+       "Dị tật khác như cột sống, tim và tiết niệu gặp ở 16 đến 26%, nên cần tìm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Therefore, once an EDC is found, a search for other anomalies is needed"
+     }
+    ]
+   },
+   {
+    "title": [
+     "Ultrasound signs",
+     "Dấu hiệu siêu âm"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Ultrasound is the test of choice, though limited for the oesophagus.",
+       "Siêu âm là kỹ thuật được chọn, dù hạn chế với thực quản."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "US is the imaging method of choice in the diagnosis of EDCs; only limited in the evaluation of oesophageal EDCs."
+     },
+     {
+      "text": [
+       "The double-wall sign is an echogenic mucosa inside a hypoechoic muscle rim, but other cysts can show it.",
+       "Dấu hiệu hai lớp thành là niêm mạc tăng âm bên trong viền cơ giảm âm, nhưng các nang khác cũng có thể có."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "However, the double-wall sign in other cystic lesions (mesenteric cyst, Meckel’s diverticulum or torsioned ovarian cyst) may be seen"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6269332.1/13244_2018_660_Fig7_HTML.jpg",
+       "label": "Fig. 7",
+       "caption": "An 18-month-old girl with an abdominal mass in the physical exam is studied. a Abdominal X-ray: round, dense mass is discovered (arrows) in the left upper quadrant. b Transversal US view of the lesion: a cyst with the “double-wall” sign: the mucosa is hyperechoic (arrow) and the muscular layer is hypoechoic (dashed-line arrow). A gastric duplication cyst was suspected. L liver, P pancreas, AO aorta. c Laparotomy: antral duplication cyst was found (arrow). S stomach",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6269332/#Fig7"
+      },
+      "point": [
+       "A cyst with the double-wall sign: echogenic mucosa and hypoechoic muscle.",
+       "Nang có dấu hiệu hai lớp thành: niêm mạc tăng âm và lớp cơ giảm âm."
+      ]
+     },
+     {
+      "text": [
+       "Seeing all five wall layers is pathognomonic but needs a high-frequency linear probe.",
+       "Thấy đủ năm lớp thành là đặc hiệu nhưng cần đầu dò thẳng tần số cao."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Identification of all five layers in a cyst is pathognomonic of EDC."
+     },
+     {
+      "text": [
+       "Peristalsis of the cyst wall can be seen if the probe stays still.",
+       "Có thể thấy nhu động thành nang nếu giữ đầu dò yên."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "US is a dynamic study and allows to visualise the peristalsis of the cyst wall."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6269332.1/13244_2018_660_Fig9_HTML.jpg",
+       "label": "Fig. 9",
+       "caption": "A 3-month-old boy with vomiting is admitted to the emergency room. a US shows a cystic round-shape lesion with the “five-layers sign” (between arrows). b The “Y sign” is seen (long arrow). Star ileum, L liver. Laparoscopic findings: a non-complicated ileal duplication cyst",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6269332/#Fig9"
+      },
+      "point": [
+       "The five-layer sign and the Y sign where the cyst meets the ileum.",
+       "Dấu hiệu năm lớp và dấu hiệu chữ Y nơi nang tiếp giáp hồi tràng."
+      ]
+     },
+     {
+      "ask": [
+       "A cystic mass beside the ileum shows an inner echogenic and outer hypoechoic rim. Is that enough to call it a duplication cyst?",
+       "Khối nang cạnh hồi tràng có viền trong tăng âm và viền ngoài giảm âm. Như vậy đã đủ kết luận nang đôi chưa?"
+      ],
+      "answer": [
+       "Not alone: the double-wall sign can appear in mesenteric cysts, Meckel diverticulum or a torsed ovarian cyst. Look for five layers, the Y configuration and wall peristalsis, which are more specific.",
+       "Chưa đủ: dấu hiệu hai lớp thành có thể gặp ở nang mạc treo, túi thừa Meckel hoặc nang buồng trứng xoắn. Tìm năm lớp, hình chữ Y và nhu động thành nang, là những dấu hiệu đặc hiệu hơn."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Complications, other tests and surgery",
+     "Biến chứng, kỹ thuật khác và phẫu thuật"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Complicated cysts rarely show the classic layers; the Y configuration then helps.",
+       "Nang biến chứng hiếm khi thấy các lớp điển hình; khi đó hình chữ Y giúp ích."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Complicated EDCs rarely present the classic five layers or double-wall sign."
+     },
+     {
+      "text": [
+       "A duplication cyst can act as the lead point of an intussusception.",
+       "Nang đôi có thể làm điểm dẫn của lồng ruột."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Intussusception is another complication in which the cyst serves as a head point"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6269332.1/13244_2018_660_Fig15_HTML.jpg",
+       "label": "Fig. 15",
+       "caption": "A 14-month-old girl with acute gastroenteritis and continuous crying. a Abdominal US shows an intestinal intussusception with a cyst (C) as the leading cause. L liver, RK right kidney. b A detailed US view: the intussuscipiens (arrows) and intussuscepted bowel (arrowheads) with the cyst inside (C) and the hyperechoic and thickened walls. Surgical findings: ileal duplication cyst as the cause of the intussusception",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6269332/#Fig15"
+      },
+      "point": [
+       "An intussusception with a duplication cyst as its lead point.",
+       "Lồng ruột với nang đôi làm điểm dẫn."
+      ]
+     },
+     {
+      "text": [
+       "On CT, a thick enhancing wall, gas and surrounding inflammation suggest infection.",
+       "Trên CT, thành dày ngấm thuốc, có khí và viêm xung quanh gợi ý nhiễm trùng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "A thick enhancing wall, air bubbles inside and cyst-surrounding inflammation may indicate an EDC complicated by infection"
+     },
+     {
+      "text": [
+       "CT and MRI help before surgery and where ultrasound is limited, such as the oesophagus and rectum.",
+       "CT và MRI giúp ích trước phẫu thuật và ở nơi siêu âm hạn chế như thực quản và trực tràng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Both CT and MR play a major role prior to surgery in establishing the relationship between the cyst and its adjacent structures"
+     },
+     {
+      "text": [
+       "Early excision carries less morbidity than surgery after symptoms.",
+       "Cắt bỏ sớm ít biến chứng hơn so với phẫu thuật sau khi có triệu chứng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Early excision is associated with less morbidity and a shorter length of stay compared to excision in symptomatic patients."
+     },
+     {
+      "ask": [
+       "An 8-month-old with crying spells has an ileocolic intussusception with a cyst at its head. How does this change management?",
+       "Trẻ 8 tháng quấy khóc từng cơn có lồng hồi - đại tràng với nang ở đầu khối lồng. Điều này thay đổi xử trí thế nào?"
+      ],
+      "answer": [
+       "A cyst at the head is a pathological lead point, likely a duplication cyst, so surgery is needed to remove it rather than relying on reduction alone.",
+       "Nang ở đầu khối lồng là điểm dẫn bệnh lý, có khả năng là nang đôi, nên cần phẫu thuật cắt bỏ thay vì chỉ tháo lồng."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Commonest in the ileum; look for associated anomalies.",
+    "Hay gặp nhất ở hồi tràng; tìm dị tật đi kèm."
+   ],
+   [
+    "Double-wall sign is typical but not specific.",
+    "Dấu hiệu hai lớp thành điển hình nhưng không đặc hiệu."
+   ],
+   [
+    "Five layers, Y configuration and wall peristalsis prove a gut origin.",
+    "Năm lớp, hình chữ Y và nhu động thành nang chứng minh nguồn gốc ruột."
+   ],
+   [
+    "A cyst can lead an intussusception; complicated cysts look atypical.",
+    "Nang có thể làm điểm dẫn lồng ruột; nang biến chứng có hình không điển hình."
+   ],
+   [
+    "CT or MRI before surgery and for oesophageal or rectal cysts; early excision is favoured.",
+    "CT hoặc MRI trước phẫu thuật và cho nang thực quản hoặc trực tràng; ưu tiên cắt sớm."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "Where do enteric duplication cysts occur most often?",
+     "Nang đôi ống tiêu hóa hay gặp nhất ở đâu?"
+    ],
+    "options": [
+     [
+      "Stomach",
+      "Dạ dày"
+     ],
+     [
+      "Duodenum",
+      "Tá tràng"
+     ],
+     [
+      "Ileum",
+      "Hồi tràng"
+     ],
+     [
+      "Rectum",
+      "Trực tràng"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 0,
+    "why": [
+     "The ileum accounts for about a third, followed by the oesophagus.",
+     "Hồi tràng chiếm khoảng một phần ba, tiếp theo là thực quản."
+    ],
+    "quote": "More frequently, diagnosis is antenatal, with most EDCs occurring in the distal ileum."
+   },
+   {
+    "stem": [
+     "Which ultrasound finding is pathognomonic of a duplication cyst?",
+     "Dấu hiệu siêu âm nào là đặc hiệu của nang đôi?"
+    ],
+    "options": [
+     [
+      "All five wall layers",
+      "Đủ năm lớp thành"
+     ],
+     [
+      "An anechoic cyst",
+      "Nang trống âm"
+     ],
+     [
+      "Posterior acoustic enhancement",
+      "Tăng âm phía sau"
+     ],
+     [
+      "Internal septa",
+      "Vách bên trong"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 1,
+    "why": [
+     "Identifying all five layers is pathognomonic, though it needs expertise and a high-frequency probe.",
+     "Nhận ra đủ năm lớp là đặc hiệu, dù cần kinh nghiệm và đầu dò tần số cao."
+    ],
+    "quote": "Identification of all five layers in a cyst is pathognomonic of EDC."
+   },
+   {
+    "stem": [
+     "Which other lesion can also show a double-wall sign?",
+     "Tổn thương nào khác cũng có thể có dấu hiệu hai lớp thành?"
+    ],
+    "options": [
+     [
+      "Simple renal cyst",
+      "Nang thận đơn thuần"
+     ],
+     [
+      "Splenic cyst",
+      "Nang lách"
+     ],
+     [
+      "Hepatic haemangioma",
+      "U máu gan"
+     ],
+     [
+      "Meckel diverticulum",
+      "Túi thừa Meckel"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 1,
+    "why": [
+     "Mesenteric cysts, Meckel diverticulum and torsed ovarian cysts can show it.",
+     "Nang mạc treo, túi thừa Meckel và nang buồng trứng xoắn có thể có dấu hiệu này."
+    ],
+    "quote": "However, the double-wall sign in other cystic lesions (mesenteric cyst, Meckel’s diverticulum or torsioned ovarian cyst) may be seen"
+   },
+   {
+    "stem": [
+     "Which sign helps when a complicated cyst has lost its wall layers?",
+     "Dấu hiệu nào giúp ích khi nang biến chứng mất các lớp thành?"
+    ],
+    "options": [
+     [
+      "Target sign",
+      "Dấu hiệu bia bắn"
+     ],
+     [
+      "Y configuration",
+      "Hình chữ Y"
+     ],
+     [
+      "Whirlpool sign",
+      "Dấu hiệu xoáy nước"
+     ],
+     [
+      "Comet tail",
+      "Đuôi sao chổi"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 2,
+    "why": [
+     "The Y configuration of the shared muscle layer supports the diagnosis.",
+     "Hình chữ Y của lớp cơ chung củng cố chẩn đoán."
+    ],
+    "quote": "In such cases, the “Y configuration” sign helps in establishing the correct diagnosis of EDC"
+   },
+   {
+    "stem": [
+     "Why is early resection favoured even in asymptomatic cysts?",
+     "Vì sao ưu tiên cắt bỏ sớm ngay cả với nang không triệu chứng?"
+    ],
+    "options": [
+     [
+      "Cysts always disappear",
+      "Nang luôn tự biến mất"
+     ],
+     [
+      "Early excision has less morbidity than surgery after complications",
+      "Cắt sớm ít biến chứng hơn phẫu thuật sau khi có biến chứng"
+     ],
+     [
+      "CT is required yearly otherwise",
+      "Nếu không phải chụp CT hằng năm"
+     ],
+     [
+      "They are always malignant",
+      "Chúng luôn ác tính"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 3,
+    "why": [
+     "Early excision means less morbidity and shorter stay than surgery once symptoms or complications occur.",
+     "Cắt sớm ít biến chứng và nằm viện ngắn hơn so với phẫu thuật khi đã có triệu chứng hoặc biến chứng."
+    ],
+    "quote": "There are significant post-operative morbidities after resection of complicated EDCs, compared with its elective surgery."
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-paediatric-menisci-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "The paediatric meniscus on MRI: vascularity, discoid and hypermobile menisci, tears and repairs",
+   "Sụn chêm trẻ em trên MRI: mạch máu, sụn chêm hình đĩa và tăng di động, rách và khâu sửa"
+  ],
+  "audience": [
+   "Paediatric radiologists, musculoskeletal radiologists, sports physicians, orthopaedic surgeons and residents who read knee MRI in children",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, chẩn đoán hình ảnh cơ xương khớp, bác sĩ y học thể thao, phẫu thuật viên chỉnh hình và bác sĩ nội trú đọc MRI gối ở trẻ em"
+  ],
+  "needs": [
+   "Meniscal tears in children are rising with sport, and adult rules applied to children cause errors. This lesson answers the need to know the child's meniscal anatomy and blood supply, the discoid and hypermobile variants, the tear pitfalls on MRI, what to report, and how a repaired meniscus looks.",
+   "Rách sụn chêm ở trẻ em tăng theo hoạt động thể thao, và áp dụng quy tắc người lớn cho trẻ em gây sai sót. Bài này đáp ứng nhu cầu biết giải phẫu và mạch máu sụn chêm trẻ em, các biến thể hình đĩa và tăng di động, bẫy chẩn đoán rách trên MRI, nội dung báo cáo và hình ảnh sụn chêm sau khâu."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-024-01867-6",
+   "pmid": "39666127",
+   "pmcid": "PMC11638453",
+   "title": "Pediatric menisci: normal aspects, anatomical variants, lesions, tears, and postsurgical findings",
+   "authors": "Flávia Ferreira Araújo, Júlio Brandão Guimarães, Isabela Azevedo Nicodemos da Cruz, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2024",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Meniscus",
+    "Sụn chêm"
+   ],
+   [
+    "Discoid lateral meniscus",
+    "Sụn chêm ngoài hình đĩa"
+   ],
+   [
+    "Meniscal tear",
+    "Rách sụn chêm"
+   ],
+   [
+    "Hypermobile meniscus",
+    "Sụn chêm tăng di động"
+   ],
+   [
+    "Meniscal repair",
+    "Khâu sụn chêm"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Explain how meniscal blood supply changes with age and why it matters on MRI",
+    "Giải thích mạch máu sụn chêm thay đổi theo tuổi và vì sao điều đó quan trọng trên MRI"
+   ],
+   [
+    "Recognise discoid and hypermobile lateral menisci and their MRI criteria",
+    "Nhận ra sụn chêm ngoài hình đĩa và tăng di động cùng tiêu chuẩn MRI"
+   ],
+   [
+    "Know the MRI pitfalls of tears in children and what a report must include",
+    "Biết các bẫy MRI về rách sụn chêm ở trẻ em và nội dung báo cáo bắt buộc"
+   ],
+   [
+    "Interpret MRI after meniscal repair",
+    "Diễn giải MRI sau khâu sụn chêm"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Flávia Ferreira Araújo, Júlio Brandão Guimarães, Isabela Azevedo Nicodemos da Cruz, et al. Pediatric menisci: normal aspects, anatomical variants, lesions, tears, and postsurgical findings. Insights into Imaging, 2024.",
+    "doi": "10.1186/s13244-024-01867-6",
+    "pmid": "39666127"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Anatomy and blood supply",
+     "Giải phẫu và mạch máu"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Applying adult rules to the child's meniscus can cause errors.",
+       "Áp dụng quy tắc người lớn cho sụn chêm trẻ em có thể gây sai sót."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Careful consideration is warranted during the assessment of pediatric meniscus imaging, as the application of adult imaging principles to children may yield diagnostic inaccuracies."
+     },
+     {
+      "text": [
+       "The whole meniscus is vascular at birth; after 10 to 12 years only the outer part is.",
+       "Toàn bộ sụn chêm có mạch máu lúc sinh; sau 10 đến 12 tuổi chỉ phần ngoài còn mạch."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The intrameniscal vascularity gradually decreases centrally, and at more than 10–12 years of age, the menisci have only peripheral vessels (10–30% of the meniscus), like the adult pattern."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638453.1/13244_2024_1867_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "Illustration showing the anatomy of the knee in the axial plane of the MR image (A), demonstrating the meniscal roots and the relationship of the menisci with the local capsuloligamentous structures. B Three-dimensional schematic drawing with a posterolateral view of the meniscal anatomy, with a focus on the ligamentous structures. The MR images (C–F) include coronal (C) and sagittal (D) T2 FS-weighted images of the MM, highlighting the meniscofemoral, meniscotibial, and meniscocapsular junctions. Sagittal views of the LM (E, F) display the popliteomeniscal fascicles and the popliteus tendon. ALL, anterolateral ligament; PL, patellar ligament; MCL, medial collateral ligament; ACL, anterior cruciate ligament; PCL, posterior cruciate ligament; LCL, lateral collateral ligament; AIF, anteroinferior fascicle; PSF, posterosuperior fascicle; PIF, posteroinferior fascicle",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638453/#Fig1"
+      },
+      "point": [
+       "Meniscal roots and ligaments of the knee drawn on an axial MR plane.",
+       "Rễ sụn chêm và các dây chằng gối minh họa trên mặt phẳng MR ngang."
+      ]
+     },
+     {
+      "text": [
+       "Vascularity in a child's meniscus can show as a horizontal bright line that hides or mimics a tear.",
+       "Mạch máu trong sụn chêm trẻ em có thể hiện thành đường tăng tín hiệu nằm ngang che lấp hoặc giống vết rách."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "This may be explained by the increased vascularity of the meniscus in children, which manifests as a horizontal linear high signal on T2-weighted images and may obscure or mimic a tear"
+     }
+    ]
+   },
+   {
+    "title": [
+     "Discoid and hypermobile menisci",
+     "Sụn chêm hình đĩa và tăng di động"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "A discoid meniscus is a flat disc, mostly lateral, and bilateral in 20%.",
+       "Sụn chêm hình đĩa là đĩa dẹt, phần lớn ở bên ngoài, và hai bên ở 20%."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Discoid morphology occurs most commonly in the LM, although cases involving the medial compartment have also been described"
+     },
+     {
+      "text": [
+       "In children the main sign of a discoid meniscus without tear is an extension block.",
+       "Ở trẻ em dấu hiệu chính của sụn chêm hình đĩa không rách là hạn chế duỗi gối."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Extension block, which is rarely observed in adults, is the primary clinical manifestation of DM without a tear in children."
+     },
+     {
+      "text": [
+       "Accurate criteria are a meniscus-to-tibia width ratio of at least 20% or meniscal coverage of at least 75%.",
+       "Tiêu chuẩn chính xác là tỷ lệ bề rộng sụn chêm so với mâm chày từ 20% trở lên hoặc độ phủ sụn chêm từ 75% trở lên."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The most accurate diagnostic criteria were either a ratio of the meniscus (RMT) to the tibia ≥ 20% or a percent coverage of the meniscus (PCM) ≥ 75%."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638453.1/13244_2024_1867_Fig2_HTML.jpg",
+       "label": "Fig. 2",
+       "caption": "Images of MRI measurements obtained from a child presenting with an incomplete DLM. A Coronal slice. Meniscal width (a) and maximum tibial width (b). The RMT to the tibia: a/b x 100%. B Sagittal slice. Width of the anterior and posterior horns (c and d, respectively) to the maximum meniscal diameter (e). Percent coverage of the meniscus: (c + d)/e × 100%",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638453/#Fig2"
+      },
+      "point": [
+       "Measuring meniscal and tibial width on coronal and horn widths on sagittal MRI in an incomplete discoid meniscus.",
+       "Đo bề rộng sụn chêm và mâm chày trên lát cắt đứng ngang và bề rộng sừng trên lát cắt đứng dọc ở sụn chêm hình đĩa không hoàn toàn."
+      ]
+     },
+     {
+      "text": [
+       "The commonest discoid tear is a degenerative horizontal cleavage tear.",
+       "Rách sụn chêm hình đĩa hay gặp nhất là rách chẻ ngang thoái hóa."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The most common tear pattern of the DM is a degenerative horizontal cleavage tear (43%)"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638453.1/13244_2024_1867_Fig4_HTML.jpg",
+       "label": "Fig. 4",
+       "caption": "A, B Medial DM with an extensive horizontal tear extending to the inferior articular surface and a small perimeniscal cyst. No shift. C, D Anterocentral shift. The meniscus is dislocated forward (arrow), with a phantom posterior segment aspect. E, F DM with posterior displacement of the LM (arrow) and posterocentral shift. G, H Central shift. The meniscus is dislocated inward",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638453/#Fig4"
+      },
+      "point": [
+       "Discoid menisci with no shift and with an anterocentral shift showing peripheral rim instability.",
+       "Sụn chêm hình đĩa không di lệch và di lệch ra trước - vào trong cho thấy mất vững viền ngoại vi."
+      ]
+     },
+     {
+      "text": [
+       "A hypermobile lateral meniscus can give locking with a normal-looking MRI; look closely at the popliteomeniscal fascicles.",
+       "Sụn chêm ngoài tăng di động có thể gây kẹt gối với MRI trông bình thường; quan sát kỹ các bó cơ khoeo - sụn chêm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "the radiologist should be aware and perform a close inspection of the lateral meniscal capsular attachments"
+     },
+     {
+      "ask": [
+       "A 9-year-old cannot fully straighten the knee after no injury. MRI shows lateral meniscal tissue on three contiguous sagittal slices and the meniscus covers most of the plateau. What is likely?",
+       "Trẻ 9 tuổi không duỗi thẳng gối hoàn toàn dù không chấn thương. MRI thấy mô sụn chêm ngoài liên tục trên ba lát cắt đứng dọc và sụn chêm phủ gần hết mâm chày. Khả năng cao là gì?"
+      ],
+      "answer": [
+       "A discoid lateral meniscus, whose main sign in children without a tear is an extension block. Report the type, any tear and any rim shift or instability.",
+       "Sụn chêm ngoài hình đĩa, với dấu hiệu chính ở trẻ chưa rách là hạn chế duỗi. Báo cáo loại, có rách hay không và có di lệch hay mất vững viền hay không."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Tears, reports and repairs",
+     "Rách, báo cáo và khâu sửa"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "MRI is the test of choice, but discoid and lateral meniscal tears are often missed.",
+       "MRI là kỹ thuật được chọn, nhưng rách sụn chêm hình đĩa và sụn chêm ngoài thường bị bỏ sót."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "discoid meniscal tears and lateral meniscal tears may be relatively often missed (26.7% and 18.8%, respectively)"
+     },
+     {
+      "text": [
+       "MRI tends to overcall medial tears and undercall lateral tears compared with arthroscopy.",
+       "MRI có xu hướng chẩn đoán quá mức rách trong và bỏ sót rách ngoài so với nội soi khớp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "compared with diagnostic arthroscopy, MRI overestimates medial meniscal lesions and underestimates lateral meniscal lesions"
+     },
+     {
+      "text": [
+       "Report any variant, the tear type, site and extent, the surface reached, instability and associated injuries.",
+       "Báo cáo biến thể, loại rách, vị trí và mức độ, mặt khớp bị chạm, mất vững và tổn thương phối hợp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "A radiological report must include whether there is any anatomical meniscal variation and the type, location, and extent of the meniscal tear"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638453.1/13244_2024_1867_Fig9_HTML.jpg",
+       "label": "Fig. 9",
+       "caption": "A 9-year-old female with a history of knee pain after falling on roller skates. A Coronal and (B) axial FS T2-W MR images of the right knee showing an MM posterior to the radial root tear (arrow). C Arthroscopy performed a few days later showed a complete radial root tear (dotted arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638453/#Fig9"
+      },
+      "point": [
+       "A posterior horn tear of the medial meniscus in a 9-year-old after a fall on roller skates.",
+       "Rách sừng sau sụn chêm trong ở trẻ 9 tuổi sau ngã khi trượt patin."
+      ]
+     },
+     {
+      "text": [
+       "Peripheral tears in the vascular outer third are more likely to heal.",
+       "Rách ngoại vi ở một phần ba ngoài có mạch máu dễ lành hơn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "A peripheral tear is confined to the outer third of the meniscus and is more likely to heal with conservative therapy or operative repair because of the rich vascularity"
+     },
+     {
+      "text": [
+       "After repair, fluid signal through the repair site on T2 can be normal for years.",
+       "Sau khâu, tín hiệu dịch xuyên qua vị trí khâu trên T2 có thể bình thường trong nhiều năm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Fluid-signal intensity extending through the site of repair on T2-weighted images may be considered a normal finding following meniscal repair."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638453.1/13244_2024_1867_Fig10_HTML.jpg",
+       "label": "Fig. 10",
+       "caption": "A 17-year-old male soccer player with a history of knee trauma and postsurgical suture evaluation 6 months later. A, B Sagittal and coronal T2FS: presurgical MR image showing detachment of the posterior horn of the meniscocapsular junction (arrowhead), anterior displacement of a portion of the meniscus (dotted arrow), and thickening of the anterior horn (arrow). C, D Sagittal and coronal T2FS: image 6 months after meniscal surgical suture showing posterior meniscocapsular repair (arrow) with good evolution and an appearance similar to that of the contralateral meniscus shown in D",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638453/#Fig10"
+      },
+      "point": [
+       "A detached meniscus before surgery and the sutured meniscus on follow-up MRI.",
+       "Sụn chêm bị bong trước phẫu thuật và sụn chêm đã khâu trên MRI theo dõi."
+      ]
+     },
+     {
+      "text": [
+       "Contrast tracking into the tear on MR arthrography reliably shows a retear.",
+       "Thuốc cản quang đi vào vết rách trên MR khớp là dấu hiệu tin cậy của rách lại."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "A significant imaging finding in MRI arthrography is contrast material tracking into the tear on T1-weighted sequences, which serves as a reliable indicator of a meniscal retear"
+     },
+     {
+      "ask": [
+       "A 16-year-old had a meniscal repair a year ago and has new pain. MRI shows bright signal through the repair site only. Is that a retear?",
+       "Trẻ 16 tuổi đã khâu sụn chêm một năm trước và nay đau lại. MRI chỉ thấy tín hiệu cao xuyên qua vị trí khâu. Đó có phải rách lại không?"
+      ],
+      "answer": [
+       "Not necessarily: signal through the repair can persist for years. A displaced fragment or new signal away from the repair points to a retear, and MR arthrography helps if doubt remains.",
+       "Không nhất thiết: tín hiệu qua chỗ khâu có thể kéo dài nhiều năm. Mảnh di lệch hoặc tín hiệu mới xa chỗ khâu mới gợi ý rách lại, và MR khớp giúp ích nếu còn nghi ngờ."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Children's menisci are more vascular; a horizontal bright line may be vessels, not a tear.",
+    "Sụn chêm trẻ em nhiều mạch hơn; đường sáng nằm ngang có thể là mạch máu, không phải rách."
+   ],
+   [
+    "Discoid meniscus: extension block; width ratio ≥ 20% or coverage ≥ 75%.",
+    "Sụn chêm hình đĩa: hạn chế duỗi; tỷ lệ bề rộng ≥ 20% hoặc độ phủ ≥ 75%."
+   ],
+   [
+    "Locking with a normal MRI: check the lateral meniscal attachments.",
+    "Kẹt gối với MRI bình thường: kiểm tra các chỗ bám của sụn chêm ngoài."
+   ],
+   [
+    "Lateral and discoid tears are often missed.",
+    "Rách sụn chêm ngoài và hình đĩa thường bị bỏ sót."
+   ],
+   [
+    "Signal through a repair can be normal; contrast in the tear means retear.",
+    "Tín hiệu qua chỗ khâu có thể bình thường; thuốc vào vết rách nghĩa là rách lại."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "What can a horizontal bright line in a child's meniscus on T2 represent besides a tear?",
+     "Ngoài rách, đường tăng tín hiệu nằm ngang trong sụn chêm trẻ em trên T2 còn có thể là gì?"
+    ],
+    "options": [
+     [
+      "Calcification",
+      "Vôi hóa"
+     ],
+     [
+      "Normal vascularity",
+      "Mạch máu bình thường"
+     ],
+     [
+      "Fat",
+      "Mỡ"
+     ],
+     [
+      "Metal artefact",
+      "Nhiễu kim loại"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 0,
+    "why": [
+     "Increased vascularity in children can show as a horizontal bright line that mimics or hides a tear.",
+     "Mạch máu tăng ở trẻ em có thể hiện thành đường sáng nằm ngang giống hoặc che lấp vết rách."
+    ],
+    "quote": "which manifests as a horizontal linear high signal on T2-weighted images and may obscure or mimic a tear"
+   },
+   {
+    "stem": [
+     "What is the main sign of a discoid meniscus without a tear in children?",
+     "Dấu hiệu chính của sụn chêm hình đĩa không rách ở trẻ em là gì?"
+    ],
+    "options": [
+     [
+      "Extension block",
+      "Hạn chế duỗi"
+     ],
+     [
+      "Fever",
+      "Sốt"
+     ],
+     [
+      "Joint effusion only",
+      "Chỉ tràn dịch khớp"
+     ],
+     [
+      "Valgus deformity",
+      "Biến dạng vẹo ngoài"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 1,
+    "why": [
+     "Extension block, rare in adults, is the main sign in children.",
+     "Hạn chế duỗi, hiếm ở người lớn, là dấu hiệu chính ở trẻ em."
+    ],
+    "quote": "Extension block, which is rarely observed in adults, is the primary clinical manifestation of DM without a tear in children."
+   },
+   {
+    "stem": [
+     "A child has locking in deep flexion, but MRI shows no tear and no discoid shape. What should you check?",
+     "Trẻ bị kẹt gối khi gấp sâu, nhưng MRI không thấy rách và không có hình đĩa. Bạn cần kiểm tra gì?"
+    ],
+    "options": [
+     [
+      "The medial collateral ligament only",
+      "Chỉ dây chằng bên trong"
+     ],
+     [
+      "The patellar tendon",
+      "Gân bánh chè"
+     ],
+     [
+      "The tibial growth plate",
+      "Sụn tăng trưởng xương chày"
+     ],
+     [
+      "The popliteomeniscal fascicles of the lateral meniscus",
+      "Các bó cơ khoeo - sụn chêm của sụn chêm ngoài"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 1,
+    "why": [
+     "A hypermobile lateral meniscus often has abnormal or absent popliteomeniscal fascicles.",
+     "Sụn chêm ngoài tăng di động thường có bó cơ khoeo - sụn chêm bất thường hoặc mất."
+    ],
+    "quote": "inspection of MR images would show abnormalities in the popliteomeniscal fascicles in most cases"
+   },
+   {
+    "stem": [
+     "Compared with arthroscopy, how does MRI perform for meniscal tears in children?",
+     "So với nội soi khớp, MRI đánh giá rách sụn chêm ở trẻ em thế nào?"
+    ],
+    "options": [
+     [
+      "It is perfect",
+      "Hoàn hảo"
+     ],
+     [
+      "It overestimates medial and underestimates lateral lesions",
+      "Đánh giá quá mức tổn thương trong và bỏ sót tổn thương ngoài"
+     ],
+     [
+      "It never misses lateral tears",
+      "Không bao giờ bỏ sót rách ngoài"
+     ],
+     [
+      "It cannot show the meniscus",
+      "Không thấy được sụn chêm"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 2,
+    "why": [
+     "MRI overcalls medial and undercalls lateral meniscal lesions.",
+     "MRI chẩn đoán quá mức tổn thương sụn chêm trong và bỏ sót tổn thương sụn chêm ngoài."
+    ],
+    "quote": "compared with diagnostic arthroscopy, MRI overestimates medial meniscal lesions and underestimates lateral meniscal lesions"
+   },
+   {
+    "stem": [
+     "After meniscal repair, which MRI finding can be normal?",
+     "Sau khâu sụn chêm, dấu hiệu MRI nào có thể bình thường?"
+    ],
+    "options": [
+     [
+      "A displaced fragment",
+      "Mảnh rách di lệch"
+     ],
+     [
+      "New signal far from the repair",
+      "Tín hiệu mới xa vị trí khâu"
+     ],
+     [
+      "Fluid signal through the repair site on T2",
+      "Tín hiệu dịch xuyên qua vị trí khâu trên T2"
+     ],
+     [
+      "Contrast tracking into the tear on arthrography",
+      "Thuốc đi vào vết rách trên chụp khớp"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 3,
+    "why": [
+     "Granulation and scar tissue can keep fluid-like signal at the repair for years.",
+     "Mô hạt và mô sẹo có thể giữ tín hiệu giống dịch ở chỗ khâu trong nhiều năm."
+    ],
+    "quote": "may persist on MR imaging for 6 months to up to 12 years following successful meniscal repair"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-fungal-pneumonia-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Invasive fungal lung infection in children with cancer: CT signs of Candida, Aspergillus and Mucor",
+   "Nhiễm nấm phổi xâm lấn ở trẻ ung thư: dấu hiệu CT của Candida, Aspergillus và Mucor"
+  ],
+  "audience": [
+   "Paediatric radiologists, paediatric oncologists, infectious disease physicians and residents who report chest CT in immunosuppressed children",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, bác sĩ ung bướu nhi, bác sĩ truyền nhiễm và bác sĩ nội trú đọc CT ngực ở trẻ suy giảm miễn dịch"
+  ],
+  "needs": [
+   "Invasive fungal lung infection can quickly become life-threatening in children treated for cancer, and the right drug depends on the fungus. This lesson answers the need to know when CT is needed, which signs suggest fungal infection, how children differ from adults and which clues separate Candida, Aspergillus and Mucor.",
+   "Nhiễm nấm phổi xâm lấn có thể nhanh chóng đe dọa tính mạng ở trẻ đang điều trị ung thư, và thuốc phù hợp tùy loại nấm. Bài này đáp ứng nhu cầu biết khi nào cần CT, dấu hiệu nào gợi ý nhiễm nấm, trẻ em khác người lớn thế nào và manh mối nào phân biệt Candida, Aspergillus và Mucor."
+  ],
+  "source": {
+   "doi": "10.1186/s13244-024-01871-w",
+   "pmid": "39666210",
+   "pmcid": "PMC11638445",
+   "title": "CT imaging findings of invasive pulmonary fungal infections in hemato-oncologic children",
+   "authors": "Leonor Alamo, Francesco Ceppi, Estelle Tenisch, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2024",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Invasive fungal infection",
+    "Nhiễm nấm xâm lấn"
+   ],
+   [
+    "Halo sign",
+    "Dấu hiệu quầng"
+   ],
+   [
+    "Reverse halo sign",
+    "Dấu hiệu quầng đảo ngược"
+   ],
+   [
+    "Aspergillosis",
+    "Nhiễm Aspergillus"
+   ],
+   [
+    "Mucormycosis",
+    "Nhiễm Mucor"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Explain the role of early chest CT in a febrile immunosuppressed child",
+    "Giải thích vai trò của CT ngực sớm ở trẻ suy giảm miễn dịch bị sốt"
+   ],
+   [
+    "Describe the CT signs that suggest invasive fungal infection and their limits",
+    "Mô tả các dấu hiệu CT gợi ý nhiễm nấm xâm lấn và giới hạn của chúng"
+   ],
+   [
+    "Explain how CT findings in children differ from those in adults",
+    "Giải thích dấu hiệu CT ở trẻ em khác người lớn thế nào"
+   ],
+   [
+    "Use clues to separate candidiasis, aspergillosis and mucormycosis",
+    "Dùng manh mối để phân biệt nhiễm Candida, Aspergillus và Mucor"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Leonor Alamo, Francesco Ceppi, Estelle Tenisch, et al. CT imaging findings of invasive pulmonary fungal infections in hemato-oncologic children. Insights into Imaging, 2024.",
+    "doi": "10.1186/s13244-024-01871-w",
+    "pmid": "39666210"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Who is at risk and when to scan",
+     "Ai có nguy cơ và khi nào chụp"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Candida, Aspergillus and Mucor cause most invasive fungal infections.",
+       "Candida, Aspergillus và Mucor gây phần lớn các trường hợp nhiễm nấm xâm lấn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "The three main pathogens responsible for IFI worldwide are Candida, Aspergillus and Mucor."
+     },
+     {
+      "text": [
+       "Telling Aspergillus from Mucor matters because voriconazole does not work against Mucor.",
+       "Phân biệt Aspergillus với Mucor quan trọng vì voriconazole không có tác dụng với Mucor."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "the preferred antifungal therapy for Aspergillus—voriconazole—is not effective against Mucor"
+     },
+     {
+      "text": [
+       "Fever or respiratory symptoms in a child with cancer should raise the question quickly.",
+       "Sốt hoặc triệu chứng hô hấp ở trẻ ung thư cần nhanh chóng đặt ra nghi vấn này."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "In a hemato-oncologic child, the development of fever and/or nonspecific respiratory symptoms should rapidly suggest possible pulmonary IFI."
+     },
+     {
+      "text": [
+       "Radiographs come first, but early contrast CT is key for cause, extent and severity.",
+       "X-quang thường làm trước, nhưng CT tiêm thuốc sớm là then chốt để biết nguyên nhân, mức độ lan và độ nặng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Plain chest radiography is usually the initial imaging modality performed, but early chest contrast-enhanced CT remains crucial"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638445.1/13244_2024_1871_Fig1_HTML.jpg",
+       "label": "Fig. 1",
+       "caption": "Most frequently affected organs in Candida, Aspergillus and Mucor invasive fungal infections",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638445/#Fig1"
+      },
+      "point": [
+       "The organs most often affected by Candida, Aspergillus and Mucor.",
+       "Các cơ quan hay bị tổn thương bởi Candida, Aspergillus và Mucor."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "CT signs and the child-adult difference",
+     "Dấu hiệu CT và khác biệt trẻ em - người lớn"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "The halo sign is a nodule ringed by ground glass, an early sign.",
+       "Dấu hiệu quầng là nốt có vòng kính mờ bao quanh, là dấu hiệu sớm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "It is reported as the most common CT finding in immunosuppressed patients with IFI and usually considered an early image of the infection"
+     },
+     {
+      "text": [
+       "The air-crescent sign usually appears with marrow recovery, 2 to 3 weeks in.",
+       "Dấu hiệu liềm khí thường xuất hiện khi tủy hồi phục, sau 2 đến 3 tuần."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "It usually appears during recovery from neutropenia, 2–3 weeks after the onset of the disease"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638445.1/13244_2024_1871_Fig2_HTML.jpg",
+       "label": "Fig. 2",
+       "caption": "Chest computed tomography (CT) imaging signs suggesting invasive fungal infection (IFI). Axial chest CT images show the “halo sign” (a), consisting of a solid lung nodule (in blue) surrounded by a ring of ground glass in the right lower lobe. The “reversed halo sign” (b) appears as an area of ground-glass opacity surrounded by an almost complete ring of pulmonary consolidation (in blue) in the middle lobe. The “hypodense sign” (c) shows central necrosis (arrow) in a solid nodule in the right lower lobe",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638445/#Fig2"
+      },
+      "point": [
+       "The halo, reversed halo, hypodense and air-crescent signs on chest CT.",
+       "Các dấu hiệu quầng, quầng đảo ngược, giảm đậm độ và liềm khí trên CT ngực."
+      ]
+     },
+     {
+      "text": [
+       "None of these signs is specific for fungus or for a particular fungus.",
+       "Không dấu hiệu nào đặc hiệu cho nấm hay cho một loại nấm cụ thể."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "However, it is important to remember that none of these signs are specific to either a fungal infection or specific fungus"
+     },
+     {
+      "text": [
+       "Enlarged nodes and isolated ground glass are atypical of fungal disease.",
+       "Hạch to và kính mờ đơn độc không điển hình cho bệnh nấm."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Enlarged lymph nodes and isolated ground-glass opacities are atypical of fungal disease."
+     },
+     {
+      "text": [
+       "In children, nodules without a halo are the commonest finding, and halo and air-crescent signs are uncommon.",
+       "Ở trẻ em, nốt không có quầng là dấu hiệu hay gặp nhất, còn dấu hiệu quầng và liềm khí ít gặp."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "revealed aspecific lung nodules without “halo” as the most frequent finding (34.6%)"
+     },
+     {
+      "ask": [
+       "A 6-year-old with leukaemia and neutropenic fever has several small lung nodules on CT without halos. Does the absence of a halo argue against fungal infection?",
+       "Trẻ 6 tuổi bị bạch cầu cấp, sốt giảm bạch cầu, CT thấy vài nốt phổi nhỏ không có quầng. Không có quầng có loại trừ nhiễm nấm không?"
+      ],
+      "answer": [
+       "No. In children, nodules without a halo are the commonest finding of proven aspergillosis, and halo and air-crescent signs are less frequent than in adults.",
+       "Không. Ở trẻ em, nốt không có quầng là dấu hiệu hay gặp nhất của nhiễm Aspergillus đã xác định, và dấu hiệu quầng, liềm khí ít gặp hơn người lớn."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Telling the fungi apart",
+     "Phân biệt các loại nấm"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Candida spreads through the blood; tiny liver, spleen and kidney abscesses help.",
+       "Candida lan theo đường máu; các ổ áp xe nhỏ ở gan, lách và thận giúp chẩn đoán."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Multifocal involvement with tiny hepatic, splenic, and/or renal abscesses is frequently observed and helps in the diagnosis."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638445.1/13244_2024_1871_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "Multiple lung nodules in proven pulmonary candidiasis in an 8-year-old girl with acute lymphoblastic leukemia (ALL). Note the multiple, bilateral, small-sized, randomly distributed pulmonary nodules in the middle lobe (arrows a) and left lower lobe (b). The detection of additional renal and hepatosplenic involvement (arrows c) facilitates diagnosis",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638445/#Fig3"
+      },
+      "point": [
+       "Many small, random bilateral lung nodules in proven candidiasis in a girl with leukaemia.",
+       "Nhiều nốt phổi nhỏ, phân bố ngẫu nhiên hai bên trong nhiễm Candida đã xác định ở bé gái bạch cầu cấp."
+      ]
+     },
+     {
+      "text": [
+       "Aspergillus fumigatus is the commonest lung fungus in children with cancer.",
+       "Aspergillus fumigatus là nấm phổi hay gặp nhất ở trẻ ung thư."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Aspergillus fumigatus is by far the most frequently reported pulmonary fungal pathogen in hemato-oncologic children"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638445.1/13244_2024_1871_Fig8_HTML.jpg",
+       "label": "Fig. 8",
+       "caption": "Initial invasive pulmonary aspergillosis in a 11-year-old girl with acute lymphoblastic leukemia (ALL) pre-B. Axial images of chest CE-CT scan in lung (a, b) and mediastinal (c) window show bilateral lung nodules with “halo sign” (arrows). Note the various size on the nodules and the central “hypodense sign” in the largest one (c)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638445/#Fig8"
+      },
+      "point": [
+       "Bilateral nodules with halo signs in early invasive aspergillosis.",
+       "Nốt hai bên có dấu hiệu quầng trong nhiễm Aspergillus xâm lấn giai đoạn sớm."
+      ]
+     },
+     {
+      "text": [
+       "Concurrent sinusitis, prior voriconazole, effusion, reverse halo and invasion of nearby structures favour Mucor.",
+       "Viêm xoang đồng thời, đã dùng voriconazole, tràn dịch, quầng đảo ngược và xâm lấn cấu trúc lân cận gợi ý Mucor."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "whereas concurrent sinusitis, previous voriconazole therapy, pleural effusion, “reverse halo sign” and rush invasion of contiguous structures favor Mucormycosis"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11638445.1/13244_2024_1871_Fig10_HTML.jpg",
+       "label": "Fig. 10",
+       "caption": "Proven pulmonary mucormycosis in a 9-year-old girl with acute myeloblastic leukemia (AML) under chemotherapy. Axial images in lung (a) and mediastinal (b) window evidenced “reverse halo sign” in the right middle lobe and a small peripheral lung nodule with “halo sign” (arrows, a). There was also a voluminous necrotic liver abscess (star, b). Follow-up exam 2 days later (c) showed rapid increase in size and extensive necrosis of lung nodules, infiltration of the adjacent pleura, development of a new alveolar consolidation in the right lower lobe with mild pleural effusion and new lung nodules in the left lower lobe. The size of the liver abscess increased with diaphragmatic infiltration (not shown). The patient died some days later after unsuccessful therapy",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11638445/#Fig10"
+      },
+      "point": [
+       "A reverse halo sign in the right middle lobe in proven pulmonary mucormycosis.",
+       "Dấu hiệu quầng đảo ngược ở thùy giữa phải trong nhiễm Mucor phổi đã xác định."
+      ]
+     },
+     {
+      "ask": [
+       "A girl with leukaemia on voriconazole prophylaxis has a reverse halo lesion and sinus opacification with bone erosion. Which fungus do you favour, and why does it matter?",
+       "Bé gái bạch cầu cấp đang dự phòng voriconazole có tổn thương quầng đảo ngược và mờ xoang kèm hủy xương. Bạn nghĩ nấm nào, và vì sao điều đó quan trọng?"
+      ],
+      "answer": [
+       "Mucormycosis: reverse halo, sinus disease and voriconazole prophylaxis favour it, and voriconazole does not treat Mucor. Say so clearly in the report.",
+       "Nhiễm Mucor: quầng đảo ngược, bệnh xoang và đang dự phòng voriconazole gợi ý Mucor, và voriconazole không điều trị được Mucor. Nêu rõ trong báo cáo."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Fever in a child with cancer: think fungal infection and get early contrast CT.",
+    "Sốt ở trẻ ung thư: nghĩ đến nhiễm nấm và chụp CT tiêm thuốc sớm."
+   ],
+   [
+    "Halo, air-crescent and reverse halo suggest fungus but are not specific.",
+    "Quầng, liềm khí và quầng đảo ngược gợi ý nấm nhưng không đặc hiệu."
+   ],
+   [
+    "Children more often show nodules without a halo.",
+    "Trẻ em hay có nốt không có quầng hơn."
+   ],
+   [
+    "Small random nodules with liver, spleen or kidney lesions suggest Candida.",
+    "Nốt nhỏ ngẫu nhiên kèm tổn thương gan, lách hoặc thận gợi ý Candida."
+   ],
+   [
+    "Sinusitis, voriconazole, effusion and reverse halo favour Mucor.",
+    "Viêm xoang, voriconazole, tràn dịch và quầng đảo ngược gợi ý Mucor."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "What imaging is key soon after a child with cancer develops fever and respiratory symptoms?",
+     "Kỹ thuật hình ảnh nào là then chốt ngay khi trẻ ung thư bị sốt và có triệu chứng hô hấp?"
+    ],
+    "options": [
+     [
+      "Contrast-enhanced chest CT",
+      "CT ngực tiêm thuốc"
+     ],
+     [
+      "Repeated radiographs only",
+      "Chỉ chụp X-quang lặp lại"
+     ],
+     [
+      "Lung ultrasound only",
+      "Chỉ siêu âm phổi"
+     ],
+     [
+      "Bone scan",
+      "Xạ hình xương"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 0,
+    "why": [
+     "Early contrast CT gives cause, extent and severity and guides lavage or biopsy.",
+     "CT tiêm thuốc sớm cho biết nguyên nhân, mức độ lan và độ nặng, và hướng dẫn rửa phế quản hoặc sinh thiết."
+    ],
+    "quote": "CT may also indicate the best location for bronchoalveolar lavage or the most appropriate nodule for biopsy if required."
+   },
+   {
+    "stem": [
+     "Which finding is atypical of fungal lung infection?",
+     "Dấu hiệu nào không điển hình cho nhiễm nấm phổi?"
+    ],
+    "options": [
+     [
+      "Halo sign",
+      "Dấu hiệu quầng"
+     ],
+     [
+      "Air-crescent sign",
+      "Dấu hiệu liềm khí"
+     ],
+     [
+      "Isolated ground-glass opacity",
+      "Kính mờ đơn độc"
+     ],
+     [
+      "Cavitating nodule",
+      "Nốt tạo hang"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 1,
+    "why": [
+     "Enlarged nodes and isolated ground glass are atypical of fungal disease.",
+     "Hạch to và kính mờ đơn độc không điển hình cho bệnh nấm."
+    ],
+    "quote": "Enlarged lymph nodes and isolated ground-glass opacities are atypical of fungal disease."
+   },
+   {
+    "stem": [
+     "What is the commonest CT finding in children with proven invasive aspergillosis?",
+     "Dấu hiệu CT hay gặp nhất ở trẻ nhiễm Aspergillus xâm lấn đã xác định là gì?"
+    ],
+    "options": [
+     [
+      "Halo sign",
+      "Dấu hiệu quầng"
+     ],
+     [
+      "Nodules without a halo",
+      "Nốt không có quầng"
+     ],
+     [
+      "Air-crescent sign",
+      "Dấu hiệu liềm khí"
+     ],
+     [
+      "Lobar consolidation",
+      "Đông đặc thùy"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 2,
+    "why": [
+     "Nodules without a halo were the commonest finding; halo and air-crescent signs were uncommon in children.",
+     "Nốt không có quầng là dấu hiệu hay gặp nhất; dấu hiệu quầng và liềm khí ít gặp ở trẻ em."
+    ],
+    "quote": "revealed aspecific lung nodules without “halo” as the most frequent finding (34.6%)"
+   },
+   {
+    "stem": [
+     "Which finding outside the lungs supports candidiasis?",
+     "Dấu hiệu ngoài phổi nào ủng hộ nhiễm Candida?"
+    ],
+    "options": [
+     [
+      "Sinus bone erosion",
+      "Hủy xương xoang"
+     ],
+     [
+      "Mediastinal mass",
+      "Khối trung thất"
+     ],
+     [
+      "Hilar adenopathy",
+      "Hạch rốn phổi"
+     ],
+     [
+      "Tiny liver, spleen or kidney abscesses",
+      "Ổ áp xe nhỏ ở gan, lách hoặc thận"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 3,
+    "why": [
+     "Haematogenous Candida often gives tiny hepatic, splenic or renal abscesses.",
+     "Candida lan theo đường máu thường gây ổ áp xe nhỏ ở gan, lách hoặc thận."
+    ],
+    "quote": "Multifocal involvement with tiny hepatic, splenic, and/or renal abscesses is frequently observed and helps in the diagnosis."
+   },
+   {
+    "stem": [
+     "Which combination favours mucormycosis over aspergillosis?",
+     "Kết hợp nào gợi ý nhiễm Mucor hơn Aspergillus?"
+    ],
+    "options": [
+     [
+      "Centrilobular nodules with halos",
+      "Nốt trung tâm tiểu thùy có quầng"
+     ],
+     [
+      "Sinusitis, prior voriconazole and reverse halo",
+      "Viêm xoang, đã dùng voriconazole và quầng đảo ngược"
+     ],
+     [
+      "Miliary nodules with liver lesions",
+      "Nốt kê kèm tổn thương gan"
+     ],
+     [
+      "Tree-in-bud only",
+      "Chỉ có hình cây nảy chồi"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 3,
+    "why": [
+     "Concurrent sinusitis, prior voriconazole, effusion, reverse halo and invasion of nearby structures favour Mucor.",
+     "Viêm xoang đồng thời, đã dùng voriconazole, tràn dịch, quầng đảo ngược và xâm lấn cấu trúc lân cận gợi ý Mucor."
+    ],
+    "quote": "In a child under voriconazole prophylaxis, clinical symptoms and CT findings of sinusitis, such as extensive sinus opacification, deep fascial plane obliteration, and bony erosion, should be seriously considered highly suggestive of diagnosis"
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
+ },
+ {
+  "format": "SANA-CME",
+  "version": 1,
+  "id": "cme-bone-surface-lesions-1",
+  "prepared": "2026-12-27",
+  "expires": "2028-12-27",
+  "minutes": 30,
+  "title": [
+   "Lesions of the outer bone surface in children: cortical, juxtacortical and periosteal patterns",
+   "Tổn thương bề mặt ngoài của xương ở trẻ em: kiểu hình vỏ xương, cạnh vỏ xương và màng xương"
+  ],
+  "audience": [
+   "Paediatric radiologists, musculoskeletal radiologists, orthopaedic surgeons and residents who meet lesions on the bone surface in children",
+   "Bác sĩ chẩn đoán hình ảnh nhi khoa, chẩn đoán hình ảnh cơ xương khớp, phẫu thuật viên chỉnh hình và bác sĩ nội trú gặp tổn thương bề mặt xương ở trẻ em"
+  ],
+  "needs": [
+   "Lesions on the outer surface of bone are common in children and range from normal growth to surface osteosarcoma. This lesson answers the need to sort them by site and periosteal pattern, recognise the key benign entities and know the features that raise concern.",
+   "Tổn thương bề mặt ngoài của xương thường gặp ở trẻ em, từ biến đổi do tăng trưởng bình thường đến sarcoma xương bề mặt. Bài này đáp ứng nhu cầu phân loại theo vị trí và kiểu phản ứng màng xương, nhận ra các thực thể lành tính chính và biết đặc điểm nào đáng lo ngại."
+  ],
+  "source": {
+   "doi": "10.1007/s13244-016-0527-0",
+   "pmid": "27761882",
+   "pmcid": "PMC5110481",
+   "title": "Lesions involving the outer surface of the bone in children: a pictorial review",
+   "authors": "Apeksha Chaturvedi, R. A. C. Dilhani Ranasinghe, Abhishek Chaturvedi, et al.",
+   "journal": "Insights into Imaging",
+   "year": "2016",
+   "licence": [
+    "CC BY 4.0",
+    "https://creativecommons.org/licenses/by/4.0/"
+   ]
+  },
+  "keywords": [
+   [
+    "Surface bone lesion",
+    "Tổn thương bề mặt xương"
+   ],
+   [
+    "Periosteal reaction",
+    "Phản ứng màng xương"
+   ],
+   [
+    "Osteochondroma",
+    "U xương sụn"
+   ],
+   [
+    "Parosteal osteosarcoma",
+    "Sarcoma xương cạnh vỏ"
+   ],
+   [
+    "Caffey disease",
+    "Bệnh Caffey"
+   ]
+  ],
+  "outcomes": [
+   [
+    "Use radiographs first and MRI to characterise surface lesions of bone",
+    "Dùng X-quang trước và MRI để mô tả tổn thương bề mặt xương"
+   ],
+   [
+    "Recognise osteochondroma, BPOP and other benign surface lesions",
+    "Nhận ra u xương sụn, BPOP và các tổn thương bề mặt lành tính khác"
+   ],
+   [
+    "Recognise infectious and inflammatory surface lesions and the surface osteosarcomas",
+    "Nhận ra tổn thương bề mặt do nhiễm trùng, viêm và các sarcoma xương bề mặt"
+   ],
+   [
+    "Interpret periosteal reaction patterns, local and diffuse",
+    "Diễn giải các kiểu phản ứng màng xương, khu trú và lan tỏa"
+   ]
+  ],
+  "references": [
+   {
+    "text": "Apeksha Chaturvedi, R. A. C. Dilhani Ranasinghe, Abhishek Chaturvedi, et al. Lesions involving the outer surface of the bone in children: a pictorial review. Insights into Imaging, 2016.",
+    "doi": "10.1007/s13244-016-0527-0",
+    "pmid": "27761882"
+   }
+  ],
+  "sections": [
+   {
+    "title": [
+     "Benign cortical and juxtacortical lesions",
+     "Tổn thương lành tính ở vỏ và cạnh vỏ xương"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Surface lesions in children differ from those in adults.",
+       "Tổn thương bề mặt xương ở trẻ em khác người lớn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Surface lesions of bones in children comprise a distinct entity and differ from those in adults."
+     },
+     {
+      "text": [
+       "Radiographs remain the mainstay; MRI helps characterise and find complications.",
+       "X-quang vẫn là chủ lực; MRI giúp mô tả và phát hiện biến chứng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Plain-film radiography remains the mainstay in initial work-up."
+     },
+     {
+      "text": [
+       "Osteochondromas are the commonest bone tumours in children.",
+       "U xương sụn là u xương hay gặp nhất ở trẻ em."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Osteochondromas constitute the commonest bone tumours in children."
+     },
+     {
+      "text": [
+       "Medullary continuity with the parent bone is pathognomonic.",
+       "Sự liên tục tủy xương với xương gốc là dấu hiệu đặc trưng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "the pathognomonic feature being continuity of the medullary cavity with the underlying bone of origin"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5110481.1/13244_2016_527_Fig3_HTML.jpg",
+       "label": "Fig. 3",
+       "caption": "Benign solitary osteochondroma of the tibia in a 15-year-old boy. Lateral radiograph of the knee a shows a bony protrusion arising off the posterior aspect of the proximal tibial metaphysis; note the continuity with the medullary cavity of the underlying tibia (arrow). Sagittal b and axial c T2 MR images show a markedly hyperintense, thin cartilage cap surrounding this bony exostosis; an axial T1 post contrast MR image d reveals a thin, peripherally enhancing cartilage cap (arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5110481/#Fig3"
+      },
+      "point": [
+       "A solitary tibial osteochondroma with medullary continuity and a cartilage cap on MRI.",
+       "U xương sụn đơn độc xương chày liên tục tủy xương và có mũ sụn trên MRI."
+      ]
+     },
+     {
+      "text": [
+       "A cartilage cap thicker than 2 cm has been linked to malignant potential.",
+       "Mũ sụn dày hơn 2 cm có liên quan đến nguy cơ ác tính."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Increased malignant potential has been reported when the cartilaginous cap is > 2 cm thick"
+     },
+     {
+      "text": [
+       "BPOP sits on an intact cortex without medullary continuity, unlike osteochondroma.",
+       "BPOP nằm trên vỏ xương nguyên vẹn, không liên tục tủy, khác u xương sụn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Lack of medullary continuity is the key differentiating feature from osteochondroma"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5110481.1/13244_2016_527_Fig7_HTML.jpg",
+       "label": "Fig. 7",
+       "caption": "A 5-year-old boy with bizarre parosteal osteochondromatous proliferation at the middle phalanx of the right index finger. Antero-posterior radiograph of the right index finger a demonstrates a well-defined mass with amorphous calcifications (arrow) adjacent to the otherwise intact cortical surface of the middle phalanx. No medullary continuity is demonstrated between the lesion and underlying bone. Axial T1 post-contrast image b shows irregular peripheral contrast enhancement of the lesion without surrounding soft-tissue invasion (arrow). The lesion is hypointense on coronal T1 c and mostly hyperintense with few hypointense foci on axial T2 d (black arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5110481/#Fig7"
+      },
+      "point": [
+       "BPOP on a finger phalanx: a calcified mass on the surface without medullary continuity.",
+       "BPOP ở đốt ngón tay: khối vôi hóa trên bề mặt không liên tục tủy xương."
+      ]
+     },
+     {
+      "ask": [
+       "A 5-year-old has a calcified lump on the side of a finger phalanx. The underlying cortex is intact and the marrow does not continue into it. Osteochondroma or something else?",
+       "Trẻ 5 tuổi có khối vôi hóa bên cạnh đốt ngón tay. Vỏ xương bên dưới nguyên vẹn và tủy không liên tục vào khối. U xương sụn hay bệnh khác?"
+      ],
+      "answer": [
+       "Think of BPOP: lack of medullary continuity is the key difference from osteochondroma, and the hands and feet are its usual sites.",
+       "Nghĩ đến BPOP: không liên tục tủy là khác biệt chính so với u xương sụn, và bàn tay, bàn chân là vị trí thường gặp."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Infection, inflammation and malignancy",
+     "Nhiễm trùng, viêm và ác tính"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "Septic cortical osteitis is an infection limited mainly to the cortex, often from Staphylococcus aureus.",
+       "Viêm vỏ xương nhiễm khuẩn là nhiễm trùng chủ yếu giới hạn ở vỏ xương, thường do tụ cầu vàng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Septic cortical osteitis is a rare but distinct type of bone infection characterized by a hematogenously seeded infection predominantly or exclusively limited to the bony cortex."
+     },
+     {
+      "text": [
+       "Its typical sign is vertical cortical lysis, the cortical split sign.",
+       "Dấu hiệu điển hình là tiêu vỏ xương theo chiều dọc, dấu hiệu tách vỏ."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Typical imaging features include vertically oriented cortical osteolysis described as the “cortical split sign”"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5110481.1/13244_2016_527_Fig13_HTML.jpg",
+       "label": "Fig. 13",
+       "caption": "Septic cortical osteitis with subperiosteal abscess formation in a 7-year-old girl. Antero-posterior radiograph of the left tibia a shows an ill-defined lucency at the lateral aspect of the proximal tibial metaphysis (arrow). Axial STIR image b reveals a crescentic, hyperintense fluid collection adjacent to the proximal tibia at this level. This collection is hypointense with peripheral enhancement as seen on the post-contrast axial c and sagittal d images. Enhancement can also be seen through surrounding soft tissues",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5110481/#Fig13"
+      },
+      "point": [
+       "Septic cortical osteitis with a subperiosteal abscess in a 7-year-old on radiograph and STIR MRI.",
+       "Viêm vỏ xương nhiễm khuẩn kèm áp xe dưới màng xương ở trẻ 7 tuổi trên X-quang và MRI STIR."
+      ]
+     },
+     {
+      "text": [
+       "Surface osteosarcomas are parosteal, periosteal and high-grade surface types.",
+       "Sarcoma xương bề mặt gồm thể cạnh vỏ, màng xương và bề mặt độ cao."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Based on WHO definitions, juxta-cortical osteosarcomas include all surface osteosarcomas-parosteal, periosteal and high-grade surface osteosarcoma."
+     },
+     {
+      "text": [
+       "High-grade surface osteosarcoma has the worst prognosis of the three.",
+       "Sarcoma xương bề mặt độ cao có tiên lượng xấu nhất trong ba thể."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "High-grade surface osteosarcomas arise directly from the bone surface and have the worst prognosis of all the surface osteosarcomas."
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5110481.1/13244_2016_527_Fig16_HTML.jpg",
+       "label": "Fig. 16",
+       "caption": "Parosteal osteosarcoma on the left distal posterior femur. A lateral radiograph of the left knee a shows a large exophytic mass with central dense ossifications adjacent to the femur (arrow). Sagittal T1 b and T2 c MR images demonstrate heterogeneous signal through this large soft-tissue tumor on both T1 and T2. A sagittal T1 post-contrast image d reveals heterogeneous contrast enhancement (arrow)",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5110481/#Fig16"
+      },
+      "point": [
+       "A parosteal osteosarcoma: a large ossified mass on the posterior distal femur.",
+       "Sarcoma xương cạnh vỏ: khối cốt hóa lớn ở mặt sau đầu dưới xương đùi."
+      ]
+     }
+    ]
+   },
+   {
+    "title": [
+     "Periosteal reaction",
+     "Phản ứng màng xương"
+    ],
+    "blocks": [
+     {
+      "text": [
+       "The periosteum reacts more and lifts more easily in children than in adults.",
+       "Màng xương ở trẻ em phản ứng mạnh hơn và dễ bong hơn người lớn."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Periosteal activity is more pronounced in children than in adults, and periosteal elevation occurs more easily in children"
+     },
+     {
+      "text": [
+       "Solid periosteal new bone marks benign, slow lesions such as osteoid osteoma.",
+       "Màng xương mới dạng đặc là dấu hiệu tổn thương lành, chậm như u xương dạng xương."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Solid periosteal new bone is the hallmark of benign, slow, persistent lesions such as osteoid osteomas."
+     },
+     {
+      "text": [
+       "Onion-skin layering is seen most often with aggressive tumours such as Ewing sarcoma and osteosarcoma.",
+       "Phản ứng nhiều lớp hình vỏ hành hay gặp nhất ở u hung hãn như sarcoma Ewing và sarcoma xương."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Multilamellated/“onion skin” periosteal reaction is seen most commonly with aggressive tumours such as Ewing’s sarcoma and osteosarcoma"
+     },
+     {
+      "text": [
+       "Spiculated reaction occurs with rapidly growing malignancies, including neuroblastoma.",
+       "Phản ứng dạng gai xảy ra với u ác tính phát triển nhanh, kể cả u nguyên bào thần kinh."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "generally occurs with more rapidly unfolding processes such as aggressive malignancies including osteosarcoma, Ewing’s sarcoma or neuroblastoma"
+     },
+     {
+      "text": [
+       "A single thin layer can be normal in preterm infants up to 6 months.",
+       "Một lớp mỏng có thể bình thường ở trẻ sinh non đến 6 tháng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Single-layered periosteal reaction can also be physiologic in preterm infants up to 6 months of age."
+     },
+     {
+      "text": [
+       "Caffey disease is a self-limiting cortical hyperostosis of infants under 5 months, often over the mandible.",
+       "Bệnh Caffey là tăng sinh vỏ xương tự giới hạn ở trẻ dưới 5 tháng, thường ở xương hàm dưới."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Infantile cortical hyperostosis (Caffey’s disease) is a self-limiting inflammatory disorder of unknown aetiology affecting infants less than 5 months"
+     },
+     {
+      "text": [
+       "Diffuse periostitis can follow long-term prostaglandin therapy and improves when it stops.",
+       "Viêm màng xương lan tỏa có thể xảy ra sau điều trị prostaglandin kéo dài và cải thiện khi ngưng."
+      ],
+      "refs": [
+       1
+      ],
+      "quote": "Such periostitis is associated with extremity swelling and improves on cessation of prostaglandin infusion"
+     },
+     {
+      "figure": {
+       "image": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5110481.1/13244_2016_527_Fig18_HTML.jpg",
+       "label": "Fig. 18",
+       "caption": "Diffuse periosteal reaction from postprostaglandin therapy in a 3-month-old infant. An antero-posterior radiograph of the chest shows diffuse periosteal reaction at the medial aspects of both humeri (arrows), along the undersurface of the clavicles and surrounding the ribs. This patient has a complex congenital heart disease for which he received cardiac surgery including a patent ductus arteriosus (PDA) stent",
+       "page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5110481/#Fig18"
+      },
+      "point": [
+       "Diffuse periosteal reaction of both humeri after prostaglandin therapy in a 3-month-old.",
+       "Phản ứng màng xương lan tỏa hai xương cánh tay sau điều trị prostaglandin ở trẻ 3 tháng."
+      ]
+     },
+     {
+      "ask": [
+       "A 3-month-old with congenital heart disease on prostaglandin has symmetric periosteal new bone along both humeri. What do you suggest before raising abuse or infection?",
+       "Trẻ 3 tháng có tim bẩm sinh đang dùng prostaglandin có màng xương mới đối xứng dọc hai xương cánh tay. Bạn gợi ý gì trước khi nghĩ đến bạo hành hoặc nhiễm trùng?"
+      ],
+      "answer": [
+       "Prostaglandin periostitis, which is diffuse and symmetric and improves when the infusion stops. Correlate with the drug history.",
+       "Viêm màng xương do prostaglandin, có tính lan tỏa, đối xứng và cải thiện khi ngưng truyền. Đối chiếu với tiền sử dùng thuốc."
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   [
+    "Radiographs first; MRI to characterise surface lesions.",
+    "X-quang trước; MRI để mô tả tổn thương bề mặt."
+   ],
+   [
+    "Osteochondroma has medullary continuity; BPOP does not.",
+    "U xương sụn liên tục tủy; BPOP thì không."
+   ],
+   [
+    "Cortical split sign suggests septic cortical osteitis.",
+    "Dấu hiệu tách vỏ gợi ý viêm vỏ xương nhiễm khuẩn."
+   ],
+   [
+    "Solid periosteal bone is benign; onion skin and spicules are aggressive.",
+    "Màng xương dạng đặc là lành tính; vỏ hành và gai là hung hãn."
+   ],
+   [
+    "Diffuse symmetric periostitis in an infant: think prostaglandin or Caffey disease.",
+    "Viêm màng xương đối xứng lan tỏa ở nhũ nhi: nghĩ đến prostaglandin hoặc bệnh Caffey."
+   ]
+  ],
+  "questions": [
+   {
+    "stem": [
+     "What is the first imaging test for a surface lesion of bone in a child?",
+     "Kỹ thuật hình ảnh đầu tiên cho tổn thương bề mặt xương ở trẻ em là gì?"
+    ],
+    "options": [
+     [
+      "PET-CT",
+      "PET-CT"
+     ],
+     [
+      "Plain radiograph",
+      "X-quang thường"
+     ],
+     [
+      "Bone scan",
+      "Xạ hình xương"
+     ],
+     [
+      "Angiography",
+      "Chụp mạch"
+     ]
+    ],
+    "answer": 1,
+    "outcome": 0,
+    "why": [
+     "Radiographs remain the mainstay of initial work-up, with MRI for further characterisation.",
+     "X-quang vẫn là chủ lực trong đánh giá ban đầu, MRI để mô tả thêm."
+    ],
+    "quote": "MR has some distinct advantages for further characterization and assessment of potential complications."
+   },
+   {
+    "stem": [
+     "Which feature separates osteochondroma from BPOP?",
+     "Đặc điểm nào phân biệt u xương sụn với BPOP?"
+    ],
+    "options": [
+     [
+      "Location in the hand",
+      "Vị trí ở bàn tay"
+     ],
+     [
+      "Calcification",
+      "Vôi hóa"
+     ],
+     [
+      "Medullary continuity with the parent bone",
+      "Liên tục tủy với xương gốc"
+     ],
+     [
+      "Soft tissue oedema",
+      "Phù mô mềm"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 1,
+    "why": [
+     "Osteochondroma shares the medullary cavity of the parent bone; BPOP does not.",
+     "U xương sụn chung khoang tủy với xương gốc; BPOP thì không."
+    ],
+    "quote": "Lack of medullary continuity is the key differentiating feature from osteochondroma"
+   },
+   {
+    "stem": [
+     "Which sign is typical of septic cortical osteitis?",
+     "Dấu hiệu nào điển hình của viêm vỏ xương nhiễm khuẩn?"
+    ],
+    "options": [
+     [
+      "Cortical split sign",
+      "Dấu hiệu tách vỏ"
+     ],
+     [
+      "Fluid-fluid levels",
+      "Mức dịch - dịch"
+     ],
+     [
+      "Popcorn calcification",
+      "Vôi hóa bỏng ngô"
+     ],
+     [
+      "Ground-glass matrix",
+      "Chất nền kính mờ"
+     ]
+    ],
+    "answer": 0,
+    "outcome": 2,
+    "why": [
+     "Vertically oriented cortical osteolysis, the cortical split sign, is typical.",
+     "Tiêu vỏ xương theo chiều dọc, dấu hiệu tách vỏ, là điển hình."
+    ],
+    "quote": "Typical imaging features include vertically oriented cortical osteolysis described as the “cortical split sign”"
+   },
+   {
+    "stem": [
+     "Which surface osteosarcoma has the worst prognosis?",
+     "Sarcoma xương bề mặt nào có tiên lượng xấu nhất?"
+    ],
+    "options": [
+     [
+      "Parosteal",
+      "Cạnh vỏ"
+     ],
+     [
+      "Periosteal",
+      "Màng xương"
+     ],
+     [
+      "Low-grade central",
+      "Trung tâm độ thấp"
+     ],
+     [
+      "High-grade surface",
+      "Bề mặt độ cao"
+     ]
+    ],
+    "answer": 3,
+    "outcome": 2,
+    "why": [
+     "High-grade surface osteosarcoma arises from the bone surface and has the worst prognosis.",
+     "Sarcoma xương bề mặt độ cao xuất phát từ bề mặt xương và có tiên lượng xấu nhất."
+    ],
+    "quote": "High-grade surface osteosarcomas arise directly from the bone surface and have the worst prognosis of all the surface osteosarcomas."
+   },
+   {
+    "stem": [
+     "Which periosteal pattern suggests a benign, slow lesion?",
+     "Kiểu phản ứng màng xương nào gợi ý tổn thương lành, chậm?"
+    ],
+    "options": [
+     [
+      "Sunburst spicules",
+      "Gai hình tia mặt trời"
+     ],
+     [
+      "Codman triangle",
+      "Tam giác Codman"
+     ],
+     [
+      "Solid periosteal new bone",
+      "Màng xương mới dạng đặc"
+     ],
+     [
+      "Onion-skin layering",
+      "Nhiều lớp hình vỏ hành"
+     ]
+    ],
+    "answer": 2,
+    "outcome": 3,
+    "why": [
+     "Solid periosteal new bone is the hallmark of benign slow lesions such as osteoid osteoma.",
+     "Màng xương mới dạng đặc là dấu hiệu của tổn thương lành, chậm như u xương dạng xương."
+    ],
+    "quote": "Solid periosteal new bone is the hallmark of benign, slow, persistent lesions such as osteoid osteomas."
+   }
+  ],
+  "disclosure": {
+   "authors": [
+    "Drafted by Claude (AI) for SANA Kernel from the cited open-access article. No person has reviewed it yet.",
+    "Claude (AI) soạn cho SANA Kernel từ bài báo truy cập mở được trích dẫn. Chưa có người thẩm định."
+   ],
+   "conflicts": [
+    "None for the lesson. For the authors of the source article, see the article.",
+    "Bài học không có xung đột lợi ích. Về tác giả bài gốc, hãy xem trong bài báo."
+   ],
+   "funding": [
+    "No funding and no commercial support.",
+    "Không nhận tài trợ và không có hỗ trợ thương mại."
+   ],
+   "ai": [
+    "The text was written by AI. Every statement and answer quotes the article, and a program has checked that each quotation is really there.",
+    "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn bài báo, và chương trình đã kiểm tra rằng câu trích có thật trong bài."
+   ]
+  },
+  "responsible": ""
  }
 ];
