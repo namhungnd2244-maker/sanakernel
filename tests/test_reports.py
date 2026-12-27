@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 720)
-        self.assertGreaterEqual(counted["quotes"], 1140)
+        self.assertGreaterEqual(counted["variants"], 750)
+        self.assertGreaterEqual(counted["quotes"], 1200)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -205,6 +205,12 @@ class TemplateTests(unittest.TestCase):
         ids = {condition["id"] for condition in DATA["conditions"]}
         self.assertLessEqual({"choanal-atresia", "dsd", "parasitic", "hypoglycaemia-kernicterus", "chylothorax", "tapvr",
                               "pulmonary-hypertension", "hlhs", "spinal-cord-tumour", "laryngeal-airway"}, ids)
+
+    def test_batch_nineteen_brings_the_library_to_two_hundred_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"congenital-cmv", "cerebral-palsy", "scrotal-trauma", "orbital-fracture", "cholesteatoma", "nasal-mass",
+                              "lung-metastases", "ptld", "aortopathy", "coronary-anomaly", "phaeochromocytoma"}, ids)
+        self.assertGreaterEqual(len(ids), 200)
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
