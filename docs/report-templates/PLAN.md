@@ -49,6 +49,7 @@ hoặc loại khảo sát trùng mã sẽ thay thế bản cũ; mã mới đư�
 | 6 | Bones and joints / Cơ xương khớp | merged / đã gộp, PR #38 |
 | 7 | Heart / Tim mạch | merged / đã gộp, PR #39 |
 | 8 | Tumours and blood / U bướu, huyết học | merged / đã gộp, PR #40 |
-| 9 | Liver, bile ducts, pancreas, trauma / Gan mật tụy, chấn thương | PR #41 |
-| 10 | Interventional radiology and incidental findings / Điện quang can thiệp và phát hiện tình cờ | this PR / PR này |
-| 11 | The rest of the old list (intussusception, appendicitis, torsion, hernia, ovarian cyst, pyloric stenosis and others) / Phần còn lại (lồng ruột, ruột thừa, xoắn, thoát vị, nang buồng trứng, hẹp môn vị...) | planned |
+| 9 | Liver, bile ducts, pancreas, trauma / Gan mật tụy, chấn thương | merged / đã gộp, PR #41 |
+| 10 | Interventional radiology and incidental findings / Điện quang can thiệp và phát hiện tình cờ | merged / đã gộp, PR #42 |
+| 11 | Digestive templates that were still thin (appendicitis, intussusception, pyloric stenosis, mesenteric adenitis, obstruction, swallowed objects, contrast studies) / Các mẫu tiêu hóa còn mỏng (ruột thừa, lồng ruột, hẹp môn vị, viêm hạch mạc treo, tắc ruột, dị vật nuốt, chụp cản quang) | this PR / PR này |
+| 12 | Genital, hip radiograph, brain tumour, MRCP (torsion, hernia, ovarian cyst, haematocolpos) / Sinh dục, X quang khớp háng, u não, MRCP (xoắn, thoát vị, nang buồng trứng, ứ máu âm đạo) | planned |
