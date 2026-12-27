@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 400)
-        self.assertGreaterEqual(counted["quotes"], 400)
+        self.assertGreaterEqual(counted["variants"], 425)
+        self.assertGreaterEqual(counted["quotes"], 460)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -113,6 +113,15 @@ class TemplateTests(unittest.TestCase):
         self.assertLessEqual(kept, variants)
         self.assertLessEqual({"xr-survey", "us-synovial"}, {exam["id"] for exam in DATA["exams"]})
 
+    def test_batch_seven_covers_the_heart(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"vsd", "asd", "pda", "avsd", "cyanotic", "coarctation", "pulmonary-stenosis", "kawasaki", "pericardial", "pphn", "myocarditis", "rhd"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"vsd/small", "vsd/large", "asd/secundum", "asd/pfo", "pda/preterm", "pda/child", "cyanotic/tof", "cyanotic/tga", "coarctation/typical",
+                "avsd/complete", "pulmonary-stenosis/valve", "kawasaki/coronary", "pericardial/effusion", "pphn/typical"}
+        self.assertLessEqual(kept, variants)
+        self.assertIn("mr-heart", {exam["id"] for exam in DATA["exams"]})
+
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
         for text in ("{open", "close}", "{two words}", "{a {b}}"):
@@ -152,9 +161,11 @@ class TemplateTests(unittest.TestCase):
         variants = {f"{condition['id']}/{variant['id']}": variant for condition in DATA["conditions"] for variant in condition["variants"]}
         self.assertTrue(variants["trauma-abdomen/fast"]["set"]["fluid"][1].startswith("{Không có dịch tự do|"))
         self.assertTrue(variants["trauma-abdomen/fast"]["end"][0][1].startswith("{Không có dịch tự do"))
-        self.assertTrue(variants["avsd/complete"]["set"]["ventricular"][1].startswith("{Lỗ thông liên thất"))
-        self.assertIn("{hẹp nhẹ phần phễu|", variants["cyanotic/tof"]["set"]["outflow"][1])
-        self.assertIn("{giảm đập|", variants["coarctation/typical"]["set"]["function"][1])
+        # Batch 7 rewrote these three; the findings' first choices still describe the same case as the conclusion's.
+        self.assertIn("Thông liên thất phần buồng nhận", variants["avsd/complete"]["set"]["ventricular"][1])
+        self.assertIn("hẹp phễu {và van |}", variants["cyanotic/tof"]["set"]["outflow"][1])
+        self.assertIn("{tại phễu và van|", variants["cyanotic/tof"]["end"][0][1])
+        self.assertIn("{dạng giảm, mạch đập thấp|", variants["coarctation/typical"]["set"]["function"][1])
 
     def test_emergencies_say_what_to_do(self):
         for condition in DATA["conditions"]:
