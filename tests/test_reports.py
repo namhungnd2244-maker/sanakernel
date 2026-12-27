@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 365)
-        self.assertGreaterEqual(counted["quotes"], 335)
+        self.assertGreaterEqual(counted["variants"], 400)
+        self.assertGreaterEqual(counted["quotes"], 400)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -100,6 +100,18 @@ class TemplateTests(unittest.TestCase):
                 "croup/croup", "croup/retro", "croup/ctabscess", "thyroid/nodule", "thyroid/thyroiditis", "sinus-mastoid/orbital", "sinus-mastoid/mastoid"}
         self.assertLessEqual(kept, variants)
         self.assertLessEqual({"xr-neck", "xr-cspine"}, {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_six_covers_bones_and_joints(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"ddh", "hip-effusion", "perthes", "scfe", "osteomyelitis-mr", "fracture", "physeal-injury", "abuse-skeletal", "rickets",
+                              "bone-lesion", "bone-sarcoma", "jia", "knee-ocd", "soft-tissue"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"ddh/g2a", "ddh/g2b", "ddh/g34", "hip-effusion/simple", "hip-effusion/septic", "osteomyelitis-mr/osteomyelitis", "osteomyelitis-mr/tumour",
+                "fracture/torus", "fracture/supracondylar", "fracture/salter", "fracture/toddler", "fracture/occult", "bone-lesion/osteomyelitis",
+                "bone-lesion/rickets", "bone-lesion/benign", "bone-lesion/aggressive", "soft-tissue/haemangioma", "soft-tissue/venous", "soft-tissue/abscess",
+                "hip-xr/ddh", "hip-xr/perthes", "hip-xr/scfe"}
+        self.assertLessEqual(kept, variants)
+        self.assertLessEqual({"xr-survey", "us-synovial"}, {exam["id"] for exam in DATA["exams"]})
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
