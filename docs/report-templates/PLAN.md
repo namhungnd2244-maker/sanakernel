@@ -41,8 +41,8 @@ hoặc loại khảo sát trùng mã sẽ thay thế bản cũ; mã mới đư�
 
 | # | Area / Nhóm | Status / Trạng thái |
 |---|---|---|
-| 1 | Digestive tract, newborn and child / Tiêu hóa sơ sinh và trẻ em (+ dengue) | this PR / PR này |
-| 2 | Chest and airway / Ngực và đường thở | planned / dự kiến |
+| 1 | Digestive tract, newborn and child / Tiêu hóa sơ sinh và trẻ em (+ dengue) | PR #33 |
+| 2 | Chest and airway / Ngực và đường thở | this PR / PR này |
 | 3 | Kidney, urinary tract, genital / Thận, tiết niệu, sinh dục | planned |
 | 4 | Brain: newborn and child / Não sơ sinh và trẻ em | planned |
 | 5 | Spine, head and neck / Cột sống, đầu mặt cổ | planned |
