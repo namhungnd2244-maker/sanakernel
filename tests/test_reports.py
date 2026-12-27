@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 460)
-        self.assertGreaterEqual(counted["quotes"], 530)
+        self.assertGreaterEqual(counted["variants"], 490)
+        self.assertGreaterEqual(counted["quotes"], 600)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -132,6 +132,17 @@ class TemplateTests(unittest.TestCase):
         regions = (WEB / "reports.js").read_text(encoding="utf-8")
         for region in {condition["region"] for condition in DATA["conditions"]}:
             self.assertIn(f"{region}: [", regions, region)
+
+    def test_batch_nine_covers_the_liver_and_abdominal_trauma(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"choledochal", "biliary-atresia", "gallstones", "liver-focal", "hepatoblastoma", "pancreatitis", "trauma-abdomen",
+                              "portal-hypertension", "fatty-liver", "liver-transplant"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"choledochal/type1", "choledochal/type4", "biliary-atresia/suspected", "biliary-atresia/nosign", "gallstones/stones", "gallstones/cholecystitis",
+                "liver-focal/abscess", "liver-focal/tumour", "liver-focal/haemangioma", "pancreatitis/acute", "pancreatitis/pseudocyst",
+                "trauma-abdomen/fast", "trauma-abdomen/spleen", "trauma-abdomen/liver", "trauma-abdomen/kidney"}
+        self.assertLessEqual(kept, variants)
+        self.assertIn("us-liver-doppler", {exam["id"] for exam in DATA["exams"]})
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
