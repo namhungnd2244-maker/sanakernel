@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
@@ -22,12 +23,22 @@ ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
 
 
 def git(*args, timeout=20):
-    done = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=timeout, env=ENV, stdin=subprocess.DEVNULL,
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    if done.returncode:
-        raise RuntimeError(f"git {args[0]}: {done.stderr.strip()[-300:]}")
-    return done.stdout.strip()
+    # Files, not pipes: a helper that git leaves behind would hold a pipe open past the time limit.
+    hidden = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        process = subprocess.Popen(["git", "-C", str(REPO), *args], stdout=out, stderr=err, env=ENV,
+                                   stdin=subprocess.DEVNULL, creationflags=hidden)
+        try:
+            code = process.wait(timeout)
+        except subprocess.TimeoutExpired:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, creationflags=hidden)
+            raise RuntimeError(f"git {args[0]} took too long") from None
+        out.seek(0)
+        err.seek(0)
+        if code:
+            raise RuntimeError(f"git {args[0]}: {err.read().decode('utf-8', 'replace').strip()[-300:]}")
+        return out.read().decode("utf-8", "replace").strip()
 
 
 def update():
@@ -75,7 +86,7 @@ def vietnamese(english, translated):
 
 
 def cite(ref):
-    name = f"{ref.get('first_author', '')} {ref.get('year', '')}".strip()
+    name = " · ".join(str(ref[k]) for k in ("first_author", "title", "journal", "year") if ref.get(k))
     links = []
     if ref.get("pmid"):
         links.append(f'<a href="https://pubmed.ncbi.nlm.nih.gov/{quote(str(ref["pmid"]))}/" target="_blank" rel="noopener noreferrer">PMID {escape(str(ref["pmid"]))}</a>')
@@ -95,7 +106,7 @@ def notes(entry):
         extra = f": {vietnamese(caveat['appraisal'], vi.get('pediatric_appraisal'))}" if caveat.get("appraisal") else ""
         out.append(f'<p class="note">⚠ {escape(caveat["label"]["vi"])}{extra}</p>')
     if entry.get("local_caveat"):
-        out.append(f'<p class="note">{escape(entry["local_caveat"]["vi"])}</p>')
+        out.append(f'<p class="note">{escape(entry["local_caveat"]["vi"])} <span lang="en" class="soft">{escape(entry["local_caveat"]["en"])}</span></p>')
     items = []
     for key, label in (("limitations", "Hạn chế"), ("unverified", "Chưa kiểm chứng")):
         texts = entry.get(key) or []
@@ -106,9 +117,13 @@ def notes(entry):
     return "".join(out)
 
 
+NAMES = {}  # disease_id -> Vietnamese name, filled when the pages are built
+
+
 def provenance(entry):
     status = entry["governance_status"]
-    return ("DRAFT (bản nháp)" if status == "DRAFT" else escape(status)) + (" · có AI hỗ trợ" if entry["ai_assisted"] else "")
+    return ("DRAFT (bản nháp)" if status == "DRAFT" else escape(status)) + (" · có AI hỗ trợ" if entry["ai_assisted"] else "") + (
+        f" · dùng chung với {escape(NAMES.get(entry['imported_from'], entry['imported_from']))}" if entry.get("imported_from") else "")
 
 
 def milestone(m, word, groups):
@@ -171,7 +186,7 @@ def disease_page(bundle, view_name, build_view, word, stamp):
             body += ["<h2>Xu hướng</h2>", *(trend(t, word) for t in view["trends"])]
         body.append("<h2>Thực hành hiện tại (chỉ liên kết)</h2>")
         for g in view["current_practice"]:
-            items = "".join(f'<li><span lang="en">{escape(x["title"])}</span> {cite(x)}</li>' for x in g["links"])
+            items = "".join(f'<li lang="en">{cite(x)}</li>' for x in g["links"])
             body.append(f'<div class="card"><h3>{escape(g["topic"]["vi"])}</h3><ul class="small">{items}</ul></div>')
         body.append("<h2>Khoảng trống</h2><ul>" + "".join(f"<li>{escape(g['vi'])}</li>" for g in view["gaps"]) + "</ul>")
     return page(f"{title} – SANA", "".join(body) + SCRIPT, stamp), len(view["milestones"])
@@ -187,8 +202,11 @@ def build():
     commit, when = git("log", "-1", "--format=%h|%cd", "--date=format:%d/%m/%Y %H:%M").split("|")
     stamp = f"Dữ liệu: nhánh main, bản {commit} ({when}). Trang tạo lúc {datetime.now():%d/%m/%Y %H:%M} trên máy này."
     files, cards = {}, []
-    for disease in kernel.packaged_diseases():
-        bundle = kernel.load_bundle(disease=disease)
+    bundles = {disease: kernel.load_bundle(disease=disease) for disease in kernel.packaged_diseases()}
+    if not bundles:
+        raise RuntimeError("this version holds no timelines")
+    NAMES.update({disease: bundle.raw["title"]["vi"] for disease, bundle in bundles.items()})
+    for disease, bundle in bundles.items():
         files[f"{disease}-noi-tru.html"], short = disease_page(bundle, "resident", kernel.build_view, word, stamp)
         files[f"{disease}-day-du.html"], long = disease_page(bundle, "specialist", kernel.build_view, word, stamp)
         name = bundle.raw["title"]
