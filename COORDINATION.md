@@ -92,3 +92,4 @@ CLAIM report templates batch 4: brain, newborn and child (IVH, PVL, HIE, head tr
 - 2026-12-27T10:30Z MERGED PR #43 (batch 11) as de5bb84 and PR #44 (batch 12, retargeted to adoring-wright) on Hung's ask; tree equals the tested #44 head. CLAIM report-templates batch 13 (new conditions without templates): branch claude/report-templates-batch13 off adoring-wright.
 - 2026-12-27T11:40Z DONE report-templates batch 13 (11 new conditions): PR #45 (base adoring-wright), 145 conditions / 585 variants / 847 quotes, 469 tests locally. Not merged (Hung decides).
 - 2026-12-27T12:00Z DONE report-templates batch 14 (8 new conditions): PR #46 (base batch 13 branch while #45 is open), 153 conditions / 609 variants / 895 quotes, 470 tests locally. Not merged (Hung decides).
+- 2026-12-27T12:05Z MERGED PR #45 (batch 13) into claude/adoring-wright-fc5x66 on Hung's ask. PR #46 (batch 14) retargeted to adoring-wright, CI green, not merged.
