@@ -96,3 +96,4 @@ CLAIM report templates batch 4: brain, newborn and child (IVH, PVL, HIE, head tr
 - 2026-12-27T12:10Z MERGED PR #46 (batch 14) on Hung's ask; tree equals the tested head. CLAIM report-templates batch 15 (more new conditions): branch claude/report-templates-batch15 off adoring-wright.
 - 2026-12-27T12:40Z DONE report-templates batch 15 → PR (claude/report-templates-batch15, 8 new conditions, 30 variants, 63 quotes verified, 471 tests). Not merged; Hung decides.
 - 2026-12-27T12:30Z MERGED PR #47 (batch 15) on Hung's ask; tree equals the tested head. CLAIM report-templates batch 16: branch claude/report-templates-batch16 off adoring-wright.
+- 2026-12-27T13:05Z DONE report-templates batch 16 → PR (claude/report-templates-batch16, 8 conditions, 29 variants, 57 quotes verified, 472 tests). Hung's new ask: continue to 200 conditions then stop. CLAIM batch 17 off batch16 branch.
