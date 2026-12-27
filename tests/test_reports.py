@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 530)
-        self.assertGreaterEqual(counted["quotes"], 720)
+        self.assertGreaterEqual(counted["variants"], 545)
+        self.assertGreaterEqual(counted["quotes"], 770)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -162,6 +162,15 @@ class TemplateTests(unittest.TestCase):
         variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
         self.assertLessEqual({"appendicitis/normal", "appendicitis/equivocal", "intussusception/recurrence", "pyloric/newborn", "adenitis/normal-nodes",
                               "obstruction/us", "swallowed/battery-passed", "contrast-studies/meconium"}, variants)
+
+    def test_batch_twelve_deepens_genital_hip_brain_and_mrcp(self):
+        conditions = {condition["id"]: condition for condition in DATA["conditions"]}
+        for cid in ("torsion", "hernia", "ovarian-cyst", "hematocolpos", "hip-xr", "brain-tumour", "mrcp"):
+            self.assertGreaterEqual(len(conditions[cid]["variants"]), 3, cid)
+            self.assertGreaterEqual(sum("quote" in note for note in conditions[cid]["notes"]), 5, cid)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertLessEqual({"torsion/whirlpool", "hernia/ovary", "ovarian-cyst/neonatal", "hematocolpos/ohvira", "hip-xr/scfe-frog",
+                              "brain-tumour/dipg", "brain-tumour/posterior", "mrcp/psc"}, variants)
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
