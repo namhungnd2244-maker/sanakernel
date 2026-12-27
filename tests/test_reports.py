@@ -10,7 +10,7 @@ import unittest
 
 from sana_kernel.cases import Cases
 from sana_kernel.community import CommunityError
-from sana_kernel.reports import ReportDesk, check_templates, read_shipped, tokens
+from sana_kernel.reports import ReportDesk, check_templates, merge_parts, part_files, read_part, read_shipped, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -20,9 +20,41 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 200)
-        self.assertGreaterEqual(counted["quotes"], 90)
+        self.assertGreaterEqual(counted["variants"], 260)
+        self.assertGreaterEqual(counted["quotes"], 140)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
+
+    def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        files = part_files(WEB / "report-data.js")
+        self.assertTrue(files)
+        place = html.index('src="./report-data.js"')
+        for path in files:
+            self.assertGreater(html.index(f'src="./reports/{path.name}"'), place, path.name)
+        base = read_shipped(WEB / "report-data.js", parts=False)
+        merged = merge_parts(base, [{"conditions": [{**base["conditions"][0], "name": ["New", "Mới"]}, {**base["conditions"][0], "id": "added"}], "refs": {}}])
+        self.assertEqual((merged["conditions"][0]["name"], merged["conditions"][-1]["id"], len(merged["conditions"])), (["New", "Mới"], "added", len(base["conditions"]) + 1))
+        self.assertEqual(base["conditions"][0]["name"], read_shipped(WEB / "report-data.js", parts=False)["conditions"][0]["name"])
+
+    def test_every_new_condition_cites_its_sources(self):
+        # A rewritten or new condition says where its numbers come from: at least three quoted notes and a next step.
+        for path in part_files(WEB / "report-data.js"):
+            part = read_part(path)
+            for condition in part["conditions"]:
+                with self.subTest(condition["id"]):
+                    self.assertGreaterEqual(sum("quote" in note for note in condition["notes"]), 3)
+                    self.assertGreaterEqual(len(condition["variants"]), 3)
+                    self.assertTrue({"ctx", "ddx", "next"} <= {note["kind"] for note in condition["notes"]})
+                    for note in condition["notes"]:
+                        if "quote" in note:
+                            self.assertLessEqual(len(note["quote"].split()), 45, "a quotation stays short")
+
+    def test_batch_one_covers_the_digestive_tract(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"hirschsprung", "malrotation", "nec", "bowel-atresia", "anorectal", "oesophageal-atresia", "cdh", "abdominal-wall", "ibd", "meckel", "gastroenteritis", "constipation", "reflux", "dengue"}, ids)
+        # The ids that other pages may link to stay valid after a rewrite.
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertLessEqual({"malrotation/volvulus", "malrotation/noVolvulus", "nec/us", "nec/xr"}, variants)
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
@@ -83,6 +115,7 @@ class TemplateTests(unittest.TestCase):
             let copied = "";
             Object.defineProperty(globalThis, "navigator", { value: { clipboard: { writeText: async (text) => { copied = text; } } }, configurable: true });
             eval(fs.readFileSync("web/report-data.js", "utf8"));
+            for (const part of PARTS) eval(fs.readFileSync(part, "utf8"));
             eval(fs.readFileSync("web/normals-data.js", "utf8"));
             eval(fs.readFileSync("web/normals.js", "utf8"));
             eval(fs.readFileSync("web/reports.js", "utf8"));
@@ -91,7 +124,7 @@ class TemplateTests(unittest.TestCase):
             const press = (name, value) => page.click({ closest: (selector) => (selector === `[data-${name}]` ? { dataset: { [name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())]: value } } : null) });
             (async () => {
               let count = 0;
-              const all = [...window.SANA_REPORTS.conditions.flatMap((one) => one.variants.map((variant) => `${one.id}/${variant.id}`)), ...window.SANA_REPORTS.exams.map((exam) => `normal-${exam.id}/normal`)];
+              const all = CHOSEN;
               for (const chosen of all) for (const [side, first, second] of [["vi", "MÔ TẢ", "KẾT LUẬN"], ["en", "FINDINGS", "CONCLUSION"]]) {
                 page.show(chosen);
                 press("report-side", side);
@@ -116,6 +149,9 @@ class TemplateTests(unittest.TestCase):
               console.log(count);
             })().catch((error) => { console.error(error); process.exit(1); });
         """
+        chosen = [f"{one['id']}/{variant['id']}" for one in DATA["conditions"] for variant in one["variants"]] + [f"normal-{exam['id']}/normal" for exam in DATA["exams"]]
+        parts = [str(path.relative_to(ROOT)).replace("\\", "/") for path in part_files(WEB / "report-data.js")]
+        script = f"const PARTS = {json.dumps(parts)}, CHOSEN = {json.dumps(chosen)};" + script
         done = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=90, cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stderr[-2500:])
         self.assertEqual(int(done.stdout), 2 * (sum(len(condition["variants"]) for condition in DATA["conditions"]) + len(DATA["exams"])))
