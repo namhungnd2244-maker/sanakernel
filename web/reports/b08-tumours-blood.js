@@ -214,7 +214,7 @@
 ],
 "kidneys": [
 "{Right|Left} renal mass {size} mm arising from the kidney (claw sign); {other kidney normal|small lesion {size2} mm in the other kidney}. Adrenal glands normal.",
-"Khối thận {phải|trái} {size} mm xuất phát từ thận (dấu càng cua); {thận bên kia bình thường|có tổn thương nhỏ {size2} mm ở thận bên kia}."
+"Khối thận {phải|trái} {size} mm xuất phát từ thận (dấu càng cua); {thận bên kia bình thường|có tổn thương nhỏ {size2} mm ở thận bên kia}. Tuyến thượng thận bình thường."
 ],
 "vessels": [
 "{Renal vein and IVC patent|Tumour thrombus in the renal vein extending into the IVC to the {infrahepatic|intrahepatic|right atrial} level}. {No|Enlarged} para-aortic nodes.",
