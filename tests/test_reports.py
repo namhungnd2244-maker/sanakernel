@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 280)
-        self.assertGreaterEqual(counted["quotes"], 185)
+        self.assertGreaterEqual(counted["variants"], 310)
+        self.assertGreaterEqual(counted["quotes"], 235)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -64,6 +64,22 @@ class TemplateTests(unittest.TestCase):
                 "pneumothorax/simple", "pneumothorax/tension", "neonatal-chest/rds", "neonatal-chest/ttn", "neonatal-chest/mas", "neonatal-chest/cdh", "neonatal-chest/tubes",
                 "tuberculosis/primary", "tuberculosis/miliary", "effusion-us/simple", "effusion-us/complex", "lung-malformation/cpam", "lung-malformation/sequestration"}
         self.assertLessEqual(kept, variants)
+
+    def test_batch_three_covers_the_urinary_tract(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"uti", "vur", "hydronephrosis", "puv", "duplex", "mcdk", "stones-kidney", "nephrotic", "undescended", "ovarian-torsion", "varicocele", "appendix-testis", "epididymitis"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"uti/pyelo", "uti/abscess", "uti/cystitis", "hydronephrosis/p1", "hydronephrosis/p2", "hydronephrosis/p3", "hydronephrosis/upj", "puv/typical", "duplex/ureterocele", "mcdk/typical",
+                "stones-kidney/stone", "undescended/inguinal", "undescended/notseen", "ovarian-torsion/acute", "varicocele/grade", "appendix-testis/acute", "epididymitis/simple", "epididymitis/orchitis", "epididymitis/abscess"}
+        self.assertLessEqual(kept, variants)
+        # A finding on one side never sits beside the normal line of that same side.
+        exams = {exam["id"]: exam for exam in DATA["exams"]}
+        for condition in DATA["conditions"]:
+            for variant in condition["variants"]:
+                lines = [name for name, _ in exams[variant["exam"]]["lines"]]
+                if variant["exam"] in {"us-urinary", "fl-vcug", "us-cevus"} and "{side}" in variant["set"].get("right", ["", ""])[0]:
+                    with self.subTest(f"{condition['id']}/{variant['id']}"):
+                        self.assertTrue("left" in variant["set"] or "left" in variant["drop"] or "left" not in lines)
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
