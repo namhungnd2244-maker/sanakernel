@@ -71,3 +71,4 @@ CLAIM report templates batch 4: brain, newborn and child (IVH, PVL, HIE, head tr
 - 2026-12-27T04:58Z NOTE report-templates thread: PR #35 (batch 3 urinary) merged into claude/adoring-wright-fc5x66 as 127b5e9 on Hung's ask ("Gộp #35"). Batch 4 (brain) continues on claude/report-templates-batch4.
 - 2026-12-27T05:08Z DONE report-templates batch 4 (brain and skull): PR #36, branch claude/report-templates-batch4, 104 conditions / 346 variants / 289 quotes, 460 tests, CI green. Not merged (Hung decides).
 - 2026-12-27T05:08Z CLAIM report-templates batch 5 (spine, head and neck): branch claude/report-templates-batch5 off batch 4; files web/reports/b05-*.js, tests/test_reports.py, web/index.html, docs/report-templates/PLAN.md.
+- 2026-12-27T05:14Z NOTE report-templates thread: PR #36 (batch 4 brain) merged into claude/adoring-wright-fc5x66 as 4fff8ea on Hung's ask ("Gộp #36"). Batch 5 (spine, head and neck) continues on claude/report-templates-batch5.
