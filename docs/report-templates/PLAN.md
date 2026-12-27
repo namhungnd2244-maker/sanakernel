@@ -48,6 +48,6 @@ hoặc loại khảo sát trùng mã sẽ thay thế bản cũ; mã mới đư�
 | 5 | Spine, head and neck / Cột sống, đầu mặt cổ | merged / đã gộp, PR #37 |
 | 6 | Bones and joints / Cơ xương khớp | PR #38 |
 | 7 | Heart / Tim mạch | PR #39 |
-| 8 | Tumours and blood / U bướu, huyết học | this PR / PR này |
-| 9 | Liver, bile ducts, pancreas, trauma / Gan mật tụy, chấn thương | planned |
+| 8 | Tumours and blood / U bướu, huyết học | PR #40 |
+| 9 | Liver, bile ducts, pancreas, trauma / Gan mật tụy, chấn thương | this PR / PR này |
 | 10 | Incidental findings and the rest of the old list / Phát hiện tình cờ và phần còn lại | planned |
