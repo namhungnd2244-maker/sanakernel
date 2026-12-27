@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 490)
-        self.assertGreaterEqual(counted["quotes"], 600)
+        self.assertGreaterEqual(counted["variants"], 520)
+        self.assertGreaterEqual(counted["quotes"], 680)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -143,6 +143,17 @@ class TemplateTests(unittest.TestCase):
                 "trauma-abdomen/fast", "trauma-abdomen/spleen", "trauma-abdomen/liver", "trauma-abdomen/kidney"}
         self.assertLessEqual(kept, variants)
         self.assertIn("us-liver-doppler", {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_ten_covers_intervention_and_incidental_findings(self):
+        conditions = {condition["id"]: condition for condition in DATA["conditions"]}
+        self.assertLessEqual({"incidental-brain", "incidental-abdomen"}, set(conditions))
+        for cid in ("ir-intussusception", "ir-drainage", "ir-chestdrain", "ir-sclerotherapy", "ir-access", "ir-biopsy", "ir-embolisation", "ir-biliary", "ir-oesophagus"):
+            self.assertGreaterEqual(len(conditions[cid]["variants"]), 3, cid)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"ir-intussusception/success", "ir-intussusception/failed", "ir-drainage/drain", "ir-drainage/aspiration", "ir-chestdrain/drain",
+                "ir-sclerotherapy/venous", "ir-sclerotherapy/lymphatic", "ir-access/picc", "ir-biopsy/biopsy", "ir-embolisation/arterial",
+                "ir-biliary/ptbd", "ir-oesophagus/dilatation"}
+        self.assertLessEqual(kept, variants)
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
