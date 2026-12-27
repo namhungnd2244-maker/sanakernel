@@ -20,8 +20,8 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 310)
-        self.assertGreaterEqual(counted["quotes"], 235)
+        self.assertGreaterEqual(counted["variants"], 340)
+        self.assertGreaterEqual(counted["quotes"], 280)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
 
     def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
@@ -80,6 +80,16 @@ class TemplateTests(unittest.TestCase):
                 if variant["exam"] in {"us-urinary", "fl-vcug", "us-cevus"} and "{side}" in variant["set"].get("right", ["", ""])[0]:
                     with self.subTest(f"{condition['id']}/{variant['id']}"):
                         self.assertTrue("left" in variant["set"] or "left" in variant["drop"] or "left" not in lines)
+
+    def test_batch_four_covers_the_brain(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"ivh", "pvl", "hie", "head-trauma", "abusive-head-trauma", "hydrocephalus", "brain-infection", "epilepsy", "stroke", "craniosynostosis", "nf1", "headache"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"ivh/g1", "ivh/g2", "ivh/g3", "ivh/g4", "ivh/phh", "pvl/echogenic", "pvl/cystic", "hie/central", "hie/watershed", "hie/stroke",
+                "head-trauma/epidural", "head-trauma/subdural", "head-trauma/contusion", "head-trauma/fracture", "hydrocephalus/obstructive", "hydrocephalus/shunt",
+                "brain-infection/abscess", "brain-infection/encephalitis", "brain-infection/adem", "brain-infection/meningitis", "epilepsy/fcd", "epilepsy/mts", "epilepsy/tsc", "brain-tumour/posterior"}
+        self.assertLessEqual(kept, variants)
+        self.assertIn("us-skull", {exam["id"] for exam in DATA["exams"]})
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
