@@ -32,7 +32,7 @@ from .engine import KnowledgeEngine
 from .iam import IAMAuthenticationError, IAMSettings
 from .inventory import take_inventory
 from .models import ValidationError
-from .provenance import ProvenanceError, _http_get, _provider_contact_email
+from .provenance import ProvenanceError, _http_get, _provider_contact_email, remember_pauses
 from .reader import Reader, read_document
 from .reports import ReportDesk
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, _spellings, item_key
@@ -577,6 +577,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--doi", help="analyse one article, print the result as JSON and exit")
     args = parser.parse_args(argv)
     saved = saved_settings()
+    remember_pauses(settings_file().with_name("provider-pauses.json"))
     given = lambda value, name, default=None: value or (Path(saved[name]) if saved.get(name) else default)
     args.asked_library = args.library
     args.library = given(args.library, "library")

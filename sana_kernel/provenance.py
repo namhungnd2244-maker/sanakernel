@@ -16,6 +16,7 @@ import urllib.request
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import unicodedata
 
@@ -24,16 +25,68 @@ class ProvenanceError(ValueError):
     """Raised when independent scholarly provenance cannot be established."""
 
 
+class ProviderPaused(ProvenanceError):
+    """The provider refuses this computer, and is not asked again before the time it was given."""
+
+
 MAX_SNAPSHOT_BYTES = 2_000_000
 USER_AGENT = "SANA-VKI-Provenance/1.1"
 _PROVIDER_LOCK = threading.Lock()
 _PROVIDER_NEXT_ALLOWED: Dict[str, float] = {}
 # A reader waits for the sections of a poster, so EPOS is asked a little faster than an unknown
 # site; what is read in the background pauses longer on top of this.
-_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 0.34, "api.crossref.org": 1.0, "epos.myesr.org": 0.4,
+# NCBI allows 3 requests a second from one address, for all programs on it together: at one a second,
+# a second copy of this program or another tool still fits. Europe PMC allows 10 a second.
+_PROVIDER_INTERVALS = {"eutils.ncbi.nlm.nih.gov": 1.0, "www.ebi.ac.uk": 1.0, "api.crossref.org": 1.0, "epos.myesr.org": 0.4,
                        "pmc-oa-opendata.s3.amazonaws.com": 0.005}
 _PROVIDER_MAX_RETRIES = 2
 _PROVIDER_REQUEST_STATE = threading.local()
+# How long a provider is left alone: after it blocked this address, and after it kept answering "too many requests".
+BLOCKED_SECONDS, BUSY_SECONDS, LONGEST_WAIT = 24 * 3600, 600, 30.0
+_PAUSES: Dict[str, float] = {}
+_PAUSE_FILE: Optional[Path] = None
+
+
+def remember_pauses(path: Optional[Path]) -> None:
+    """Keep pauses in a file, so that they outlast this program and count for its other copies."""
+    global _PAUSE_FILE
+    _PAUSE_FILE = path
+
+
+def _pauses() -> Dict[str, float]:
+    kept: Dict[str, float] = {}
+    if _PAUSE_FILE is not None:
+        try:
+            value = json.loads(_PAUSE_FILE.read_text(encoding="utf-8"))
+            kept = {str(host): float(until) for host, until in value.items()}
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+    for host, until in _PAUSES.items():
+        kept[host] = max(until, kept.get(host, 0.0))
+    now = time.time()
+    # A time further away than any pause is a fault of the clock or the file.
+    return {host: until for host, until in kept.items() if now < until <= now + BLOCKED_SECONDS}
+
+
+def pause_provider(host: str, seconds: float) -> None:
+    with _PROVIDER_LOCK:
+        pauses = _pauses()
+        _PAUSES[host] = pauses[host] = max(time.time() + min(seconds, BLOCKED_SECONDS), pauses.get(host, 0.0))
+        if _PAUSE_FILE is not None:
+            try:
+                _PAUSE_FILE.parent.mkdir(parents=True, exist_ok=True)
+                partial = _PAUSE_FILE.with_name(f"{_PAUSE_FILE.name}.{os.getpid()}.part")
+                partial.write_text(json.dumps(pauses), encoding="utf-8")
+                os.replace(partial, _PAUSE_FILE)
+            except OSError:
+                pass  # The pause still holds in this program.
+
+
+def _refuse_while_paused(host: str) -> None:
+    until = _pauses().get(host)
+    if until:
+        when = datetime.fromtimestamp(until, timezone.utc).isoformat(timespec="minutes")
+        raise ProviderPaused(f"{host} refused this computer; it is not asked again before {when}")
 
 
 def _provider_transport_metadata() -> Dict[str, Any]:
@@ -87,18 +140,23 @@ def _safe_provider_url(url: str) -> str:
     ))
 
 
-def _retry_delay(headers: Any, attempt: int) -> float:
+def _asked_wait(headers: Any) -> Optional[float]:
+    """The seconds that the provider asks to wait, if it says so."""
     value = headers.get("Retry-After") if headers is not None else None
     if value:
         try:
-            return min(30.0, max(0.0, float(value)))
+            return max(0.0, float(value))
         except (TypeError, ValueError):
             try:
-                when = parsedate_to_datetime(value)
-                return min(30.0, max(0.0, (when - datetime.now(timezone.utc)).total_seconds()))
+                return max(0.0, (parsedate_to_datetime(value) - datetime.now(timezone.utc)).total_seconds())
             except (TypeError, ValueError, OverflowError):
                 pass
-    return min(8.0, 0.5 * (2 ** attempt))
+    return None
+
+
+def _retry_delay(headers: Any, attempt: int) -> float:
+    asked = _asked_wait(headers)
+    return min(8.0, 0.5 * (2 ** attempt)) if asked is None else min(LONGEST_WAIT, asked)
 
 
 def _now() -> str:
@@ -180,9 +238,13 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
         if (new.scheme, new.netloc) != ("https", old.netloc):
+            # NCBI sends a blocked address here. Asking on would only prolong the block.
+            blocked = new.hostname == "misuse.ncbi.nlm.nih.gov"
+            if blocked:
+                pause_provider(old.hostname, BLOCKED_SECONDS)
             # The host alone: the query may hold the contact address.
-            raise ProvenanceError(f"provider redirects are not permitted: {old.hostname} sent the request to "
-                                  f"{new.scheme}://{new.hostname}")
+            raise (ProviderPaused if blocked else ProvenanceError)(
+                f"provider redirects are not permitted: {old.hostname} sent the request to {new.scheme}://{new.hostname}")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -208,6 +270,7 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
     retry_statuses = []
     retry_delays = []
     for attempt in range(_PROVIDER_MAX_RETRIES + 1):
+        _refuse_while_paused(parsed.hostname)
         _pace_provider(parsed.hostname)
         try:
             with opener.open(request, timeout=timeout) as response:
@@ -231,6 +294,12 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
         except urllib.error.HTTPError as exc:
             status = int(exc.code)
             retryable = status in {429, 500, 502, 503, 504}
+            asked = _asked_wait(exc.headers) if retryable else None
+            if asked is not None and asked > LONGEST_WAIT:
+                pause_provider(parsed.hostname, asked)
+                retryable = False  # Asking earlier than the provider allows is what leads to a block.
+            elif status == 429 and attempt >= _PROVIDER_MAX_RETRIES:
+                pause_provider(parsed.hostname, BUSY_SECONDS)
             if not retryable or attempt >= _PROVIDER_MAX_RETRIES:
                 _PROVIDER_REQUEST_STATE.last = {
                     "host": parsed.hostname,

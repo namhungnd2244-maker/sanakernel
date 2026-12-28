@@ -1,11 +1,15 @@
 import json
 import os
+from pathlib import Path
+import tempfile
 import urllib.parse
 import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
+from sana_kernel import provenance
 from sana_kernel.provenance import (
+    ProviderPaused,
     ProvenanceError,
     _crossref_record,
     _http_get,
@@ -16,6 +20,75 @@ from sana_kernel.provenance import (
     _retry_delay,
     _safe_provider_url,
 )
+
+
+EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed"
+
+
+class ProviderPauseTests(unittest.TestCase):
+    """A provider that refuses is left alone, also by the next start and by a second copy."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.file = Path(tmp.name) / "home" / "pauses.json"
+        self.opener = MagicMock()
+        for patcher in (patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), patch.object(provenance, "_PAUSES", {}),
+                        patch.object(provenance, "_PAUSE_FILE", self.file), patch("sana_kernel.provenance._pace_provider"), patch("sana_kernel.provenance.time.sleep"),
+                        patch("sana_kernel.provenance.urllib.request.build_opener", return_value=self.opener)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def blocked(self, *_args, **_kwargs):
+        import urllib.request
+        _NoRedirectHandler().redirect_request(urllib.request.Request(EUTILS + "&email=person"), None, 302, "Found", {}, "https://misuse.ncbi.nlm.nih.gov/error/abuse.shtml")
+
+    def test_a_block_ends_all_questions_for_a_day(self):
+        self.opener.open.side_effect = self.blocked
+        with self.assertRaisesRegex(ProviderPaused, "misuse.ncbi.nlm.nih.gov"):
+            _http_get(EUTILS)
+        self.assertEqual(self.opener.open.call_count, 1)
+        provenance._PAUSES.clear()  # Another start, or another copy: only the file is left.
+        with self.assertRaisesRegex(ProviderPaused, "not asked again before"):
+            _http_get(EUTILS)
+        self.assertEqual(self.opener.open.call_count, 1)
+        self.assertNotIn("person", self.file.read_text(encoding="utf-8"))
+        with patch("sana_kernel.provenance.time.time", return_value=provenance.time.time() + provenance.BLOCKED_SECONDS + 60):
+            with self.assertRaisesRegex(ProviderPaused, "misuse"):
+                _http_get(EUTILS)
+        self.assertEqual(self.opener.open.call_count, 2)
+
+    def test_other_providers_are_not_held_back(self):
+        provenance.pause_provider("eutils.ncbi.nlm.nih.gov", 60)
+        self.opener.open.side_effect = HTTPError("https://api.crossref.org/x", 404, "not found", {}, None)
+        with self.assertRaisesRegex(ProvenanceError, "status=404"):
+            _http_get("https://api.crossref.org/x")
+
+    def test_a_long_wait_that_the_provider_asks_for_is_kept(self):
+        self.opener.open.side_effect = HTTPError(EUTILS, 429, "slow down", {"Retry-After": "3600"}, None)
+        with self.assertRaisesRegex(ProvenanceError, "status=429"):
+            _http_get(EUTILS)
+        with self.assertRaises(ProviderPaused):
+            _http_get(EUTILS)
+        self.assertEqual(self.opener.open.call_count, 1)
+
+    def test_too_many_requests_after_all_retries_means_a_pause(self):
+        self.opener.open.side_effect = HTTPError(EUTILS, 429, "slow down", {}, None)
+        for _ in range(2):
+            with self.assertRaises(ProvenanceError):
+                _http_get(EUTILS)
+        self.assertEqual(self.opener.open.call_count, 3)
+
+    def test_a_damaged_file_or_a_wrong_clock_does_not_stop_the_program(self):
+        self.file.parent.mkdir(parents=True)
+        for text in ("{", "[]", '{"eutils.ncbi.nlm.nih.gov": 99999999999}', '{"eutils.ncbi.nlm.nih.gov": "x"}'):
+            self.file.write_text(text, encoding="utf-8")
+            self.assertEqual(provenance._pauses(), {}, text)
+
+    def test_the_pace_stays_below_the_published_limits(self):
+        # Seconds between two questions: NCBI allows 3 a second for one address, Europe PMC 10 a second and 500 a minute.
+        self.assertGreaterEqual(provenance._PROVIDER_INTERVALS["eutils.ncbi.nlm.nih.gov"], 2 / 3)
+        self.assertGreaterEqual(provenance._PROVIDER_INTERVALS["www.ebi.ac.uk"], 60 / 500)
 
 
 class ProviderTransportPolicyTests(unittest.TestCase):
