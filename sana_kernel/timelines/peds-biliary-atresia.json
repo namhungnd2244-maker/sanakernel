@@ -7,7 +7,7 @@
  },
  "scope": {
   "en": "Biliary atresia from 1975: the portoenterostomy, the ultrasound signs that came to separate it from other causes of infant cholestasis, stool colour cards and newborn bilirubin screening, and a randomised trial of steroids after surgery. The timeline explains how practice got here and gives no recommendation.",
-  "vi": "Teo đường mật từ năm 1975: phẫu thuật nối rốn gan - ruột, các dấu hiệu siêu âm giúp phân biệt bệnh với các nguyên nhân ứ mật khác ở nhũ nhi, thẻ màu phân và sàng lọc bilirubin sơ sinh, cùng một thử nghiệm ngẫu nhiên về corticoid sau mổ. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+  "vi": "Teo đường mật từ năm 1975: phẫu thuật Kasai, các dấu hiệu siêu âm giúp phân biệt bệnh với các nguyên nhân ứ mật khác ở nhũ nhi, thẻ màu phân và sàng lọc bilirubin sơ sinh, cùng một thử nghiệm ngẫu nhiên về corticoid sau mổ. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
  },
  "prepared_at": "2026-12-26",
  "entities": {
@@ -129,7 +129,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "Kasai and colleagues reported 14 children with biliary atresia once called noncorrectable who were living without jaundice more than 2 years after hepatic portoenterostomy, although liver fibrosis improved slowly and cirrhosis was seen in 3.",
-     "vi": "Kasai và cộng sự báo cáo 14 trẻ teo đường mật từng được coi là không thể sửa chữa, sống không vàng da hơn 2 năm sau phẫu thuật nối rốn gan - ruột, dù xơ gan cải thiện chậm và thấy xơ gan nốt ở 3 trẻ."
+     "vi": "Kasai và cộng sự báo cáo 14 trẻ teo đường mật từng được coi là không thể sửa chữa, sống không vàng da hơn 2 năm sau phẫu thuật, dù xơ gan cải thiện chậm và thấy xơ gan nốt ở 3 trẻ."
     },
     "people_as_listed": [
      "Kasai M",
@@ -515,7 +515,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "In 140 infants randomised after hepatoportoenterostomy, steroids did not significantly improve bile drainage at 6 months (58.6% against 48.6%, P = .43) or transplant-free survival at 24 months (58.7% against 59.4%), and serious adverse events came earlier with steroids.",
-     "vi": "Ở 140 nhũ nhi được phân nhóm ngẫu nhiên sau phẫu thuật nối rốn gan - ruột, corticoid không cải thiện có ý nghĩa sự lưu thông mật ở tháng thứ 6 (58,6% so với 48,6%, P = 0,43) hay tỉ lệ sống không cần ghép gan ở tháng thứ 24 (58,7% so với 59,4%), và biến cố bất lợi nghiêm trọng xảy ra sớm hơn khi dùng corticoid."
+     "vi": "Ở 140 nhũ nhi được phân nhóm ngẫu nhiên sau phẫu thuật Kasai, corticoid không cải thiện có ý nghĩa sự lưu thông mật ở tháng thứ 6 (58,6% so với 48,6%, P = 0,43) hay tỉ lệ sống không cần ghép gan ở tháng thứ 24 (58,7% so với 59,4%), và biến cố bất lợi nghiêm trọng xảy ra sớm hơn khi dùng corticoid."
     },
     "people_as_listed": [
      "Bezerra JA",
@@ -684,7 +684,7 @@
     "milestone_type": "treatment_trial",
     "what_changed": {
      "en": "Two-stage screening of 124,385 newborns with direct or conjugated bilirubin found all 7 known infants with biliary atresia (sensitivity 100%, specificity 99.9%, positive predictive value 5.9%), and the mean age at portoenterostomy fell from 56 to 36 days after screening began.",
-     "vi": "Sàng lọc hai bước bằng bilirubin trực tiếp hoặc liên hợp ở 124.385 trẻ sơ sinh phát hiện cả 7 trẻ teo đường mật đã biết (độ nhạy 100%, độ đặc hiệu 99,9%, giá trị tiên đoán dương 5,9%), và tuổi trung bình lúc phẫu thuật nối rốn gan - ruột giảm từ 56 xuống 36 ngày sau khi bắt đầu sàng lọc."
+     "vi": "Sàng lọc hai bước bằng bilirubin trực tiếp hoặc liên hợp ở 124.385 trẻ sơ sinh phát hiện cả 7 trẻ teo đường mật đã biết (độ nhạy 100%, độ đặc hiệu 99,9%, giá trị tiên đoán dương 5,9%), và tuổi trung bình lúc phẫu thuật Kasai giảm từ 56 xuống 36 ngày sau khi bắt đầu sàng lọc."
     },
     "people_as_listed": [
      "Harpavat S",

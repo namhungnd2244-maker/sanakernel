@@ -12,7 +12,8 @@ from sana_kernel.timeline_vi import figures, translation_problems
 TRANSLATED = ("peds-mediastinal-tumour", "peds-renal-tumour", "peds-retroperitoneal-tumour",
               "peds-intussusception", "peds-pyloric-stenosis", "peds-hip-dysplasia",
               "peds-pneumonia", "peds-appendicitis", "peds-uti-reflux",
-              "peds-malrotation", "peds-necrotising-enterocolitis", "peds-ivh-prematurity")
+              "peds-malrotation", "peds-necrotising-enterocolitis", "peds-ivh-prematurity",
+              "peds-hirschsprung", "peds-biliary-atresia", "peds-choledochal-cyst", "peds-oesophageal-atresia")
 
 
 def vi_file(disease):
