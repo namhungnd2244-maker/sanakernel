@@ -111,7 +111,8 @@ test("wrong translations found in review are caught", () => {
     ["Ureter dilated.", "Niệu quản phải giãn.", "sides"], ["Thấy 3 hạch.", "There are 3 nodes, the largest 25.", "added", "vi-en"], ["One stone of 4 mm.", "Một sỏi 4 mm, thận 90.", "added"],
     ["Two lesions are seen.", "Thấy 5 tổn thương.", "numbers"], ["Kidney length 80 mm, renal pelvis 12 mm.", "Thận 12 mm, bể thận 80 mm.", "order"], ["High T2 signal at L4.", "Tín hiệu cao trên T1 ở L5.", "numbers"],
     ["The test was negative.", "Kết quả dương tính.", "negation"], ["Malignancy is unlikely.", "Có khả năng ác tính.", "negation"], ["A hyperechoic mass.", "Khối giảm âm.", "opposite"], ["The wall is thicker.", "Thành mỏng hơn.", "opposite"],
-    ["Hai thận tăng kích thước.", "Both kidneys are decreased in size.", "opposite", "vi-en"], ["A dose of 1 mmol.", "Liều 1 mol.", "units"], ["A 5-week-old infant.", "Trẻ 5 tháng tuổi.", "units"], ["Grade III reflux.", "Trào ngược độ II.", "numbers"]
+    ["Hai thận tăng kích thước.", "Both kidneys are decreased in size.", "opposite", "vi-en"], ["A dose of 1 mmol.", "Liều 1 mol.", "units"], ["Đầu ống thông cần rút ra 1,5 cm.", "The catheter tip should be advanced 1.5 cm.", "opposite", "vi-en"], ["The tube was withdrawn.", "Ống được đẩy vào.", "opposite"], ["Autosomal recessive disease.", "Bệnh di truyền trội.", "opposite"],
+    ["Moderate right hydronephrosis.", "Thận ứ nước vừa phải.", "right"], ["Tinh hoàn phải nằm trong ống bẹn.", "The testis must lie in the inguinal canal.", "right", "vi-en"], ["Mild effusion.", "Tràn dịch vừa.", "opposite"], ["A 5-week-old infant.", "Trẻ 5 tháng tuổi.", "units"], ["Grade III reflux.", "Trào ngược độ II.", "numbers"]
   ]) assert.ok(kinds(source, target, [], direction).includes(kind), `${source} | ${target} | ${kinds(source, target, [], direction)}`);
 });
 
@@ -119,8 +120,14 @@ test("correct translations are mostly left alone", () => {
   for (const [source, target, direction] of [
     ["The lungs are clear.", "Phổi không có tổn thương."], ["The liver is normal.", "Gan không có bất thường."], ["Air is seen in the bowel.", "Thấy không khí trong ruột."], ["A 12-mm stone.", "Sỏi 12 mm."], ["The cyst is 12 millimeters wide.", "Nang rộng 12 mm."],
     ["Early disease cannot be excluded.", "Không thể loại trừ bệnh ở giai đoạn sớm."], ["Grade III reflux in a 5-week-old infant.", "Trào ngược độ III ở trẻ 5 tuần tuổi."], ["A dose of 1,500 mg.", "Liều 1.500 mg."], ["Size 4.5 mm.", "Kích thước 4,5 mm."], ["Size 4.5 mm.", "Kích thước 4.5 mm."],
-    ["Bệnh nhân phải nhịn ăn.", "The patient must fast.", "vi-en"], ["Gan không to.", "The liver is normal in size.", "vi-en"], ["Both kidneys are normal.", "Hai thận bình thường."]
+    ["Bệnh nhân phải nhịn ăn.", "The patient must fast.", "vi-en"], ["Gan không to.", "The liver is normal in size.", "vi-en"], ["Both kidneys are normal.", "Hai thận bình thường."], ["The mass enhances heterogeneously.", "Khối ngấm thuốc không đồng nhất."], ["Chưa thấy tràn khí màng phổi hai bên.", "No pneumothorax is seen on either side.", "vi-en"], ["Hypoxic-ischemic injury.", "Tổn thương thiếu oxy - thiếu máu."], ["The tube was withdrawn 2 cm.", "Ống được rút ra 2 cm."]
   ]) assert.deepEqual(kinds(source, target, [], direction), [], `${source} | ${target}`);
+});
+
+test("one Vietnamese word may have a noun and an adjective in English", () => {
+  const two = [{ en: "Hepatic", vi: "Gan" }, { en: "Liver", vi: "Gan" }];
+  assert.deepEqual(E.termsIn("Gan to.", two, "vi").map((term) => term.en), ["Liver"]);
+  assert.deepEqual(kinds("Nang gan 12 mm.", "A 12 mm hepatic cyst.", two, "vi-en"), []);
 });
 
 test("an age is given as a term", () => {

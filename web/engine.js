@@ -222,7 +222,9 @@
   function termsIn(text, glossary, from = "en") {
     let left = plain(text);
     const found = [];
-    for (const term of [...glossary].sort((a, b) => b[from].length - a[from].length)) {
+    // Two entries with the same words, such as liver and hepatic for "gan": the shorter, the noun, goes first.
+    const to = from === "en" ? "vi" : "en";
+    for (const term of [...glossary].sort((a, b) => b[from].length - a[from].length || a[to].length - b[to].length)) {
       const pattern = termPattern(term[from], from === "en");
       if (!pattern.test(left)) continue;
       found.push(term);
@@ -269,7 +271,7 @@
   const WORDS_EN = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   // "Năm" also means year and "một" is an article, so these two are not read as numbers.
   const WORDS_VI = { hai: 2, ba: 3, bốn: 4, sáu: 6, bảy: 7, tám: 8, chín: 9, mười: 10 };
-  const SAME = { 1: /\b(one|single|a|an|first|once)\b|(?<!\p{L})(một|đơn|đầu|thứ nhất)(?!\p{L})/iu, 2: /\b(two|both|bilateral(ly)?|second|twice|double|pair|half)\b|(?<!\p{L})(hai|đôi|cặp|thứ hai|nửa)(?!\p{L})/iu, 3: /\b(three|third|triad|triple|march)\b|(?<!\p{L})ba(?!\p{L})/iu, 4: /\b(four|fourth|quarter)\b|(?<!\p{L})(bốn|tư)(?!\p{L})/iu, 5: /\b(five|fifth)\b|(?<!\p{L})năm(?!\p{L})/iu, 6: /\b(six|sixth)\b|(?<!\p{L})sáu(?!\p{L})/iu, 7: /\b(seven|seventh)\b|(?<!\p{L})bảy(?!\p{L})/iu, 8: /\b(eight|eighth)\b|(?<!\p{L})tám(?!\p{L})/iu, 9: /\b(nine|ninth)\b|(?<!\p{L})chín(?!\p{L})/iu, 10: /\b(ten|tenth)\b|(?<!\p{L})mười(?!\p{L})/iu, 11: /\beleven\b|mười một/iu, 12: /\b(twelve|dozen)\b|mười hai/iu };
+  const SAME = { 1: /\b(one|single|a|an|first|once)\b|(?<!\p{L})(một|đơn|đầu|thứ nhất)(?!\p{L})/iu, 2: /\b(two|both|either|each|bilateral(ly)?|second|twice|double|pair|half)\b|(?<!\p{L})(hai|đôi|cặp|thứ hai|nửa)(?!\p{L})/iu, 3: /\b(three|third|triad|triple|march)\b|(?<!\p{L})ba(?!\p{L})/iu, 4: /\b(four|fourth|quarter)\b|(?<!\p{L})(bốn|tư)(?!\p{L})/iu, 5: /\b(five|fifth)\b|(?<!\p{L})năm(?!\p{L})/iu, 6: /\b(six|sixth)\b|(?<!\p{L})sáu(?!\p{L})/iu, 7: /\b(seven|seventh)\b|(?<!\p{L})bảy(?!\p{L})/iu, 8: /\b(eight|eighth)\b|(?<!\p{L})tám(?!\p{L})/iu, 9: /\b(nine|ninth)\b|(?<!\p{L})chín(?!\p{L})/iu, 10: /\b(ten|tenth)\b|(?<!\p{L})mười(?!\p{L})/iu, 11: /\beleven\b|mười một/iu, 12: /\b(twelve|dozen)\b|mười hai/iu };
 
   function numberValue(raw, lang) {
     const marks = raw.replace(/\d/g, "");
@@ -313,17 +315,19 @@
   }
 
   const PAIRS = [
-    ["bilateral", /\bbilateral(ly)?\b/i, /(hai bên|2 bên|cả hai|đôi)/i],
+    ["bilateral", /\bbilateral(ly)?\b/i, /(hai bên|2 bên|cả hai|đôi)/i, /\b(bilateral(ly)?|both|either|each)\b/i],
     ["increase", /\b(increase[sd]?|elevated|higher)\b/i, /(tăng|cao|hơn|nhiều|lớn|gia tăng)/i],
     ["decrease", /\b(decrease[sd]?|reduc(ed|es|tion)|lower(?! (quadrant|limb|lobe|extremit|abdom|pole|gastro|urinary|respiratory)))\b/i, /(giảm|thấp|ít|hạ|kém|nhỏ|bớt)/i]
   ];
 
   // How often each side is said, in which order, and how often something is denied. "Phải" also means "must".
   const DENY = /\b(no|not|without|never|neither|cannot|none|absence|absent|negative|unlikely|unable|rul(?:e[sd]?|ing) out|exclud(?:e[sd]?|ing))\b|n['’]t\b/gi;
-  const DENY_WIDE = /\b(un(?:changed|known|clear|remarkable|enhanced|treated|affected)|non-?\w+|lacks?|lacking|fail(?:s|ed)?|less|free of|clear|spared|preserved|anechoic|rather than|instead of|except)\b/gi;
+  const DENY_WIDE = /\b(un(?:changed|known|clear|remarkable|enhanced|treated|affected)|non-?\w+|lacks?|lacking|fail(?:s|ed)?|less|free of|clear|unlike|failures?|malposition\w*|malformation\w*|hypox\w*|spared|preserved|anechoic|rather than|instead of|except)\b/gi;
   const KHONG = /(không|chưa|chẳng|loại trừ|âm tính|vắng|thiếu|ít (?:có )?khả năng|ít nghĩ)/gi;
-  const NOT_A_DENIAL = /không (khí|gian)|thiếu (máu|sắt|niên|tháng|nhi)/gi;
+  const NOT_A_DENIAL = /không (khí|gian|đồng (?:nhất|đều))|thiếu (máu|sắt|oxy|ô-?xy|niên|tháng|nhi)/gi;
   const ENGLISH_VIETNAMESE = [
+    [/\b(withdr[ae]w|pull(ed|ing)? back|retract|remov)/i, /(rút|kéo|lấy|tháo|co)/i, /(?<!\p{L})rút(?!\p{L})/iu], [/\b(advanc(e|ed|ing)\b(?! (disease|stage|age|imaging|tumou?r|cancer))|insert|push)/i, /(đẩy|đưa|đặt|luồn|tiến)/i, /(?<!\p{L})(đẩy|đưa|luồn) (vào|sâu|thêm)/iu],
+    [/\brecessive\b/i, /lặn/i, /(?<!\p{L})lặn(?!\p{L})/iu], [/\bdominant\b/i, /(trội|ưu thế)/i, /di truyền trội/i], [/\bmild/i, /nhẹ/i, /(?<!\p{L})nhẹ(?!\p{L})/iu], [/\bmoderate/i, /(vừa|trung bình)/i, /mức độ (vừa|trung bình)/i], [/\bsevere/i, /(nặng|nghiêm trọng)/i, /(?<!\p{L})nặng(?!\p{L})/iu], [/\bmedian\b/i, /trung vị/i, /trung vị/i],
     [/\b(hyperechoic|echogenic)\b/i, /(tăng (hồi )?âm|âm vang|sáng|cản âm)/i, /tăng (hồi )?âm/i], [/\bhypoechoic\b/i, /(giảm|kém) (hồi )?âm/i, /(giảm|kém) (hồi )?âm/i],
     [/\bhyper-?intens/i, /(tăng tín hiệu|tín hiệu (cao|tăng))/i, /tăng tín hiệu/i], [/\bhypo-?intens/i, /(giảm tín hiệu|tín hiệu (thấp|giảm))/i, /giảm tín hiệu/i],
     [/\b(hyper-?dens|hyper-?attenuat)/i, /tăng (đậm độ|tỷ trọng|tỉ trọng|mật độ)|(đậm độ|tỷ trọng|tỉ trọng) (cao|tăng)/i, /tăng (đậm độ|tỷ trọng|tỉ trọng)/i], [/\b(hypo-?dens|hypo-?attenuat)/i, /giảm (đậm độ|tỷ trọng|tỉ trọng|mật độ)|(đậm độ|tỷ trọng|tỉ trọng) (thấp|giảm)/i, /giảm (đậm độ|tỷ trọng|tỉ trọng)/i],
@@ -334,7 +338,7 @@
   ];
 
   function sidesIn(vietnamese) {
-    const clean = vietnamese.replace(/(không|cần|bắt buộc|buộc) phải(?!\p{L})/giu, " ").replace(/(?<!\p{L})phải (khám|nhịn|làm|chụp|mổ|phẫu|điều trị|theo dõi|nhập|dùng|đặt|cắt|tiến hành|thực hiện|xem|loại trừ|nghĩ|kiểm|chuyển|siêu âm|nằm|tuân|lưu ý)/giu, " ");
+    const clean = vietnamese.replace(/vừa phải/gi, " ").replace(/(không|cần|bắt buộc|buộc) phải(?!\p{L})/giu, " ").replace(/(?<!\p{L})phải (khám|nhịn|làm|chụp|mổ|phẫu|điều trị|theo dõi|nhập|dùng|đặt|cắt|tiến hành|thực hiện|xem|loại trừ|nghĩ|kiểm|chuyển|siêu âm|tuân|lưu ý)/giu, " ");
     return (clean.match(/(?<!\p{L})(trái|phải)(?!\p{L})/giu) || []).map((word) => (word.toLowerCase() === "trái" ? "L" : "R"));
   }
 
@@ -384,11 +388,11 @@
     if (signs.length) add("symbols", signs.join(" "));
     const lost = abbreviations(source).filter((word) => !new RegExp(`(?<![\\p{L}\\d])${escapeRe(word)}`, "u").test(target));
     if (lost.length) add("abbreviations", lost.join(", "));
-    for (const [kind, en, vi] of PAIRS) if ((from === "en" ? en : vi).test(source) && !(to === "vi" ? vi : en).test(target) && (from === "en" || kind === "bilateral")) add(kind);
+    for (const [kind, en, vi, accepted = en] of PAIRS) if ((from === "en" ? en : vi).test(source) && !(to === "vi" ? vi : accepted).test(target) && (from === "en" || kind === "bilateral")) add(kind);
     const units = [...lacking(unitsIn(source), unitsIn(target)), ...lacking(unitsIn(target), unitsIn(source))];
     if (units.length) add("units", [...new Set(units)].join(", "));
     for (const { kind, detail } of meaning(from === "en" ? source : target, to === "vi" ? target : source, from)) add(kind, detail);
-    const unused = termsIn(source, glossary, from).filter((term) => !plain(target).includes(plain(term[to])));
+    const unused = termsIn(source, glossary, from).filter((term) => !glossary.some((other) => plain(other[from]) === plain(term[from]) && plain(target).includes(plain(other[to]))));
     if (unused.length) add("terms", unused.map((term) => `${term[from]} → ${term[to]}`).join("; "));
     const ratio = target.length / source.length;
     if (source.length > 90 && (direction === "en-vi" ? ratio < 0.6 : ratio < 0.45)) add("length", "short");
