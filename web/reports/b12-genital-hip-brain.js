@@ -470,8 +470,8 @@
 ],
 "set": {
 "cord": [
-"Known {side} inguinal hernia.",
-"Đã biết thoát vị bẹn {side}."
+"Known {side} inguinal hernia. Spermatic cords normal, no whirlpool sign.",
+"Đã biết thoát vị bẹn {side}. Thừng tinh bình thường, không có dấu xoáy nước."
 ],
 "canal": [
 "{opp} inguinal canal: patent processus vaginalis, {d} mm wide at the internal ring, {widening to over 20 mm long with straining|unchanged with straining}.",
@@ -936,8 +936,8 @@
 ],
 "set": {
 "uterus": [
-"Upper vagina distended by blood {size} mm, ending {d} mm above the perineum; {cervix seen|cervix not clearly seen}. Hymen {normal|not assessed}.",
-"Âm đạo đoạn trên giãn chứa máu {size} mm, kết thúc cách tầng sinh môn {d} mm; {thấy cổ tử cung|không thấy rõ cổ tử cung}. Màng trinh {bình thường|chưa đánh giá}."
+"Upper vagina distended by blood {size} mm, ending {d} mm above the perineum; {cervix seen|cervix not clearly seen}. Hymen {normal|not assessed}. Uterus {normal|also distended (haematometra)}.",
+"Âm đạo đoạn trên giãn chứa máu {size} mm, kết thúc cách tầng sinh môn {d} mm; {thấy cổ tử cung|không thấy rõ cổ tử cung}. Màng trinh {bình thường|chưa đánh giá}. Tử cung {bình thường|cũng căng giãn (ứ máu tử cung)}."
 ]
 },
 "drop": [],
@@ -1375,8 +1375,8 @@
 "Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
 ],
 "fossa": [
-"Expansile T2 hyperintense mass {size} mm centred in the pons, occupying {over half|about half} of its cross-section, engulfing the basilar artery; {little or no|patchy} enhancement; fourth ventricle {compressed|patent}.",
-"Khối tăng tín hiệu T2 dạng phồng {size} mm trung tâm ở cầu não, chiếm {hơn một nửa|khoảng một nửa} thiết diện, bao quanh động mạch thân nền; {ít hoặc không|ngấm thuốc rải rác} ngấm thuốc; não thất IV {bị chèn|thông}."
+"Expansile T2 hyperintense mass {size} mm centred in the pons, occupying {over half|about half} of its cross-section, engulfing the basilar artery; {little or no|patchy} enhancement; fourth ventricle {compressed|patent}. Cerebellum normal in signal.",
+"Khối tăng tín hiệu T2 dạng phồng {size} mm trung tâm ở cầu não, chiếm {hơn một nửa|khoảng một nửa} thiết diện, bao quanh động mạch thân nền; {ít hoặc không|ngấm thuốc rải rác} ngấm thuốc; não thất IV {bị chèn|thông}. Tiểu não tín hiệu bình thường."
 ],
 "ventricles": [
 "{Hydrocephalus|No hydrocephalus}.",
@@ -1400,8 +1400,8 @@
 ],
 "set": {
 "deep": [
-"{Mainly cystic|Mixed cystic and solid} suprasellar mass {size} mm with {calcification on CT|T1 bright cyst content}, {compressing the optic chiasm|separate from the chiasm}; pituitary stalk {not seen|displaced}.",
-"Khối trên yên {chủ yếu dạng nang|hỗn hợp nang và đặc} {size} mm, {có vôi hóa trên CLVT|dịch nang tăng tín hiệu T1}, {chèn giao thoa thị giác|tách biệt giao thoa thị giác}; cuống tuyến yên {không thấy|bị đẩy lệch}."
+"{Mainly cystic|Mixed cystic and solid} suprasellar mass {size} mm with {calcification on CT|T1 bright cyst content}, {compressing the optic chiasm|separate from the chiasm}; pituitary stalk {not seen|displaced}. Basal ganglia and thalami normal.",
+"Khối trên yên {chủ yếu dạng nang|hỗn hợp nang và đặc} {size} mm, {có vôi hóa trên CLVT|dịch nang tăng tín hiệu T1}, {chèn giao thoa thị giác|tách biệt giao thoa thị giác}; cuống tuyến yên {không thấy|bị đẩy lệch}. Nhân nền và đồi thị bình thường."
 ],
 "ventricles": [
 "{Hydrocephalus from third ventricle obstruction|No hydrocephalus}.",

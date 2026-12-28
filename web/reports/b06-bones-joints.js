@@ -652,8 +652,8 @@
 "Sụn tiếp hợp đầu trên xương đùi {phải|trái} rộng, bờ không đều; đường Klein {đi phía trên chỏm|chỉ chạm nhẹ chỏm}; trên phim tư thế ếch chỏm lệch ra sau, trượt {nhẹ|vừa|nặng} (góc trượt {size}°)."
 ],
 "femoral": [
-"Other hip: {normal physis|physis also widened}.",
-"Háng bên kia: {sụn tiếp hợp bình thường|sụn tiếp hợp cũng rộng}."
+"Femoral heads within the acetabula. Other hip: {normal physis|physis also widened}.",
+"Chỏm xương đùi nằm trong ổ cối. Háng bên kia: {sụn tiếp hợp bình thường|sụn tiếp hợp cũng rộng}."
 ]
 },
 "drop": [],

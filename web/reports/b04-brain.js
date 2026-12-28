@@ -809,12 +809,12 @@
 "Đầu dò thẳng tần số cao trên khối máu tụ da đầu và xương xung quanh, hai mặt phẳng."
 ],
 "sagittal": [
-"{Break in the cortex of the {right|left} parietal bone, {size} mm gap, under the haematoma|Cortex of the underlying bone smooth and continuous}.",
-"{Gián đoạn vỏ xương đỉnh {phải|trái}, khe hở {size} mm, ngay dưới khối máu tụ|Vỏ xương bên dưới liên tục, bờ đều}."
+"{Break in the cortex of the {right|left} parietal bone, {size} mm gap, under the haematoma|Cortex of the underlying bone smooth and continuous}. Sagittal suture open.",
+"{Gián đoạn vỏ xương đỉnh {phải|trái}, khe hở {size} mm, ngay dưới khối máu tụ|Vỏ xương bên dưới liên tục, bờ đều}. Khớp dọc giữa còn mở."
 ],
 "fontanelle": [
-"Scalp haematoma {size2} mm thick, {subgaleal|cephalhaematoma limited by the sutures}.",
-"Máu tụ da đầu dày {size2} mm, {dưới cân Galea|bướu huyết thanh giới hạn bởi khớp sọ}."
+"Scalp haematoma {size2} mm thick, {subgaleal|cephalhaematoma limited by the sutures}. Anterior fontanelle soft, not bulging.",
+"Máu tụ da đầu dày {size2} mm, {dưới cân Galea|bướu huyết thanh giới hạn bởi khớp sọ}. Thóp trước mềm, không phồng."
 ]
 },
 "drop": [
@@ -964,8 +964,8 @@
 "Tụ dịch dưới màng cứng vòm sọ {tín hiệu khác nhau|tín hiệu tương tự}, dày {size} mm."
 ],
 "fossa": [
-"Cervical spine: {fluid or blood in the posterior ligaments or spinal subdural space|no ligament injury, no spinal subdural blood}.",
-"Cột sống cổ: {có dịch hoặc máu ở dây chằng phía sau hoặc khoang dưới màng cứng tủy|không tổn thương dây chằng, không có máu dưới màng cứng tủy}."
+"Cerebellum normal. Cervical spine: {fluid or blood in the posterior ligaments or spinal subdural space|no ligament injury, no spinal subdural blood}.",
+"Tiểu não bình thường. Cột sống cổ: {có dịch hoặc máu ở dây chằng phía sau hoặc khoang dưới màng cứng tủy|không tổn thương dây chằng, không có máu dưới màng cứng tủy}."
 ]
 },
 "drop": [],

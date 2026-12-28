@@ -958,12 +958,12 @@
 "Cộng hưởng từ hốc mắt độ phân giải cao với cuộn bề mặt, T2, gradient-echo và T1 sau tiêm thuốc, kèm não."
 ],
 "cortex": [
-"{Right|Left} intraocular tumour {size} mm with signal voids from calcification; {no optic nerve invasion|enhancement of the optic nerve beyond the lamina cribrosa}; {no choroidal invasion|focal choroidal enhancement}.",
-"U trong nhãn cầu {phải|trái} {size} mm có vùng mất tín hiệu do vôi hóa; {không xâm lấn thần kinh thị|thần kinh thị ngấm thuốc sau lá sàng}; {không xâm lấn hắc mạc|hắc mạc ngấm thuốc khu trú}."
+"{Right|Left} intraocular tumour {size} mm with signal voids from calcification; {no optic nerve invasion|enhancement of the optic nerve beyond the lamina cribrosa}; {no choroidal invasion|focal choroidal enhancement}. Brain parenchyma otherwise normal.",
+"U trong nhãn cầu {phải|trái} {size} mm có vùng mất tín hiệu do vôi hóa; {không xâm lấn thần kinh thị|thần kinh thị ngấm thuốc sau lá sàng}; {không xâm lấn hắc mạc|hắc mạc ngấm thuốc khu trú}. Phần còn lại của nhu mô não bình thường."
 ],
 "deep": [
-"Pineal gland {normal|enlarged, {size2} mm}.",
-"Tuyến tùng {bình thường|to, {size2} mm}."
+"Pineal gland {normal|enlarged, {size2} mm}. Basal ganglia and thalami normal.",
+"Tuyến tùng {bình thường|to, {size2} mm}. Nhân nền và đồi thị bình thường."
 ]
 },
 "drop": [],
@@ -983,8 +983,8 @@
 ],
 "set": {
 "deep": [
-"Pineal gland {normal|cystic, {size} mm, thin wall|solid or thick-walled, {size} mm}.",
-"Tuyến tùng {bình thường|dạng nang {size} mm, thành mỏng|đặc hoặc thành dày {size} mm}."
+"Pineal gland {normal|cystic, {size} mm, thin wall|solid or thick-walled, {size} mm}. Basal ganglia and thalami normal.",
+"Tuyến tùng {bình thường|dạng nang {size} mm, thành mỏng|đặc hoặc thành dày {size} mm}. Nhân nền và đồi thị bình thường."
 ]
 },
 "drop": [],

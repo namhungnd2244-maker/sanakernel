@@ -622,8 +622,8 @@
 "Mờ nửa ngực {phải|trái} có đường cong Damoiseau, lên tới {level}, {dịch tự do|khu trú, không có đường cong}."
 ],
 "heart": [
-"Mediastinum {shifted to the other side|in the midline}.",
-"Trung thất {bị đẩy sang bên đối diện|ở giữa}."
+"Heart size normal. Mediastinum {shifted to the other side|in the midline}.",
+"Kích thước tim bình thường. Trung thất {bị đẩy sang bên đối diện|ở giữa}."
 ],
 "lungs": [
 "Underlying lung not assessable on the film. The other lung is clear.",
@@ -973,8 +973,8 @@
 "Phổi {phải|trái} sáng hơn và lớn hơn, ít mạch máu, không xẹp đi trên phim {thở ra|nằm nghiêng}."
 ],
 "heart": [
-"Mediastinum shifted away from the lucent lung {on expiration|on both films}.",
-"Trung thất bị đẩy về phía đối diện với phổi sáng {khi thở ra|trên cả hai phim}."
+"Heart size normal. Mediastinum shifted away from the lucent lung {on expiration|on both films}.",
+"Kích thước tim bình thường. Trung thất bị đẩy về phía đối diện với phổi sáng {khi thở ra|trên cả hai phim}."
 ],
 "diaphragm": [
 "{Right|Left} hemidiaphragm low and flat.",
@@ -1147,8 +1147,8 @@
 "Phổi {phải|trái} xẹp một phần. {Không thấy bóng khí|Có bóng khí ở đỉnh phổi}. Phổi bên đối diện sáng."
 ],
 "heart": [
-"Mediastinum in the midline.",
-"Trung thất ở giữa."
+"Heart size normal. Mediastinum in the midline.",
+"Kích thước tim bình thường. Trung thất ở giữa."
 ]
 },
 "drop": [],
@@ -1176,8 +1176,8 @@
 "Không còn vân phổi ở nửa ngực {phải|trái}. Phổi bên đối diện bị ép."
 ],
 "heart": [
-"Mediastinum shifted to the {left|right}.",
-"Trung thất bị đẩy sang {trái|phải}."
+"Heart size normal. Mediastinum shifted to the {left|right}.",
+"Kích thước tim bình thường. Trung thất bị đẩy sang {trái|phải}."
 ],
 "diaphragm": [
 "{Right|Left} hemidiaphragm flattened or inverted.",
@@ -1427,12 +1427,12 @@
 "Phim thẳng nằm ngửa, không xoay."
 ],
 "lungs": [
-"Gas-filled loops in the {left|right} hemithorax.",
-"Các quai ruột chứa hơi trong nửa ngực {trái|phải}."
+"Gas-filled loops in the {left|right} hemithorax. Contralateral lung aerated.",
+"Các quai ruột chứa hơi trong nửa ngực {trái|phải}. Phổi bên đối diện thông khí."
 ],
 "heart": [
-"Mediastinum shifted to the {right|left}.",
-"Trung thất bị đẩy sang {phải|trái}."
+"Heart size normal. Mediastinum shifted to the {right|left}.",
+"Kích thước tim bình thường. Trung thất bị đẩy sang {phải|trái}."
 ],
 "diaphragm": [
 "{Left|Right} hemidiaphragm not seen.",
@@ -1604,8 +1604,8 @@
 "Các dải mờ thô xen {các vùng sáng dạng bọt|các vùng dạng nang} ở hai phổi, {ứ khí|thể tích bình thường}, {có|không có} vùng xẹp phổi."
 ],
 "heart": [
-"Heart size {normal|enlarged, right heart strain to be excluded}.",
-"Bóng tim {không to|to, cần loại trừ tăng áp phổi}."
+"Heart size {normal|enlarged, right heart strain to be excluded}. Mediastinum and thymus appropriate for age.",
+"Bóng tim {không to|to, cần loại trừ tăng áp phổi}. Trung thất và tuyến ức phù hợp tuổi."
 ]
 },
 "drop": [],
@@ -1810,8 +1810,8 @@
 "Thùy {trên phổi trái|giữa phổi phải|trên phổi phải} tăng sáng, ứ khí, mạch máu thưa, đè ép các thùy lân cận. {Những ngày đầu thùy có thể mờ do còn dịch phổi bào thai|Không còn dịch phổi}."
 ],
 "heart": [
-"Mediastinum shifted to the {right|left}.",
-"Trung thất bị đẩy sang {phải|trái}."
+"Heart size normal. Mediastinum shifted to the {right|left}.",
+"Kích thước tim bình thường. Trung thất bị đẩy sang {phải|trái}."
 ]
 },
 "drop": [],

@@ -136,8 +136,8 @@
 ],
 "set": {
 "biliary": [
-"Common bile duct dilated {size} mm, together with cystic dilatation of the {left|right|left and right} intrahepatic ducts.",
-"Ống mật chủ giãn {size} mm, kèm giãn dạng nang đường mật trong gan {trái|phải|hai bên}."
+"Common bile duct dilated {size} mm, together with cystic dilatation of the {left|right|left and right} intrahepatic ducts. Gallbladder normal.",
+"Ống mật chủ giãn {size} mm, kèm giãn dạng nang đường mật trong gan {trái|phải|hai bên}. Túi mật bình thường."
 ]
 },
 "drop": [],
@@ -185,8 +185,8 @@
 ],
 "set": {
 "biliary": [
-"Choledochal cyst {size} mm with {sludge and stones|thick echogenic bile}, {thickened wall|thin wall}; intrahepatic ducts {dilated|not dilated}.",
-"Nang ống mật chủ {size} mm có {bùn và sỏi mật|dịch mật đặc hồi âm}, thành {dày|mỏng}; đường mật trong gan {giãn|không giãn}."
+"Choledochal cyst {size} mm with {sludge and stones|thick echogenic bile}, {thickened wall|thin wall}; intrahepatic ducts {dilated|not dilated}. Gallbladder normal.",
+"Nang ống mật chủ {size} mm có {bùn và sỏi mật|dịch mật đặc hồi âm}, thành {dày|mỏng}; đường mật trong gan {giãn|không giãn}. Túi mật bình thường."
 ],
 "pancreas": [
 "Pancreas {enlarged and hypoechoic|normal}.",
@@ -214,8 +214,8 @@
 ],
 "set": {
 "biliary": [
-"Intrahepatic ducts {not dilated; air in the ducts (expected after the anastomosis)|dilated to {d} mm in the {left|right|both} lobes, with {no|an} intraductal stone}.",
-"Đường mật trong gan {không giãn; có hơi trong đường mật (thường gặp sau nối)|giãn tới {d} mm ở {thùy trái|thùy phải|hai thùy}, {không có|có} sỏi trong đường mật}."
+"Intrahepatic ducts {not dilated; air in the ducts (expected after the anastomosis)|dilated to {d} mm in the {left|right|both} lobes, with {no|an} intraductal stone}. Gallbladder removed.",
+"Đường mật trong gan {không giãn; có hơi trong đường mật (thường gặp sau nối)|giãn tới {d} mm ở {thùy trái|thùy phải|hai thùy}, {không có|có} sỏi trong đường mật}. Túi mật đã cắt."
 ],
 "liver": [
 "Liver {homogeneous|coarse}.",
@@ -1319,12 +1319,12 @@
 ],
 "set": {
 "spleen": [
-"Pancreas: {contusion of the {head|body|tail}|laceration through the {neck|body} with likely duct transection}; peripancreatic fluid {depth} mm.",
-"Tụy: {đụng dập {đầu|thân|đuôi} tụy|đường vỡ qua {cổ|thân} tụy, nghĩ đứt ống tụy}; dịch quanh tụy {depth} mm."
+"Pancreas: {contusion of the {head|body|tail}|laceration through the {neck|body} with likely duct transection}; peripancreatic fluid {depth} mm. Spleen normal.",
+"Tụy: {đụng dập {đầu|thân|đuôi} tụy|đường vỡ qua {cổ|thân} tụy, nghĩ đứt ống tụy}; dịch quanh tụy {depth} mm. Lách bình thường."
 ],
 "bowel": [
-"Duodenum {normal|with wall haematoma {thick} mm}. No free air.",
-"Tá tràng {bình thường|có tụ máu thành dày {thick} mm}. Không có khí tự do."
+"Duodenum {normal|with wall haematoma {thick} mm}. No free air. Appendix normal.",
+"Tá tràng {bình thường|có tụ máu thành dày {thick} mm}. Không có khí tự do. Ruột thừa bình thường."
 ]
 },
 "drop": [],
@@ -1555,8 +1555,8 @@
 ],
 "set": {
 "kidneys": [
-"{side} kidney: {contusion|laceration {depth} mm|laceration reaching the collecting system}, perirenal haematoma {thick} mm, {no urine leak|urine leak on the late phase}. The {opp} kidney is normal.",
-"Thận {side}: {đụng dập|đường vỡ {depth} mm|đường vỡ thông hệ thống bài tiết}, tụ máu quanh thận dày {thick} mm, {không có|có} thoát nước tiểu ở thì muộn. Thận {opp} bình thường."
+"{side} kidney: {contusion|laceration {depth} mm|laceration reaching the collecting system}, perirenal haematoma {thick} mm, {no urine leak|urine leak on the late phase}. The {opp} kidney is normal. Adrenal glands normal.",
+"Thận {side}: {đụng dập|đường vỡ {depth} mm|đường vỡ thông hệ thống bài tiết}, tụ máu quanh thận dày {thick} mm, {không có|có} thoát nước tiểu ở thì muộn. Thận {opp} bình thường. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -1576,8 +1576,8 @@
 ],
 "set": {
 "liver": [
-"Liver, spleen, pancreas and kidneys: no laceration or haematoma.",
-"Gan, lách, tụy và thận: không có đường vỡ hay tụ máu."
+"Liver, spleen, pancreas and kidneys: no laceration or haematoma. Gallbladder and bile ducts normal.",
+"Gan, lách, tụy và thận: không có đường vỡ hay tụ máu. Túi mật và đường mật bình thường."
 ],
 "fluid": [
 "{No free fluid|A trace of free fluid in the pelvis only}. No free air.",
@@ -1609,12 +1609,12 @@
 "Thì động mạch và thì tĩnh mạch cửa sau tiêm thuốc."
 ],
 "spleen": [
-"{Spleen|Liver}: contrast blush {d} mm {growing on the portal phase (active bleeding)|unchanged on the portal phase (pseudoaneurysm)} within a laceration {depth} mm.",
-"{Lách|Gan}: ổ thoát thuốc {d} mm {lan rộng ở thì tĩnh mạch cửa (chảy máu chủ động)|không đổi ở thì tĩnh mạch cửa (giả phình)} trong đường vỡ sâu {depth} mm."
+"{Spleen|Liver}: contrast blush {d} mm {growing on the portal phase (active bleeding)|unchanged on the portal phase (pseudoaneurysm)} within a laceration {depth} mm. Pancreas normal.",
+"{Lách|Gan}: ổ thoát thuốc {d} mm {lan rộng ở thì tĩnh mạch cửa (chảy máu chủ động)|không đổi ở thì tĩnh mạch cửa (giả phình)} trong đường vỡ sâu {depth} mm. Tụy bình thường."
 ],
 "fluid": [
-"Haemoperitoneum {depth2} mm.",
-"Máu trong ổ bụng {depth2} mm."
+"Haemoperitoneum {depth2} mm. No free air.",
+"Máu trong ổ bụng {depth2} mm. Không có khí tự do."
 ]
 },
 "drop": [],
@@ -1634,12 +1634,12 @@
 ],
 "set": {
 "bowel": [
-"Duodenal wall haematoma {thick} mm narrowing the lumen; {no extraluminal air|small bubbles of extraluminal air next to the duodenum}.",
-"Tụ máu thành tá tràng dày {thick} mm làm hẹp lòng; {không có khí ngoài lòng ruột|có bọt khí nhỏ ngoài lòng ruột cạnh tá tràng}."
+"Duodenal wall haematoma {thick} mm narrowing the lumen; {no extraluminal air|small bubbles of extraluminal air next to the duodenum}. Appendix normal.",
+"Tụ máu thành tá tràng dày {thick} mm làm hẹp lòng; {không có khí ngoài lòng ruột|có bọt khí nhỏ ngoài lòng ruột cạnh tá tràng}. Ruột thừa bình thường."
 ],
 "spleen": [
-"Pancreas {normal|with contusion}.",
-"Tụy {bình thường|có đụng dập}."
+"Pancreas {normal|with contusion}. Spleen normal.",
+"Tụy {bình thường|có đụng dập}. Lách bình thường."
 ]
 },
 "drop": [],
