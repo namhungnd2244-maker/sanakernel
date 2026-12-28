@@ -285,6 +285,7 @@ class TemplateTests(unittest.TestCase):
             Object.defineProperty(globalThis, "navigator", { value: { clipboard: { writeText: async (text) => { copied = text; } } }, configurable: true });
             eval(fs.readFileSync("web/report-data.js", "utf8"));
             for (const part of PARTS) eval(fs.readFileSync(part, "utf8"));
+            eval(fs.readFileSync("web/reports-books.js", "utf8"));
             eval(fs.readFileSync("web/normals-data.js", "utf8"));
             eval(fs.readFileSync("web/normals.js", "utf8"));
             eval(fs.readFileSync("web/reports.js", "utf8"));
@@ -417,6 +418,17 @@ class PromiseTests(unittest.TestCase):
         about = self.read("about.js")
         for text in ("Phòng khám Nhi Kiddo", "891 Quang Trung", "không phải thiết bị y tế", "*Không dùng cookie*", "*không phải* sản phẩm của Anthropic", "Không tổ chức nào kể trên đã thẩm định"):
             self.assertIn(text, about)
+
+    def test_book_quotations_are_short_and_belong_to_a_note(self):
+        text = self.read("reports-books.js")
+        data = json.loads(text.split("window.SANA_REPORT_BOOKS = ", 1)[1].rstrip().rstrip(";"))
+        notes = {(condition["id"], note["text"][0]) for condition in DATA["conditions"] for note in condition["notes"]}
+        shown = [one for one in data["entries"] if (one["condition"], one["note"]) in notes]
+        self.assertTrue(shown)
+        for one in data["entries"]:
+            self.assertLessEqual(len(one["quote"].split()), 25, "a quotation from a protected book stays short")
+            self.assertTrue(one["page"] or one["pdf"])
+            self.assertTrue(data["books"][one["book"]]["title"] and data["books"][one["book"]]["editors"])
 
     def test_radiopaedia_is_linked_and_never_read(self):
         for path in [*WEB.rglob("*.js"), *(ROOT / "sana_kernel").glob("*.py")]:

@@ -184,11 +184,19 @@ window.SANA_REPORT_PAGE = (ui) => {
       <div>${bi(["On other sites", "Trên trang khác"], "h3", "stack")}<ul><li>${safeLink(`https://radiopaedia.org/search?scope=cases&q=${query}`, bi(["Radiopaedia: cases", "Radiopaedia: ca bệnh"], "span", "inline"))}</li><li>${safeLink(`https://radiopaedia.org/search?scope=articles&q=${query}`, bi(["Radiopaedia: articles", "Radiopaedia: bài viết"], "span", "inline"))}</li><li>${safeLink(`https://pubmed.ncbi.nlm.nih.gov/?term=${query}%20imaging%20child&filter=simsearch2.ffrft`, bi(["PubMed: free full text", "PubMed: toàn văn miễn phí"], "span", "inline"))}</li></ul></div></section>`;
   }
 
+  // A textbook stands in where PubMed has no quotation. The page number lets the reader look it up.
+  function fromBook(condition, note) {
+    const { books, entries } = window.SANA_REPORT_BOOKS, found = entries.find((one) => one.condition === condition.id && one.note === note.text[0]);
+    if (!found) return "";
+    const book = books[found.book], page = found.page ? `p. ${found.page}` : `PDF p. ${found.pdf}`;
+    return `<details class="proof"><summary>${bi(["Evidence: textbook", "Bằng chứng: sách"], "span", "inline")}</summary><blockquote lang="en">${esc(found.quote)}</blockquote><p class="quiet" lang="en">${esc([book.editors, book.title, book.edition && `${book.edition} ed.`, book.year, page].filter(Boolean).join(". ").replace(/\.\./g, "."))}</p></details>`;
+  }
+
   function context(condition) {
     if (!condition.notes.length) return "";
     const source = (ref) => { const one = DATA.refs[ref]; return `<p class="quiet" lang="en">${esc(one.authors)} ${esc(one.title)} ${esc(one.journal)} ${esc(one.year)}. ${safeLink(`https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(ref)}/`, "PubMed")}</p>`; };
     return `<section class="context" aria-label="${document.documentElement.lang === "en" ? "Background" : "Thông tin bệnh lý"}">${bi(["About this condition", "Thông tin bệnh lý"], "h2", "stack")}<p class="urgent u${condition.urgent}">${bi(urgency[condition.urgent], "span", "inline")}</p>
-      ${["ctx", "epi", "cut", "ddx", "trap", "next"].flatMap((kind) => condition.notes.filter((note) => note.kind === kind)).map((note) => `<div class="note-${note.kind}">${bi(noteNames[note.kind], "h3", "stack")}${bi(note.text, "p", "stack")}${note.quote ? `<details class="proof"><summary>${bi(["Evidence", "Bằng chứng"], "span", "inline")}</summary><blockquote lang="en">${esc(note.quote)}</blockquote>${source(note.ref)}</details>` : ""}</div>`).join("")}
+      ${["ctx", "epi", "cut", "ddx", "trap", "next"].flatMap((kind) => condition.notes.filter((note) => note.kind === kind)).map((note) => `<div class="note-${note.kind}">${bi(noteNames[note.kind], "h3", "stack")}${bi(note.text, "p", "stack")}${note.quote ? `<details class="proof"><summary>${bi(["Evidence", "Bằng chứng"], "span", "inline")}</summary><blockquote lang="en">${esc(note.quote)}</blockquote>${source(note.ref)}</details>` : fromBook(condition, note)}</div>`).join("")}
       ${condition.see.length ? `<div>${bi(["Read more", "Đọc thêm"], "h3", "stack")}${condition.see.map(source).join("")}</div>` : ""}
       ${bi(["Parts without *Evidence* are general knowledge written by AI. Check them before you rely on them.", "Phần không có mục *Bằng chứng* là kiến thức chung do AI soạn. Hãy kiểm tra trước khi áp dụng."], "p", "quiet stack")}</section>`;
   }
