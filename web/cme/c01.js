@@ -616,8 +616,8 @@
       "Đúng: ôm cuống thận, có vôi hóa và không có dấu móng vuốt."
      ],
      [
-      "Haemorrhage is a newborn's problem, has no flow and does not wrap the renal vessels.",
-      "Xuất huyết là bệnh của trẻ sơ sinh, không có dòng chảy và không ôm mạch thận."
+      "Adrenal haemorrhage is mainly a newborn's lesion; it has no internal flow and does not wrap the renal vessels.",
+      "Xuất huyết tuyến thượng thận chủ yếu gặp ở trẻ sơ sinh; tổn thương không có dòng chảy bên trong và không ôm mạch thận."
      ],
      [
       "Nephroblastomatosis is made of nephrogenic rests inside the kidney; it would lie within the renal outline, not around the renal pedicle.",
