@@ -399,6 +399,18 @@ class Journals:
         before = channel.read_before(name)
         return bool(before) and (datetime.now(timezone.utc) - datetime.fromisoformat(before)).days < RECHECK_DAYS
 
+    @staticmethod
+    def _add(channel: Channel, entries: List[Dict[str, Any]], known: Dict[str, str]) -> None:
+        """An article keeps the key it has, also when the two lists disagree about its DOI."""
+        for entry in entries:
+            entry["key"] = known.setdefault(entry["facts"]["pmid"], entry["key"])
+        channel.add(entries)
+
+    @staticmethod
+    def _known(channel: Channel) -> Dict[str, str]:
+        with channel._connect() as db:
+            return {json.loads(row["facts"]).get("pmid", ""): row["key"] for row in db.execute("SELECT key, facts FROM entries")}
+
     def list(self, channel: Channel) -> str:
         if self._recent(channel, "pubmed"):
             return ""
@@ -413,9 +425,9 @@ class Journals:
                 raise ProvenanceError(f"{refused}; Europe PMC: {exc}") from exc
 
     def _list_europe_pmc(self, channel: Channel) -> str:
-        total = done = 0
+        total, done, known = 0, 0, self._known(channel)
         for total, entries in europe_pmc.pages(self.europe, channel.fetch):
-            channel.add(entries)
+            self._add(channel, entries, known)
             done += 1
             channel.activity = f"list {done}/{max(done, -(-total // europe_pmc.PER_PAGE))}"
             if channel.wait():
@@ -428,6 +440,7 @@ class Journals:
     def _list_pubmed(self, channel: Channel) -> str:
         query = _provider_params("PUBMED", {"db": "pubmed", "retmode": "json", "retmax": "9000", "sort": "pub_date", "term": self.query})
         pmids = (_json(channel.fetch(EUTILS + "esearch.fcgi?" + urllib.parse.urlencode(query))[0], "PubMed").get("esearchresult") or {}).get("idlist") or []
+        known = self._known(channel)
         for start in range(0, len(pmids), BATCH):
             if channel.wait():
                 return ""
@@ -447,7 +460,7 @@ class Journals:
                                 "title": unescape(re.sub(r"<[^>]+>", "", record["title"])).rstrip("."), "authors": ", ".join(names[:3]) + (", et al." if len(names) > 3 else ""),
                                 "facts": {"in": str(record.get("source") or self.name), "date": str(record.get("sortpubdate") or "")[:10], "doi": ids.get("doi", ""), "pmid": pmid,
                                           "pmc": pmc if re.fullmatch(r"PMC\d+", pmc) else ""}})
-            channel.add(entries)
+            self._add(channel, entries, known)
         channel.listed("pubmed", len(pmids))
         return ""
 

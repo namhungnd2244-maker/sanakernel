@@ -42,7 +42,7 @@ class Site:
     """EPOS, Radiology Assistant and PubMed as far as the channels ask them."""
 
     def __init__(self):
-        self.asked, self.broken = [], set()
+        self.asked, self.broken, self.found = [], set(), 2
 
     def __call__(self, url, **_):
         self.asked.append(url)
@@ -86,12 +86,14 @@ class Site:
         article = {"pmid": "99", "doi": DOI, "pmcid": "PMC1", "title": "Embolisation in <i>children</i>.", "journalTitle": "CVIR Endovasc", "pubYear": "2024",
                    "firstPublicationDate": "2024-03-01", "authorString": "T0 A, T1 B, T2 C, T3 D.", "pubType": "review; journal article"}
         if query["resultType"] == ["core"]:
-            return {"resultList": {"result": [{**article, "abstractText": "<h4>Background</h4>Children &amp; infants.<h4>Results</h4>Good.",
+            return {"resultList": {"result": [{**article, "abstractText": "<h4>Background</h4>Children &amp; <i>infants</i>.<h4>Results</h4><p>RI fell (p < 0.05).</p><p>PSV > 180 cm/s, &lt;2 mm, T1<T2 and T2>T1.</p>",
                                                "authorList": {"author": [{"firstName": "Ann", "lastName": "Tester"}, {"collectiveName": "A Group"}]},
                                                "journalInfo": {"journal": {"title": "CVIR endovascular"}}, "pubTypeList": {"pubType": ["Retracted Publication"]},
                                                "meshHeadingList": {"meshHeading": [{"descriptorName": "Child"}]}}]}}
         if query["cursorMark"] == ["*"]:
-            return {"hitCount": 3, "nextCursorMark": "second", "resultList": {"result": [article, {**article, "pmid": "101", "doi": "10.1/x", "pubType": "published erratum"}]}}
+            return {"hitCount": self.found, "nextCursorMark": "second", "resultList": {"result": [article, {**article, "pmid": "101", "doi": "10.1/x", "pubType": "published erratum"}]}}
+        if self.found > 3:
+            return {"errCode": 500}
         return {"hitCount": 3, "nextCursorMark": "second", "resultList": {"result": [{"pmid": "100", "title": "Closed article", "authorString": "", "pubYear": "2026", "pubType": "x"}]}}
 
 
@@ -233,7 +235,7 @@ class JournalTests(ChannelCase):
         usual.sync()
         expected = usual.entries()
         with tempfile.TemporaryDirectory() as other, unittest.mock.patch.object(europe_pmc, "PER_PAGE", 1):
-            self.site.broken = {"esearch"}
+            self.site.broken, self.site.found = {"esearch"}, 3
             channel = Channel(other, Interventional(), fetch=self.site, pause=0)
             status = channel.sync()
             self.assertEqual((status["entries"], status["waiting"], status["figures"], status["problem"]), (2, 0, 2, ""))
@@ -250,6 +252,19 @@ class JournalTests(ChannelCase):
             self.assertEqual(channel.sync()["entries"], 2)
             self.assertTrue(channel.read_before("pubmed"))
 
+    def test_a_list_that_ends_early_is_not_taken_for_the_whole(self):
+        self.site.broken, self.site.found = {"esearch"}, 900
+        channel = self.channel(PediatricRadiology())
+        with unittest.mock.patch.object(europe_pmc, "PER_PAGE", 1):
+            self.assertIn("ended after 2 of 900", channel.sync()["problem"])
+        self.assertEqual((channel.read_before("europepmc"), channel.status()["entries"]), ("", 1))
+
+    def test_the_two_lists_do_not_double_an_article_whose_doi_only_one_knows(self):
+        channel = self.channel(Interventional())
+        channel.add([{"key": "pmid:99", "year": 2024, "title": "Old", "authors": "", "facts": {"pmid": "99", "doi": "", "pmc": "PMC1", "in": "CVIR Endovasc"}}])
+        channel.sync()
+        self.assertEqual({entry["key"]: entry["doi"] for entry in channel.entries()}, {"pmid:99": DOI, "pmid:100": ""})
+
     def test_an_article_listed_by_europe_pmc_shows_no_figure_without_an_open_licence(self):
         PROVIDERS.licence_url, before = "", PROVIDERS.licence_url
         PROVIDERS.licence_code, code = "", PROVIDERS.licence_code
@@ -259,7 +274,7 @@ class JournalTests(ChannelCase):
         self.assertEqual((channel.sync()["entries"], channel.status()["figures"]), (1, 0))
         document = channel.document(DOI)
         self.assertEqual((document["note"], document["figures"], document["sections"], document["problems"]), ("abstract_only", [], [], []))
-        self.assertEqual(document["abstract"], [{"heading": "Background", "text": "Children & infants."}, {"heading": "Results", "text": "Good."}])
+        self.assertEqual(document["abstract"], [{"heading": "Background", "text": "Children & infants."}, {"heading": "Results", "text": "RI fell (p < 0.05). PSV > 180 cm/s, <2 mm, T1<T2 and T2>T1."}])
         self.assertEqual((document["authors"], document["journal"], document["keywords"], document["retracted"]), (["Ann Tester", "A Group"], "CVIR endovascular", ["Child"], True))
 
     def test_nothing_about_the_person_goes_to_europe_pmc(self):

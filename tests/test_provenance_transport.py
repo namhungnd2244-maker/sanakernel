@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import urllib.parse
 import unittest
 from unittest.mock import MagicMock, patch
@@ -22,6 +23,7 @@ from sana_kernel.provenance import (
 )
 
 
+INTERVALS = dict(provenance._PROVIDER_INTERVALS)
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed"
 
 
@@ -31,10 +33,10 @@ class ProviderPauseTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.file = Path(tmp.name) / "home" / "pauses.json"
+        self.file = Path(tmp.name) / "home" / "pauses" / "eutils.ncbi.nlm.nih.gov.txt"
         self.opener = MagicMock()
         for patcher in (patch.dict(os.environ, {"SANA_PROVENANCE_CONTACT_EMAIL": "provenance@example.org"}), patch.object(provenance, "_PAUSES", {}),
-                        patch.object(provenance, "_PAUSE_FILE", self.file), patch("sana_kernel.provenance._pace_provider"), patch("sana_kernel.provenance.time.sleep"),
+                        patch.object(provenance, "_PAUSE_FOLDER", self.file.parent), patch.dict(provenance._PROVIDER_INTERVALS, {"eutils.ncbi.nlm.nih.gov": 0.05}), patch("sana_kernel.provenance._retry_delay", return_value=0),
                         patch("sana_kernel.provenance.urllib.request.build_opener", return_value=self.opener)):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -57,6 +59,22 @@ class ProviderPauseTests(unittest.TestCase):
             with self.assertRaisesRegex(ProviderPaused, "misuse"):
                 _http_get(EUTILS)
         self.assertEqual(self.opener.open.call_count, 2)
+
+    def test_those_already_waiting_their_turn_do_not_ask_either(self):
+        self.opener.open.side_effect = self.blocked
+        refused = []
+
+        def ask():
+            try:
+                _http_get(EUTILS)
+            except ProviderPaused:
+                refused.append(True)
+        threads = [threading.Thread(target=ask) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(10)
+        self.assertEqual((len(refused), self.opener.open.call_count), (4, 1))
 
     def test_other_providers_are_not_held_back(self):
         provenance.pause_provider("eutils.ncbi.nlm.nih.gov", 60)
@@ -81,14 +99,14 @@ class ProviderPauseTests(unittest.TestCase):
 
     def test_a_damaged_file_or_a_wrong_clock_does_not_stop_the_program(self):
         self.file.parent.mkdir(parents=True)
-        for text in ("{", "[]", '{"eutils.ncbi.nlm.nih.gov": 99999999999}', '{"eutils.ncbi.nlm.nih.gov": "x"}'):
+        for text in ("", "{", "99999999999", "nan", "inf", "-1"):
             self.file.write_text(text, encoding="utf-8")
-            self.assertEqual(provenance._pauses(), {}, text)
+            self.assertEqual(provenance._paused_until("eutils.ncbi.nlm.nih.gov"), 0.0, text)
 
     def test_the_pace_stays_below_the_published_limits(self):
         # Seconds between two questions: NCBI allows 3 a second for one address, Europe PMC 10 a second and 500 a minute.
-        self.assertGreaterEqual(provenance._PROVIDER_INTERVALS["eutils.ncbi.nlm.nih.gov"], 2 / 3)
-        self.assertGreaterEqual(provenance._PROVIDER_INTERVALS["www.ebi.ac.uk"], 60 / 500)
+        self.assertGreaterEqual(INTERVALS["eutils.ncbi.nlm.nih.gov"], 2 / 3)
+        self.assertGreaterEqual(INTERVALS["www.ebi.ac.uk"], 60 / 500)
 
 
 class ProviderTransportPolicyTests(unittest.TestCase):

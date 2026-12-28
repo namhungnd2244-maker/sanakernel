@@ -44,46 +44,51 @@ _PROVIDER_REQUEST_STATE = threading.local()
 # How long a provider is left alone: after it blocked this address, and after it kept answering "too many requests".
 BLOCKED_SECONDS, BUSY_SECONDS, LONGEST_WAIT = 24 * 3600, 600, 30.0
 _PAUSES: Dict[str, float] = {}
-_PAUSE_FILE: Optional[Path] = None
+_PAUSE_FOLDER: Optional[Path] = None
 
 
-def remember_pauses(path: Optional[Path]) -> None:
-    """Keep pauses in a file, so that they outlast this program and count for its other copies."""
-    global _PAUSE_FILE
-    _PAUSE_FILE = path
+def remember_pauses(folder: Optional[Path]) -> None:
+    """Keep pauses in files, so that they outlast this program and count for its other copies.
+
+    One file for each host, so that two copies never write over each other's pauses.
+    """
+    global _PAUSE_FOLDER
+    _PAUSE_FOLDER = folder
 
 
-def _pauses() -> Dict[str, float]:
-    kept: Dict[str, float] = {}
-    if _PAUSE_FILE is not None:
+def _paused_until(host: str) -> float:
+    """The time before which the host is not asked, or 0."""
+    times = [_PAUSES.get(host, 0.0)]
+    if _PAUSE_FOLDER is not None:
         try:
-            value = json.loads(_PAUSE_FILE.read_text(encoding="utf-8"))
-            kept = {str(host): float(until) for host, until in value.items()}
-        except (OSError, ValueError, TypeError, AttributeError):
+            times.append(float((_PAUSE_FOLDER / f"{host}.txt").read_text(encoding="utf-8")))
+        except (OSError, ValueError):
             pass
-    for host, until in _PAUSES.items():
-        kept[host] = max(until, kept.get(host, 0.0))
     now = time.time()
     # A time further away than any pause is a fault of the clock or the file.
-    return {host: until for host, until in kept.items() if now < until <= now + BLOCKED_SECONDS}
+    return max((until for until in times if now < until <= now + BLOCKED_SECONDS), default=0.0)
 
 
 def pause_provider(host: str, seconds: float) -> None:
     with _PROVIDER_LOCK:
-        pauses = _pauses()
-        _PAUSES[host] = pauses[host] = max(time.time() + min(seconds, BLOCKED_SECONDS), pauses.get(host, 0.0))
-        if _PAUSE_FILE is not None:
+        until = _PAUSES[host] = max(time.time() + min(seconds, BLOCKED_SECONDS), _paused_until(host))
+        if _PAUSE_FOLDER is None:
+            return
+        file = _PAUSE_FOLDER / f"{host}.txt"
+        partial = _PAUSE_FOLDER / f"{host}.{os.getpid()}.part"
+        for _ in range(5):
             try:
-                _PAUSE_FILE.parent.mkdir(parents=True, exist_ok=True)
-                partial = _PAUSE_FILE.with_name(f"{_PAUSE_FILE.name}.{os.getpid()}.part")
-                partial.write_text(json.dumps(pauses), encoding="utf-8")
-                os.replace(partial, _PAUSE_FILE)
-            except OSError:
-                pass  # The pause still holds in this program.
+                _PAUSE_FOLDER.mkdir(parents=True, exist_ok=True)
+                partial.write_text(str(until), encoding="utf-8")
+                os.replace(partial, file)
+                return
+            except OSError:  # Windows refuses while another copy reads the file.
+                time.sleep(0.05)
+        # The pause still holds in this program.
 
 
 def _refuse_while_paused(host: str) -> None:
-    until = _pauses().get(host)
+    until = _paused_until(host)
     if until:
         when = datetime.fromtimestamp(until, timezone.utc).isoformat(timespec="minutes")
         raise ProviderPaused(f"{host} refused this computer; it is not asked again before {when}")
@@ -272,6 +277,8 @@ def _http_get(url: str, headers: Optional[Dict[str, str]] = None,
     for attempt in range(_PROVIDER_MAX_RETRIES + 1):
         _refuse_while_paused(parsed.hostname)
         _pace_provider(parsed.hostname)
+        # Another thread may have been refused while this one waited its turn.
+        _refuse_while_paused(parsed.hostname)
         try:
             with opener.open(request, timeout=timeout) as response:
                 final_url = response.geturl()

@@ -10,7 +10,7 @@ import re
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 import urllib.parse
 
-from .article_intake import Fetch, _json
+from .article_intake import Fetch, IntakeError, _json
 
 SEARCH = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PER_PAGE = 500  # At most 1000; an answer of this size stays well below the limit of the transport.
@@ -28,7 +28,10 @@ def _records(answer: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def _plain(html: Any) -> str:
-    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", str(html or "")))).strip()
+    # Only the tags of a text: Europe PMC leaves "P<0.05 ... >180 cm/s" as it is, and losing that would change a finding.
+    text = re.sub(r"</?(?:p|div|br|li|ul|ol|h[1-6]|sec|title)(?:\s[^<>]*)?/?>", " ", str(html or ""), flags=re.IGNORECASE)
+    text = re.sub(r"</?(?:b|i|u|em|strong|sub|sup|span|small|a|italic|bold|sc)(?:\s[^<>]*)?/?>", "", text, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", unescape(text)).strip()
 
 
 def _entry(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -46,18 +49,25 @@ def _entry(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 def pages(query: str, fetch: Fetch) -> Iterator[Tuple[int, List[Dict[str, Any]]]]:
-    """The articles that a query finds, page by page, with the number of all of them."""
-    mark = "*"
+    """The articles that a query finds, page by page, with the number of all of them.
+
+    A list that ends early is an error: it would otherwise pass for the whole list until the next check.
+    """
+    mark, total, received = "*", 0, 0
     for _ in range(MAX_PAGES):
         answer = _ask(fetch, query, resultType="lite", pageSize=str(PER_PAGE), cursorMark=mark)
         records = _records(answer)
+        total, received = max(total, int(answer.get("hitCount") or 0)), received + len(records)
         if not records:
-            return
-        yield int(answer.get("hitCount") or 0), [entry for entry in map(_entry, records) if entry]
+            break
+        yield total, [entry for entry in map(_entry, records) if entry]
         following = str(answer.get("nextCursorMark") or "")
         if len(records) < PER_PAGE or not following or following == mark:
-            return
+            break
         mark = following
+    # The number may move a little while the pages are read.
+    if received < total * 0.98:
+        raise IntakeError(f"the list ended after {received} of {total} articles")
 
 
 def _abstract(html: str) -> List[Dict[str, str]]:

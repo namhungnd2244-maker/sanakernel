@@ -577,7 +577,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--doi", help="analyse one article, print the result as JSON and exit")
     args = parser.parse_args(argv)
     saved = saved_settings()
-    remember_pauses(settings_file().with_name("provider-pauses.json"))
+    remember_pauses(settings_file().with_name("provider-pauses"))
     given = lambda value, name, default=None: value or (Path(saved[name]) if saved.get(name) else default)
     args.asked_library = args.library
     args.library = given(args.library, "library")
