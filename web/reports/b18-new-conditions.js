@@ -408,6 +408,10 @@
 "Ấu trùng sán lợn não"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "cortex": [
 "{Cyst with a dot-like scolex and no oedema (vesicular)|Ring-enhancing cyst with surrounding oedema (colloidal)|Nodular enhancing lesion (granular nodular)|Calcified nodule (calcified)} at the grey-white junction of the {level}{; more lesions elsewhere|}.",
 "{Nang có đầu sán dạng chấm, không phù (giai đoạn bọng)|Nang ngấm thuốc viền kèm phù xung quanh (giai đoạn keo)|Tổn thương dạng nốt ngấm thuốc (giai đoạn hạt nốt)|Nốt vôi hóa (giai đoạn vôi hóa)} ở ranh giới chất xám - chất trắng {level}{; có thêm tổn thương nơi khác|}."
@@ -846,7 +850,7 @@
 "set": {
 "situs": [
 "Situs solitus, levocardia. No pulmonary vein enters the left atrium; the veins join a confluence behind the left atrium draining {up a vertical vein to the innominate vein (supracardiac)|into the coronary sinus (cardiac)|down through the diaphragm to the portal system (infracardiac)|by more than one route (mixed)}.",
-"Đảo ngược phủ tạng không, tim bên trái. Không có tĩnh mạch phổi đổ vào nhĩ trái; các tĩnh mạch hợp thành ống góp sau nhĩ trái, dẫn lưu {lên tĩnh mạch đứng vào thân tĩnh mạch cánh tay đầu (trên tim)|vào xoang vành (tại tim)|xuống qua cơ hoành vào hệ cửa (dưới tim)|theo nhiều đường (hỗn hợp)}."
+"Phủ tạng bình thường, tim bên trái. Không có tĩnh mạch phổi đổ vào nhĩ trái; các tĩnh mạch hợp thành ống góp sau nhĩ trái, dẫn lưu {lên tĩnh mạch đứng vào thân tĩnh mạch cánh tay đầu (trên tim)|vào xoang vành (tại tim)|xuống qua cơ hoành vào hệ cửa (dưới tim)|theo nhiều đường (hỗn hợp)}."
 ],
 "atrial": [
 "Atrial septal communication with right-to-left flow, {unrestrictive|restrictive}.",
@@ -1399,6 +1403,10 @@
 "Sau phẫu thuật cắt u"
 ],
 "set": {
+"technique": [
+"Sagittal and axial T1 and T2, STIR{, after contrast|}.",
+"Các chuỗi xung T1, T2 đứng dọc và cắt ngang, STIR{, sau tiêm thuốc đối quang từ|}."
+],
 "cord": [
 "Postoperative change from {level} to {level2}; {no residual enhancing tumour|residual enhancing tumour {size} mm}; syrinx {smaller|unchanged}.",
 "Thay đổi sau mổ từ {level} đến {level2}; {không còn u ngấm thuốc|còn u ngấm thuốc {size} mm}; rỗng tủy {nhỏ lại|không đổi}."

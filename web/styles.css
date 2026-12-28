@@ -462,6 +462,7 @@ nav a:hover{color:var(--film-ink);background:#16272a}
 .sheet h3{margin:12px 0 4px;font-size:15px;font-weight:800;color:var(--teal)}
 .sheet li{padding:1px 0 1px 14px;border-inline-start:3px solid transparent;color:var(--quiet)}
 .sheet li.changed{border-color:var(--plate);color:var(--ink)}
+.recheck{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:6px 0 10px;padding:10px 14px;border-radius:8px;background:var(--mark);line-height:1.5}
 .sheet-end{font-weight:600}
 .sheet select{max-width:100%;min-height:28px;margin:1px 1px;padding:0 4px;border:0;border-bottom:2px solid var(--teal);border-radius:4px 4px 0 0;background:var(--panel);color:var(--ink);font-weight:inherit;cursor:pointer;field-sizing:content}
 .sheet input{min-height:28px;margin:1px;padding:0 5px;border:0;border-bottom:2px solid var(--plate);border-radius:4px 4px 0 0;background:var(--mark);color:var(--ink);font-weight:inherit;text-align:center;max-width:100%}

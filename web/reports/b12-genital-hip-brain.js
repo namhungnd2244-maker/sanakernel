@@ -1370,6 +1370,10 @@
 "U thần kinh đệm đường giữa lan tỏa ở cầu não"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "fossa": [
 "Expansile T2 hyperintense mass {size} mm centred in the pons, occupying {over half|about half} of its cross-section, engulfing the basilar artery; {little or no|patchy} enhancement; fourth ventricle {compressed|patent}.",
 "Khối tăng tín hiệu T2 dạng phồng {size} mm trung tâm ở cầu não, chiếm {hơn một nửa|khoảng một nửa} thiết diện, bao quanh động mạch thân nền; {ít hoặc không|ngấm thuốc rải rác} ngấm thuốc; não thất IV {bị chèn|thông}."

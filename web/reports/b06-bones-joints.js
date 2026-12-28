@@ -1826,6 +1826,10 @@
 "Nang xương phình mạch trên cộng hưởng từ"
 ],
 "set": {
+"technique": [
+"T1, fluid-sensitive (STIR or fat-suppressed T2) sequences of the {side} {level}{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, chuỗi nhạy dịch (STIR hoặc T2 xóa mỡ) vùng {level} {side}{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "marrow": [
 "Expansile multiloculated lesion {size} mm in the {metaphysis|posterior elements of the spine} with many fluid-fluid levels and enhancing thin septa; {no solid nodular part|a solid enhancing part {size2} mm}.",
 "Tổn thương nhiều thùy giãn nở {size} mm ở {hành xương|cung sau cột sống}, nhiều mức dịch - dịch, vách mảnh ngấm thuốc; {không có phần đặc dạng nốt|có phần đặc ngấm thuốc {size2} mm}."

@@ -318,6 +318,10 @@
 "Hình ảnh gợi ý bệnh kháng thể MOG"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "white": [
 "Large, fluffy, poorly marginated T2 and FLAIR lesions in the {subcortical white matter|cerebellar peduncles|brainstem} of both hemispheres.",
 "Tổn thương tăng tín hiệu T2 và FLAIR lớn, dạng bông, bờ không rõ ở {chất trắng dưới vỏ|cuống tiểu não|thân não} hai bên."
@@ -486,6 +490,10 @@
 "Loạn dưỡng chất trắng biến sắc"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "white": [
 "Symmetric confluent high T2 signal in the periventricular and deep white matter, posterior more than anterior, with a striped (tigroid) pattern and sparing of the U-fibres; no enhancement.",
 "Tăng tín hiệu T2 đối xứng, hợp lưu ở chất trắng quanh não thất và chất trắng sâu, phía sau nhiều hơn phía trước, có dạng vằn (tigroid), không tổn thương sợi chữ U; không ngấm thuốc."
@@ -507,6 +515,10 @@
 "Bệnh Alexander"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "white": [
 "Extensive frontal-predominant white matter change with a periventricular rim that is bright on T1 and dark on T2.",
 "Thay đổi chất trắng lan rộng ưu thế thùy trán, kèm viền quanh não thất tăng tín hiệu T1 và giảm tín hiệu T2."

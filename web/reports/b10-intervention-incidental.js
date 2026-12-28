@@ -1937,6 +1937,10 @@
 "Nang tuyến tùng"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "deep": [
 "Pineal cyst {size} mm, thin regular wall{ with thin rim enhancement|, no contrast given}, no solid part; aqueduct and tectum normal.",
 "Nang tuyến tùng {size} mm, thành mỏng đều{, ngấm thuốc viền mảnh|, không tiêm thuốc}, không có phần đặc; cống não và mái trung não bình thường."
@@ -1983,6 +1987,10 @@
 "Khoang quanh mạch giãn"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "white": [
 "{Several|Clusters of} small CSF-like spaces in the {basal ganglia|centrum semiovale|midbrain}, up to {size} mm, no surrounding FLAIR signal, no enhancement.",
 "{Vài|Các cụm} khoang nhỏ tín hiệu dịch não tủy ở {nhân nền|trung tâm bầu dục|trung não}, tới {size} mm, không có tăng tín hiệu FLAIR xung quanh, không ngấm thuốc."

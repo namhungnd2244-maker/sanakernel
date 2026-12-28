@@ -1093,7 +1093,7 @@
 "set": {
 "ventricles": [
 "Lateral and third ventricles dilated, Evans index {ratio}{, fourth ventricle normal (aqueduct level)| with a dilated fourth ventricle (outlet level)}. Periventricular hypodensity {present|absent}. Temporal horns rounded.",
-"Não thất bên và não thất ba giãn, chỉ số Evans {ratio}{, não thất bốn bình thường (mức cống não)|, não thất bốn giãn (mức lỗ thoát)}. Giảm tỷ trọng quanh não thất {có|không}. Sừng thái dương tròn."
+"Não thất bên và não thất ba giãn, chỉ số Evans {ratio}{, não thất bốn bình thường (mức cống não)|, não thất bốn giãn (mức lỗ thoát)}. {Có|Không} giảm tỷ trọng quanh não thất. Sừng thái dương tròn."
 ],
 "fossa": [
 "{No posterior fossa mass|Mass in the posterior fossa compressing the fourth ventricle, {size} mm}.",
@@ -1173,6 +1173,10 @@
 "Não úng thủy thông thương sau nhiễm trùng hoặc xuất huyết"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "ventricles": [
 "All four ventricles dilated, Evans index {ratio}, aqueduct open with flow void. {Ventricular walls enhance and septations are present|Ventricular walls smooth}.",
 "Cả bốn não thất giãn, chỉ số Evans {ratio}, cống não thông, còn trống tín hiệu dòng chảy. {Thành não thất ngấm thuốc và có vách ngăn|Thành não thất nhẵn}."
@@ -1296,6 +1300,10 @@
 "Áp xe não"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "cortex": [
 "Ring-enhancing lesion {size} mm in the {right|left} {frontal|temporal|parietal|cerebellar} region, with a smooth thin wall and surrounding oedema.",
 "Tổn thương ngấm thuốc dạng viền {size} mm vùng {trán|thái dương|đỉnh|tiểu não} {phải|trái}, thành mỏng đều, phù xung quanh."
@@ -1379,6 +1387,10 @@
 "Viêm não tủy rải rác cấp"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "white": [
 "Multiple large, poorly marginated T2 and FLAIR lesions in the {subcortical and deep white matter|white matter and cerebellar peduncles}, {both sides, asymmetrical|both sides, symmetrical}.",
 "Nhiều tổn thương lớn, bờ không rõ, tăng tín hiệu T2 và FLAIR ở {chất trắng dưới vỏ và sâu|chất trắng và cuống tiểu não}, {hai bên, không đối xứng|hai bên, đối xứng}."
@@ -1593,6 +1605,10 @@
 "Phức hợp xơ cứng củ"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "cortex": [
 "Multiple cortical and subcortical tubers, {count} in number, largest in the {right|left} {frontal|parietal|temporal} lobe; radial white matter bands.",
 "Nhiều củ vỏ não và dưới vỏ, số lượng {count}, củ lớn nhất ở thùy {trán|đỉnh|thái dương} {phải|trái}; các dải chất trắng hình nan hoa."
@@ -2065,6 +2081,10 @@
 "Các vùng tăng tín hiệu khu trú"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "deep": [
 "Multiple T2 and FLAIR high-signal foci without mass effect or enhancement in the {globus pallidus|globus pallidus and thalami|brainstem and cerebellar peduncles}, largest {size} mm, {fewer than|similar to|more than} on {date}.",
 "Nhiều ổ tăng tín hiệu T2 và FLAIR, không hiệu ứng khối, không ngấm thuốc ở {nhân cầu nhạt|nhân cầu nhạt và đồi thị|thân não và cuống tiểu não}, ổ lớn nhất {size} mm, {ít hơn|tương tự|nhiều hơn} so với ngày {date}."
@@ -2115,6 +2135,10 @@
 "Tổn thương không diễn tiến như ổ tăng tín hiệu điển hình"
 ],
 "set": {
+"technique": [
+"T1, T2, FLAIR, DWI/ADC and susceptibility-weighted sequences{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, T2, FLAIR, DWI/ADC và chuỗi nhạy từ{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "deep": [
 "Lesion {size} mm in the {brainstem|thalamus|cerebellar peduncle} with mass effect, {enhancement|restricted diffusion|growth since {date}}.",
 "Tổn thương {size} mm ở {thân não|đồi thị|cuống tiểu não} có hiệu ứng khối, {ngấm thuốc|hạn chế khuếch tán|tăng kích thước so với ngày {date}}."

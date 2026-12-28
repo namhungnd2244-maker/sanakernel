@@ -257,6 +257,17 @@ class TemplateTests(unittest.TestCase):
         self.assertIn("{tại phễu và van|", variants["cyanotic/tof"]["end"][0][1])
         self.assertIn("{dạng giảm, mạch đập thấp|", variants["coarctation/typical"]["set"]["function"][1])
 
+    def test_enhancement_is_not_described_without_contrast(self):
+        lines = {exam["id"]: dict(exam["lines"]) for exam in DATA["exams"]}
+        for condition in DATA["conditions"]:
+            for variant in condition["variants"]:
+                technique = variant["set"].get("technique") or lines[variant["exam"]].get("technique")
+                if not technique or "technique" in variant["drop"]:
+                    continue
+                found = " ".join(pair[0] for key, pair in variant["set"].items() if key != "technique")
+                if re.search(r"enhanc", found, re.I) and re.search(r"\{,? ?without contrast\|", technique[0], re.I):
+                    self.fail(f"{condition['id']}/{variant['id']}: enhancement, but the technique starts without contrast")
+
     def test_emergencies_say_what_to_do(self):
         for condition in DATA["conditions"]:
             with self.subTest(condition["id"]):
@@ -293,6 +304,15 @@ class TemplateTests(unittest.TestCase):
                 assert(copied.split("\r\n").length > 5, chosen);
                 count += 1;
               }
+              // A changed finding that the conclusion does not follow asks the reader to look again.
+              page.show("fracture/supracondylar");
+              press("report-side", "vi");
+              assert(!nodes["report-frame"].innerHTML.includes("data-rechecked"));
+              const pick = nodes["report-frame"].innerHTML.match(/data-pick="(\[\["I, không di lệch.*?#1)" aria/)[1];
+              page.input({ dataset: { pick }, value: "1", id: "" });
+              assert(nodes["report-frame"].innerHTML.includes("data-rechecked"));
+              press("rechecked", "");
+              assert(!nodes["report-frame"].innerHTML.includes("data-rechecked"));
               page.show("torsion/necrotic");
               press("report-side", "vi");
               page.input({ dataset: { side: "" }, value: "left", id: "" });

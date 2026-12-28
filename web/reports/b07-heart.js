@@ -1039,7 +1039,7 @@
 ],
 "aorta": [
 "Isthmus after {surgical repair|stent} {size} mm against {size2} mm at the diaphragm{|; aneurysm at the repair site}; collateral flow {present|absent}.",
-"Eo sau {phẫu thuật|đặt stent} {size} mm so với {size2} mm ngang cơ hoành{|; phình tại vị trí sửa}; tuần hoàn bàng hệ {có|không có}."
+"Eo sau {phẫu thuật|đặt stent} {size} mm so với {size2} mm ngang cơ hoành{|; phình tại vị trí sửa}; {có|không có} tuần hoàn bàng hệ."
 ],
 "ventricles": [
 "Left ventricle: end-diastolic volume {vol} ml/m2, ejection fraction {ef}%, {hypertrophy|no hypertrophy}.",
@@ -1177,7 +1177,7 @@
 ],
 "chambers": [
 "Right ventricular hypertrophy {present|absent}.",
-"Phì đại thất phải {có|không có}."
+"{Có|Không} phì đại thất phải."
 ],
 "valves": [
 "{Mild|No} pulmonary regurgitation; tricuspid regurgitation velocity {size2} m/s.",
@@ -1227,7 +1227,7 @@
 "set": {
 "valves": [
 "Bicuspid aortic valve, {right-left|right-non} coronary cusp fusion{ with a raphe| without a raphe}; peak gradient {pg} mmHg; {no|mild} aortic regurgitation.",
-"Van động mạch chủ hai lá, dính mép {vành phải - vành trái|vành phải - không vành}{ có đường gờ|, không có đường gờ}; chênh áp tối đa {pg} mmHg; hở van động mạch chủ {không có|nhẹ}."
+"Van động mạch chủ hai lá, dính mép {vành phải - vành trái|vành phải - không vành}{ có đường gờ|, không có đường gờ}; chênh áp tối đa {pg} mmHg; {không hở van động mạch chủ|hở van động mạch chủ nhẹ}."
 ],
 "outflow": [
 "Ascending aorta {size} mm (Z-score {z}), {normal|dilated}.",
@@ -1344,7 +1344,7 @@
 ],
 "valves": [
 "{No|Mild} mitral regurgitation.",
-"Hở van hai lá {không có|nhẹ}."
+"{Không hở van hai lá|Hở van hai lá nhẹ}."
 ],
 "function": [
 "Ejection fraction {ef}%.",

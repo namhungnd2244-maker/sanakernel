@@ -17,7 +17,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     return merged;
   }, window.SANA_REPORTS);
   const exams = Object.fromEntries(DATA.exams.map((exam) => [exam.id, exam]));
-  const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null };
+  const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null, recheck: false };
   let mine = { own: [], pins: {} }, similar = null, asked = 0, sheet = null, compare = null, own = "";
 
   const modalities = { us: ["Ultrasound", "Siêu âm"], echo: ["Echocardiography", "Siêu âm tim"], xr: ["Radiography", "X-quang"], fl: ["Fluoroscopy", "Soi, chụp cản quang"], ct: ["CT", "CLVT"], mr: ["MRI", "CHT"], ir: ["Intervention", "Can thiệp"] };
@@ -93,6 +93,10 @@ window.SANA_REPORT_PAGE = (ui) => {
     };
   }
 
+  // Most conclusions do not follow a changed finding by themselves, so the reader is asked to look again.
+  const keys = (nodes) => nodes.flatMap((node) => (node.options ? [node.key, ...node.options.flatMap(keys)] : []));
+  const leavesConclusion = (key) => sheet.lines.some((line) => keys(line.nodes[at()]).includes(key)) && !sheet.end.some((nodes) => keys(nodes[at()]).includes(key));
+
   const at = () => (state.side === "vi" ? 1 : 0);
   const pick = (node) => node.options[Math.min(state.picks[node.key] || 0, node.options.length - 1)];
   const blank = (name) => (name === "side" ? sides[state.values.side][at()] : name === "opp" ? sides[state.values.side === "right" ? "left" : "right"][at()] : (state.values[name] || "").trim() || "…");
@@ -140,7 +144,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     if (state.free !== null) return `<textarea id="report-free" rows="18" spellcheck="false" aria-label="${at() ? "Nội dung phiếu" : "Report text"}">${esc(state.free)}</textarea>`;
     const lines = sheet.lines.filter((line) => !state.only || line.changed || !sheet.lines.some((one) => one.changed));
     return `<div class="sheet" lang="${state.side}"><h2 class="sheet-title">${esc(sheet.name[at()])}</h2><h3>${first}</h3><ul>${lines.map((line) => `<li${line.changed ? ' class="changed"' : ""}>${inline(line.nodes[at()])}</li>`).join("")}</ul>
-      <h3>${second}</h3><div class="sheet-end">${sheet.end.map((nodes) => `<p>${inline(nodes[at()])}</p>`).join("")}</div></div>`;
+      <h3>${second}</h3>${state.recheck ? `<div class="recheck" role="status">${bi(["You changed a finding. *Does this conclusion still fit?*", "Bạn vừa đổi Mô tả. *Kết luận này còn phù hợp không?*"], "p", "stack")}<button type="button" class="button" data-rechecked>${bi(["I have checked it", "Tôi đã kiểm tra"], "span", "inline")}</button></div>` : ""}<div class="sheet-end">${sheet.end.map((nodes) => `<p>${inline(nodes[at()])}</p>`).join("")}</div></div>`;
   }
 
   function tools() {
@@ -245,7 +249,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     const before = state.chosen.split("/")[0];
     if (record) window.history.pushState({ ...window.history.state, report: chosen }, "");
     if (compare && compare.mine) URL.revokeObjectURL(compare.mine);
-    Object.assign(state, { chosen, free: null, picks: {} });
+    Object.assign(state, { chosen, free: null, picks: {}, recheck: false });
     own = "";
     compare = null;
     if (before !== found.condition.id) { similar = null; state.values = { side: state.values.side }; }
@@ -291,7 +295,8 @@ window.SANA_REPORT_PAGE = (ui) => {
     const open = (chosen.match(/…/g) || []).length;
     try {
       await navigator.clipboard.writeText(chosen);
-      say(open ? [`Copied. *${open} blanks* are still empty (…).`, `Đã chép. Còn *${open} chỗ trống* chưa điền (…).`] : ["Copied. Paste it into the PACS with Ctrl V.", "Đã chép. Dán vào PACS bằng Ctrl V."]);
+      if (state.recheck && part !== "findings") say(["Copied. You changed a finding: *check the conclusion* before you sign.", "Đã chép. Bạn đã đổi Mô tả: hãy *kiểm tra Kết luận* trước khi ký."]);
+      else say(open ? [`Copied. *${open} blanks* are still empty (…).`, `Đã chép. Còn *${open} chỗ trống* chưa điền (…).`] : ["Copied. Paste it into the PACS with Ctrl V.", "Đã chép. Dán vào PACS bằng Ctrl V."]);
     } catch { say(["The browser blocked copying.", "Trình duyệt chặn sao chép."]); }
   }
 
@@ -313,9 +318,10 @@ window.SANA_REPORT_PAGE = (ui) => {
       else if (near("report-side")) { state.side = near("report-side").dataset.reportSide; state.free = null; redraw(); }
       else if (near("report-only")) { state.only = Boolean(near("report-only").dataset.reportOnly); state.free = null; redraw(); }
       else if (near("copy-report")) copy(near("copy-report").dataset.copyReport);
+      else if (near("rechecked")) { state.recheck = false; redraw(); }
       else if (near("free")) { state.free = reportText(); redraw(); byId("report-free").focus(); }
       else if (near("guided")) { state.free = null; redraw(); }
-      else if (near("reset")) { Object.assign(state, { values: { side: "right" }, picks: {} }); sizes.clear(); byId("page-content").innerHTML = page(); }
+      else if (near("reset")) { Object.assign(state, { values: { side: "right" }, picks: {}, recheck: false }); sizes.clear(); byId("page-content").innerHTML = page(); }
       else if (near("keep")) {
         const { condition, variant } = find(state.chosen), kept = mine.own.find((one) => one.id === own);
         const title = kept ? kept.title : `${condition.name[at()]}: ${variant.name[at()]}`;
@@ -347,7 +353,7 @@ window.SANA_REPORT_PAGE = (ui) => {
         document.querySelectorAll("[data-blank]").forEach((node) => { if (node.dataset.blank === dataset.blank) { if (node !== field) node.value = value; node.size = Math.max(3, value.length + 1); } });
       } else if (dataset.pick || dataset.side !== undefined) {
         const all = Array.from(document.querySelectorAll("#report-frame select")), place = all.indexOf(field);
-        if (dataset.pick) state.picks[dataset.pick] = Number(value); else state.values.side = value;
+        if (dataset.pick) { state.picks[dataset.pick] = Number(value); if (leavesConclusion(dataset.pick)) state.recheck = true; } else state.values.side = value;
         fill("report-frame", frame());
         const again = document.querySelectorAll("#report-frame select")[place];
         if (again) again.focus({ preventScroll: true });
