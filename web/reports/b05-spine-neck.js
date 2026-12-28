@@ -586,6 +586,10 @@
 "Viêm tủy kiểu chất xám (bệnh kháng thể MOG)"
 ],
 "set": {
+"technique": [
+"Sagittal and axial T1 and T2, STIR{, after contrast|}.",
+"Các chuỗi xung T1, T2 đứng dọc và cắt ngang, STIR{, sau tiêm thuốc đối quang từ|}."
+],
 "cord": [
 "T2 high signal confined to the grey matter (H shape on axial images, a line on sagittal images), from {level} to {level2}{, involving the conus|, sparing the conus}, without enhancement.",
 "Tăng tín hiệu T2 chỉ ở chất xám (hình chữ H trên lát ngang, dạng đường trên lát dọc), từ {level} đến {level2}{, có tổn thương chóp tủy|, không tổn thương chóp tủy}, không ngấm thuốc."
@@ -607,6 +611,10 @@
 "Viêm tủy mềm cấp"
 ],
 "set": {
+"technique": [
+"Sagittal and axial T1 and T2, STIR{, after contrast|}.",
+"Các chuỗi xung T1, T2 đứng dọc và cắt ngang, STIR{, sau tiêm thuốc đối quang từ|}."
+],
 "cord": [
 "T2 high signal of the anterior horns of the grey matter from {level} to {level2}, {both sides|right side|left side}; {enhancement of the ventral nerve roots|no root enhancement}.",
 "Tăng tín hiệu T2 sừng trước chất xám từ {level} đến {level2}, {hai bên|bên phải|bên trái}; {rễ thần kinh trước ngấm thuốc|rễ không ngấm thuốc}."

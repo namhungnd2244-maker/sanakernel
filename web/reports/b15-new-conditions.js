@@ -220,7 +220,7 @@
 "set": {
 "ventricles": [
 "Corpus callosum {absent|partly formed, the splenium missing}; lateral ventricles parallel and widely spaced, with dilated occipital horns (colpocephaly) and a high-riding third ventricle.",
-"Thể chai {không có|hình thành một phần, thiếu lồi thể chai}; hai não thất bên song song, xa nhau, sừng chẩm giãn (colpocephaly), não thất ba nằm cao."
+"Thể chai {không hình thành|hình thành một phần, thiếu lồi thể chai}; hai não thất bên song song, xa nhau, sừng chẩm giãn (colpocephaly), não thất ba nằm cao."
 ],
 "cortex": [
 "Medial hemispheric sulci radiate to the third ventricle; {no other malformation|associated {heterotopia|polymicrogyria|interhemispheric cyst}}.",
@@ -249,7 +249,7 @@
 ],
 "deep": [
 "Thalami {fused|partly fused|separate}; interhemispheric fissure {absent|present only posteriorly|present except anteriorly}.",
-"Đồi thị {dính liền|dính một phần|tách rời}; khe liên bán cầu {không có|chỉ có phía sau|có trừ phía trước}."
+"Đồi thị {dính liền|dính một phần|tách rời}; {không có khe liên bán cầu|khe liên bán cầu chỉ có ở phía sau|khe liên bán cầu thiếu ở phía trước}."
 ]
 },
 "drop": [],
@@ -1398,6 +1398,10 @@
 "Viêm cơ mủ giai đoạn sớm, chưa áp xe"
 ],
 "set": {
+"technique": [
+"T1, fluid-sensitive (STIR or fat-suppressed T2) sequences of the {side} {level}{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, chuỗi nhạy dịch (STIR hoặc T2 xóa mỡ) vùng {level} {side}{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "soft": [
 "High T2 signal and swelling of the {obturator internus|iliopsoas|gluteal|quadriceps|calf} muscle(s), with diffuse enhancement and no fluid collection.",
 "Tăng tín hiệu T2 và phù cơ {bịt trong|thắt lưng chậu|mông|tứ đầu đùi|cẳng chân}, ngấm thuốc lan tỏa, không có ổ dịch."
@@ -1423,6 +1427,10 @@
 "Áp xe trong cơ"
 ],
 "set": {
+"technique": [
+"T1, fluid-sensitive (STIR or fat-suppressed T2) sequences of the {side} {level}{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, chuỗi nhạy dịch (STIR hoặc T2 xóa mỡ) vùng {level} {side}{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "soft": [
 "Rim-enhancing fluid collection {size} × {size2} × {size3} mm in the {iliopsoas|obturator|gluteal|thigh} muscles, with surrounding muscle oedema.",
 "Ổ dịch ngấm thuốc viền {size} × {size2} × {size3} mm trong cơ {thắt lưng chậu|bịt|mông|đùi}, phù cơ xung quanh."
@@ -1475,6 +1483,10 @@
 "Dấu hiệu viêm cân hoại tử"
 ],
 "set": {
+"technique": [
+"T1, fluid-sensitive (STIR or fat-suppressed T2) sequences of the {side} {level}{, before and after contrast|, without contrast}.",
+"Các chuỗi xung T1, chuỗi nhạy dịch (STIR hoặc T2 xóa mỡ) vùng {level} {side}{, trước và sau tiêm thuốc đối quang từ|, không tiêm thuốc}."
+],
 "soft": [
 "Thick high T2 signal in the deep and intermuscular fascia, {d} mm, across {n} compartments{, with gas|}; patchy loss of fascial enhancement.",
 "Tăng tín hiệu T2 dày ở cân sâu và cân liên cơ, {d} mm, lan {n} khoang{, có khí|}; mất ngấm thuốc cân từng vùng."

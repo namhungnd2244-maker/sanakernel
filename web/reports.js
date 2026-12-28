@@ -17,7 +17,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     return merged;
   }, window.SANA_REPORTS);
   const exams = Object.fromEntries(DATA.exams.map((exam) => [exam.id, exam]));
-  const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null };
+  const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null, recheck: false };
   let mine = { own: [], pins: {} }, similar = null, asked = 0, sheet = null, compare = null, own = "";
 
   const modalities = { us: ["Ultrasound", "Siêu âm"], echo: ["Echocardiography", "Siêu âm tim"], xr: ["Radiography", "X-quang"], fl: ["Fluoroscopy", "Soi, chụp cản quang"], ct: ["CT", "CLVT"], mr: ["MRI", "CHT"], ir: ["Intervention", "Can thiệp"] };
@@ -93,6 +93,10 @@ window.SANA_REPORT_PAGE = (ui) => {
     };
   }
 
+  // Most conclusions do not follow a changed finding by themselves, so the reader is asked to look again.
+  const keys = (nodes) => nodes.flatMap((node) => (node.options ? [node.key, ...node.options.flatMap(keys)] : []));
+  const leavesConclusion = (key) => sheet.lines.some((line) => keys(line.nodes[at()]).includes(key)) && !sheet.end.some((nodes) => keys(nodes[at()]).includes(key));
+
   const at = () => (state.side === "vi" ? 1 : 0);
   const pick = (node) => node.options[Math.min(state.picks[node.key] || 0, node.options.length - 1)];
   const blank = (name) => (name === "side" ? sides[state.values.side][at()] : name === "opp" ? sides[state.values.side === "right" ? "left" : "right"][at()] : (state.values[name] || "").trim() || "…");
@@ -140,7 +144,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     if (state.free !== null) return `<textarea id="report-free" rows="18" spellcheck="false" aria-label="${at() ? "Nội dung phiếu" : "Report text"}">${esc(state.free)}</textarea>`;
     const lines = sheet.lines.filter((line) => !state.only || line.changed || !sheet.lines.some((one) => one.changed));
     return `<div class="sheet" lang="${state.side}"><h2 class="sheet-title">${esc(sheet.name[at()])}</h2><h3>${first}</h3><ul>${lines.map((line) => `<li${line.changed ? ' class="changed"' : ""}>${inline(line.nodes[at()])}</li>`).join("")}</ul>
-      <h3>${second}</h3><div class="sheet-end">${sheet.end.map((nodes) => `<p>${inline(nodes[at()])}</p>`).join("")}</div></div>`;
+      <h3>${second}</h3>${state.recheck ? `<div class="recheck" role="status">${bi(["You changed a finding. *Does this conclusion still fit?*", "Bạn vừa đổi Mô tả. *Kết luận này còn phù hợp không?*"], "p", "stack")}<button type="button" class="button" data-rechecked>${bi(["I have checked it", "Tôi đã kiểm tra"], "span", "inline")}</button></div>` : ""}<div class="sheet-end">${sheet.end.map((nodes) => `<p>${inline(nodes[at()])}</p>`).join("")}</div></div>`;
   }
 
   function tools() {
@@ -157,13 +161,42 @@ window.SANA_REPORT_PAGE = (ui) => {
       <div id="report-status" role="status"></div>`;
   }
 
+  const COMMON = new Set(["children", "child", "paediatric", "pediatric", "ultrasound", "radiograph", "infant", "neonatal", "newborn", "imaging", "acute", "tinh", "viem", "benh", "sinh", "bam", "than", "thuong"]);
+
   // -- What stands beside the report --------------------------------------------------------------------
+
+  // Other templates worth opening from here: those named in the differential diagnosis first, then those of the
+  // same region that share the most words.
+  function related(condition) {
+    const words = (one) => new Set(fold(`${one.name.join(" ")} ${one.also} ${one.fig}`).split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !COMMON.has(word)));
+    const mine = words(condition), told = fold(condition.notes.filter((note) => note.kind === "ddx").map((note) => note.text.join(" ")).join(" "));
+    return conditions.filter((one) => one !== condition && one.region !== "normal").map((one) => {
+      const shared = [...words(one)].filter((word) => mine.has(word)).length;
+      return { one, score: (one.name.some((name) => told.includes(fold(name))) ? 10 : 0) + shared * 2 + (one.region === condition.region ? 1 : 0) };
+    }).filter(({ score }) => score > 2).sort((a, b) => b.score - a.score).slice(0, 6).map(({ one }) => one);
+  }
+
+  // Radiopaedia does not let programs copy its pages, so its cases are only linked and open in the reader's browser.
+  function topics(condition) {
+    const near = related(condition), query = encodeURIComponent(condition.name[0].split(/[:,(]/)[0].trim());
+    return `<section class="topics" aria-label="${document.documentElement.lang === "en" ? "Extended topics" : "Chủ đề mở rộng"}">${bi(["Extended topics", "Chủ đề mở rộng"], "h2", "stack")}
+      ${near.length ? `<div>${bi(["Related templates", "Mẫu liên quan"], "h3", "stack")}<ul>${near.map((one) => `<li><button type="button" class="plain" data-report="${esc(`${one.id}/${one.variants[0].id}`)}">${bi(one.name, "span", "inline")}</button></li>`).join("")}</ul></div>` : ""}
+      <div>${bi(["On other sites", "Trên trang khác"], "h3", "stack")}<ul><li>${safeLink(`https://radiopaedia.org/search?scope=cases&q=${query}`, bi(["Radiopaedia: cases", "Radiopaedia: ca bệnh"], "span", "inline"))}</li><li>${safeLink(`https://radiopaedia.org/search?scope=articles&q=${query}`, bi(["Radiopaedia: articles", "Radiopaedia: bài viết"], "span", "inline"))}</li><li>${safeLink(`https://pubmed.ncbi.nlm.nih.gov/?term=${query}%20imaging%20child&filter=simsearch2.ffrft`, bi(["PubMed: free full text", "PubMed: toàn văn miễn phí"], "span", "inline"))}</li></ul></div></section>`;
+  }
+
+  // A textbook stands in where PubMed has no quotation. The page number lets the reader look it up.
+  function fromBook(condition, note) {
+    const { books, entries } = window.SANA_REPORT_BOOKS, found = entries.find((one) => one.condition === condition.id && one.note === note.text[0]);
+    if (!found) return "";
+    const book = books[found.book], page = found.page ? `p. ${found.page}` : `PDF p. ${found.pdf}`;
+    return `<details class="proof"><summary>${bi(["Evidence: textbook", "Bằng chứng: sách"], "span", "inline")}</summary><blockquote lang="en">${esc(found.quote)}</blockquote><p class="quiet" lang="en">${esc([book.editors, book.title, book.edition && `${book.edition} ed.`, book.year, page].filter(Boolean).join(". ").replace(/\.\./g, "."))}</p></details>`;
+  }
 
   function context(condition) {
     if (!condition.notes.length) return "";
     const source = (ref) => { const one = DATA.refs[ref]; return `<p class="quiet" lang="en">${esc(one.authors)} ${esc(one.title)} ${esc(one.journal)} ${esc(one.year)}. ${safeLink(`https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(ref)}/`, "PubMed")}</p>`; };
     return `<section class="context" aria-label="${document.documentElement.lang === "en" ? "Background" : "Thông tin bệnh lý"}">${bi(["About this condition", "Thông tin bệnh lý"], "h2", "stack")}<p class="urgent u${condition.urgent}">${bi(urgency[condition.urgent], "span", "inline")}</p>
-      ${["ctx", "epi", "cut", "ddx", "trap", "next"].flatMap((kind) => condition.notes.filter((note) => note.kind === kind)).map((note) => `<div class="note-${note.kind}">${bi(noteNames[note.kind], "h3", "stack")}${bi(note.text, "p", "stack")}${note.quote ? `<details class="proof"><summary>${bi(["Evidence", "Bằng chứng"], "span", "inline")}</summary><blockquote lang="en">${esc(note.quote)}</blockquote>${source(note.ref)}</details>` : ""}</div>`).join("")}
+      ${["ctx", "epi", "cut", "ddx", "trap", "next"].flatMap((kind) => condition.notes.filter((note) => note.kind === kind)).map((note) => `<div class="note-${note.kind}">${bi(noteNames[note.kind], "h3", "stack")}${bi(note.text, "p", "stack")}${note.quote ? `<details class="proof"><summary>${bi(["Evidence", "Bằng chứng"], "span", "inline")}</summary><blockquote lang="en">${esc(note.quote)}</blockquote>${source(note.ref)}</details>` : fromBook(condition, note)}</div>`).join("")}
       ${condition.see.length ? `<div>${bi(["Read more", "Đọc thêm"], "h3", "stack")}${condition.see.map(source).join("")}</div>` : ""}
       ${bi(["Parts without *Evidence* are general knowledge written by AI. Check them before you rely on them.", "Phần không có mục *Bằng chứng* là kiến thức chung do AI soạn. Hãy kiểm tra trước khi áp dụng."], "p", "quiet stack")}</section>`;
   }
@@ -195,7 +228,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     return `<button class="back" type="button" data-all-reports>${bi(["All templates", "Mọi mẫu"], "span", "inline")}</button>
       <p class="num-line">${bi(modalities[exam.mod], "span", "inline")} · ${bi(regions[condition.region], "span", "inline")}</p><h1 class="doc-title">${bi(condition.name, "span", "stack")}</h1>
       ${condition.variants.length > 1 ? `<div class="variants">${groups.map((id) => `<div role="group" aria-label="${esc(exams[id].name[1])}">${groups.length > 1 ? bi(modalities[exams[id].mod], "b", "inline") : ""}${condition.variants.filter((one) => one.exam === id).map((one) => `<button type="button" data-report="${esc(`${condition.id}/${one.id}`)}" aria-pressed="${one === variant}">${bi(one.name, "span", "inline")}</button>`).join("")}</div>`).join("")}</div>` : ""}
-      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id)}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div>${context(condition)}</div>
+      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id)}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div><div class="aside">${context(condition)}${condition.region === "normal" ? "" : topics(condition)}</div></div>
       <div id="report-figures">${figureStrip(condition)}</div>
       ${rule(["A draft for a doctor to complete", "Bản nháp để bác sĩ hoàn thiện"], ["Written with AI and *not reviewed* by a doctor. Every line, normal ones included, must match what *you* saw. The signature under the report is yours.", "Soạn với AI và *chưa có bác sĩ thẩm định*. Mọi dòng, kể cả dòng bình thường, phải đúng với điều *bạn* đã thấy. Người ký phiếu chịu trách nhiệm về nội dung."])}`;
   }
@@ -245,7 +278,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     const before = state.chosen.split("/")[0];
     if (record) window.history.pushState({ ...window.history.state, report: chosen }, "");
     if (compare && compare.mine) URL.revokeObjectURL(compare.mine);
-    Object.assign(state, { chosen, free: null, picks: {} });
+    Object.assign(state, { chosen, free: null, picks: {}, recheck: false });
     own = "";
     compare = null;
     if (before !== found.condition.id) { similar = null; state.values = { side: state.values.side }; }
@@ -291,7 +324,8 @@ window.SANA_REPORT_PAGE = (ui) => {
     const open = (chosen.match(/…/g) || []).length;
     try {
       await navigator.clipboard.writeText(chosen);
-      say(open ? [`Copied. *${open} blanks* are still empty (…).`, `Đã chép. Còn *${open} chỗ trống* chưa điền (…).`] : ["Copied. Paste it into the PACS with Ctrl V.", "Đã chép. Dán vào PACS bằng Ctrl V."]);
+      if (state.recheck && part !== "findings") say(["Copied. You changed a finding: *check the conclusion* before you sign.", "Đã chép. Bạn đã đổi Mô tả: hãy *kiểm tra Kết luận* trước khi ký."]);
+      else say(open ? [`Copied. *${open} blanks* are still empty (…).`, `Đã chép. Còn *${open} chỗ trống* chưa điền (…).`] : ["Copied. Paste it into the PACS with Ctrl V.", "Đã chép. Dán vào PACS bằng Ctrl V."]);
     } catch { say(["The browser blocked copying.", "Trình duyệt chặn sao chép."]); }
   }
 
@@ -313,9 +347,10 @@ window.SANA_REPORT_PAGE = (ui) => {
       else if (near("report-side")) { state.side = near("report-side").dataset.reportSide; state.free = null; redraw(); }
       else if (near("report-only")) { state.only = Boolean(near("report-only").dataset.reportOnly); state.free = null; redraw(); }
       else if (near("copy-report")) copy(near("copy-report").dataset.copyReport);
+      else if (near("rechecked")) { state.recheck = false; redraw(); }
       else if (near("free")) { state.free = reportText(); redraw(); byId("report-free").focus(); }
       else if (near("guided")) { state.free = null; redraw(); }
-      else if (near("reset")) { Object.assign(state, { values: { side: "right" }, picks: {} }); sizes.clear(); byId("page-content").innerHTML = page(); }
+      else if (near("reset")) { Object.assign(state, { values: { side: "right" }, picks: {}, recheck: false }); sizes.clear(); byId("page-content").innerHTML = page(); }
       else if (near("keep")) {
         const { condition, variant } = find(state.chosen), kept = mine.own.find((one) => one.id === own);
         const title = kept ? kept.title : `${condition.name[at()]}: ${variant.name[at()]}`;
@@ -347,7 +382,7 @@ window.SANA_REPORT_PAGE = (ui) => {
         document.querySelectorAll("[data-blank]").forEach((node) => { if (node.dataset.blank === dataset.blank) { if (node !== field) node.value = value; node.size = Math.max(3, value.length + 1); } });
       } else if (dataset.pick || dataset.side !== undefined) {
         const all = Array.from(document.querySelectorAll("#report-frame select")), place = all.indexOf(field);
-        if (dataset.pick) state.picks[dataset.pick] = Number(value); else state.values.side = value;
+        if (dataset.pick) { state.picks[dataset.pick] = Number(value); if (leavesConclusion(dataset.pick)) state.recheck = true; } else state.values.side = value;
         fill("report-frame", frame());
         const again = document.querySelectorAll("#report-frame select")[place];
         if (again) again.focus({ preventScroll: true });

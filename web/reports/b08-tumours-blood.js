@@ -1213,7 +1213,7 @@
 "set": {
 "left": [
 "Left ovary enlarged to {vol2} ml around a teratoma {size} mm, peripheral follicles, {no|reduced} flow; twisted pedicle {seen|not seen}.",
-"Buồng trứng trái to {vol2} ml quanh u quái {size} mm, nang noãn ngoại vi, tưới máu {không có|giảm}; {thấy|không thấy} cuống xoắn."
+"Buồng trứng trái to {vol2} ml quanh u quái {size} mm, nang noãn ngoại vi, {không có tưới máu|giảm tưới máu}; {thấy|không thấy} cuống xoắn."
 ],
 "fluid": [
 "Free fluid in the pouch of Douglas.",
@@ -1336,6 +1336,10 @@
 "Đốt sống phẳng"
 ],
 "set": {
+"technique": [
+"Sagittal and axial T1 and T2, STIR{, after contrast|}.",
+"Các chuỗi xung T1, T2 đứng dọc và cắt ngang, STIR{, sau tiêm thuốc đối quang từ|}."
+],
 "vertebrae": [
 "Collapse of the {level} vertebral body into a thin disc (vertebra plana), with marrow oedema and enhancement; posterior elements {spared|involved}.",
 "Thân đốt sống {level} xẹp thành đĩa mỏng (đốt sống phẳng), phù tủy và ngấm thuốc; cung sau {không tổn thương|có tổn thương}."
@@ -2026,7 +2030,7 @@
 ],
 "synovium": [
 "Synovial hypertrophy {absent|mild|moderate to severe}.",
-"Phì đại màng hoạt dịch {không có|nhẹ|vừa đến nặng}."
+"{Không phì đại màng hoạt dịch|Phì đại màng hoạt dịch nhẹ|Phì đại màng hoạt dịch vừa đến nặng}."
 ],
 "cartilage": [
 "Cartilage {intact|with focal loss under 25%|with loss over 25%}; subchondral bone {regular|irregular}.",

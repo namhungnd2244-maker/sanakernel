@@ -1362,6 +1362,10 @@
 "CLVT: xoang tăng tỷ trọng"
 ],
 "set": {
+"technique": [
+"{Before and after contrast|Without contrast}, paediatric low-dose protocol.",
+"Chụp {trước và sau tiêm thuốc cản quang|không tiêm thuốc}, quy trình liều thấp cho trẻ em."
+],
 "parenchyma": [
 "{No parenchymal abnormality|Hypodense area {size} mm in the {right|left} {temporal|parietal} lobe, not in an arterial territory}.",
 "{Nhu mô não bình thường|Vùng giảm tỷ trọng {size} mm thùy {thái dương|đỉnh} {phải|trái}, không theo vùng cấp máu động mạch}."
