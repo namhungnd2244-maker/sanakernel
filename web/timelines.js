@@ -10,7 +10,7 @@ window.SANA_TIMELINES = (ui) => {
 
   const byId = (id) => document.getElementById(id);
   // Both languages of the export are plain text; an asterisk there is an asterisk.
-  const pair = (text, tag = "span", cls = "inline") => biHtml(esc(text.en), esc(text.vi), tag, cls);
+  const pair = (text, tag = "span", cls = "inline") => biHtml(esc(text.en), text.vi ? esc(text.vi) : `${esc(text.en)} (chưa dịch)`, tag, cls);
   // English is the original. Where nobody has drafted a translation, the Vietnamese side says so.
   const drafted = (english, vietnamese, tag = "span", cls = "inline") =>
     biHtml(esc(english), vietnamese ? esc(vietnamese) : `${esc(english)} (chưa dịch)`, tag, cls);
