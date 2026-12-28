@@ -10,7 +10,7 @@ HOST, PORT = "127.0.0.1", 11434
 # tested on radiology sentences, it wrote "eyesight" for "muscle thickness".
 MODELS = ("translategemma:12b", "translategemma:4b")
 LANGUAGES = {"en": "English", "vi": "Vietnamese"}
-MAX_TEXT = 3000
+MAX_TEXT = 1500
 MAX_TERMS = 40
 SECONDS = 180
 

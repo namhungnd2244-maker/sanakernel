@@ -832,7 +832,7 @@
     const { id, name, value } = event.target;
     const page = { documents, cme, discussion, reports, translate: translation }[currentView];
     if (page) {
-      page.input(event.target);
+      page.input(event.target, event);
       return;
     }
     if (currentView === "desk") {

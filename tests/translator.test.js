@@ -103,6 +103,33 @@ test("units, both sides and denials are compared", () => {
   assert.deepEqual(kinds("Thận trái nhỏ.", "The right kidney is small.", [], "vi-en"), ["left"]);
 });
 
+test("wrong translations found in review are caught", () => {
+  for (const [source, target, kind, direction] of [
+    ["No free fluid.", "Có dịch tự do.", "negation"], ["The appendix is normal.", "Ruột thừa không bình thường.", "added_negation"],
+    ["Liều 1.500 mg.", "A dose of 1.500 mg.", "numbers", "vi-en"], ["A dose of 1,500 mg.", "Liều 1,500 mg.", "numbers"],
+    ["Không thấy gãy xương.".normalize("NFD"), "A fracture is seen.", "negation", "vi-en"], ["Thận phải ứ nước.", "The kidney is hydronephrotic.", "right", "vi-en"],
+    ["Ureter dilated.", "Niệu quản phải giãn.", "sides"], ["Thấy 3 hạch.", "There are 3 nodes, the largest 25.", "added", "vi-en"], ["One stone of 4 mm.", "Một sỏi 4 mm, thận 90.", "added"],
+    ["Two lesions are seen.", "Thấy 5 tổn thương.", "numbers"], ["Kidney length 80 mm, renal pelvis 12 mm.", "Thận 12 mm, bể thận 80 mm.", "order"], ["High T2 signal at L4.", "Tín hiệu cao trên T1 ở L5.", "numbers"],
+    ["The test was negative.", "Kết quả dương tính.", "negation"], ["Malignancy is unlikely.", "Có khả năng ác tính.", "negation"], ["A hyperechoic mass.", "Khối giảm âm.", "opposite"], ["The wall is thicker.", "Thành mỏng hơn.", "opposite"],
+    ["Hai thận tăng kích thước.", "Both kidneys are decreased in size.", "opposite", "vi-en"], ["A dose of 1 mmol.", "Liều 1 mol.", "units"], ["A 5-week-old infant.", "Trẻ 5 tháng tuổi.", "units"], ["Grade III reflux.", "Trào ngược độ II.", "numbers"]
+  ]) assert.ok(kinds(source, target, [], direction).includes(kind), `${source} | ${target} | ${kinds(source, target, [], direction)}`);
+});
+
+test("correct translations are mostly left alone", () => {
+  for (const [source, target, direction] of [
+    ["The lungs are clear.", "Phổi không có tổn thương."], ["The liver is normal.", "Gan không có bất thường."], ["Air is seen in the bowel.", "Thấy không khí trong ruột."], ["A 12-mm stone.", "Sỏi 12 mm."], ["The cyst is 12 millimeters wide.", "Nang rộng 12 mm."],
+    ["Early disease cannot be excluded.", "Không thể loại trừ bệnh ở giai đoạn sớm."], ["Grade III reflux in a 5-week-old infant.", "Trào ngược độ III ở trẻ 5 tuần tuổi."], ["A dose of 1,500 mg.", "Liều 1.500 mg."], ["Size 4.5 mm.", "Kích thước 4,5 mm."], ["Size 4.5 mm.", "Kích thước 4.5 mm."],
+    ["Bệnh nhân phải nhịn ăn.", "The patient must fast.", "vi-en"], ["Gan không to.", "The liver is normal in size.", "vi-en"], ["Both kidneys are normal.", "Hai thận bình thường."]
+  ]) assert.deepEqual(kinds(source, target, [], direction), [], `${source} | ${target}`);
+});
+
+test("sentences are separated without losing a word", () => {
+  assert.deepEqual(E.sentencesOf("No free fluid. The appendix (e.g. Fig. 2) is 4.5 mm.\nIt is\nnormal.\n- Liver normal\n- Spleen 9.5 cm\n\nA\tB\n1\t2"), ["No free fluid.", "The appendix (e.g. Fig. 2) is 4.5 mm.", "It is normal.", "- Liver normal", "- Spleen 9.5 cm", "A\tB", "1\t2"]);
+  const long = "đậm độ thấp, ".repeat(400).trim(), pieces = E.sentencesOf(long);
+  assert.ok(pieces.every((piece) => piece.length <= 1200));
+  for (const text of [long, "x".repeat(3001), "Không thấy dịch. 1. Gan bình thường! Lách to? Có."]) assert.equal(E.sentencesOf(text).join("").replace(/\s/g, ""), text.replace(/\s/g, ""));
+});
+
 test("Vietnamese to English is checked too", () => {
   assert.deepEqual(kinds("Không thấy viêm ruột thừa ở 12 trẻ.", "Appendicitis was seen in 12 children.", glossary, "vi-en"), ["negation"]);
   assert.ok(E.isVietnamese("Không thấy dịch tự do ổ bụng.") && !E.isVietnamese("No free fluid."));

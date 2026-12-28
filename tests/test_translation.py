@@ -36,7 +36,7 @@ class TranslationTests(unittest.TestCase):
 
     def test_unusable_requests_are_refused(self):
         translator = Translator(Ollama("translategemma:4b"))
-        for value in ({}, {"text": " ", "direction": "en-vi"}, {"text": "a", "direction": "en-fr"}, {"text": "a" * 3001, "direction": "en-vi"}):
+        for value in ({}, {"text": " ", "direction": "en-vi"}, {"text": "a", "direction": "en-fr"}, {"text": "a" * 1501, "direction": "en-vi"}):
             with self.assertRaises(TranslationError):
                 translator.translate(value)
 
