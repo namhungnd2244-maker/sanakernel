@@ -374,6 +374,8 @@ def _licence(full: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         r"creativecommons\.org/(licenses/[a-z-]+/[\d.]+|publicdomain/zero/[\d.]+)",
         ET.tostring(permissions, encoding="unicode").lower())
     paths = {path.rstrip("./") for path in urls}
+    # BioMed Central adds a CC0 waiver for the data to the licence of the article. The licence counts.
+    paths = {path for path in paths if not path.startswith("publicdomain")} or paths
     if len(paths) != 1:
         return unknown
     path = paths.pop()

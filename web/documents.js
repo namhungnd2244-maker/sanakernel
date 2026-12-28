@@ -178,7 +178,7 @@ window.SANA_DOCUMENTS = (ui) => {
       <div id="documents-tabs">${tabs()}</div><div id="documents-about">${aboutChannel()}</div>
       <form class="tool find" id="documents-form"><label for="documents-query">${bi(["Search in English or Vietnamese: title, author, journal, DOI", "Tìm bằng tiếng Việt hoặc tiếng Anh: tên bài, tác giả, tạp chí, DOI"], "span", "inline")}</label>
         <input id="documents-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="lồng ruột, intussusception">
-        ${state.channel === LIBRARY && station.data().shelf ? `<div class="chips"><label><input type="checkbox" id="documents-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label><label><input type="checkbox" id="documents-free"${state.free ? " checked" : ""}>${bi(["Full text free anywhere", "Đọc được toàn văn miễn phí"], "span", "inline")}</label></div><div id="shelf-line">${station.shelfLine()}</div>` : ""}</form>
+        ${state.channel === LIBRARY && station.data().shelf ? `<div class="chips"><label><input type="checkbox" id="documents-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label><label><input type="checkbox" id="documents-free"${state.free ? " checked" : ""}>${bi(["Full text free anywhere", "Đọc được toàn văn miễn phí"], "span", "inline")}</label>${isLocal() ? station.ownChooser("") : ""}</div><div class="own-status" role="status"></div><div id="shelf-line">${station.shelfLine()}</div>` : ""}</form>
       <div id="documents-results" aria-live="polite">${results()}</div>
       <div id="inside-results" aria-live="polite"></div>
       ${state.channel === LIBRARY ? station.libraryExtras() : ""}

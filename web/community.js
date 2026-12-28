@@ -59,7 +59,7 @@ window.SANA_COMMUNITY = (ui) => {
   // no export, no search index and no shared file.
 
   const ownFiles = () => (shelf && shelf.own) || [];
-  const chooser = (label, key = "", look = "") => `<label class="button ${look} choose">${bi(label, "span", "inline")}<input type="file" name="own-pdf" data-key="${esc(key)}" accept=".pdf,.zip"${key ? "" : " multiple"}></label>`;
+  const chooser = (label, key = "", look = "") => `<label class="${look === "chip" ? "" : `button ${look} choose`}">${bi(label, "span", "inline")}<input type="file" name="own-pdf" data-key="${esc(key)}" accept=".pdf,.zip"${key ? "" : " multiple"}></label>`;
 
   function ownRow(file) {
     const titles = new Map(library.items.map((item) => [keyOf(item), item.title]));
@@ -73,7 +73,7 @@ window.SANA_COMMUNITY = (ui) => {
     const files = ownFiles(), loose = files.filter((file) => !file.key).length;
     const count = files.length ? bi([`*${files.length}* files, ${files.length - loose} beside their article.`, `*${files.length}* tệp, ${files.length - loose} tệp đã nằm cạnh bài báo.`], "p", "columns quiet") : "";
     return section(["My PDFs", "PDF của tôi"], `<div class="actions">${chooser(["Add PDFs or a ZIP", "Thêm PDF hoặc tệp ZIP"], "", "primary")}</div><div class="own-status" role="status"></div>${count}
-      ${files.length ? `<details${loose && loose === files.length ? " open" : ""}><summary>${bi(["Show my files", "Xem các tệp của tôi"], "span", "inline")}</summary><ul class="refs">${[...files].sort((a, b) => Boolean(a.key) - Boolean(b.key)).map(ownRow).join("")}</ul></details>` : ""}`,
+      ${files.length ? `<details${loose && loose === files.length ? " open" : ""}><summary>${bi(["Show my files", "Xem các tệp của tôi"], "span", "inline")}</summary><ul class="refs">${[...files].sort((a, b) => b.suggested.length - a.suggested.length || Boolean(b.key) - Boolean(a.key)).map(ownRow).join("")}</ul></details>` : ""}`,
       ["For PDFs you downloaded *yourself*. They are filed beside their article by DOI and stay *on this computer*, for your own reading: never in an export or on GitHub.", "Dành cho PDF *chính bạn* đã tải. Tệp được ghép vào đúng bài theo DOI và chỉ nằm *trên máy này* để bạn tự đọc: không vào tệp xuất, không lên GitHub."]);
   }
 
@@ -502,7 +502,7 @@ window.SANA_COMMUNITY = (ui) => {
   }
 
   return {
-    draw, pdfLink, ownLink, copyLink, ownFor: (key) => ownFiles().find((file) => file.key === key), ownChooser: (key) => `${chooser(["Add my PDF", "Thêm PDF của tôi"], key)}`,  load, kinds, connectBox, topicPanel, libraryExtras, contribute, noticeOf, shelfLine, searchInside, exportList,
+    draw, pdfLink, ownLink, copyLink, ownFor: (key) => ownFiles().find((file) => file.key === key), ownChooser: (key) => chooser(["Add my PDF", "Thêm PDF của tôi"], key, key ? "" : "chip"),  load, kinds, connectBox, topicPanel, libraryExtras, contribute, noticeOf, shelfLine, searchInside, exportList,
     data: () => ({ library, shelf }),
     click(target) {
       if (target.closest("[data-save-library]")) saveLibrary();

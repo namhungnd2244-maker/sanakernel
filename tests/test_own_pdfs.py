@@ -195,7 +195,7 @@ class ServingTests(OwnCase):
     def test_refusals(self):
         self.assertEqual(self.ask("/api/own?name=a.pdf", b"text")[0], 422)
         self.assertEqual(self.ask("/api/own?name=a.pdf", b"")[0], 413)
-        self.assertEqual(self.ask("/api/own?name=a.pdf", pdf(), **{"X-SANA-Request": ""})[0], 403)
+        self.assertEqual(self.ask("/api/own?name=a.pdf", b"", **{"X-SANA-Request": ""})[0], 403)
 
     def test_own_files_stay_out_of_everything_that_is_shared(self):
         self.ask("/api/own?name=secret.pdf", pdf(FIRST, "Private title"))

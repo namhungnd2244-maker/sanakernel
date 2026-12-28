@@ -32,6 +32,7 @@ KEEP_FREE_BYTES = 2_000_000_000
 MAX_AUTOMATIC_BYTES = 60_000_000
 MAX_PDF_BYTES = 400_000_000
 RECHECK = timedelta(days=30)
+READING = 1  # Raise this when the rules for reading a licence change.
 PUBMED_BATCH = 100
 # British and American spelling, and a plural the stemmer does not know.
 SPELLINGS = (("paed", "ped"), ("oedem", "edem"), ("oesoph", "esoph"), ("haem", "hem"), ("anaesth", "anesth"),
@@ -107,6 +108,10 @@ class Shelf:
                 key UNINDEXED, body, tokenize = 'porter unicode61 remove_diacritics 2')""")
             gallery.create(db)
             free_copies.create(db)
+            if db.execute("PRAGMA user_version").fetchone()[0] < READING:
+                # The licence is read better than before: articles once found closed are looked at again.
+                db.execute("UPDATE articles SET checked_at = '' WHERE state = 'closed'")
+                db.execute(f"PRAGMA user_version = {READING}")
 
     @contextmanager
     def _connect(self):
