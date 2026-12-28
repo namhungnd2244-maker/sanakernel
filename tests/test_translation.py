@@ -26,10 +26,10 @@ class TranslationTests(unittest.TestCase):
         with self.assertRaises(TranslationError):
             translator.translate({"text": "No fracture.", "direction": "en-vi", "model": "llama3.1:8b"})
 
-    def test_the_best_installed_model_translates(self):
+    def test_only_a_tested_model_translates(self):
         ollama = Ollama("translategemma:4b", "translategemma:12b")
-        found = Translator(ollama).translate({"text": " No intussusception. ", "direction": "en-vi", "terms": [["Intussusception", "Lồng ruột"], "bad", ["x"]]})
-        self.assertEqual(found, {"text": "Không thấy lồng ruột.", "model": "translategemma:12b", "complete": True})
+        found = Translator(ollama).translate({"text": " No intussusception. ", "direction": "en-vi", "model": "translategemma:12b", "terms": [["Intussusception", "Lồng ruột"], "bad", ["x"]]})
+        self.assertEqual(found, {"text": "Không thấy lồng ruột.", "model": "translategemma:4b", "complete": True})
         asked = ollama.asked[0]["messages"][0]["content"]
         self.assertIn("- Intussusception = Lồng ruột\n", asked)
         self.assertTrue(asked.endswith("into Vietnamese:\n\n\nNo intussusception."))
