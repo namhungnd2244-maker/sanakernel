@@ -418,6 +418,11 @@ class PromiseTests(unittest.TestCase):
         for text in ("Phòng khám Nhi Kiddo", "891 Quang Trung", "không phải thiết bị y tế", "*Không dùng cookie*", "*không phải* sản phẩm của Anthropic", "Không tổ chức nào kể trên đã thẩm định"):
             self.assertIn(text, about)
 
+    def test_radiopaedia_is_linked_and_never_read(self):
+        for path in [*WEB.rglob("*.js"), *(ROOT / "sana_kernel").glob("*.py")]:
+            for found in re.findall(r"[a-z]*\.?radiopaedia\.org[^`\"' ]*", path.read_text(encoding="utf-8")):
+                self.assertRegex(found, r"^radiopaedia\.org/search\?scope=(cases|articles)&q=", path.name)
+
     def test_the_image_of_a_real_case_is_never_sent(self):
         js = self.read("reports.js")
         self.assertEqual(re.findall(r"field\.files\[0\]", js), ["field.files[0]"])

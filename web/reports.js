@@ -161,7 +161,28 @@ window.SANA_REPORT_PAGE = (ui) => {
       <div id="report-status" role="status"></div>`;
   }
 
+  const COMMON = new Set(["children", "child", "paediatric", "pediatric", "ultrasound", "radiograph", "infant", "neonatal", "newborn", "imaging", "acute", "tinh", "viem", "benh", "sinh", "bam", "than", "thuong"]);
+
   // -- What stands beside the report --------------------------------------------------------------------
+
+  // Other templates worth opening from here: those named in the differential diagnosis first, then those of the
+  // same region that share the most words.
+  function related(condition) {
+    const words = (one) => new Set(fold(`${one.name.join(" ")} ${one.also} ${one.fig}`).split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !COMMON.has(word)));
+    const mine = words(condition), told = fold(condition.notes.filter((note) => note.kind === "ddx").map((note) => note.text.join(" ")).join(" "));
+    return conditions.filter((one) => one !== condition && one.region !== "normal").map((one) => {
+      const shared = [...words(one)].filter((word) => mine.has(word)).length;
+      return { one, score: (one.name.some((name) => told.includes(fold(name))) ? 10 : 0) + shared * 2 + (one.region === condition.region ? 1 : 0) };
+    }).filter(({ score }) => score > 2).sort((a, b) => b.score - a.score).slice(0, 6).map(({ one }) => one);
+  }
+
+  // Radiopaedia does not let programs copy its pages, so its cases are only linked and open in the reader's browser.
+  function topics(condition) {
+    const near = related(condition), query = encodeURIComponent(condition.name[0].split(/[:,(]/)[0].trim());
+    return `<section class="topics" aria-label="${document.documentElement.lang === "en" ? "Extended topics" : "Chủ đề mở rộng"}">${bi(["Extended topics", "Chủ đề mở rộng"], "h2", "stack")}
+      ${near.length ? `<div>${bi(["Related templates", "Mẫu liên quan"], "h3", "stack")}<ul>${near.map((one) => `<li><button type="button" class="plain" data-report="${esc(`${one.id}/${one.variants[0].id}`)}">${bi(one.name, "span", "inline")}</button></li>`).join("")}</ul></div>` : ""}
+      <div>${bi(["On other sites", "Trên trang khác"], "h3", "stack")}<ul><li>${safeLink(`https://radiopaedia.org/search?scope=cases&q=${query}`, bi(["Radiopaedia: cases", "Radiopaedia: ca bệnh"], "span", "inline"))}</li><li>${safeLink(`https://radiopaedia.org/search?scope=articles&q=${query}`, bi(["Radiopaedia: articles", "Radiopaedia: bài viết"], "span", "inline"))}</li><li>${safeLink(`https://pubmed.ncbi.nlm.nih.gov/?term=${query}%20imaging%20child&filter=simsearch2.ffrft`, bi(["PubMed: free full text", "PubMed: toàn văn miễn phí"], "span", "inline"))}</li></ul></div></section>`;
+  }
 
   function context(condition) {
     if (!condition.notes.length) return "";
@@ -199,7 +220,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     return `<button class="back" type="button" data-all-reports>${bi(["All templates", "Mọi mẫu"], "span", "inline")}</button>
       <p class="num-line">${bi(modalities[exam.mod], "span", "inline")} · ${bi(regions[condition.region], "span", "inline")}</p><h1 class="doc-title">${bi(condition.name, "span", "stack")}</h1>
       ${condition.variants.length > 1 ? `<div class="variants">${groups.map((id) => `<div role="group" aria-label="${esc(exams[id].name[1])}">${groups.length > 1 ? bi(modalities[exams[id].mod], "b", "inline") : ""}${condition.variants.filter((one) => one.exam === id).map((one) => `<button type="button" data-report="${esc(`${condition.id}/${one.id}`)}" aria-pressed="${one === variant}">${bi(one.name, "span", "inline")}</button>`).join("")}</div>`).join("")}</div>` : ""}
-      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id)}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div>${context(condition)}</div>
+      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id)}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div><div class="aside">${context(condition)}${condition.region === "normal" ? "" : topics(condition)}</div></div>
       <div id="report-figures">${figureStrip(condition)}</div>
       ${rule(["A draft for a doctor to complete", "Bản nháp để bác sĩ hoàn thiện"], ["Written with AI and *not reviewed* by a doctor. Every line, normal ones included, must match what *you* saw. The signature under the report is yours.", "Soạn với AI và *chưa có bác sĩ thẩm định*. Mọi dòng, kể cả dòng bình thường, phải đúng với điều *bạn* đã thấy. Người ký phiếu chịu trách nhiệm về nội dung."])}`;
   }
