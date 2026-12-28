@@ -19,3 +19,10 @@ ngày 2026-12-26, và vẫn cần người duyệt, đánh giá độ chắc ch�
 | `peds-biliary-atresia`: biliary atresia / teo đường mật | 8 (1975–2020) | 7 | 2 | HIS 1021–1028, TRN 0503–0504 |
 | `peds-choledochal-cyst`: choledochal cyst / nang ống mật chủ | 10 (1959–2003) | 7 | 2 | HIS 1041–1050, TRN 0505–0506 |
 | `peds-oesophageal-atresia`: oesophageal atresia / teo thực quản | 8 (1944–2021) | 6 | 2 | HIS 1051–1058, TRN 0507–0508 |
+
+## Vietnamese / Tiếng Việt
+
+The titles, limitations, appraisals and unverified notes of these four timelines have Vietnamese in
+`sana_kernel/timelines/vi/` (added 2026-12-28). It is an **AI draft nobody has reviewed**; the English is the
+original. / Tiêu đề, hạn chế, nhận định và ghi chú chưa kiểm chứng của bốn trục này đã có tiếng Việt trong
+`sana_kernel/timelines/vi/` (thêm ngày 2026-12-28). Đây là **bản nháp do AI soạn, chưa ai duyệt**; bản tiếng Anh là bản gốc.
