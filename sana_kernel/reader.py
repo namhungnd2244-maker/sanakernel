@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET  # nosec B405 - parsing goes through article_
 
 from .article_intake import (Fetch, IntakeError, _licence, _open_full_text, _pmc_abstract, _pubmed,
                              _pubmed_record, _text, open_pdf, read_figures)
+from . import europe_pmc
 from .provenance import ProvenanceError, _http_get
 
 MAX_ROWS, MAX_REFERENCES = 80, 400
@@ -140,7 +141,12 @@ def read_document(item: Dict[str, Any], pmcid: str = "", *, fetch: Optional[Fetc
         elif item.get("doi"):
             record = _pubmed(item["doi"].lower(), fetch)[0]
     except (ProvenanceError, IntakeError) as exc:
-        problems.append({"provider": "PubMed", "problem": str(exc)})
+        try:
+            record = europe_pmc.record(fetch, pmid=item.get("pmid") or "", doi=item.get("doi") or "")
+        except (ProvenanceError, IntakeError):
+            pass
+        if record is None:
+            problems.append({"provider": "PubMed", "problem": str(exc)})
     pmcid = pmcid or (record or {}).get("pmcid") or item.get("pmc") or ""
     full = None
     try:

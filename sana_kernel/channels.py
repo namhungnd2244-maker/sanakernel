@@ -9,6 +9,8 @@
 - CIRSE: its journals on children and open-access articles on paediatric intervention, in the same way.
   The CIRSE Library may not be reproduced and is only linked.
 
+When PubMed does not answer, the lists and abstracts of the journals come from Europe PMC instead.
+
 Pages are asked for once and slowly, and images stay on the site of their owner.
 """
 from __future__ import annotations
@@ -24,7 +26,7 @@ import threading
 from typing import Any, Dict, Iterable, List, Optional
 import urllib.parse
 
-from . import epos, gallery
+from . import epos, europe_pmc, gallery
 from .article_intake import EUTILS, PMC_BUCKET, Fetch, IntakeError, _json, classify_caption
 from .provenance import ProvenanceError, _http_get, _now, _provider_params
 from .reader import read_document
@@ -392,12 +394,53 @@ class Journals:
     def place(_key: str, entry: Dict[str, Any]) -> str:
         return entry.get("in", "")
 
+    @staticmethod
+    def _recent(channel: Channel, name: str) -> bool:
+        before = channel.read_before(name)
+        return bool(before) and (datetime.now(timezone.utc) - datetime.fromisoformat(before)).days < RECHECK_DAYS
+
+    @staticmethod
+    def _add(channel: Channel, entries: List[Dict[str, Any]], known: Dict[str, str]) -> None:
+        """An article keeps the key it has, also when the two lists disagree about its DOI."""
+        for entry in entries:
+            entry["key"] = known.setdefault(entry["facts"]["pmid"], entry["key"])
+        channel.add(entries)
+
+    @staticmethod
+    def _known(channel: Channel) -> Dict[str, str]:
+        with channel._connect() as db:
+            return {json.loads(row["facts"]).get("pmid", ""): row["key"] for row in db.execute("SELECT key, facts FROM entries")}
+
     def list(self, channel: Channel) -> str:
-        before = channel.read_before("pubmed")
-        if before and (datetime.now(timezone.utc) - datetime.fromisoformat(before)).days < RECHECK_DAYS:
+        if self._recent(channel, "pubmed"):
             return ""
+        try:
+            return self._list_pubmed(channel)
+        except (ProvenanceError, IntakeError) as refused:
+            if self._recent(channel, "europepmc"):
+                return ""
+            try:
+                return self._list_europe_pmc(channel)
+            except (ProvenanceError, IntakeError) as exc:
+                raise ProvenanceError(f"{refused}; Europe PMC: {exc}") from exc
+
+    def _list_europe_pmc(self, channel: Channel) -> str:
+        total, done, known = 0, 0, self._known(channel)
+        for total, entries in europe_pmc.pages(self.europe, channel.fetch):
+            self._add(channel, entries, known)
+            done += 1
+            channel.activity = f"list {done}/{max(done, -(-total // europe_pmc.PER_PAGE))}"
+            if channel.wait():
+                return ""
+        if not total:
+            raise IntakeError("no article was found")
+        channel.listed("europepmc", total)
+        return ""
+
+    def _list_pubmed(self, channel: Channel) -> str:
         query = _provider_params("PUBMED", {"db": "pubmed", "retmode": "json", "retmax": "9000", "sort": "pub_date", "term": self.query})
         pmids = (_json(channel.fetch(EUTILS + "esearch.fcgi?" + urllib.parse.urlencode(query))[0], "PubMed").get("esearchresult") or {}).get("idlist") or []
+        known = self._known(channel)
         for start in range(0, len(pmids), BATCH):
             if channel.wait():
                 return ""
@@ -417,7 +460,7 @@ class Journals:
                                 "title": unescape(re.sub(r"<[^>]+>", "", record["title"])).rstrip("."), "authors": ", ".join(names[:3]) + (", et al." if len(names) > 3 else ""),
                                 "facts": {"in": str(record.get("source") or self.name), "date": str(record.get("sortpubdate") or "")[:10], "doi": ids.get("doi", ""), "pmid": pmid,
                                           "pmc": pmc if re.fullmatch(r"PMC\d+", pmc) else ""}})
-            channel.add(entries)
+            self._add(channel, entries, known)
         channel.listed("pubmed", len(pmids))
         return ""
 
@@ -447,6 +490,9 @@ class Journals:
         return self._read(channel, row)
 
 
+# The same questions in the words of Europe PMC. It has no MeSH tree, so its lists are a little shorter.
+EUROPE_CHILDREN = "(" + " OR ".join(f"TITLE_ABS:{word}" for word in ("child", "children", "infant*", "pediatric*", "paediatric*", "neonat*", "newborn*")) + ")"
+EUROPE_CHILD_TITLE = "(" + " OR ".join(f"TITLE:{word}" for word in ("child*", "infant*", "pediatric*", "paediatric*", "neonat*", "newborn*")) + ")"
 CHILDREN = ('(child[MeSH] OR infant[MeSH] OR pediatric*[tiab] OR paediatric*[tiab] OR children[tiab] OR neonat*[tiab] OR newborn*[tiab])')
 
 
@@ -455,12 +501,14 @@ class PediatricRadiology(Journals):
     licence = ["© the publisher; titles and abstracts from PubMed", "https://link.springer.com/journal/247"]
     links = [["Society for Pediatric Radiology", "Hội Điện quang Nhi khoa Hoa Kỳ (SPR)", "https://www.spr.org/"], ["European Society of Paediatric Radiology", "Hội Điện quang Nhi khoa châu Âu (ESPR)", "https://www.espr.org/"]]
     query = '"Pediatr Radiol"[jour] AND 2010:3000[dp]'
+    europe = 'SRC:MED AND JOURNAL:"Pediatr Radiol" AND PUB_YEAR:[2010 TO 3000]'
 
 
 class RadioGraphics(Journals):
     id, name, site = "radiographics", "RadioGraphics", "https://pubs.rsna.org/journal/radiographics"
     licence = ["© RSNA; titles and abstracts from PubMed", "https://www.rsna.org/journals/permissions-and-policies"]
     query = f'"Radiographics"[jour] AND ({CHILDREN} OR adolescent[MeSH] OR fetal[tiab])'
+    europe = f'SRC:MED AND JOURNAL:"Radiographics" AND ({EUROPE_CHILDREN} OR TITLE_ABS:adolescent* OR TITLE_ABS:fetal)'
 
 
 class Interventional(Journals):
@@ -475,6 +523,9 @@ class Interventional(Journals):
              '("Radiology, Interventional"[MeSH] OR "interventional radiolog*"[tiab] OR "Embolization, Therapeutic"[MeSH] OR sclerotherapy[MeSH] OR "Image-Guided Biopsy"[MeSH] '
              'OR embolization[ti] OR embolisation[ti] OR sclerotherapy[ti] OR "enema reduction"[tiab]) AND '
              '(child*[ti] OR pediatric*[ti] OR paediatric*[ti] OR infant*[ti] OR neonat*[ti] OR newborn*[ti]) NOT "child-pugh"[ti] AND "pubmed pmc open access"[filter])')
+    europe = (f'SRC:MED AND (((JOURNAL:"Cardiovasc Intervent Radiol" OR JOURNAL:"CVIR Endovasc") AND {EUROPE_CHILDREN}) OR ('
+              f'(OPEN_ACCESS:y AND {EUROPE_CHILD_TITLE} AND (TITLE_ABS:"interventional radiology" OR TITLE_ABS:"interventional radiologist" OR TITLE_ABS:"interventional radiologists" '
+              'OR TITLE:embolization OR TITLE:embolisation OR TITLE:sclerotherapy OR TITLE_ABS:"enema reduction" OR TITLE:"image-guided biopsy")) NOT TITLE:"child-pugh"))')
 
 
 def all_channels(root: str | Path, **options: Any) -> Dict[str, Channel]:

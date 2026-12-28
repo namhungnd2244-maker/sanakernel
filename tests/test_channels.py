@@ -7,7 +7,7 @@ import unittest
 import unittest.mock
 import urllib.parse
 
-from sana_kernel import epos
+from sana_kernel import epos, europe_pmc
 from sana_kernel.channels import IMAGE, Assistant, Channel, ChannelError, Epos, Interventional, PediatricRadiology, RadioGraphics, all_channels
 from sana_kernel.discussion import Discussion, clean_subject, subject_id
 from sana_kernel.community import CommunityError
@@ -42,11 +42,13 @@ class Site:
     """EPOS, Radiology Assistant and PubMed as far as the channels ask them."""
 
     def __init__(self):
-        self.asked, self.broken = [], set()
+        self.asked, self.broken, self.found = [], set(), 2
 
     def __call__(self, url, **_):
         self.asked.append(url)
         parts, query = urllib.parse.urlsplit(url), urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        if parts.hostname == "www.ebi.ac.uk" and "europepmc" not in self.broken:
+            return json.dumps(self.europe(query)).encode(), url, ""
         if any(mark in urllib.parse.unquote_plus(url) for mark in self.broken):
             raise ProvenanceError("provider HTTP failure: status=500")
         if parts.path.endswith("/browse"):
@@ -78,6 +80,21 @@ class Site:
         else:
             return PROVIDERS(url)
         return body.encode(), url, ""
+
+
+    def europe(self, query):
+        article = {"pmid": "99", "doi": DOI, "pmcid": "PMC1", "title": "Embolisation in <i>children</i>.", "journalTitle": "CVIR Endovasc", "pubYear": "2024",
+                   "firstPublicationDate": "2024-03-01", "authorString": "T0 A, T1 B, T2 C, T3 D.", "pubType": "review; journal article"}
+        if query["resultType"] == ["core"]:
+            return {"resultList": {"result": [{**article, "abstractText": "<h4>Background</h4>Children &amp; <i>infants</i>.<h4>Results</h4><p>RI fell (p < 0.05).</p><p>PSV > 180 cm/s, &lt;2 mm, T1<T2 and T2>T1.</p>",
+                                               "authorList": {"author": [{"firstName": "Ann", "lastName": "Tester"}, {"collectiveName": "A Group"}]},
+                                               "journalInfo": {"journal": {"title": "CVIR endovascular"}}, "pubTypeList": {"pubType": ["Retracted Publication"]},
+                                               "meshHeadingList": {"meshHeading": [{"descriptorName": "Child"}]}}]}}
+        if query["cursorMark"] == ["*"]:
+            return {"hitCount": self.found, "nextCursorMark": "second", "resultList": {"result": [article, {**article, "pmid": "101", "doi": "10.1/x", "pubType": "published erratum"}]}}
+        if self.found > 3:
+            return {"errCode": 500}
+        return {"hitCount": 3, "nextCursorMark": "second", "resultList": {"result": [{"pmid": "100", "title": "Closed article", "authorString": "", "pubYear": "2026", "pubType": "x"}]}}
 
 
 PROVIDERS = Providers()
@@ -205,7 +222,7 @@ class JournalTests(ChannelCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM entries WHERE body <> ''").fetchone()[0], 0)
 
     def test_a_source_that_refuses_is_named_and_asked_again(self):
-        self.site.broken = {"esearch"}
+        self.site.broken = {"esearch", "europepmc"}
         channel = self.channel(RadioGraphics())
         self.assertIn("status=500", channel.sync()["problem"])
         self.assertIn("status=500", channel.status()["problem"])
@@ -213,10 +230,67 @@ class JournalTests(ChannelCase):
         again = channel.sync()
         self.assertEqual((again["entries"], again["problem"]), (2, ""))
 
+    def test_europe_pmc_gives_the_list_when_pubmed_refuses(self):
+        usual = self.channel(Interventional())
+        usual.sync()
+        expected = usual.entries()
+        with tempfile.TemporaryDirectory() as other, unittest.mock.patch.object(europe_pmc, "PER_PAGE", 1):
+            self.site.broken, self.site.found = {"esearch"}, 3
+            channel = Channel(other, Interventional(), fetch=self.site, pause=0)
+            status = channel.sync()
+            self.assertEqual((status["entries"], status["waiting"], status["figures"], status["problem"]), (2, 0, 2, ""))
+            entries = {entry["key"]: entry for entry in channel.entries()}
+            # The same keys as PubMed's list, so that neither list doubles the other.
+            self.assertEqual(set(entries), {entry["key"] for entry in expected})
+            self.assertEqual((entries[DOI]["title"], entries[DOI]["in"], entries[DOI]["authors"], entries[DOI]["date"], entries[DOI]["kind"]),
+                             ("Embolisation in children", "CVIR Endovasc", "T0 A, T1 B, T2 C, et al.", "2024/03/01", "open"))
+            # The next start asks PubMed again, and leaves the list of Europe PMC as it is.
+            self.site.asked.clear()
+            channel.sync()
+            self.assertEqual(len([url for url in self.site.asked if "ebi.ac.uk" in url]), 0)
+            self.site.broken = set()
+            self.assertEqual(channel.sync()["entries"], 2)
+            self.assertTrue(channel.read_before("pubmed"))
+
+    def test_a_list_that_ends_early_is_not_taken_for_the_whole(self):
+        self.site.broken, self.site.found = {"esearch"}, 900
+        channel = self.channel(PediatricRadiology())
+        with unittest.mock.patch.object(europe_pmc, "PER_PAGE", 1):
+            self.assertIn("ended after 2 of 900", channel.sync()["problem"])
+        self.assertEqual((channel.read_before("europepmc"), channel.status()["entries"]), ("", 1))
+
+    def test_the_two_lists_do_not_double_an_article_whose_doi_only_one_knows(self):
+        channel = self.channel(Interventional())
+        channel.add([{"key": "pmid:99", "year": 2024, "title": "Old", "authors": "", "facts": {"pmid": "99", "doi": "", "pmc": "PMC1", "in": "CVIR Endovasc"}}])
+        channel.sync()
+        self.assertEqual({entry["key"]: entry["doi"] for entry in channel.entries()}, {"pmid:99": DOI, "pmid:100": ""})
+
+    def test_an_article_listed_by_europe_pmc_shows_no_figure_without_an_open_licence(self):
+        PROVIDERS.licence_url, before = "", PROVIDERS.licence_url
+        PROVIDERS.licence_code, code = "", PROVIDERS.licence_code
+        self.addCleanup(lambda: (setattr(PROVIDERS, "licence_url", before), setattr(PROVIDERS, "licence_code", code)))
+        self.site.broken = {"esearch", "efetch"}
+        channel = self.channel(PediatricRadiology())
+        self.assertEqual((channel.sync()["entries"], channel.status()["figures"]), (1, 0))
+        document = channel.document(DOI)
+        self.assertEqual((document["note"], document["figures"], document["sections"], document["problems"]), ("abstract_only", [], [], []))
+        self.assertEqual(document["abstract"], [{"heading": "Background", "text": "Children & infants."}, {"heading": "Results", "text": "RI fell (p < 0.05). PSV > 180 cm/s, <2 mm, T1<T2 and T2>T1."}])
+        self.assertEqual((document["authors"], document["journal"], document["keywords"], document["retracted"]), (["Ann Tester", "A Group"], "CVIR endovascular", ["Child"], True))
+
+    def test_nothing_about_the_person_goes_to_europe_pmc(self):
+        self.site.broken = {"esearch", "efetch"}
+        channel = self.channel(PediatricRadiology())
+        channel.sync()
+        channel.document(DOI)
+        asked = [url for url in self.site.asked if "ebi.ac.uk" in url]
+        self.assertTrue(asked)
+        self.assertFalse([url for url in asked if "example.org" in url or "email" in url])
+
     def test_every_query_is_well_formed(self):
         for source in (PediatricRadiology(), RadioGraphics(), Interventional()):
-            self.assertEqual(source.query.count("("), source.query.count(")"))
-            self.assertEqual(source.query.count('"') % 2, 0)
+            for query in (source.query, source.europe):
+                self.assertEqual(query.count("("), query.count(")"))
+                self.assertEqual(query.count('"') % 2, 0)
         self.assertEqual(list(all_channels(self.tmp.name)), ["pedrad", "epos", "radiographics", "assistant", "cirse"])
 
 
