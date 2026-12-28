@@ -13,13 +13,16 @@ import json
 import os
 from pathlib import Path
 import socket
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import webbrowser
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent / "sanakernel-full"
+REFUSED = HERE / "refused-version.txt"  # A version that failed with the reader's own data.
 DATA = Path(os.environ.get("SANA_FULL_DATA") or HERE / "data")
 BRANCH, MARKER = "integrate/full-app", "web/timelines.js"
 FIRST_PORT = 17272  # The older shortcut uses 17262 to 17271.
@@ -33,7 +36,7 @@ def git(*args, timeout=25):
         try:
             code = process.wait(timeout)
         except subprocess.TimeoutExpired:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            stop(process)
             raise RuntimeError(f"git {args[0]} took too long") from None
         out.seek(0)
         err.seek(0)
@@ -50,14 +53,52 @@ def has(target, path):
         return False
 
 
-def works():
-    code = ("import sys; sys.path.insert(0, sys.argv[1]); import sana_kernel.web_server, pathlib; "
-            "sys.exit(not (pathlib.Path(sys.argv[1]) / 'web' / 'index.html').is_file())")
-    return subprocess.run([sys.executable, "-B", "-c", code, str(REPO)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+def works(limit=45):
+    """Start the version on trial: spare port, empty data folder, none of the reader's settings."""
+    with socket.socket() as spare:
+        spare.bind(("127.0.0.1", 0))
+        port = spare.getsockname()[1]
+    folder = tempfile.mkdtemp(prefix="sana-trial-")
+    code = "import sys; sys.path.insert(0, sys.argv.pop(1)); from sana_kernel import web_server; sys.exit(web_server.main(sys.argv[1:]))"
+    trial = subprocess.Popen(
+        [sys.executable, "-B", "-c", code, str(REPO), "--port", str(port), "--web-root", str(REPO / "web"), "--store", f"{folder}/k.sqlite3",
+         "--inbox", f"{folder}/c.sqlite3", "--shelf", f"{folder}/shelf", "--no-pdf-download", "--no-channels", "--no-browser"],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**ENV, "USERPROFILE": folder, "HOME": folder})
+    try:
+        end = time.monotonic() + limit
+        while time.monotonic() < end and trial.poll() is None:
+            if in_use(port) and ours(port):
+                return page_opens(port)
+            time.sleep(0.3)
+        return False
+    finally:
+        if trial.poll() is None:
+            stop(trial)
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def page_opens(port):
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        connection.request("GET", "/")
+        answer = connection.getresponse()
+        return answer.status == 200 and b"app.js" in answer.read()
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        connection.close()
+
+
+def stop(process):
+    subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        process.wait(10)
+    except subprocess.TimeoutExpired:
+        pass
 
 
 def update():
-    """Move this copy to the newest version; go back when the new one does not start."""
+    """Move this copy to the newest version. Returns the one before, when it moved."""
     before = git("rev-parse", "HEAD")
     if git("status", "--porcelain", "--untracked-files=no"):
         raise RuntimeError("files in sanakernel-full were changed by hand")
@@ -65,11 +106,14 @@ def update():
     target = "origin/main" if has("origin/main", MARKER) else f"origin/{BRANCH}"
     after = git("rev-parse", target)
     if after == before:
-        return
+        return ""
+    if REFUSED.is_file() and REFUSED.read_text(encoding="utf-8").strip() == after:
+        raise RuntimeError("the newest version failed here before, so the previous one is used")
     git("checkout", "--quiet", "--detach", after)
     if not works():
         git("checkout", "--quiet", "--detach", before)
         raise RuntimeError("the newest version does not start here, so the previous one is used")
+    return before
 
 
 def in_use(port):
@@ -100,11 +144,30 @@ def main():
                 webbrowser.open(f"http://127.0.0.1:{port}/#overview")
             return 0
         port += 1
+    before = ""
+    if "--no-update" not in sys.argv:
+        try:
+            before = update()
+            print("Đã có bản mới nhất. This is the newest version.")
+        except Exception as exc:  # offline, slow network: start what is here
+            print(f"Chưa cập nhật được, dùng bản đang có trên máy. Not updated, using the copy on this computer. ({exc})")
     try:
-        update()
-        print("Đã có bản mới nhất. This is the newest version.")
-    except Exception as exc:  # offline, slow network: start what is here
-        print(f"Chưa cập nhật được, dùng bản đang có trên máy. Not updated, using the copy on this computer. ({exc})")
+        code = serve(port, browser)
+    except Exception as exc:
+        if not before:
+            raise
+        print(f"{type(exc).__name__}: {exc}")
+        code = 1
+    if not code or not before:
+        return code
+    # It started on trial but not with the reader's own data: go back, once, in a fresh process.
+    print("Bản mới không chạy được, đang quay lại bản trước. The new version failed; going back to the one before.", flush=True)
+    REFUSED.write_text(git("rev-parse", "HEAD"), encoding="utf-8")
+    git("checkout", "--quiet", "--detach", before)
+    return subprocess.run([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:], "--no-update"]).returncode
+
+
+def serve(port, browser):
     sys.path.insert(0, str(REPO))
     from sana_kernel import web_server
     if REPO not in Path(web_server.__file__).resolve().parents:
@@ -126,8 +189,12 @@ if __name__ == "__main__":
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     sys.dont_write_bytecode = True
     try:
-        raise SystemExit(main())
+        result = main()
     except Exception as error:
-        print(f"\nKhông mở được. It did not open: {type(error).__name__}: {error}")
-        input("Bấm Enter để đóng. Press Enter to close.")
-        raise SystemExit(1)
+        print(f"{type(error).__name__}: {error}")
+        result = 1
+    if result and "--no-update" not in sys.argv:
+        print("\nKhông mở được. It did not open.")
+        if sys.stdin.isatty():
+            input("Bấm Enter để đóng. Press Enter to close.")
+    raise SystemExit(result)
