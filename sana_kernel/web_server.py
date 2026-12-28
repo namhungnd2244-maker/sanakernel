@@ -23,6 +23,7 @@ import webbrowser
 
 from . import epos
 from .cases import Cases
+from .abstracts import Abstracts
 from .article_intake import PMC_BUCKET, IntakeError, analyze_article, describe_source, find_by_title
 from .channels import IMAGE, Assistant, Channel, ChannelError, all_channels
 from .cli import DEFAULT_STORE
@@ -97,6 +98,7 @@ class Workbench(ThreadingHTTPServer):
         self.academy = academy or Academy(self.inbox.with_name("learning.sqlite3"), read_shipped(self.web_root / "cme-lessons.js"))
         self.reader = reader or Reader(read_document)
         self.fetch = fetch
+        self.abstracts = Abstracts(fetch)
         self.reports = ReportDesk(self.inbox.with_name("reports.sqlite3"))
         self.cases = Cases(self.inbox.with_name("cases.sqlite3"))
         self.store = Path(store)
@@ -294,6 +296,7 @@ READ_ACTIONS = {
     "/api/channels": lambda server, _asked: {"channels": [channel.status() for channel in server.channels.values()]},
     "/api/channel": _channel,
     "/api/document": _document,
+    "/api/abstracts": lambda server, asked: {"abstracts": server.abstracts.read(asked.get("pmids", "").split(","))},
     "/api/covers": lambda server, _asked: {"covers": server.shelf.covers() if server.shelf else {}},
     "/api/discussion": _discussion,
     "/api/latest": _latest,

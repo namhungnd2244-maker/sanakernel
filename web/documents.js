@@ -8,9 +8,10 @@ window.SANA_DOCUMENTS = (ui) => {
 
   const byId = (id) => document.getElementById(id);
   const LIBRARY = "library", PAGE = 25, CHOICES = 8;
-  const state = { channel: LIBRARY, words: "", picked: {}, pdf: false, free: false, wide: {}, shown: PAGE, open: "" };
+  const state = { channel: LIBRARY, words: "", picked: {}, pdf: false, free: false, wide: {}, shown: PAGE, open: "", brief: false };
   const held = {};            // entries of each channel, once read
-  let channels = [], covers = {}, inside = null, article = null, problem = "", asked = 0, pause = 0, timer = 0;
+  const abstracts = {};       // the abstracts of the articles that were on the screen, by PMID
+  let pauseAbstracts = 0, channels = [], covers = {}, inside = null, article = null, problem = "", asked = 0, pause = 0, timer = 0;
 
   const names = {
     library: ["SANA library", "Thư viện SANA"], pedrad: ["Pediatric Radiology", "Pediatric Radiology"], epos: ["ECR EPOS", "ECR EPOS"], radiographics: ["RadioGraphics", "RadioGraphics"],
@@ -121,6 +122,33 @@ window.SANA_DOCUMENTS = (ui) => {
   // Every way to the full text, the nearest first.
   const copies = (entry) => `${entry.own ? station.ownLink(entry.own) : ""}${entry.pdf ? station.pdfLink(entry.pdf) : ""}${entry.free && !entry.pdf ? station.copyLink(entry.free) : ""}`;
 
+  // The whole abstract stands under each article, with its headings, as in PubMed.
+  function abstractOf(pmid) {
+    const found = abstracts[pmid];
+    if (!found) return bi(["Reading the abstract.", "Đang lấy tóm tắt."], "p", "quiet inline");
+    if (found.failed) return `${bi(["The abstract *could not be read* now.", "Hiện *chưa lấy được* tóm tắt."], "p", "quiet inline")} <button type="button" class="again" data-abstracts-again>${bi(["Try again", "Thử lại"], "span", "inline")}</button>`;
+    if (!found.abstract.length) return bi(["*No abstract found* for this article, as is usual for letters and comments.", "*Chưa thấy tóm tắt* của bài này, thường gặp ở thư và bài bình luận."], "p", "quiet inline");
+    return `${found.abstract.map((part) => `<p lang="en">${part.heading ? `<b>${esc(part.heading.charAt(0) + part.heading.slice(1).toLowerCase())}:</b> ` : ""}${esc(part.text)}</p>`).join("")}
+      ${found.keywords.length ? `<p class="quiet" lang="en"><b>Keywords:</b> ${esc(found.keywords.join("; "))}</p>` : ""}${found.rights ? `<p class="quiet" lang="en">${esc(found.rights)}</p>` : ""}`;
+  }
+
+  // One question for all articles on the screen, once the reader has stopped typing.
+  function readAbstracts() {
+    clearTimeout(pauseAbstracts);
+    pauseAbstracts = setTimeout(async () => {
+      const wanted = [...new Set(Array.from(document.querySelectorAll("[data-abstract]"), (node) => node.dataset.abstract))].filter((pmid) => !abstracts[pmid] || abstracts[pmid].failed);
+      for (let from = 0; from < wanted.length; from += PAGE) {
+        const some = wanted.slice(from, from + PAGE);
+        try {
+          const response = await ask(`abstracts?pmids=${some.join(",")}`);
+          const result = await response.json();
+          some.forEach((pmid) => { abstracts[pmid] = (response.ok && result.abstracts[pmid]) || { failed: true }; });
+        } catch { some.forEach((pmid) => { abstracts[pmid] = { failed: true }; }); }
+        document.querySelectorAll("[data-abstract]").forEach((node) => { if (some.includes(node.dataset.abstract)) node.innerHTML = abstractOf(node.dataset.abstract); });
+      }
+    }, 400);
+  }
+
   function card(entry) {
     const line = [entry.in, entry.year && !String(entry.in).includes(entry.year) ? entry.year : ""].filter(Boolean).join(" · ") || names[state.channel][1];
     const number = state.channel === "epos" ? `ECR ${entry.year} / ${entry.key.split("/")[1]}` : line;
@@ -131,7 +159,7 @@ window.SANA_DOCUMENTS = (ui) => {
       <div><p class="num-line">${esc(number)}</p><h2 lang="und"><button type="button" data-open="${esc(entry.key)}">${esc(entry.title)}</button></h2>${entry.vi ? `<p class="vi-title" lang="vi">${esc(entry.vi)}</p>` : ""}
       <p class="quiet">${esc(entry.authors)}</p>${station.noticeOf(entry)}
       <p class="ref-foot">${copies(entry)}${labels.map((pair) => bi(pair, "span", "inline")).join("")}${entry.figures ? bi([`${entry.figures} figures`, `${entry.figures} hình`], "span", "inline") : ""}</p></div>
-      ${entry.award ? `<p class="award">${esc(entry.award)}</p>` : ""}</li>`;
+      ${entry.pmid && isLocal() && !state.brief ? `<div class="abstract" data-abstract="${esc(entry.pmid)}">${abstractOf(entry.pmid)}</div>` : ""}${entry.award ? `<p class="award">${esc(entry.award)}</p>` : ""}</li>`;
   }
 
   function filling() {
@@ -155,7 +183,7 @@ window.SANA_DOCUMENTS = (ui) => {
     const more = found.length - state.shown;
     return `<div class="facets">${rowsOf(state.channel).map(choices).join("")}</div>
       <div class="found"><p>${biHtml(`<b>${found.length.toLocaleString("en-US")}</b> ${found.length === 1 ? "document" : "documents"} found`, `Tìm thấy <b>${found.length.toLocaleString("vi-VN")}</b> tài liệu`, "span", "inline")}</p>
-        ${chosen ? `<button type="button" data-clear>${bi(["Clear all choices", "Bỏ mọi lựa chọn"], "span", "inline")}</button>` : ""}<button type="button" data-export>${bi(["Export to Zotero, EndNote", "Xuất sang Zotero, EndNote"], "span", "inline")}</button></div>
+        ${isLocal() && ["assistant", "epos"].indexOf(state.channel) < 0 ? `<button type="button" data-brief>${bi(state.brief ? ["Show abstracts", "Hiện tóm tắt"] : ["Titles only", "Chỉ hiện tên bài"], "span", "inline")}</button>` : ""}${chosen ? `<button type="button" data-clear>${bi(["Clear all choices", "Bỏ mọi lựa chọn"], "span", "inline")}</button>` : ""}<button type="button" data-export>${bi(["Export to Zotero, EndNote", "Xuất sang Zotero, EndNote"], "span", "inline")}</button></div>
       ${filling()}${state.channel === LIBRARY && state.picked.topic ? station.topicPanel(state.picked.topic) : ""}
       ${found.length ? `<ul class="docs">${found.slice(0, state.shown).map(card).join("")}</ul>` : bi(["Nothing here matches. That does *not* mean no evidence exists: try fewer words, or English terms.", "Không có tài liệu nào khớp. Điều đó *không* có nghĩa là không có bằng chứng: hãy dùng ít từ hơn hoặc thử thuật ngữ tiếng Anh."], "p", "columns none")}
       ${more > 0 ? `<button class="button" type="button" data-more-docs>${bi([`Show ${Math.min(more, PAGE)} more`, `Xem thêm ${Math.min(more, PAGE)}`], "span", "inline")}</button>` : ""}`;
@@ -188,11 +216,12 @@ window.SANA_DOCUMENTS = (ui) => {
   function draw() {
     if (!byId("documents")) return;
     if (state.open) { byId("page-content").innerHTML = page(); return; }
-    if (!byId("documents-results")) { byId("page-content").innerHTML = page(); station.draw(); return; }
+    if (!byId("documents-results")) { byId("page-content").innerHTML = page(); station.draw(); readAbstracts(); return; }
     byId("documents-tabs").innerHTML = tabs();
     byId("documents-about").innerHTML = aboutChannel();
     byId("documents-results").innerHTML = results();
     station.draw();
+    readAbstracts();
   }
 
   // Words inside the texts: the library's own index, or the search of EPOS itself.
@@ -278,7 +307,7 @@ window.SANA_DOCUMENTS = (ui) => {
       <dl class="facts">${facts.map(([name, value]) => `<div><dt>${bi(name, "span", "stack")}</dt><dd>${value}</dd></div>`).join("")}</dl>
       <p class="links doc-actions">${copies(entry)}${doc.channel === LIBRARY && isLocal() && !entry.own ? station.ownChooser(doc.key) : ""}${safeLink(original, bi(["Open the original", "Mở bài gốc"], "span", "inline"))}${translateLink({ pmcid: doc.pmcid, pmid: doc.pmid })}<button type="button" data-talk>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button><button type="button" data-cite-doc>${bi(["Copy the citation", "Chép trích dẫn"], "span", "inline")}</button>${doc.pmcid && doc.licence.open && doc.sections.length > 2 ? `<button type="button" data-make-lesson>${bi(["Make a CME lesson", "Soạn bài CME"], "span", "inline")}</button>` : ""}</p><div id="document-status" role="status"></div><div class="own-status" role="status"></div>
       ${doc.note === "images_only" ? bi(["Only the *images* are shown here. Read the *text* on the original page.", "Ở đây chỉ hiện *hình ảnh*. Hãy đọc *phần chữ* tại trang gốc."], "p", "columns missing") : ""}
-      ${doc.abstract.length ? `<section id="abstract">${bi(["Abstract", "Tóm tắt"], "h2", "stack")}${doc.abstract.map((part) => `<p lang="en">${part.heading ? `<b>${esc(part.heading)}.</b> ` : ""}${esc(part.text)}</p>`).join("")}</section>` : doc.sections.length ? "" : bi(["This article has *no abstract* in PubMed.", "Bài này *không có tóm tắt* trên PubMed."], "p", "columns none")}
+      ${doc.abstract.length ? `<section id="abstract">${bi(["Abstract", "Tóm tắt"], "h2", "stack")}${doc.abstract.map((part) => `<p lang="en">${part.heading ? `<b>${esc(part.heading)}.</b> ` : ""}${esc(part.text)}</p>`).join("")}</section>` : doc.sections.length ? "" : doc.problems.some((one) => one.provider !== "PMC") ? `<div class="columns none">${bi(["The abstract *could not be read* now: PubMed or Europe PMC did not answer this computer.", "Hiện *chưa lấy được* tóm tắt: PubMed hoặc Europe PMC không trả lời máy này."], "p", "stack")}<button type="button" class="button" data-open="${esc(doc.key)}">${bi(["Try again", "Thử lại"], "span", "inline")}</button></div>` : bi(["*No abstract found* for this article, as is usual for letters and comments.", "*Chưa thấy tóm tắt* của bài này, thường gặp ở thư và bài bình luận."], "p", "columns none")}
       ${doc.sections.map((part, i) => `<section id="part-${i}">${part.title ? `<h${Math.min(part.level + 1, 4)} lang="en">${esc(part.title)}</h${Math.min(part.level + 1, 4)}>` : ""}${part.blocks.map(block).join("")}${part.link ? `<p class="links">${safeLink(part.link, bi(["Read this part on the original page", "Đọc phần này tại trang gốc"], "span", "inline"))}</p>` : ""}</section>`).join("")}
       ${pictures.length > 1 ? `<section id="all-figures">${bi(["All figures", "Tất cả hình"], "h2", "stack")}<ul class="strip">${pictures.map(([figure, index]) => `<li><button type="button" class="shot" data-zoom="${index}" aria-label="${esc(figure.label)}"><img src="${esc(figure.image_url.startsWith("https://epos.") ? `${figure.image_url}?maxheight=300&maxwidth=300` : figure.image_url)}" alt="" loading="lazy" decoding="async"></button><span lang="en">${esc(figure.label)}</span></li>`).join("")}</ul></section>` : ""}
       ${doc.references.length ? `<section id="references">${bi(["References", "Tài liệu tham khảo"], "h2", "stack")}<ol class="sources" lang="en">${doc.references.map((ref) => `<li>${esc(ref.text)} ${ref.doi ? safeLink(`https://doi.org/${encodeURI(ref.doi)}`, "DOI") : ref.pmid ? safeLink(`https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(ref.pmid)}/`, "PubMed") : ""}</li>`).join("")}</ol></section>` : ""}
@@ -316,6 +345,8 @@ window.SANA_DOCUMENTS = (ui) => {
         if (again) again.focus({ preventScroll: true });
       } else if (at("wide")) { state.wide[at("wide").dataset.wide] = !state.wide[at("wide").dataset.wide]; draw(); }
       else if (at("clear")) api.show({ channel: state.channel });
+      else if (at("brief")) { state.brief = !state.brief; draw(); }
+      else if (at("abstracts-again")) readAbstracts();
       else if (at("more-docs")) { state.shown += PAGE; draw(); }
       else if (at("export")) station.exportList(at("export"), matching().map((entry) => ({ title: entry.title, by: entry.authors, in: entry.in || names[state.channel][0], year: entry.year, doi: entry.doi || "", pmid: entry.pmid || "" })));
       else if (at("open")) {

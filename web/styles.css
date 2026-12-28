@@ -350,6 +350,8 @@ nav a:hover{color:var(--film-ink);background:#16272a}
 .docs{margin-bottom:22px}
 .doc{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 22px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start}
 .doc>div{display:grid;gap:5px}
+.doc>.abstract{grid-column:2/-1;gap:7px;max-width:82ch;font-size:15.5px;line-height:1.6;margin-top:4px}
+.doc .again{border:0;background:none;color:var(--teal);text-decoration:underline;min-height:34px;justify-self:start;padding:0}
 .cover{display:grid;place-items:center;width:150px;height:112px;padding:5px;border:0;border-radius:8px;background:var(--film);color:var(--film-quiet);font-weight:800;font-size:22px;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:contain;display:block}
 .num-line{font-size:14px;font-weight:600;color:var(--teal)}
@@ -618,6 +620,7 @@ b.match{background:var(--mark);box-shadow:0 0 0 3px var(--mark);border-radius:3p
   .facet{grid-template-columns:minmax(0,1fr)}
   .facet>b{padding-top:2px}
   .doc{grid-template-columns:92px minmax(0,1fr);gap:6px 14px}
+  .doc>.abstract{grid-column:1/-1}
   .doc .award{grid-column:2;justify-self:start}
   .cover{width:92px;height:78px;font-size:16px}
   .doc :is(h2,h3){font-size:16.5px}
