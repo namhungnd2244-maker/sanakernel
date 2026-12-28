@@ -696,3 +696,9 @@ b.match{background:var(--mark);box-shadow:0 0 0 3px var(--mark);border-radius:3p
 .flags li{padding:4px 10px;border-radius:6px;background:var(--mark);font-size:14px}
 @media(max-width:760px){.translation>li{grid-template-columns:1fr;gap:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.prose{display:grid;gap:6px}
+.table-wrap{overflow-x:auto}
+table.compare{border-collapse:collapse;width:100%;font-size:14.5px}
+table.compare caption{text-align:start;padding:0 0 8px;font-weight:600}
+table.compare :is(th,td){border-top:1px solid var(--line,#ddd);padding:8px 10px;vertical-align:top;text-align:start}
+table.compare thead th{border-top:0}

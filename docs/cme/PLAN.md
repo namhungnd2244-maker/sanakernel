@@ -41,16 +41,22 @@ The model is `cme-tpl-neuroblastoma` in `web/cme/c01.js`. Each lesson:
    not memorised (sympathetic tissue around the vessels and roots, hence encasement and foramina).
 3. **Teaches the reasoning**: what to look at first, which finding changes the probability, what
    changes management, what to write in the report and what not to claim ("L2", never "unresectable").
-4. **Look-alikes** compared on the few findings that truly separate them, with the case where they
-   fail (a purely cystic adrenal lesion can still be a neuroblastoma; time separates it from blood).
-5. **Honest about disagreement**: when sources disagree, say so and cite both (IDRFs and survival).
+4. **Look-alikes** compared on the few findings that truly separate them, in one short table
+   (`table`), with the cases where the rule fails and what to write when the answer stays uncertain
+   (Wilms tumour in the cava, intrarenal neuroblastoma, mesoblastic nephroma under one year).
+5. **Honest about disagreement and about the size of the evidence**: when sources disagree, say so,
+   cite both, and say which is larger (IDRFs: one centre of 106 children against a European cohort of
+   534 and a meta-analysis of 1132). Look for the larger or later evidence before leaning on one series.
+   Say what a classification covers and when it does not apply (INRGSS is set before treatment).
 6. **Classifications** by their proper name and version, cited to the original or current source
    (`classifications`); levels of evidence on every reference, marked `level_by: "AI"` unless the
    source states its own.
 7. **Questions** are single best answer, from described images, with wrong options a thoughtful
    resident might pick, and a reason for every option (`reasons`) on imaging grounds.
-8. **Reasoning blocks** (`reason`) hold the writer's own synthesis, shown apart from what sources
-   state, and stay a minority. No invented cases, experience or anecdotes.
+8. **Continuous prose that carries an argument** (`prose`): each paragraph makes a point, with the
+   reference number in the sentence it supports and the quoted words under it (`cites`). A sentence
+   without a number is the writer's own reasoning, and the page says so. Lists only for real lists.
+   A longer synthesis goes in a `reason` box. No invented cases, experience or anecdotes.
 9. **Vietnamese** written by a specialist for Vietnamese readers, not translated line by line;
    English equally natural.
 10. **Sources**: an open CC BY article where there is one (figures allowed); otherwise PubMed
@@ -58,7 +64,12 @@ The model is `cme-tpl-neuroblastoma` in `web/cme/c01.js`. Each lesson:
     word for word (`scripts/cme_check_sources.py`). A template that looks wrong is reported, not taught.
 11. **Links** (`links`): the condition id, the look-alike condition ids, the variants explained.
 12. **Self-review**: after drafting, read it as a demanding senior: cut anything generic that could
-    stand in any lesson, check each claim against its source, rewrite.
+    stand in any lesson, check each claim against its source, ask what a senior would raise that the
+    lesson leaves out, rewrite. A claim that no quotable source supports is named and left out
+    (the marrow limit for MS, the size limits of the COG observation study).
+13. **Practice that follows from evidence**: when the lesson says what to do (watch or operate, which
+    test next), it states the evidence for that practice, with its limits (age, size, triggers), and
+    the questions agree with it.
 
 All lessons stay marked as AI drafts not reviewed by a doctor. They carry no CME credit.
 
@@ -66,7 +77,10 @@ All lessons stay marked as AI drafts not reviewed by a doctor. They carry no CME
 
 A lesson is written as a compact draft and built with `scripts/cme_build.py web/cme/cNN.js draft.json`.
 Fields: `condition`, `compares`, `variants`, `pmc` (optional open article) with `article` (its design
-and level), `refs` (PubMed numbers with design and level; details come from the templates' `refs`),
+and level), `refs` (PubMed numbers, or `pmc` for a further open article, with design and level;
+details come from the templates' `refs` or from `meta`),
 `classifications`, `title`, `needs`, `keywords`, `outcomes`, `sections` (blocks:
-`[en, vi, quote, ref]`, `{"reason": [en, vi]}`, `{"fig": n, "p": [en, vi]}`, `{"ask": [..], "ans": [..]}`),
+`{"p": [en, vi], "c": [[ref, quote], ...]}` for a paragraph with `[ref]` marks,
+`{"table": {"cap": [en, vi], "head": [...], "rows": [[...]]}}`, `[en, vi, quote, ref]`,
+`{"reason": [en, vi]}`, `{"fig": n, "p": [en, vi]}`, `{"ask": [..], "ans": [..]}`),
 `points`, `questions` (`s`, `o`, `a`, `out`, `w`, `why`, `q`, `r`). The id becomes `cme-tpl-<condition>`.

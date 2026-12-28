@@ -159,6 +159,30 @@ def _section(raw: Any, references: int, kind: str = "article") -> Dict[str, Any]
             blocks.append({"reason": _pair(block["reason"], "a line of reasoning", 1500)})
         elif "ask" in block:
             blocks.append({"ask": _pair(block["ask"], "a question to think about", 900), "answer": _pair(block.get("answer"), "its answer", 1500)})
+        elif "prose" in block:
+            # A paragraph that carries an argument: [n] marks the sentence a reference supports, and each
+            # marked reference brings the words it is quoted for. Sentences without a mark are the writer's.
+            text = _pair(block["prose"], "a paragraph", 3000)
+            cites = block.get("cites")
+            _need(isinstance(cites, list) and 1 <= len(cites) <= 12, "a paragraph quotes 1 to 12 sources")
+            cites = [{"ref": _refs([one.get("ref")] if isinstance(one, dict) else None, references)[0],
+                      "quote": _quote(one.get("quote") if isinstance(one, dict) else None, "a paragraph")} for one in cites]
+            marked = [set(int(n) for n in re.findall(r"\[(\d+)\]", side)) for side in text]
+            _need(marked[0] == marked[1], "both languages of a paragraph mark the same references")
+            _need(marked[0] == {one["ref"] for one in cites}, "each marked reference is quoted, and each quotation is marked")
+            blocks.append({"prose": text, "cites": cites})
+        elif "table" in block:
+            table = block["table"]
+            _need(isinstance(table, dict) and isinstance(table.get("head"), list) and 2 <= len(table["head"]) <= 5
+                  and isinstance(table.get("rows"), list) and 1 <= len(table["rows"]) <= 10, "a table has 2 to 5 columns and 1 to 10 rows")
+            head = [_pair(cell, "a column heading", 120) for cell in table["head"]]
+            rows = []
+            for row in table["rows"]:
+                _need(isinstance(row, list) and len(row) == len(head), "every row of a table fills each column")
+                rows.append([_pair(cell, "a table cell", 400) for cell in row])
+            for cell in [*head, *(one for row in rows for one in row)]:
+                _need(all(1 <= int(n) <= references for side in cell for n in re.findall(r"\[(\d+)\]", side)), "a table cites references the lesson lists")
+            blocks.append({"table": {"caption": _pair(table.get("caption"), "the caption of a table", 300), "head": head, "rows": rows}})
         else:
             refs = _refs(block.get("refs"), references)
             blocks.append({"text": _pair(block.get("text"), "a statement"), "refs": refs, "quote": _quote(block.get("quote"), "a statement")})
@@ -196,6 +220,7 @@ def quotes_of(lesson: Dict[str, Any]) -> List[str]:
 def cited_quotes(lesson: Dict[str, Any]) -> List[tuple]:
     """Each quotation with the references it may be found in."""
     return ([(block["quote"], block.get("refs") or [1]) for section in lesson["sections"] for block in section["blocks"] if "quote" in block]
+            + [(one["quote"], [one["ref"]]) for section in lesson["sections"] for block in section["blocks"] for one in block.get("cites", [])]
             + [(q["quote"], q.get("refs") or [1]) for q in lesson["questions"]])
 
 

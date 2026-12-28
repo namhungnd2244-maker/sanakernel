@@ -77,6 +77,8 @@ window.SANA_LESSONS = (ui) => {
 
   function block(part, lesson, count) {
     if (part.text) return `${bi(part.text, "p", "columns")}${quoted(part.quote, cited(lesson, part.refs))}`;
+    if (part.prose) return `<div class="prose">${bi(part.prose, "p", "columns")}<details class="proof"><summary>${bi(["What the sources say", "Nguồn viết gì"], "span", "inline")}</summary>${part.cites.map((one) => `<blockquote lang="en"><b>[${one.ref}]</b> ${esc(one.quote)}</blockquote><p class="quiet" lang="en">${esc(cited(lesson, [one.ref]))}</p>`).join("")}</details></div>`;
+    if (part.table) return `<div class="table-wrap"><table class="compare"><caption>${bi(part.table.caption, "span", "stack")}</caption><thead><tr>${part.table.head.map((cell) => `<th scope="col">${bi(cell, "span", "stack")}</th>`).join("")}</tr></thead><tbody>${part.table.rows.map((row) => `<tr>${row.map((cell, place) => place ? `<td>${bi(cell, "span", "stack")}</td>` : `<th scope="row">${bi(cell, "span", "stack")}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     if (part.reason) return `<div class="reasoning">${bi(["Reasoning, not quoted from a source", "Lập luận, không trích từ nguồn"], "b", "stack")}${bi(part.reason, "p", "columns")}</div>`;
     if (part.ask) return `<div class="think">${bi(["Think first", "Suy nghĩ trước"], "b", "stack")}${bi(part.ask, "p", "columns")}<details><summary>${bi(["Show the answer", "Xem lời giải"], "span", "inline")}</summary>${bi(part.answer, "p", "columns")}</details></div>`;
     const index = count.figures++;
@@ -133,6 +135,7 @@ window.SANA_LESSONS = (ui) => {
       ${bi(["Draft written with AI, *not reviewed* by a doctor. No CME credit.", "Bản nháp soạn với AI, *chưa có bác sĩ thẩm định*. Không cấp tín chỉ CME."], "p", "columns missing")}
       <section id="about"><dl class="facts">${facts.map(([name, value]) => `<div><dt>${bi(name, "span", "stack")}</dt><dd>${value}</dd></div>`).join("")}</dl>
       ${bi(["After this lesson you will be able to", "Sau bài học này, bạn có thể"], "h2", "stack")}<ol class="sources">${lesson.outcomes.map((outcome) => `<li>${bi(outcome, "span", "columns")}</li>`).join("")}</ol></section>
+      ${lesson.sections.some((part) => part.blocks.some((one) => one.prose)) ? `<p class="quiet">${bi(["A number in brackets, like [2], marks a sentence that the reference with that number supports; *What the sources say* shows its words. A sentence without a number is the writer's own reasoning.", "Số trong ngoặc, như [2], đánh dấu câu được tài liệu số đó ủng hộ; mục *Nguồn viết gì* cho xem nguyên văn. Câu không có số là lập luận của người viết."], "span", "columns")}</p>` : ""}
       ${lesson.sections.map((part, i) => `<section id="step-${i}">${bi(part.title, "h2", "stack")}${part.blocks.map((one) => block(one, lesson, count)).join("")}</section>`).join("")}
       <section id="points">${bi(["Key points", "Điểm cần nhớ"], "h2", "stack")}<ul class="claims">${lesson.points.map((point) => `<li>${bi(point, "span", "columns")}</li>`).join("")}</ul></section>
       <section id="test">${bi(["Test yourself", "Kiểm tra kiến thức"], "h2", "stack")}<div id="quiz-box">${questions(lesson)}</div></section>

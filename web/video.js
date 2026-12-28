@@ -26,6 +26,8 @@ window.SANA_VIDEO = (ui) => {
       const flush = () => { if (lines.length) slides.push({ title: say(part.title), lines, chapter: true }); lines = []; };
       part.blocks.forEach((one) => {
         if (one.text || one.reason) { lines.push(say(one.text || one.reason)); if (lines.length === 2) flush(); }
+        else if (one.prose) { flush(); say(one.prose).replace(/\s*\[\d+\]/g, "").split(/(?<=[.!?])\s+/).forEach((line) => { lines.push(line); if (lines.length === 2) flush(); }); flush(); }
+        else if (one.table) { flush(); slides.push({ title: say(one.table.caption), lines: one.table.rows.map((row) => row.map(say).join(": ").replace(/\s*\[\d+\]/g, "")) }); }
         else if (one.figure) { flush(); slides.push({ kind: "figure", title: `${say(part.title)}: ${one.figure.label}`, image: one.figure.image, lines: [say(one.point)], credit: `${one.figure.label}. ${credit}` }); }
         else { flush(); slides.push({ kind: "ask", title: words("Think first", "Suy nghĩ trước"), lines: [say(one.ask)] }, { title: words("Answer", "Lời giải"), lines: [say(one.answer)] }); }
       });

@@ -130,6 +130,29 @@ class LessonFormTests(unittest.TestCase):
         self.assertEqual(missing_cited(checked, {1: first, 2: {"abstract": []}}), [checked["questions"][0]["quote"]])
 
 
+    def test_a_paragraph_marks_what_its_sources_support(self):
+        lesson = copy.deepcopy(SHIPPED[0])
+        lesson["references"].append({"text": "Second. J, 2020.", "pmid": "2"})
+        quote = lesson["questions"][0]["quote"]
+        good = {"prose": ["The first source says so [1], and a second agrees [2]. This sentence is the writer's.", "Nguồn thứ nhất nói vậy [1], nguồn thứ hai đồng ý [2]. Câu này là của người viết."],
+                "cites": [{"ref": 1, "quote": quote}, {"ref": 2, "quote": "A second source says the same thing."}]}
+        lesson["sections"][0]["blocks"].append(good)
+        checked = check_lesson(lesson)
+        self.assertIn((quote, [1]), cited_quotes(checked))
+        self.assertIn(("A second source says the same thing.", [2]), cited_quotes(checked))
+        for broken in ({**good, "prose": ["Only one mark [1].", "Chỉ một số [1]."]},  # a quotation is not marked
+                       {**good, "prose": [good["prose"][0], "Thiếu số."]},  # the languages differ
+                       {**good, "cites": []}, {**good, "cites": [{"ref": 9, "quote": quote}]}):
+            with self.subTest(broken), self.assertRaises(LessonError):
+                check_lesson({**lesson, "sections": [{**lesson["sections"][0], "blocks": [broken]}]})
+        table = {"table": {"caption": ["Look-alikes", "Bệnh giống"], "head": [["Sign", "Dấu hiệu"], ["A", "A"]], "rows": [[["Vessels", "Mạch"], ["Wrapped [1]", "Bị ôm [1]"]]]}}
+        self.assertTrue(check_lesson({**lesson, "sections": [{**lesson["sections"][0], "blocks": [table]}]}))
+        for broken in ({"table": {**table["table"], "rows": [[["Vessels", "Mạch"]]]}},  # a row misses a column
+                       {"table": {**table["table"], "rows": [[["Vessels", "Mạch"], ["Wrapped [7]", "Bị ôm [7]"]]]}}):
+            with self.subTest(broken), self.assertRaises(LessonError):
+                check_lesson({**lesson, "sections": [{**lesson["sections"][0], "blocks": [broken]}]})
+
+
 class AcademyTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -300,7 +323,7 @@ class VideoTests(unittest.TestCase):
               const slides = video.slidesOf(lesson, side);
               assert.equal(slides.filter((slide) => slide.kind === "figure").length, lesson.sections.flatMap((part) => part.blocks).filter((block) => block.figure).length);
               const total = slides.reduce((sum, slide) => sum + slide.seconds, 0);
-              assert(total > 180 && total < 900, String(total));
+              assert(total > 180 && total < lesson.minutes * 60, String(total));  // a video never runs longer than the lesson
               let at = 0;
               const times = slides.map((slide) => ({ slide, from: at, to: at += slide.seconds }));
               const cues = video.captions(times);

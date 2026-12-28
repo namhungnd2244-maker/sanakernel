@@ -36,8 +36,8 @@ DISCLOSURE = {
     "conflicts": ["None for the lesson. For the authors of the sources, see the sources.",
                   "Bài học không có xung đột lợi ích. Về tác giả các nguồn, hãy xem trong nguồn."],
     "funding": ["No funding and no commercial support.", "Không nhận tài trợ và không có hỗ trợ thương mại."],
-    "ai": ["The text was written by AI. Every statement and answer quotes a source, and a program has checked that each quotation is really there. Levels of evidence marked as assigned by AI are a judgement, not the source's own.",
-           "Nội dung do AI viết. Mỗi ý và mỗi đáp án đều trích nguyên văn một nguồn, và chương trình đã kiểm tra rằng câu trích có thật trong nguồn. Mức chứng cứ ghi do AI xác định là nhận định, không phải của nguồn."],
+    "ai": ["The text was written by AI. Every sourced statement and every answer quotes its source, and a program has checked that each quotation is really there. Sentences without a reference number, and boxes marked as reasoning, are the writer's own reasoning. Levels of evidence marked as assigned by AI are a judgement, not the source's own.",
+           "Nội dung do AI viết. Mỗi ý có nguồn và mỗi đáp án đều trích nguyên văn nguồn của nó, và chương trình đã kiểm tra rằng câu trích có thật trong nguồn. Câu không có số tài liệu, và các ô ghi là lập luận, là lập luận của người viết. Mức chứng cứ ghi do AI xác định là nhận định, không phải của nguồn."],
 }
 AUDIENCE = ["Paediatric radiology residents, and radiologists who report children's imaging",
             "Bác sĩ nội trú chẩn đoán hình ảnh nhi khoa, và bác sĩ chẩn đoán hình ảnh đọc phim trẻ em"]
@@ -84,7 +84,8 @@ def build(draft: dict) -> dict:
         source, document = open_article(draft["pmc"])
         sources.append({**source, "kind": "article"})
     for item in draft["refs"]:
-        sources.append({**pubmed_reference(item, refs), "kind": "abstract"})
+        # A further reference is an open article ("pmc") read in full, or a PubMed abstract ("pmid").
+        sources.append({**open_article(item["pmc"])[0], "kind": "article"} if item.get("pmc") else {**pubmed_reference(item, refs), "kind": "abstract"})
     for number, (one, item) in enumerate(zip(sources, ([draft["article"]] if draft.get("pmc") else []) + draft["refs"]), 1):
         ref = {"text": f"{one['authors']} {one['title']}. {one['journal']}, {one['year']}.", "doi": one["doi"], "pmid": one["pmid"],
                "design": item["design"], "level": item["level"], "level_by": item.get("level_by", "AI")}
@@ -107,6 +108,11 @@ def build(draft: dict) -> dict:
                 blocks.append({"text": block[:2], "refs": [block[3] if len(block) == 4 else 1], "quote": block[2]})
             elif "reason" in block:
                 blocks.append({"reason": block["reason"]})
+            elif "p" in block and "c" in block:
+                blocks.append({"prose": block["p"], "cites": [{"ref": ref, "quote": quote} for ref, quote in block["c"]]})
+            elif "table" in block:
+                table = block["table"]
+                blocks.append({"table": {"caption": table["cap"], "head": table["head"], "rows": table["rows"]}})
             elif "fig" in block:
                 figure = document["figures"][block["fig"]]
                 assert not figure["is_table"] and figure["image_url"], block
@@ -130,7 +136,7 @@ def build(draft: dict) -> dict:
     assert {q["outcome"] for q in questions} == set(range(len(checked["outcomes"]))), "an outcome is not tested"
     assert sum("ask" in b for s in checked["sections"] for b in s["blocks"]) >= 2, "a lesson needs two questions to think about"
     every = [b for s in checked["sections"] for b in s["blocks"]]
-    assert sum("reason" in b for b in every) <= sum("text" in b for b in every) // 2, "reasoning stays a minority beside what the sources state"
+    assert sum("reason" in b for b in every) <= sum("text" in b or "prose" in b for b in every) // 2, "reasoning stays a minority beside what the sources state"
     for quote, cited in cited_quotes(checked):
         if not all(checked["references"][ref - 1].get("pmcid") for ref in cited):
             assert len(quote.split()) <= 45, f"a quotation from an abstract stays short: {quote}"
