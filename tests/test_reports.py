@@ -289,8 +289,10 @@ class TemplateTests(unittest.TestCase):
             eval(fs.readFileSync("web/normals-data.js", "utf8"));
             eval(fs.readFileSync("web/normals.js", "utf8"));
             eval(fs.readFileSync("web/reports.js", "utf8"));
+            for (const name of ["links", "terms", "related"]) eval(fs.readFileSync(`web/${name}.js`, "utf8"));
             const pair = (value) => value.join("|");
-            const page = window.SANA_REPORT_PAGE({ bi: pair, esc: String, fold: (text) => text.toLowerCase(), heading: pair, rule: pair, notice: pair, ask: null, isLocal: () => false, connected: async () => {}, safeLink: () => "", gallery: null });
+            const relations = window.SANA_RELATED({ bi: pair, esc: String, templates: () => page.conditions(), lessons: () => [] });
+            const page = window.SANA_REPORT_PAGE({ bi: pair, esc: String, fold: (text) => text.toLowerCase(), heading: pair, rule: pair, notice: pair, ask: null, isLocal: () => false, connected: async () => {}, safeLink: () => "", gallery: null, relations: () => relations });
             const press = (name, value) => page.click({ closest: (selector) => (selector === `[data-${name}]` ? { dataset: { [name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())]: value } } : null) });
             (async () => {
               let count = 0;

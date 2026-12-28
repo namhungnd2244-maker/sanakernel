@@ -494,7 +494,14 @@ nav a:hover{color:var(--film-ink);background:#16272a}
 .topics h2{font-size:18px}
 .topics h3{font-size:14.5px;color:var(--teal);font-weight:600}
 .topics li{padding:4px 0}
-.topics button{text-align:start}
+.topics button{display:inline-block;width:auto;min-height:36px;padding:4px 0;border:0;text-align:start;line-height:1.45}
+#related{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start;margin-block:22px}
+#related>h2{grid-column:1/-1}
+.used{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;text-align:start}
+.used button.plain{padding:0;text-align:start}
+.normals .used{display:grid;gap:4px;padding:4px 18px 16px}
+#trail:empty{display:none}
+#trail{max-width:1240px;padding:14px max(24px,3vw) 0}
 .context{display:grid;gap:15px;padding:20px 22px;border-radius:12px;background:var(--panel);font-size:15px;line-height:1.55}
 .context h3{font-size:14.5px;color:var(--teal);font-weight:600}
 .context .proof{margin-top:2px}
@@ -634,7 +641,7 @@ b.match{background:var(--mark);box-shadow:0 0 0 3px var(--mark);border-radius:3p
   .langs{order:6}
   .langs button{padding:0 9px}
   .here{font-size:17px}
-  .page,.preview{padding-inline:16px}
+  .page,.preview,#trail{padding-inline:16px}
   .hero{margin-inline:-16px;padding:32px 16px 0;display:block}
   .hero figure{margin-top:8px}
   .hand{max-width:420px}

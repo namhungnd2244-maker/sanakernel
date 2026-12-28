@@ -558,7 +558,7 @@
 
   function termList() {
     const groups = termHits().map(([group, hits]) => `<section class="block">${bi([group.en, group.vi], "h2", "pair")}<dl class="terms">${hits.map(([code, en, vi]) =>
-        `<div><dt lang="en">${esc(en)}</dt><dd lang="vi">${esc(vi)}</dd><dd>${code ? `<code>${esc(code)}</code>` : ""}</dd></div>`).join("")}</dl></section>`).join("");
+        `<div><dt lang="en">${esc(en)}</dt><dd lang="vi">${esc(vi)}</dd><dd class="used">${code ? `<code>${esc(code)}</code>` : relations.term(en)}</dd></div>`).join("")}</dl></section>`).join("");
     return groups || bi([`No term matches “${termQuery}”.`, `Không có thuật ngữ nào khớp với “${termQuery}”.`], "p", "columns none");
   }
 
@@ -586,6 +586,10 @@
     toDiscussion: () => goTo("discussion"),
     safeLink, relist: () => documents.load()
   });
+
+  // -- What belongs together ---------------------------------------------------
+
+  const relations = window.SANA_RELATED({ bi, esc, templates: () => reports.conditions(), lessons: () => cme.lessons() });
 
   // -- Knowledge desk ---------------------------------------------------------
 
@@ -621,23 +625,23 @@
   // -- Documents, lessons, discussion -------------------------------------------
 
   const documents = window.SANA_DOCUMENTS({
-    bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, safeLink, station, gallery, TERMS, translate: (text) => { translation.fill(text); goTo("translate"); },
+    bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, safeLink, station, gallery, TERMS, relations: () => relations, translate: (text) => { translation.fill(text); goTo("translate"); },
     isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), lessonRequest: (article) => cme.lessonRequest(article)
   });
 
   const cme = window.SANA_LESSONS({
-    bi, biHtml, esc, notice, heading, section, rule, ask, safeLink, gallery,
+    bi, biHtml, esc, notice, heading, section, rule, ask, safeLink, gallery, relations: () => relations,
     video: window.SANA_VIDEO({ bi, esc, ask, safeLink }),
     isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject)
   });
 
   const reports = window.SANA_REPORT_PAGE({
-    bi, esc, fold, notice, heading, rule, ask, safeLink, gallery,
+    bi, esc, fold, notice, heading, rule, ask, safeLink, gallery, relations: () => relations,
     isLocal: () => local, connected: () => connection
   });
 
   const timelines = window.SANA_TIMELINES({
-    bi, biHtml, esc, heading, section, rule, ask, safeLink,
+    bi, biHtml, esc, heading, section, rule, ask, safeLink, relations: () => relations,
     isLocal: () => local, connected: () => connection
   });
 
@@ -657,13 +661,44 @@
   });
 
   // A page opened from the menu or from another page starts at its beginning.
-  function goTo(view) {
+  function goTo(view, kept = []) {
+    setTrail(kept);
     documents.leave();
     cme.leave();
     discussion.leave();
     reports.leave();
     translation.leave();
     setView(view);
+  }
+
+  // A link from a lesson, a template or a history opens another page; the way back to it stays on top.
+  let trail = [];
+  const places = {
+    reports: { kind: "report", at: () => reports.at(), back: ["Back to the report template", "Về lại mẫu kết quả"] },
+    cme: { kind: "lesson", at: () => cme.at(), back: ["Back to the lesson", "Về lại bài học"] },
+    timelines: { kind: "history", at: () => timelines.at(), back: ["Back to the disease history", "Về lại lịch sử bệnh"] }
+  };
+  const openers = {
+    report: ["reports", (name, back) => reports.show(name, back)], lesson: ["cme", (name) => cme.show(name)], history: ["timelines", (name) => timelines.show(name)],
+    figures: ["figures", (words) => gallery.search(words)], articles: ["documents", (words) => documents.show({ words })], terms: ["terms", (words) => { termQuery = words; termGroup = ""; }]
+  };
+
+  function setTrail(kept) {
+    trail = kept;
+    byId("trail").innerHTML = "";
+    if (trail.length) byId("trail").innerHTML = `<button class="back" type="button" data-way-back>${bi(places[trail[trail.length - 1][0]].back, "span", "inline")}</button>`;
+  }
+
+  function follow(link, kept) {
+    const cut = link.indexOf(":"), kind = link.slice(0, cut), name = link.slice(cut + 1);
+    if (kind === "normals") { reports.measures(); return; }
+    const [view, open] = openers[kind], early = ["figures", "terms"].includes(kind);
+    const here = places[currentView], from = here && here.at();
+    if (early) open(name);
+    // Setting the address this way starts no event that would close what is opened next.
+    if (view !== currentView) window.history.pushState({ lang: root.dataset.lang, theme: root.dataset.theme }, "", `#${view}`);
+    goTo(view, kept || (from && view !== currentView ? [...trail, [currentView, `${here.kind}:${from}`]] : view === currentView ? trail : []));
+    if (!early) open(name, Boolean(kept));
   }
 
   function discuss(subject) {
@@ -763,6 +798,15 @@
     if (event.target.closest("[data-find]")) {
       window.scrollTo(0, 0);
       byId("global-search").focus();
+      return;
+    }
+    const linked = event.target.closest("[data-link]");
+    if (linked) {
+      follow(linked.dataset.link);
+      return;
+    }
+    if (event.target.closest("[data-way-back]")) {
+      follow(trail[trail.length - 1][1], trail.slice(0, -1));
       return;
     }
     const copy = event.target.closest("[data-copy]");
@@ -885,6 +929,7 @@
     remember();
     const requested = window.location.hash.slice(1).replace(/^community$/, "documents");
     const nextView = Object.hasOwn(renderers, requested) ? requested : "overview";
+    if (currentView !== nextView) setTrail([]);
     if (window.location.hash.slice(1) !== nextView) setView(nextView);
     else if (currentView !== nextView) setView(nextView, false);
   });
