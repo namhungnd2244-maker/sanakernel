@@ -3,6 +3,7 @@ import json
 import os
 import unittest
 from unittest import mock
+import urllib.parse
 
 from sana_kernel.abstracts import MOST, Abstracts
 from sana_kernel.provenance import ProvenanceError
@@ -24,7 +25,7 @@ class AbstractTests(unittest.TestCase):
             for host in self.down:
                 if host in address:
                     raise ProvenanceError("provider redirects are not permitted")
-            return (EUROPE if "ebi.ac.uk" in address else PUBMED, address, "")
+            return (EUROPE if urllib.parse.urlsplit(address).hostname == "www.ebi.ac.uk" else PUBMED, address, "")
         self.fetch, self.abstracts = fetch, Abstracts(fetch)
 
     def test_every_section_arrives_with_its_heading(self):

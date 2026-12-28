@@ -50,7 +50,7 @@ def _doi_in_link(link: str) -> str:
                 doi = PAGE_PARTS.sub("", doi)
             return re.sub(r"^(10\.1101/[\d.]+)v\d+$", r"\1", doi)
     nature = re.fullmatch(r"/articles/([a-z]*\d[\w.-]+?)(?:\.pdf)?/?", path)
-    if nature and (parts.hostname or "").endswith("nature.com"):
+    if nature and re.fullmatch(r"(?:[\w-]+\.)*nature\.com", parts.hostname or ""):
         return "10.1038/" + nature.group(1)
     return ""
 

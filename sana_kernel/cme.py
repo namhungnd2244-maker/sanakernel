@@ -180,7 +180,7 @@ class Academy:
                     for row in db.execute("SELECT * FROM lessons ORDER BY added_at DESC")]
 
     def lesson(self, number: Any) -> Dict[str, Any]:
-        found = self.shipped.get(number) or next((lesson for lesson in self.own() if lesson["id"] == number), None)
+        found = isinstance(number, str) and (self.shipped.get(number) or next((lesson for lesson in self.own() if lesson["id"] == number), None))
         _need(found, "no such lesson")
         return found
 

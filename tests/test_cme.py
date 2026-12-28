@@ -212,6 +212,9 @@ class ServiceTests(unittest.TestCase):
         # The synthetic article holds none of these quotations.
         self.assertEqual((status, len(added["missing"])), (200, added["quotes"]))
         self.assertEqual(self.ask("/api/cme/add", {"lesson": {"format": "SANA-CME"}})[0], 422)
+        for action in ("attempt", "feedback"):
+            for number in (None, [], {"a": 1}):  # Once a list ended the connection without an answer.
+                self.assertEqual(self.ask(f"/api/cme/{action}", {"id": number})[0], 422, (action, number))
         self.assertEqual(self.ask("/api/cme/remove", {"id": "cme-mine-1"})[1], {"removed": True})
 
     def test_images_are_passed_on_from_the_open_collections_only(self):

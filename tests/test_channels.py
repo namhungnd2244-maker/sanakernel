@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 import unittest.mock
@@ -16,6 +17,7 @@ from sana_kernel.shelf import Shelf, _spellings
 from test_article_intake import DOI, Providers
 
 EPOS = epos.SITE
+EUROPE_HOST = urllib.parse.urlsplit(europe_pmc.SEARCH).hostname
 
 
 def card(key, title, *, award="", number="C-1"):
@@ -247,7 +249,7 @@ class JournalTests(ChannelCase):
             # The next start asks PubMed again, and leaves the list of Europe PMC as it is.
             self.site.asked.clear()
             channel.sync()
-            self.assertEqual(len([url for url in self.site.asked if "ebi.ac.uk" in url]), 0)
+            self.assertEqual(len([url for url in self.site.asked if urllib.parse.urlsplit(url).hostname == EUROPE_HOST]), 0)
             self.site.broken = set()
             self.assertEqual(channel.sync()["entries"], 2)
             self.assertTrue(channel.read_before("pubmed"))
@@ -282,9 +284,9 @@ class JournalTests(ChannelCase):
         channel = self.channel(PediatricRadiology())
         channel.sync()
         channel.document(DOI)
-        asked = [url for url in self.site.asked if "ebi.ac.uk" in url]
+        asked = [url for url in self.site.asked if urllib.parse.urlsplit(url).hostname == EUROPE_HOST]
         self.assertTrue(asked)
-        self.assertFalse([url for url in asked if "example.org" in url or "email" in url])
+        self.assertFalse([url for url in asked if re.search(r"example\.org|@|%40|email", url)])
 
     def test_every_query_is_well_formed(self):
         for source in (PediatricRadiology(), RadioGraphics(), Interventional()):

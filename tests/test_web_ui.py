@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import csv
 import json
 from pathlib import Path
 import re
@@ -249,6 +250,16 @@ class BilingualTests(unittest.TestCase):
         for column in (1, 2):
             values = [term[column].casefold() for term in terms]
             self.assertEqual(len(values), len(set(values)))
+
+    def test_the_translation_page_states_the_error_figure_that_the_repository_can_show(self):
+        with (WEB.parent / "docs/evidence/translation/scoring_60_2026-12-28.csv").open(encoding="utf-8-sig", newline="") as handle:
+            judged = list(csv.DictReader(handle))
+        wrong = [row for row in judged if row["Kết quả"] == "Sai nghiêm trọng"]
+        silent = [row for row in wrong if row["Cảnh báo của chương trình"] == "không có"]
+        page = (WEB / "translate.js").read_text(encoding="utf-8")
+        for words in (f"test of {len(judged)} invented", f"serious error in {len(wrong)}*", f"*{len(silent)} of those had no warning*",
+                      f"{len(judged)} câu tự soạn", f"sai nghiêm trọng {len(wrong)} câu*", f"*{len(silent)} câu không có cảnh báo*"):
+            self.assertIn(words, page)
 
     def test_translation_terms_are_unique_and_marked_as_unreviewed(self):
         script = (WEB / "translate-terms.js").read_text(encoding="utf-8")

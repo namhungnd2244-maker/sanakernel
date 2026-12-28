@@ -122,7 +122,7 @@ class ReadingTests(IntakeCase):
         }.items():
             with self.subTest(link):
                 self.assertEqual(parse_reference(link), expected)
-        for text in ("https://publisher.example/articles/5", "https://ncbi.nlm.nih.gov.evil.example/articles/PMC1/", "https://["):
+        for text in ("https://publisher.example/articles/5", "https://ncbi.nlm.nih.gov.evil.example/articles/PMC1/", "https://notnature.com/articles/s41598-020-12345-6", "https://["):
             with self.subTest(text), self.assertRaises(IntakeError):
                 parse_reference(text)
 
