@@ -71,6 +71,9 @@ class FilingTests(OwnCase):
         self.add(pdf("10.9999/other", "APPENDICITIS in children"))
         self.assertEqual(self.own.list(ITEMS)[0]["key"], FIRST, "a second upload keeps the reader's choice")
 
+    def test_a_title_with_encoded_signs_is_kept(self):
+        self.assertEqual(self.add(pdf(title="Children &lt;5 years &amp; &lt;i&gt;E. coli&lt;/i&gt;"))["files"][0]["title"], "Children <5 years & E. coli")
+
     def test_a_reader_may_attach_a_file_and_is_told_when_it_names_another(self):
         self.assertFalse(self.add(pdf(), key="pmid:7")["files"][0]["differs"])
         self.assertTrue(self.add(pdf(SECOND), key=FIRST)["files"][0]["differs"])

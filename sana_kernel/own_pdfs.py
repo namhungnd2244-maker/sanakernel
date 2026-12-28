@@ -27,7 +27,7 @@ MAX_FILE_BYTES = 200_000_000
 MAX_UPLOAD_BYTES = 1_000_000_000
 MAX_FILES = 500
 PIECE = 1 << 20
-MAX_PACKETS, MAX_PACKET_BYTES = 50, 200_000
+MAX_PACKETS, MAX_PACKET_BYTES = 500, 200_000
 # What goes wrong with one file of a ZIP must not end the others.
 UNREADABLE = (RuntimeError, NotImplementedError, EOFError, OSError, zipfile.BadZipFile, zlib.error, lzma.LZMAError)
 DOI = r"10\.\d{4,9}/[^\s<>\"]{1,200}"
@@ -74,9 +74,9 @@ def describe(path: Path) -> Dict[str, str]:
         text = html.unescape(_decoded(packet))
         dois += re.findall(rf"<(?:prism:doi|pdfx:doi|dc:identifier)(?:\s[^<>]{{0,200}})?>\s{{0,50}}(?:doi:\s{{0,5}}|https?://(?:dx\.)?doi\.org/)?({DOI})\s{{0,50}}<", text, flags=re.IGNORECASE)
         dois += re.findall(rf"(?:prism:doi|pdfx:doi|dc:identifier)=\"(?:doi:)?({DOI})\"", text, flags=re.IGNORECASE)
-        after = text.partition("<dc:title>")[2][:5000]
+        after = _decoded(packet).partition("<dc:title>")[2][:5000]
         found = re.search(r"<rdf:li(?:\s[^<>]{0,200})?>([^<]*)</rdf:li>", after)
-        title = title or (re.sub(r"\s+", " ", found.group(1)).strip() if found else "")
+        title = title or (re.sub(r"\s+", " ", re.sub(r"</?(?:i|b|em|sub|sup)>", "", html.unescape(found.group(1)))).strip() if found else "")
     dois += [_decoded(value) for value in re.findall(rb"/(?:doi|DOI|WPS-ARTICLEDOI)\s?\((?:doi:)?(10\.\d{4,9}/[^\s()]{1,200})\)", body)]
     distinct = {doi.lower().rstrip(".;,") for doi in dois}
     # Two different numbers: the file does not say which article it is.
