@@ -716,13 +716,13 @@
   },
   {
    "id": "SANA-TRN-D02-0503",
-   "title": "Updated meta-analysis: triangular cord sign still the reference sign, with lower pooled figures",
+   "title": "Updated meta-analysis: triangular cord sign still the reference sign, with a lower pooled sensitivity",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% and specificity of 70.3% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
+   "summary": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
    "claims": [
     {
-     "text": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% and specificity of 70.3% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
+     "text": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-40824323"
@@ -747,7 +747,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "These pooled figures are far lower than those of the 2016 meta-analysis in this timeline; the abstract does not explain the difference."
+    "The pooled sensitivity is far lower than the 0.74 of the 2016 meta-analysis in this timeline; the abstract does not explain the difference.",
+    "The abstract's sentence on the triangular cord sign can be read two ways, so its specificity for biliary atresia (70.3% or 95.5%) is left out here."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -758,8 +759,8 @@
     "disease_id": "peds-biliary-atresia",
     "entity": "biliary atresia",
     "statement": {
-     "en": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% and specificity of 70.3% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
-     "vi": "Một phân tích gộp cập nhật năm 2025 ghi nhận độ nhạy gộp 49,6% và độ đặc hiệu 70,3% của dấu hiệu dải xơ tam giác khi phân biệt teo đường mật với các nguyên nhân ứ mật khác ở nhũ nhi, vẫn đánh giá đây là đặc điểm siêu âm quy ước tương đối chính xác hơn, và cho thấy nang ở rốn gan có độ đặc hiệu cao nhất."
+     "en": "A 2025 updated meta-analysis reports a summary sensitivity of 49.6% for the triangular cord sign in separating biliary atresia from other infant cholestasis, still calls it the relatively more accurate conventional ultrasound feature, and finds that porta hepatis cysts had the highest specificity.",
+     "vi": "Một phân tích gộp cập nhật năm 2025 ghi nhận độ nhạy gộp 49,6% của dấu hiệu dải xơ tam giác khi phân biệt teo đường mật với các nguyên nhân ứ mật khác ở nhũ nhi, vẫn đánh giá đây là đặc điểm siêu âm quy ước tương đối chính xác hơn, và cho thấy nang ở rốn gan có độ đặc hiệu cao nhất."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -767,7 +768,9 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": []
+     "unverified": [
+      "Re-checked on 2026-12-28 against the PubMed abstract only; the full text was not open to this check."
+     ]
     }
    }
   },
