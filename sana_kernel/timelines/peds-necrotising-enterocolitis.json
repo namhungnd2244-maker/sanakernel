@@ -715,7 +715,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Not replaced in this timeline. Later source checked: the 2025 European guideline analysed two randomised trials with 212 patients in all, found no significant difference in deaths, and suggests either operation on low certainty; whether this trial was one of the two was not checked (PMID 39925108, read in the full text)."
+    "Not replaced in this timeline. Later source checked: the 2025 European guideline analysed two randomised trials with 212 patients in all, found no significant difference in deaths, and suggests either operation on low certainty; this trial is one of the two (PMID 39925108, read in the full text)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1151,7 +1151,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "The interval for the enterocolitis group includes no difference; the authors also gave a 97% Bayesian probability of benefit from laparotomy there.",
-    "Not replaced in this timeline. Later source checked: the 2025 European guideline suggests either operation, on low certainty; whether this trial was part of its evidence was not checked (PMID 39925108, read in the full text)."
+    "Not replaced in this timeline. Later source checked: the 2025 European guideline suggests either operation, on low certainty; this trial is one of the two it analysed (PMID 39925108, read in the full text)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
