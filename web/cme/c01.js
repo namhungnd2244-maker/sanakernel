@@ -289,8 +289,8 @@
      },
      {
       "prose": [
-       "The two tumours also treat the vessel itself differently. Vascular invasion is not a classic feature of neuroblastoma on cross-sectional imaging [1], whereas a Wilms tumour invades the renal vein and inferior vena cava in about 5 to 10% of cases [1]. That gives the most useful single sign in a small blinded study of 23 children with a mass involving the kidney: tumour in the inferior vena cava strongly predicted Wilms tumour, while encasement of vessels, a paravertebral mass and spinal canal invasion strongly predicted neuroblastoma [4]. Calcification points the same way, seen on 80 to 90% of CT studies of neuroblastoma against about 10% of Wilms tumours [1]. The reasoning that ties these together is about where the tumour sits relative to the vessel: neuroblastoma lies around the wall, Wilms tumour grows down the lumen. A mass 'in' the cava has to be read as a thrombus inside it, not as a tumour wrapped around it.",
-       "Hai khối u còn khác nhau ở cách đối xử với chính lòng mạch. Xâm lấn mạch máu không phải là đặc điểm kinh điển của u nguyên bào thần kinh trên chụp cắt lớp [1], trong khi u Wilms xâm lấn tĩnh mạch thận và tĩnh mạch chủ dưới ở khoảng 5 đến 10% trường hợp [1]. Từ đó có dấu hiệu đơn lẻ hữu ích nhất trong một nghiên cứu nhỏ đọc mù trên 23 trẻ có khối liên quan đến thận: khối u trong tĩnh mạch chủ dưới tiên đoán mạnh u Wilms, còn ôm mạch, khối cạnh cột sống và lan vào ống sống tiên đoán mạnh u nguyên bào thần kinh [4]. Vôi hóa cũng chỉ cùng hướng: thấy trên 80 đến 90% phim CT u nguyên bào thần kinh so với khoảng 10% u Wilms [1]. Mạch lập luận nối các dấu hiệu này là vị trí khối u so với mạch máu: u nguyên bào thần kinh nằm quanh thành mạch, u Wilms mọc theo lòng mạch. Một khối 'trong' tĩnh mạch chủ phải được đọc là huyết khối u nằm trong lòng, không phải khối u ôm quanh."
+       "The two tumours also treat the vessel itself differently. Vascular invasion is not a classic feature of neuroblastoma on cross-sectional imaging [1], whereas a Wilms tumour invades the renal vein and inferior vena cava in about 5 to 10% of cases [1]. This fits what a small blinded study of 23 children with a mass involving the kidney found: tumour in the inferior vena cava strongly predicted Wilms tumour, while encasement of vessels, a paravertebral mass and spinal canal invasion strongly predicted neuroblastoma [4]. Calcification points the same way, seen on 80 to 90% of CT studies of neuroblastoma against about 10% of Wilms tumours [1]. The reasoning that ties these together is about where the tumour sits relative to the vessel: neuroblastoma lies around the wall, Wilms tumour grows down the lumen. A mass 'in' the cava has to be read as a thrombus inside it, not as a tumour wrapped around it.",
+       "Hai khối u còn khác nhau ở cách đối xử với chính lòng mạch. Xâm lấn mạch máu không phải là đặc điểm kinh điển của u nguyên bào thần kinh trên chụp cắt lớp [1], trong khi u Wilms xâm lấn tĩnh mạch thận và tĩnh mạch chủ dưới ở khoảng 5 đến 10% trường hợp [1]. Điều này khớp với kết quả của một nghiên cứu nhỏ đọc mù trên 23 trẻ có khối liên quan đến thận: khối u trong tĩnh mạch chủ dưới tiên đoán mạnh u Wilms, còn ôm mạch, khối cạnh cột sống và lan vào ống sống tiên đoán mạnh u nguyên bào thần kinh [4]. Vôi hóa cũng chỉ cùng hướng: thấy trên 80 đến 90% phim CT u nguyên bào thần kinh so với khoảng 10% u Wilms [1]. Mạch lập luận nối các dấu hiệu này là vị trí khối u so với mạch máu: u nguyên bào thần kinh nằm quanh thành mạch, u Wilms mọc theo lòng mạch. Một khối 'trong' tĩnh mạch chủ phải được đọc là huyết khối u nằm trong lòng, không phải khối u ôm quanh."
       ],
       "cites": [
        {
@@ -422,8 +422,8 @@
           "Dấu càng cua"
          ],
          [
-          "Absent; kidney pushed with intact outline",
-          "Không có; thận bị đẩy, bờ còn nguyên"
+          "Absent when it grows outside the kidney: the kidney is pushed, its outline intact",
+          "Không có khi khối mọc ngoài thận: thận bị đẩy, bờ còn nguyên"
          ],
          [
           "Present [1]",
@@ -462,8 +462,8 @@
           "Nghiêng mạnh [4]"
          ],
          [
-          "Not expected",
-          "Không chờ đợi"
+          "Points away from Wilms [4]",
+          "Chống lại u Wilms [4]"
          ],
          [
           "—",
@@ -583,8 +583,8 @@
      },
      {
       "prose": [
-       "The local study tells you L1 or L2; it does not tell you M. MRI is better than CT for marrow disease, chest wall invasion and spinal canal involvement [1]. More than 90% of neuroblastomas take up MIBG; when the primary does not, bone scintigraphy is recommended [1], and a marrow biopsy is still needed beside imaging [1]. MS is the stage where precision matters most: the list is skin, liver and marrow [2], so a destructive bone lesion takes the child out of MS and into M. The exact amount of marrow disease that MS allows is defined in the original INRG papers; I could not quote it from an open source, so it is not stated here.",
-       "Thăm khám tại chỗ cho biết L1 hay L2; nó không cho biết có phải M hay không. MRI tốt hơn CT trong đánh giá di căn tủy xương, xâm lấn thành ngực và lan vào ống sống [1]. Hơn 90% u nguyên bào thần kinh bắt MIBG; khi khối nguyên phát không bắt, nên làm xạ hình xương [1], và vẫn cần sinh thiết tủy xương bên cạnh hình ảnh [1]. MS là giai đoạn cần chính xác nhất: danh sách chỉ gồm da, gan và tủy xương [2], nên một tổn thương hủy xương đưa trẻ ra khỏi MS và vào M. Mức độ thâm nhiễm tủy cụ thể mà MS cho phép được định nghĩa trong các bài gốc của INRG; tôi không trích được từ một nguồn mở, nên bài không nêu con số này."
+       "The local study tells you L1 or L2; it does not tell you M. MRI is better than CT for marrow disease, chest wall invasion and spinal canal involvement [1]. More than 90% of neuroblastomas take up MIBG; when the primary does not, bone scintigraphy is recommended [1], and a marrow biopsy is still needed beside imaging [1]. MS is where the detail matters: the list is skin, liver and marrow [2], so a destructive bone lesion takes the child out of MS and into M. The exact amount of marrow disease that MS allows is defined in the original INRG papers; I could not quote it from an open source, so it is not stated here.",
+       "Thăm khám tại chỗ cho biết L1 hay L2; nó không cho biết có phải M hay không. MRI tốt hơn CT trong đánh giá di căn tủy xương, xâm lấn thành ngực và lan vào ống sống [1]. Hơn 90% u nguyên bào thần kinh bắt MIBG; khi khối nguyên phát không bắt, nên làm xạ hình xương [1], và vẫn cần sinh thiết tủy xương bên cạnh hình ảnh [1]. MS là chỗ chi tiết quyết định: danh sách chỉ gồm da, gan và tủy xương [2], nên một tổn thương hủy xương đưa trẻ ra khỏi MS và vào M. Mức độ thâm nhiễm tủy cụ thể mà MS cho phép được định nghĩa trong các bài gốc của INRG; tôi không trích được từ một nguồn mở, nên bài không nêu con số này."
       ],
       "cites": [
        {

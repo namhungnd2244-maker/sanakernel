@@ -31,6 +31,12 @@ Mỗi bệnh lý của kết quả mẫu có một bài, dành cho bác sĩ nộ
 
 ## The bar every lesson meets / Chuẩn mà mọi bài phải đạt
 
+> **On hold (2026-12-28 23:05 VN).** Hung read the model lesson and said it is not yet at the CME
+> standard; he will send a standard CME sample. Until it arrives, the bar below and the model lesson
+> `cme-tpl-neuroblastoma` are on hold: no further lessons, no pull request, no reading copy. The bar
+> will be rewritten from his sample. / **Tạm dừng.** Anh Hưng đánh giá bài mẫu chưa đạt chuẩn CME và sẽ
+> gửi bài chuẩn; chuẩn dưới đây và bài mẫu tạm dừng cho đến khi có bài chuẩn của anh.
+
 Hung asked for a core knowledge asset in which the reader can see the writer's thinking (2026-12-28).
 The model is `cme-tpl-neuroblastoma` in `web/cme/c01.js`. Each lesson:
 
