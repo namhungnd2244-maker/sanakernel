@@ -17,7 +17,7 @@ class TranslatorTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-1000:])
 
     def test_the_page_makes_no_request_of_its_own(self):
-        text = "".join((PAGE / name).read_text(encoding="utf-8") for name in ("app.js", "engine.js", "index.html"))
+        text = "".join(path.read_text(encoding="utf-8") for path in (PAGE / "app.js", ROOT / "web" / "engine.js", PAGE / "index.html"))
         self.assertNotRegex(text, r"\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|eval\(|new Function")
         self.assertNotRegex(text, r"<(?:script|link)[^>]+(?:src|href)=\"https?:")
         self.assertIn("isEvalSupported: false", text)

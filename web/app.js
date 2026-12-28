@@ -60,6 +60,7 @@
     overview: ["Overview", "Tổng quan"],
     documents: ["Documents", "Tài liệu"],
     cme: ["CME", "CME"],
+    translate: ["Medical translation", "Dịch y khoa"],
     figures: ["Figure library", "Thư viện hình ảnh"],
     reports: ["Report templates", "Mẫu kết quả"],
     discussion: ["Discussion", "Thảo luận"],
@@ -73,7 +74,6 @@
     terms: ["Medical terms", "Thuật ngữ y khoa"],
     about: ["About and contact", "Giới thiệu và liên hệ"]
   };
-  // Opens on claude.ai, so it is a link and not one of the pages.
   icons.translate = "M4 5h9M8.500 3v2M11 5c-1 4-3.500 7-7 9M6 8c1 2.500 3 4.500 5.500 5.500M12.500 21l4.200-10L21 21M14 17.500h5.500";
   const icon = (view) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[view]}"/></svg>`;
 
@@ -234,7 +234,6 @@
 
   let connected = false;
   let local = false;
-  let translator = "";
   let analysis = window.SANA_EXAMPLE || null;
   let request = 0;
 
@@ -304,13 +303,6 @@
         return;
       }
       connected = true;
-      translator = /^https:\/\/claude\.ai\//.test(status.translator) ? status.translator : "";
-      if (translator) {
-        const link = byId("nav-translator");
-        link.href = translator;
-        link.innerHTML = icon("translate") + bi(["Medical translation", "Dịch y khoa"], "span", "stack");
-        link.hidden = false;
-      }
       if (analysis === window.SANA_EXAMPLE) analysis = null;
       byId("preview").innerHTML = bi(["*Running on this computer.* Article analysis is on, and proposals you send are kept here. Never enter patient data.", "*Đang chạy trên máy này.* Đã bật phân tích bài báo, và đề xuất bạn gửi được lưu tại đây. Không nhập dữ liệu người bệnh."], "p");
       if (currentView === "evidence") setView("evidence", false);
@@ -400,7 +392,7 @@
     return `
       ${result === window.SANA_EXAMPLE ? bi(["Worked example: a real article, recorded earlier.", "Ví dụ minh họa: một bài báo thật, đã ghi lại từ trước."], "p", "columns example") : ""}
       <header class="article"><h2 lang="en">${esc(article.title)}</h2><p>${people}</p><p>${esc(article.journal)}${article.year ? `, ${esc(article.year)}` : ""} · ${ids}</p>
-      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}${translateLink(article)}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
+      <p class="ref-foot">${result.pdf ? station.pdfLink(result.pdf) : ""}<button type="button" data-cite>${bi(["Cite it in a new record", "Dùng làm nguồn cho bản ghi mới"], "span", "inline")}</button></p>
       ${(result.problems || []).map((entry) => problemNote(entry, result.full_text.available)).join("")}
       ${biHtml(`Read from ${read} on ${esc(day)}.`, `Đọc từ ${read} ngày ${esc(day)}.`, "p", "columns quiet")}</header>
       ${section(["Charter checks", "Đối chiếu với hiến chương"], `<ul class="rows checks">${Object.entries(checks).map(([name, check]) => checkRow(name, check, licence)).join("")}</ul>`)}
@@ -620,18 +612,16 @@
 
   // -- Figure library ---------------------------------------------------------
 
-  // The reader's own translation page on claude.ai, opened on the same article.
-  const translateLink = ({ pmcid, pmid }) => (translator && (pmcid || pmid) ? safeLink(`${translator}#${pmcid || `PMID${pmid}`}`, bi(["Translate side by side", "Dịch song ngữ"], "span", "inline")) : "");
 
   const gallery = window.SANA_FIGURES({
-    bi, biHtml, esc, section, ask, toEnglish, term, TERMS, translateLink, safeLink,
+    bi, biHtml, esc, section, ask, toEnglish, term, TERMS, safeLink,
     isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), read: (key, source) => read(key, source)
   });
 
   // -- Documents, lessons, discussion -------------------------------------------
 
   const documents = window.SANA_DOCUMENTS({
-    bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, safeLink, translateLink, station, gallery, TERMS,
+    bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, safeLink, station, gallery, TERMS, translate: (text) => { translation.fill(text); goTo("translate"); },
     isLocal: () => local, connected: () => connection, discuss: (subject) => discuss(subject), lessonRequest: (article) => cme.lessonRequest(article)
   });
 
@@ -653,6 +643,8 @@
 
   const aboutUs = window.SANA_ABOUT({ bi, esc, heading, section, safeLink });
 
+  const translation = window.SANA_TRANSLATE({ bi, esc, notice, heading, rule, ask, isLocal: () => local, connected: () => connection });
+
   const discussion = window.SANA_DISCUSSION({
     bi, esc, notice, heading, section, rule, ask, safeLink, station,
     isLocal: () => local, connected: () => connection, lessonFigures: () => cme.lessonFigures()
@@ -670,6 +662,7 @@
     cme.leave();
     discussion.leave();
     reports.leave();
+    translation.leave();
     setView(view);
   }
 
@@ -692,7 +685,7 @@
 
   // -- Shell ------------------------------------------------------------------
 
-  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, figures: figuresPage, reports: reports.page, discussion: discussion.page, timelines: timelines.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage, about: aboutUs.page };
+  const renderers = { overview: overviewPage, documents: documents.page, cme: cme.page, translate: translation.page, figures: figuresPage, reports: reports.page, discussion: discussion.page, timelines: timelines.page, desk: desk.page, evidence: evidencePage, rights: rightsPage, review: reviewPage, audit: auditPage, governance: governancePage, terms: termsPage, about: aboutUs.page };
   const renderPage = (key) => renderers[key]();
   const commandList = () => Object.keys(names).map((view) => `<button type="button" data-go="${view}">${icon(view)}${bi(names[view], "span", "inline")}</button>`).join("");
   let currentView = "";
@@ -709,7 +702,7 @@
     pageContent.innerHTML = renderPage(key);
     pageContent.dataset.page = key;
     station.draw();
-    const pages = { documents, cme, discussion, reports, timelines };
+    const pages = { documents, cme, discussion, reports, timelines, translate: translation };
     if (Object.hasOwn(pages, key)) pages[key].load();
     if (key === "overview") {
       today.fill();
@@ -785,6 +778,7 @@
     else if (currentView === "discussion") discussion.click(event.target);
     else if (currentView === "reports") reports.click(event.target);
     else if (currentView === "timelines") timelines.click(event.target);
+    else if (currentView === "translate") translation.click(event.target);
     else if (currentView === "desk") desk.click(event.target);
     else if (currentView === "figures") gallery.click(event.target);
     else if (currentView === "overview" && !today.click(event.target)) openFilter(event.target);
@@ -839,14 +833,15 @@
     if (event.target.id === "evidence-form") showRecognition();
     if (currentView === "cme") cme.submit(event);
     if (currentView === "discussion") discussion.submit(event.target.id);
+    if (currentView === "translate") translation.submit();
     if (currentView === "desk") desk.submit(event);
   });
 
   pageContent.addEventListener("input", (event) => {
     const { id, name, value } = event.target;
-    const page = { documents, cme, discussion, reports }[currentView];
+    const page = { documents, cme, discussion, reports, translate: translation }[currentView];
     if (page) {
-      page.input(event.target);
+      page.input(event.target, event);
       return;
     }
     if (currentView === "desk") {

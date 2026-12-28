@@ -4,7 +4,7 @@
 window.SANA_DOCUMENTS = (ui) => {
   "use strict";
 
-  const { bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, isLocal, connected, safeLink, translateLink, station, gallery, TERMS } = ui;
+  const { bi, biHtml, esc, fold, toEnglish, heading, rule, section, ask, isLocal, connected, safeLink, station, gallery, TERMS } = ui;
 
   const byId = (id) => document.getElementById(id);
   const LIBRARY = "library", PAGE = 25, CHOICES = 8;
@@ -305,7 +305,7 @@ window.SANA_DOCUMENTS = (ui) => {
       <h1 class="doc-title" lang="und">${esc(doc.title)}</h1>${doc.vi ? `<p class="vi-title" lang="vi">${esc(doc.vi)}</p>` : ""}
       ${doc.retracted ? bi(["*Retracted.* Do not use this article as evidence.", "*Đã bị rút.* Không dùng bài này làm bằng chứng."], "p", "columns missing") : ""}
       <dl class="facts">${facts.map(([name, value]) => `<div><dt>${bi(name, "span", "stack")}</dt><dd>${value}</dd></div>`).join("")}</dl>
-      <p class="links doc-actions">${copies(entry)}${doc.channel === LIBRARY && isLocal() && !entry.own ? station.ownChooser(doc.key) : ""}${safeLink(original, bi(["Open the original", "Mở bài gốc"], "span", "inline"))}${translateLink({ pmcid: doc.pmcid, pmid: doc.pmid })}<button type="button" data-talk>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button><button type="button" data-cite-doc>${bi(["Copy the citation", "Chép trích dẫn"], "span", "inline")}</button>${doc.pmcid && doc.licence.open && doc.sections.length > 2 ? `<button type="button" data-make-lesson>${bi(["Make a CME lesson", "Soạn bài CME"], "span", "inline")}</button>` : ""}</p><div id="document-status" role="status"></div><div class="own-status" role="status"></div>
+      <p class="links doc-actions">${copies(entry)}${doc.channel === LIBRARY && isLocal() && !entry.own ? station.ownChooser(doc.key) : ""}${safeLink(original, bi(["Open the original", "Mở bài gốc"], "span", "inline"))}${doc.abstract.length || doc.sections.length ? `<button type="button" data-translate-doc>${bi(["Translate it here", "Dịch bài này"], "span", "inline")}</button>` : ""}<button type="button" data-talk>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button><button type="button" data-cite-doc>${bi(["Copy the citation", "Chép trích dẫn"], "span", "inline")}</button>${doc.pmcid && doc.licence.open && doc.sections.length > 2 ? `<button type="button" data-make-lesson>${bi(["Make a CME lesson", "Soạn bài CME"], "span", "inline")}</button>` : ""}</p><div id="document-status" role="status"></div><div class="own-status" role="status"></div>
       ${doc.note === "images_only" ? bi(["Only the *images* are shown here. Read the *text* on the original page.", "Ở đây chỉ hiện *hình ảnh*. Hãy đọc *phần chữ* tại trang gốc."], "p", "columns missing") : ""}
       ${doc.abstract.length ? `<section id="abstract">${bi(["Abstract", "Tóm tắt"], "h2", "stack")}${doc.abstract.map((part) => `<p lang="en">${part.heading ? `<b>${esc(part.heading)}.</b> ` : ""}${esc(part.text)}</p>`).join("")}</section>` : doc.sections.length ? "" : doc.problems.some((one) => one.provider !== "PMC") ? `<div class="columns none">${bi(["The abstract *could not be read* now: PubMed or Europe PMC did not answer this computer.", "Hiện *chưa lấy được* tóm tắt: PubMed hoặc Europe PMC không trả lời máy này."], "p", "stack")}<button type="button" class="button" data-open="${esc(doc.key)}">${bi(["Try again", "Thử lại"], "span", "inline")}</button></div>` : bi(["*No abstract found* for this article, as is usual for letters and comments.", "*Chưa thấy tóm tắt* của bài này, thường gặp ở thư và bài bình luận."], "p", "columns none")}
       ${doc.sections.map((part, i) => `<section id="part-${i}">${part.title ? `<h${Math.min(part.level + 1, 4)} lang="en">${esc(part.title)}</h${Math.min(part.level + 1, 4)}>` : ""}${part.blocks.map(block).join("")}${part.link ? `<p class="links">${safeLink(part.link, bi(["Read this part on the original page", "Đọc phần này tại trang gốc"], "span", "inline"))}</p>` : ""}</section>`).join("")}
@@ -320,6 +320,9 @@ window.SANA_DOCUMENTS = (ui) => {
   const copy = (text, done) => navigator.clipboard.writeText(text).then(() => say(done), () => say(["The browser blocked copying.", "Trình duyệt chặn sao chép."]));
 
   const citation = (doc) => `${doc.authors.slice(0, 6).join(", ")}${doc.authors.length > 6 ? ", et al" : ""}. ${doc.title.replace(/\.$/, "")}. ${doc.journal}${String(doc.journal).includes(doc.year) ? "" : `. ${doc.year}`}. ${doc.doi ? `https://doi.org/${doc.doi}` : doc.page || ""}`;
+
+  const plainText = (doc) => [doc.title, ...doc.abstract.map((part) => (part.heading ? `${part.heading}: ${part.text}` : part.text)),
+    ...doc.sections.flatMap((part) => [part.title, ...part.blocks.flatMap((one) => one.text || one.list || [])])].filter(Boolean).join("\n\n");
 
   const api = {
     page, load,
@@ -358,6 +361,7 @@ window.SANA_DOCUMENTS = (ui) => {
         const list = shownFigures();
         gallery.open(list.map(([, index]) => figureOf(index)), list.findIndex(([, index]) => index === Number(at("zoom").dataset.zoom)));
       } else if (at("talk")) ui.discuss({ kind: "document", ref: `${state.channel === LIBRARY ? "" : `${state.channel}:`}${article.key}`, title: article.title, link: article.page || (article.doi ? `https://doi.org/${encodeURI(article.doi)}` : ""), credit: citation(article), detail: "", image: "" });
+      else if (at("translate-doc")) ui.translate(plainText(article));
       else if (at("cite-doc")) copy(citation(article), ["Copied.", "Đã chép."]);
       else if (at("make-lesson")) copy(ui.lessonRequest(article), ["Copied: the article with the *lesson form*. Paste it into *Claude*, then add the answer under *CME*, where its quotations are checked.", "Đã chép bài báo cùng *mẫu bài CME*. Hãy dán vào *Claude*, rồi thêm kết quả ở mục *CME*, nơi các câu trích sẽ được đối chiếu."]);
       else station.click(target);

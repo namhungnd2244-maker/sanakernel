@@ -75,6 +75,39 @@
 
   const words = (text) => (String(text).match(/[\p{L}\p{N}]+/gu) || []).length;
 
+  // One sentence at a time, so that an error in one cannot hide behind the next. Nothing is left out.
+  const NOT_AN_END = /(?:^|[\s(])(?:e\.g|i\.e|cf|fig|figs|al|vs|dr|no|approx|st|bs|ths|ts|pgs|gs|tr|\p{Lu})\.$/iu;
+  function sentencesOf(text, most = 1200) {
+    const lines = [];
+    for (const line of String(text || "").normalize("NFC").replace(/\r\n?/g, "\n").split("\n")) {
+      const last = lines[lines.length - 1];
+      if (!line.trim()) lines.push("");
+      else if (!last || last.includes("\t") || line.includes("\t") || /^\s*([-•*–]|\d+[.)])\s/.test(line) || /[.:;!?]\s*$/.test(last)) lines.push(line.trim());
+      else lines[lines.length - 1] = `${last} ${line.trim()}`;
+    }
+    const found = [];
+    for (const line of lines.filter(Boolean)) {
+      let sentence = "";
+      for (const piece of line.split(/(?<=[.!?]["”)]?)\s+(?=["“(]?[\p{Lu}\d])/u)) {
+        sentence = sentence ? `${sentence} ${piece}` : piece;
+        if (NOT_AN_END.test(sentence) || /^\d+[.)]$/.test(sentence)) continue;
+        found.push(sentence);
+        sentence = "";
+      }
+      if (sentence) found.push(sentence);
+    }
+    return found.flatMap((sentence) => {
+      const cut = [];
+      let left = sentence;
+      while (left.length > most) {
+        const head = left.slice(0, most), at = Math.max(head.lastIndexOf("; "), head.lastIndexOf(", ")) + 1 || head.lastIndexOf(" ") || most;
+        cut.push(left.slice(0, at > 0 ? at : most).trim());
+        left = left.slice(at > 0 ? at : most).trim();
+      }
+      return [...cut, left].filter(Boolean);
+    });
+  }
+
   // -- A PDF as blocks ----------------------------------------------------------
   // pages: [{ width, height, items: [{ str, x, y, w, h }] }], y measured from the bottom.
 
@@ -198,6 +231,10 @@
     return found;
   }
 
+  // "5-week-old" is easily read as "after 5 weeks", so each age is given as a term of its own.
+  const AGES = { day: "ngày", week: "tuần", month: "tháng", year: "năm" };
+  const agesIn = (text) => [...String(text).matchAll(/\b(\d+)[\s-]+(day|week|month|year)s?[\s-]+old\b/gi)].map(([en, number, unit]) => ({ en, vi: `${number}${unit.toLowerCase() === "year" ? "" : ` ${AGES[unit.toLowerCase()]}`} tuổi`, from: "" }));
+
   // Later lists win: SANA's own terms, then the article's, then the reader's.
   function mergeTerms(...lists) {
     const merged = new Map();
@@ -224,11 +261,40 @@
 
   const CITE = /\^\[[^\]]*\]\^/g;
   const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-  const NUMBER_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|first|second|third|fourth|half|quarter|twice|double|once|both|single|triad|dozen)\b/i;
-  const SOLID = new Set(["numbers", "citations", "symbols", "length", "untranslated"]);
+  const SOLID = new Set(["numbers", "units", "citations", "symbols", "length", "untranslated"]);
+  // -- Numbers, read the way each language writes them: 1,500 in English is 1.500 in Vietnamese.
 
-  function numbersIn(text) {
-    return (String(text).replace(CITE, " ").match(/(?<![\p{L}\d])\d+(?:[.,]\d+)*/gu) || []).map((number) => number.replace(/,/g, "."));
+  const ROMAN = { I: "1", II: "2", III: "3", IV: "4", V: "5", VI: "6", VII: "7", VIII: "8", IX: "9", X: "10" };
+  const GRADED = /(?<!\p{L})(grade|type|stage|class|group|độ|loại|típ|type|giai đoạn|nhóm|bậc)\s+(?:thứ\s+)?(VIII|VII|VI|IV|IX|III|II|I|V|X)(?![\p{L}\d])/giu;
+  const WORDS_EN = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+  // "Năm" also means year and "một" is an article, so these two are not read as numbers.
+  const WORDS_VI = { hai: 2, ba: 3, bốn: 4, sáu: 6, bảy: 7, tám: 8, chín: 9, mười: 10 };
+  const SAME = { 1: /\b(one|single|a|an|first|once)\b|(?<!\p{L})(một|đơn|đầu|thứ nhất)(?!\p{L})/iu, 2: /\b(two|both|bilateral(ly)?|second|twice|double|pair|half)\b|(?<!\p{L})(hai|đôi|cặp|thứ hai|nửa)(?!\p{L})/iu, 3: /\b(three|third|triad|triple|march)\b|(?<!\p{L})ba(?!\p{L})/iu, 4: /\b(four|fourth|quarter)\b|(?<!\p{L})(bốn|tư)(?!\p{L})/iu, 5: /\b(five|fifth)\b|(?<!\p{L})năm(?!\p{L})/iu, 6: /\b(six|sixth)\b|(?<!\p{L})sáu(?!\p{L})/iu, 7: /\b(seven|seventh)\b|(?<!\p{L})bảy(?!\p{L})/iu, 8: /\b(eight|eighth)\b|(?<!\p{L})tám(?!\p{L})/iu, 9: /\b(nine|ninth)\b|(?<!\p{L})chín(?!\p{L})/iu, 10: /\b(ten|tenth)\b|(?<!\p{L})mười(?!\p{L})/iu, 11: /\beleven\b|mười một/iu, 12: /\b(twelve|dozen)\b|mười hai/iu };
+
+  function numberValue(raw, lang) {
+    const marks = raw.replace(/\d/g, "");
+    const [thousand, point] = lang === "vi" ? [".", ","] : [",", "."];
+    if (!marks) return raw;
+    if (/^[1-9]\d{0,2}([.,]\d{3})+$/.test(raw) && [...marks].every((mark) => mark === thousand)) return raw.replace(/[.,]/g, "");
+    if (marks.length > 1 && marks.endsWith(point) && [...marks.slice(0, -1)].every((mark) => mark === thousand)) return raw.split(thousand).join("").replace(point, ".");
+    return raw.replace(/,/g, ".");
+  }
+
+  function numbersIn(text, lang = "en") {
+    const clean = String(text).replace(CITE, " ").replace(GRADED, (_, word, roman) => `${word} ${ROMAN[roman.toUpperCase()]}`);
+    return (clean.match(/(?<![\p{L}\d])\d+(?:[.,]\d+)*/gu) || []).map((number) => numberValue(number, lang));
+  }
+
+  // T1, T2, L4, C7: a letter with its number.
+  const codesIn = (text) => String(text).replace(CITE, " ").match(/(?<![\p{L}\d])[A-Z]{1,3}\d+(?![\p{L}\d])/gu) || [];
+
+  const UNIT = /\d[\s-]*(mm[23²³]?|cm[23²³]?|ml|dl|l|mcg|µg|mg|kg|g|msv|mgy|gy|hu|mhz|khz|hz|mmhg|cm\/s|m\/s|kvp?|mas?|mmol|µmol|mol|meq|bpm|iu|ui|t|millimet(?:er|re)s?|centimet(?:er|re)s?|millilit(?:er|re)s?|milligrams?|kilograms?|grams?|days?|weeks?|months?|years?|hours?|minutes?|ngày|tuần|tháng|năm(?!\s*\d{4})|tuổi|giờ|phút)(?:\/(kg|ml|dl|l|min|h|s))?(?![\p{L}\d])/giu;
+  const ONE_UNIT = { ui: "iu", mcg: "µg", ngày: "day", tuần: "week", tháng: "month", năm: "year", tuổi: "year", giờ: "hour", phút: "minute" };
+  function unitsIn(text) {
+    return [...String(text).replace(CITE, " ").replace(/μ/g, "µ").matchAll(UNIT)].map(([, unit, per]) => {
+      const name = unit.toLowerCase().replace("²", "2").replace("³", "3").replace(/^millimet.*/, "mm").replace(/^centimet.*/, "cm").replace(/^millilit.*/, "ml").replace(/^milligram.*/, "mg").replace(/^kilogram.*/, "kg").replace(/^grams?$/, "g").replace(/^(day|week|month|year|hour|minute)s$/, "$1");
+      return (ONE_UNIT[name] || name) + (per ? `/${per.toLowerCase()}` : "");
+    });
   }
 
   function lacking(wanted, given) {
@@ -247,33 +313,81 @@
   }
 
   const PAIRS = [
-    ["negation", /\b(no|not|without|never|neither|cannot|none|absence|absent)\b/i, /(không|chưa|chẳng|vắng|ngoại trừ|thiếu|chớ|đừng)/i],
-    ["left", /\bleft(?!\s+(to|out|unchanged|untreated|over))\b/i, /(trái|\bT\b)/],
-    ["right", /\bright(?!\s+(to|away|time|now|choice))\b/i, /(phải|\bP\b)/],
     ["bilateral", /\bbilateral(ly)?\b/i, /(hai bên|2 bên|cả hai|đôi)/i],
     ["increase", /\b(increase[sd]?|elevated|higher)\b/i, /(tăng|cao|hơn|nhiều|lớn|gia tăng)/i],
     ["decrease", /\b(decrease[sd]?|reduc(ed|es|tion)|lower(?! (quadrant|limb|lobe|extremit|abdom|pole|gastro|urinary|respiratory)))\b/i, /(giảm|thấp|ít|hạ|kém|nhỏ|bớt)/i]
   ];
 
-  function check(source, target, glossary = [], direction = "en-vi") {
+  // How often each side is said, in which order, and how often something is denied. "Phải" also means "must".
+  const DENY = /\b(no|not|without|never|neither|cannot|none|absence|absent|negative|unlikely|unable|rul(?:e[sd]?|ing) out|exclud(?:e[sd]?|ing))\b|n['’]t\b/gi;
+  const DENY_WIDE = /\b(un(?:changed|known|clear|remarkable|enhanced|treated|affected)|non-?\w+|lacks?|lacking|fail(?:s|ed)?|less|free of|clear|spared|preserved|anechoic|rather than|instead of|except)\b/gi;
+  const KHONG = /(không|chưa|chẳng|loại trừ|âm tính|vắng|thiếu|ít (?:có )?khả năng|ít nghĩ)/gi;
+  const NOT_A_DENIAL = /không (khí|gian)|thiếu (máu|sắt|niên|tháng|nhi)/gi;
+  const ENGLISH_VIETNAMESE = [
+    [/\b(hyperechoic|echogenic)\b/i, /(tăng (hồi )?âm|âm vang|sáng|cản âm)/i, /tăng (hồi )?âm/i], [/\bhypoechoic\b/i, /(giảm|kém) (hồi )?âm/i, /(giảm|kém) (hồi )?âm/i],
+    [/\bhyper-?intens/i, /(tăng tín hiệu|tín hiệu (cao|tăng))/i, /tăng tín hiệu/i], [/\bhypo-?intens/i, /(giảm tín hiệu|tín hiệu (thấp|giảm))/i, /giảm tín hiệu/i],
+    [/\b(hyper-?dens|hyper-?attenuat)/i, /tăng (đậm độ|tỷ trọng|tỉ trọng|mật độ)|(đậm độ|tỷ trọng|tỉ trọng) (cao|tăng)/i, /tăng (đậm độ|tỷ trọng|tỉ trọng)/i], [/\b(hypo-?dens|hypo-?attenuat)/i, /giảm (đậm độ|tỷ trọng|tỉ trọng|mật độ)|(đậm độ|tỷ trọng|tỉ trọng) (thấp|giảm)/i, /giảm (đậm độ|tỷ trọng|tỉ trọng)/i],
+    [/\bthick/i, /dày/i, /(?<!\p{L}|dạ )dày(?!\p{L})/iu], [/\bthin(ner|ned|ning)?\b/i, /mỏng/i, /mỏng/i], [/\bpositive\b/i, /dương/i, /dương tính/i], [/\bnegative\b/i, /(âm|không)/i, /âm tính/i],
+    [/\bbenign\b/i, /lành/i, /lành tính/i], [/\bmalignan/i, /ác/i, /ác tính/i], [/\bacute\b/i, /cấp/i, null], [/\bchronic\b/i, /mạn|mãn/i, /mạn tính|mãn tính/i],
+    [/\bproximal/i, /(gần|đầu)/i, null], [/\bdistal/i, /(xa|cuối|dưới)/i, null], [/\banterior/i, /trước/i, null], [/\bposterior/i, /sau/i, null], [/\bupper\b/i, /trên/i, null], [/\blower (lobe|quadrant|pole|limb|extremit|abdom|third|urinary)/i, /dưới/i, null],
+    [/\b(increas|elevat|hyper|higher|enlarg|rais|ris|enhanc|greater|larger|more|thicken|growth)/i, null, /(?<!\p{L})tăng(?!\p{L})/iu], [/\b(decreas|reduc|hypo|lower|diminish|less|smaller|loss|low|fell|fall|drop)/i, null, /(?<!\p{L})giảm(?!\p{L})/iu], [/\b(no longer |non-?)?dilat|\b(ectasia|distend|distension|enlarg|hydro)/i, null, /(?<!\p{L})giãn(?!\p{L})/iu]
+  ];
+
+  function sidesIn(vietnamese) {
+    const clean = vietnamese.replace(/(không|cần|bắt buộc|buộc) phải(?!\p{L})/giu, " ").replace(/(?<!\p{L})phải (khám|nhịn|làm|chụp|mổ|phẫu|điều trị|theo dõi|nhập|dùng|đặt|cắt|tiến hành|thực hiện|xem|loại trừ|nghĩ|kiểm|chuyển|siêu âm|nằm|tuân|lưu ý)/giu, " ");
+    return (clean.match(/(?<!\p{L})(trái|phải)(?!\p{L})/giu) || []).map((word) => (word.toLowerCase() === "trái" ? "L" : "R"));
+  }
+
+  function meaning(english, vietnamese, from) {
+    const found = [], add = (kind, detail = "") => found.push({ kind, detail });
+    const en = (english.match(/\b(left|right)\b/gi) || []).map((word) => (word.toLowerCase() === "left" ? "L" : "R")), vi = sidesIn(vietnamese);
+    const [source, target] = from === "en" ? [en, vi] : [vi, en];
+    const count = (list, side) => list.filter((one) => one === side).length;
+    if (count(source, "L") > count(target, "L")) add("left");
+    if (count(source, "R") > count(target, "R")) add("right");
+    if (!found.length && en.join("") !== vi.join("")) add("sides");
+    const denied = (english.match(DENY) || []).length, wide = denied + (english.match(DENY_WIDE) || []).length;
+    const khong = (vietnamese.replace(NOT_A_DENIAL, " ").match(KHONG) || []).length;
+    const normal = /(?<!not |not entirely )\b(normal|unremarkable)\b/i.test(english), abnormal = /\babnormal/i.test(english) ? 1 : 0;
+    // "Không bất thường" is a common way to write "normal"; "không bình thường" is the opposite.
+    const reversed = normal && !denied && !abnormal && /(không|chưa) (được )?bình thường/i.test(vietnamese);
+    const allowed = wide + abnormal + (normal && /(không|chưa) (có |thấy |ghi nhận |phát hiện )*(gì )?(bất thường|to|giãn|dày|tổn thương)/i.test(vietnamese) ? 1 : 0);
+    const lost = from === "en" ? denied > khong : khong > allowed, gained = from === "en" ? khong > allowed || reversed : denied > khong || reversed;
+    if (lost) add("negation");
+    if (gained) add("added_negation");
+    const wrong = ENGLISH_VIETNAMESE.filter(([word, needed, native]) => (from === "en" ? needed && word.test(english) && !needed.test(vietnamese) : native && native.test(vietnamese) && !word.test(english)))
+      .map(([word, , native]) => (english.match(from === "en" ? word : /$^/) || vietnamese.match(native || /$^/) || [""])[0]);
+    if (wrong.length) add("opposite", wrong.join(", "));
+    return found;
+  }
+
+  function check(rawSource, rawTarget, glossary = [], direction = "en-vi") {
+    // Some PDFs and computers write Vietnamese letters in pieces.
+    const source = String(rawSource || "").normalize("NFC"), target = String(rawTarget || "").normalize("NFC");
     const flags = [];
     const add = (kind, detail = "") => flags.push({ kind, detail });
     const [from, to] = direction === "en-vi" ? ["en", "vi"] : ["vi", "en"];
-    if (!String(target || "").trim()) return [{ kind: "untranslated", detail: "" }];
+    if (!target.trim()) return [{ kind: "untranslated", detail: "" }];
     if (plain(source) === plain(target) && words(source) > 4) add("untranslated");
-    const wanted = numbersIn(source), given = numbersIn(target);
-    const missing = lacking(wanted, given);
+    const wanted = numbersIn(source, from), given = numbersIn(target, to);
+    const said = (number, text) => Object.hasOwn(SAME, number) && SAME[number].test(text);
+    const spelled = Object.entries(from === "en" ? WORDS_EN : WORDS_VI).filter(([word, value]) => new RegExp(`(?<!\\p{L})${word}(?!\\p{L})`, "iu").test(source) && !(from === "vi" && word === "ba" && /tháng ba/i.test(source)) && !given.includes(String(value)) && !said(value, target)).map(([word]) => word);
+    const missing = [...lacking(wanted, given).filter((number) => !said(number, target)), ...lacking(codesIn(source), codesIn(target)), ...spelled];
     if (missing.length) add("numbers", missing.join(", "));
     const months = MONTHS.flatMap((name, i) => (new RegExp(`\\b${name.slice(0, 3)}(${name.slice(3)})?\\b`, "i").test(source) ? [String(i + 1), String(i + 1).padStart(2, "0")] : []));
-    const extra = lacking(given, wanted).filter((number) => !months.includes(number));
-    if (extra.length && !NUMBER_WORDS.test(source) && direction === "en-vi") add("added", extra.join(", "));
+    const extra = lacking(given, wanted).filter((number) => !months.includes(number) && !said(number, source));
+    if (extra.length) add("added", extra.join(", "));
+    if (!missing.length && !extra.length && wanted.length === given.length && wanted.join(" ") !== given.join(" ")) add("order");
     const cites = lacking(source.match(CITE) || [], target.match(CITE) || []);
     if (cites.length) add("citations", cites.map((cite) => cite.replace(/\^/g, "")).join(" "));
     const signs = lacking([...source.replace(CITE, "")].filter((c) => "%≥≤<>±≈".includes(c)), [...target].filter((c) => "%≥≤<>±≈".includes(c)));
     if (signs.length) add("symbols", signs.join(" "));
     const lost = abbreviations(source).filter((word) => !new RegExp(`(?<![\\p{L}\\d])${escapeRe(word)}`, "u").test(target));
     if (lost.length) add("abbreviations", lost.join(", "));
-    for (const [kind, en, vi] of PAIRS) if ((from === "en" ? en : vi).test(source) && !(to === "vi" ? vi : en).test(target) && (from === "en" || kind === "negation" || kind === "bilateral")) add(kind);
+    for (const [kind, en, vi] of PAIRS) if ((from === "en" ? en : vi).test(source) && !(to === "vi" ? vi : en).test(target) && (from === "en" || kind === "bilateral")) add(kind);
+    const units = [...lacking(unitsIn(source), unitsIn(target)), ...lacking(unitsIn(target), unitsIn(source))];
+    if (units.length) add("units", [...new Set(units)].join(", "));
+    for (const { kind, detail } of meaning(from === "en" ? source : target, to === "vi" ? target : source, from)) add(kind, detail);
     const unused = termsIn(source, glossary, from).filter((term) => !plain(target).includes(plain(term[to])));
     if (unused.length) add("terms", unused.map((term) => `${term[from]} → ${term[to]}`).join("; "));
     const ratio = target.length / source.length;
@@ -406,9 +520,9 @@ ${pairs.map(({ id, source, target }) => JSON.stringify({ id, source, translation
     return Math.min(1, 2 * sum);
   }
 
-  const isVietnamese = (text) => (String(text).match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).length > String(text).length * 0.03;
+  const isVietnamese = (text) => (String(text).normalize("NFC").match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).length > String(text).length * 0.03;
 
-  const engine = { reference, blocksOf, sectionsOf, pdfBlocks, words, plain, termsIn, termPattern, mergeTerms, readTermFile, check, solid, batches, termsPrompt, translatePrompt, reviewPrompt, readLines, signTest, isVietnamese };
+  const engine = { reference, sentencesOf, blocksOf, sectionsOf, pdfBlocks, words, plain, agesIn, termsIn, termPattern, mergeTerms, readTermFile, check, solid, batches, termsPrompt, translatePrompt, reviewPrompt, readLines, signTest, isVietnamese };
   if (typeof module !== "undefined" && module.exports) module.exports = engine;
   else root.SANA_ENGINE = engine;
 })(typeof window === "undefined" ? globalThis : window);
