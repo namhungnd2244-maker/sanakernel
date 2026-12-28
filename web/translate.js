@@ -49,7 +49,7 @@ window.SANA_TRANSLATE = (ui) => {
       ${busy ? "" : `<p class="links"><button type="button" data-copy-translation>${bi(["Copy the draft", "Chép bản nháp"], "span", "inline")}</button><button type="button" data-clear-translation>${bi(["Clear everything", "Xóa hết"], "span", "inline")}</button></p>`}`;
   }
 
-  function form() {
+  function panel() {
     const direction = directionOf(), ready = status && status.ready;
     const way = (value, pair) => `<label><input type="radio" name="translate-direction" value="${value}"${direction === value ? " checked" : ""}>${bi(pair, "span", "inline")}</label>`;
     return `<form class="tool" id="translate-form">
@@ -62,12 +62,12 @@ window.SANA_TRANSLATE = (ui) => {
 
   function page() {
     return `${heading(["Medical translation", "Dịch y khoa"], ["English and Vietnamese, side by side, translated *on this computer*. The text is *not sent* to the internet and *not kept*.", "Anh và Việt đặt cạnh nhau, dịch *ngay trên máy này*. Văn bản *không gửi* lên mạng và *không được lưu*."])}
-      <div id="translate-tool">${form()}</div><div id="translate-results">${results()}</div>
+      <div id="translate-tool">${panel()}</div><div id="translate-results">${results()}</div>
       ${rule(["A draft for you to check", "Bản nháp để bác sĩ kiểm tra"], ["The program compares *numbers, units, negation, left and right*, and SANA's own terms. It cannot judge the meaning. Read each part against its source before you use it.", "Chương trình đối chiếu *số, đơn vị, phủ định, trái phải* và thuật ngữ của SANA. Nó không đánh giá được ý nghĩa. Hãy đọc từng đoạn cạnh bản gốc trước khi dùng."])}`;
   }
 
   function draw(tool = false) {
-    if (tool && byId("translate-tool")) byId("translate-tool").innerHTML = form();
+    if (tool && byId("translate-tool")) byId("translate-tool").innerHTML = panel();
     if (byId("translate-results")) byId("translate-results").innerHTML = results();
   }
 
