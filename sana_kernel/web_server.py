@@ -82,7 +82,7 @@ class Workbench(ThreadingHTTPServer):
         self.inbox = Path(inbox)
         self.shelf = shelf
         # Beside the shelf, never in it: these files are the reader's own and nothing here shares them.
-        self.own = OwnPdfs((shelf.root if shelf else self.inbox).with_name("my-pdfs"))
+        self.own = OwnPdfs((shelf.root if shelf else self.inbox).absolute().parent / "my-pdfs")
         self.channels = channels or {}
         self.academy = academy or Academy(self.inbox.with_name("learning.sqlite3"), read_shipped(self.web_root / "cme-lessons.js"))
         self.reader = reader or Reader(read_document)

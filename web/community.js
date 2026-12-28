@@ -109,7 +109,7 @@ window.SANA_COMMUNITY = (ui) => {
     return [[`Kept *${kept}*; ${matched} beside their article.${refused.length ? ` Not taken: ${refused.length}.` : ""}`, `Đã lưu *${kept}* tệp; ${matched} tệp khớp với bài trong thư viện.${refused.length ? ` Không nhận: ${refused.length}.` : ""}`], refused.join("; ")];
   });
 
-  const sendOwn = (path, body, done) => changeOwn(async () => ((await ask(path, body)).ok ? [done] : [["This could *not* be saved.", "*Chưa* lưu được."]]));
+  const sendOwn = (path, body, done) => changeOwn(async () => ((await ask(path, body)).ok ? [done] : path === "own/remove" ? [["*Not removed.* Close the PDF if it is open, then try again.", "*Chưa gỡ được.* Hãy đóng tệp PDF nếu đang mở rồi thử lại."]] : [["This could *not* be saved.", "*Chưa* lưu được."]]));
 
   function shelfLine() {
     if (!shelf) return "";

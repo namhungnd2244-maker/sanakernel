@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 import urllib.parse
@@ -86,6 +87,36 @@ class FilingTests(OwnCase):
         self.assertEqual((answer["kept"], answer["matched"], [one["name"] for one in answer["refused"]]), (2, 2, ["bad.pdf"]))
         self.assertEqual({path.name for path in self.tmp.iterdir()}, {"upload", "my-pdfs"})
         self.assertEqual(list(self.own.root.glob("*.part")), [])
+
+    def test_a_damaged_pdf_in_a_zip_does_not_stop_the_others(self):
+        held = io.BytesIO()
+        with zipfile.ZipFile(held, "w", zipfile.ZIP_DEFLATED) as archive:
+            for number in range(3):
+                archive.writestr(f"{number}.pdf", pdf(f"10.9999/{number}", body=str(list(range(900)))))
+            place = archive.infolist()[1].header_offset + 45
+        body = bytearray(held.getvalue())
+        body[place:place + 200] = b"\xff" * 200
+        answer = self.add(bytes(body))
+        self.assertEqual((answer["kept"], [one["name"] for one in answer["refused"]]), (2, ["1.pdf"]))
+
+    def test_a_file_made_to_stall_the_reading_does_not(self):
+        path = self.tmp / "x.pdf"
+        for body in (b"<rdf:RDF " * 200_000, b"<rdf:RDF>" + b"<prism:doi " * 100_000 + b"</rdf:RDF>", b"<rdf:RDF>" + b"<prism:doi>" * 50_000 + b" " * 90_000 + b"</rdf:RDF>",
+                     b"<rdf:RDF><dc:title>" + b"<rdf:li " * 100_000 + b"</rdf:RDF>", b"/doi (10.5555/" * 100_000, b"<rdf:RDF></rdf:RDF>" * 100_000):
+            path.write_bytes(b"%PDF-1.7 " + body)
+            start = time.perf_counter()
+            describe(path)
+            self.assertLess(time.perf_counter() - start, 2, body[:30])
+
+    def test_an_open_pdf_can_be_added_again_and_a_replaced_library_frees_it(self):
+        identifier = self.add(pdf(FIRST))["files"][0]["id"]
+        with self.own.open(identifier).open("rb"):
+            self.assertEqual(self.add(pdf(FIRST))["kept"], 1)
+            if os.name == "nt":
+                with self.assertRaisesRegex(OwnPdfError, "close it"):
+                    self.own.remove(identifier)
+        self.assertEqual(self.own.list({})[0]["key"], "")
+        self.assertEqual(self.own.list(ITEMS)[0]["key"], FIRST)
 
     def test_other_files_are_refused_and_leave_nothing(self):
         for body in (b"", b"text", packed({"note.txt": b"x"})):

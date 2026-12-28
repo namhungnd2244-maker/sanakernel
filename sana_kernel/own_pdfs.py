@@ -9,6 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import hashlib
 import html
+import lzma
 import os
 from pathlib import Path
 import re
@@ -17,6 +18,7 @@ import tempfile
 import threading
 from typing import Any, BinaryIO, Dict, List, Optional
 import zipfile
+import zlib
 
 from .provenance import _now
 from .store import secure_database_file
@@ -25,7 +27,10 @@ MAX_FILE_BYTES = 200_000_000
 MAX_UPLOAD_BYTES = 1_000_000_000
 MAX_FILES = 500
 PIECE = 1 << 20
-DOI = r"10\.\d{4,9}/[^\s<>\"]+"
+MAX_PACKETS, MAX_PACKET_BYTES = 50, 200_000
+# What goes wrong with one file of a ZIP must not end the others.
+UNREADABLE = (RuntimeError, NotImplementedError, EOFError, OSError, zipfile.BadZipFile, zlib.error, lzma.LZMAError)
+DOI = r"10\.\d{4,9}/[^\s<>\"]{1,200}"
 IDENTIFIER = re.compile(r"[0-9a-f]{64}")
 
 
@@ -45,6 +50,19 @@ def _decoded(raw: bytes) -> str:
         return raw.decode("latin-1")
 
 
+def _packets(body: bytes) -> List[bytes]:
+    """The metadata packets. Found by plain search: a pattern would take hours on a file made to stall it."""
+    found, place = [], 0
+    while len(found) < MAX_PACKETS:
+        start = body.find(b"<rdf:RDF", place)
+        end = body.find(b"</rdf:RDF>", start) if start >= 0 else -1
+        if end < 0:
+            break
+        found.append(body[start:min(end, start + MAX_PACKET_BYTES)])
+        place = end
+    return found
+
+
 def describe(path: Path) -> Dict[str, str]:
     """DOI and title from the metadata a publisher writes into the file. The text is not read.
 
@@ -52,13 +70,14 @@ def describe(path: Path) -> Dict[str, str]:
     """
     body = path.read_bytes()
     dois, title = [], ""
-    for packet in re.findall(rb"<x:xmpmeta.*?</x:xmpmeta>|<rdf:RDF.*?</rdf:RDF>", body, flags=re.DOTALL):
+    for packet in _packets(body):
         text = html.unescape(_decoded(packet))
-        dois += re.findall(rf"<(?:prism:doi|pdfx:doi|dc:identifier)[^>]*>\s*(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?({DOI})\s*<", text, flags=re.IGNORECASE)
+        dois += re.findall(rf"<(?:prism:doi|pdfx:doi|dc:identifier)(?:\s[^<>]{{0,200}})?>\s{{0,50}}(?:doi:\s{{0,5}}|https?://(?:dx\.)?doi\.org/)?({DOI})\s{{0,50}}<", text, flags=re.IGNORECASE)
         dois += re.findall(rf"(?:prism:doi|pdfx:doi|dc:identifier)=\"(?:doi:)?({DOI})\"", text, flags=re.IGNORECASE)
-        found = re.search(r"<dc:title>.*?<rdf:li[^>]*>(.*?)</rdf:li>", text, flags=re.DOTALL)
+        after = text.partition("<dc:title>")[2][:5000]
+        found = re.search(r"<rdf:li(?:\s[^<>]{0,200})?>([^<]*)</rdf:li>", after)
         title = title or (re.sub(r"\s+", " ", found.group(1)).strip() if found else "")
-    dois += [_decoded(value) for value in re.findall(rb"/(?:doi|DOI|WPS-ARTICLEDOI)\s?\((?:doi:)?(10\.\d{4,9}/[^\s()]+)\)", body)]
+    dois += [_decoded(value) for value in re.findall(rb"/(?:doi|DOI|WPS-ARTICLEDOI)\s?\((?:doi:)?(10\.\d{4,9}/[^\s()]{1,200})\)", body)]
     distinct = {doi.lower().rstrip(".;,") for doi in dois}
     # Two different numbers: the file does not say which article it is.
     return {"doi": distinct.pop() if len(distinct) == 1 else "", "title": title[:400]}
@@ -102,9 +121,9 @@ class OwnPdfs:
         for key, item in items.items():
             titles.setdefault(_plain(str(item.get("title") or "")), []).append(key)
         for row in rows:
-            # A library that was connected or renewed later may know the article.
-            if not row["key"] and row["doi"] in items:
-                row["key"] = row["doi"]
+            # The library may have been connected or replaced since. The stored place is kept.
+            if row["key"] not in items:
+                row["key"] = row["doi"] if row["doi"] in items else ""
             row["suggested"] = [] if row["key"] or not _plain(row["title"]) else titles.get(_plain(row["title"]), [])[:3]
         return rows
 
@@ -143,7 +162,7 @@ class OwnPdfs:
                     try:
                         with archive.open(one) as handle:
                             kept.append(self._keep(handle, label, items))
-                    except (OwnPdfError, RuntimeError, NotImplementedError, zipfile.BadZipFile) as exc:
+                    except (OwnPdfError, *UNREADABLE) as exc:
                         refused.append({"name": label, "problem": str(exc)})
         except zipfile.BadZipFile as exc:
             raise OwnPdfError("the ZIP is damaged") from exc
@@ -178,7 +197,9 @@ class OwnPdfs:
             identifier = digest.hexdigest()
             name = re.sub(r"[\x00-\x1f]", "", name).strip()[:200] or "document.pdf"
             with self._lock:
-                os.replace(partial, self._file(identifier))
+                # The same content is already in place, and Windows keeps it from being replaced while it is read.
+                if not self._file(identifier).is_file():
+                    os.replace(partial, self._file(identifier))
                 with self._connect() as db:
                     before = db.execute("SELECT key FROM files WHERE id = ?", (identifier,)).fetchone()
                     place = key or (before["key"] if before else "") or (facts["doi"] if facts["doi"] in items else "")
@@ -202,7 +223,10 @@ class OwnPdfs:
     def remove(self, identifier: Any) -> Dict[str, Any]:
         path = self._file(identifier)
         with self._lock:
-            path.unlink(missing_ok=True)
+            try:
+                path.unlink(missing_ok=True)
+            except PermissionError as exc:
+                raise OwnPdfError("the PDF is open; close it first") from exc
             with self._connect() as db:
                 db.execute("DELETE FROM files WHERE id = ?", (identifier,))
         return {"removed": True}
