@@ -1341,8 +1341,8 @@
 "Phim chụp lúc {time} giờ tuổi. Hơi xuống tới túi cùng trực tràng, quai ruột không giãn."
 ],
 "calcification": [
-"Marker on the anal dimple. Distance from the gas in the pouch to the marker: {d} mm. {No gas in the bladder|Gas in the bladder}.",
-"Đặt vật đánh dấu tại hố hậu môn. Khoảng cách từ hơi túi cùng trực tràng đến vật đánh dấu: {d} mm. {Không có|Có} hơi trong bàng quang."
+"Marker on the anal dimple. Distance from the gas in the pouch to the marker: {d} mm. {No gas in the bladder|Gas in the bladder}. No abnormal calcification.",
+"Đặt vật đánh dấu tại hố hậu môn. Khoảng cách từ hơi túi cùng trực tràng đến vật đánh dấu: {d} mm. {Không có|Có} hơi trong bàng quang. Không có vôi hóa bất thường."
 ],
 "bones": [
 "Sacrum: {normal|hypoplastic, {count} sacral vertebrae seen|hemisacrum}.",
@@ -1549,8 +1549,8 @@
 "Ống thông dạ dày dừng trong túi cùng trên ngang T{level}."
 ],
 "diaphragm": [
-"No gas in the stomach or bowel: gasless abdomen.",
-"Không có hơi trong dạ dày và ruột: bụng không hơi."
+"No gas in the stomach or bowel: gasless abdomen. Diaphragm normal in position.",
+"Không có hơi trong dạ dày và ruột: bụng không hơi. Cơ hoành vị trí bình thường."
 ],
 "quality": [
 "Supine frontal film, not rotated.",
@@ -1769,8 +1769,8 @@
 "Đám mờ ở nửa dưới ngực phải {có|không có} quai ruột chứa hơi phía trên. Phổi phải bị ép."
 ],
 "heart": [
-"Mediastinum shifted to the left.",
-"Trung thất bị đẩy sang trái."
+"Heart size normal. Mediastinum shifted to the left.",
+"Kích thước tim bình thường. Trung thất bị đẩy sang trái."
 ],
 "diaphragm": [
 "Right hemidiaphragm not seen. Liver shadow {in the chest|not seen in the right upper abdomen}.",
@@ -1841,8 +1841,8 @@
 "{Không tràn dịch màng phổi|Tràn dịch màng phổi bên phẫu thuật}."
 ],
 "heart": [
-"Mediastinum {back in the midline|still slightly shifted}.",
-"Trung thất {đã về giữa|còn lệch nhẹ}."
+"Heart size normal. Mediastinum {back in the midline|still slightly shifted}.",
+"Kích thước tim bình thường. Trung thất {đã về giữa|còn lệch nhẹ}."
 ],
 "diaphragm": [
 "Repaired hemidiaphragm {in a normal position|elevated}.",
@@ -2411,12 +2411,12 @@
 ],
 "set": {
 "bowel": [
-"Dilated small bowel loops up to {d} mm with a transition point in the {right lower quadrant|mid abdomen}; {a fibrous band runs to the umbilicus|loops twist around a blind-ending pouch}.",
-"Các quai ruột non giãn tới {d} mm, điểm chuyển tiếp ở {hạ vị phải|giữa bụng}; {có dây xơ chạy về phía rốn|các quai xoắn quanh một túi tận cùng}."
+"Dilated small bowel loops up to {d} mm with a transition point in the {right lower quadrant|mid abdomen}; {a fibrous band runs to the umbilicus|loops twist around a blind-ending pouch}. Appendix normal.",
+"Các quai ruột non giãn tới {d} mm, điểm chuyển tiếp ở {hạ vị phải|giữa bụng}; {có dây xơ chạy về phía rốn|các quai xoắn quanh một túi tận cùng}. Ruột thừa bình thường."
 ],
 "fluid": [
-"{Normal enhancement of the loops|Reduced enhancement of the trapped loops}, {no free fluid|free fluid}.",
-"{Các quai ngấm thuốc bình thường|Quai bị kẹt giảm ngấm thuốc}, {không có dịch tự do|có dịch tự do}."
+"{Normal enhancement of the loops|Reduced enhancement of the trapped loops}, {no free fluid|free fluid}. No free air.",
+"{Các quai ngấm thuốc bình thường|Quai bị kẹt giảm ngấm thuốc}, {không có dịch tự do|có dịch tự do}. Không có khí tự do."
 ]
 },
 "drop": [],

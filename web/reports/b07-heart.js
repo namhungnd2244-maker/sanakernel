@@ -1539,8 +1539,8 @@
 "Xẹp nhĩ phải kéo dài trên một phần ba chu chuyển tim{ và xẹp thất phải thì tâm trương|}; tim đong đưa."
 ],
 "function": [
-"Inferior vena cava dilated without collapse. Respiratory variation of mitral inflow over {pct}%.",
-"Tĩnh mạch chủ dưới giãn, không xẹp. Dao động theo hô hấp của dòng chảy qua van hai lá trên {pct}%."
+"Left ventricular ejection fraction {ef} %. Inferior vena cava dilated without collapse. Respiratory variation of mitral inflow over {pct}%.",
+"Phân suất tống máu thất trái {ef} %. Tĩnh mạch chủ dưới giãn, không xẹp. Dao động theo hô hấp của dòng chảy qua van hai lá trên {pct}%."
 ]
 },
 "drop": [],

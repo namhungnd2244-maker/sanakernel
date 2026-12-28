@@ -221,8 +221,8 @@
 "{Tĩnh mạch thận và tĩnh mạch chủ dưới thông|Huyết khối u trong tĩnh mạch thận lan vào tĩnh mạch chủ dưới tới mức {dưới gan|trong gan|nhĩ phải}}. {Không có|Có} hạch cạnh động mạch chủ to."
 ],
 "fluid": [
-"{No free fluid|Free fluid beyond the pelvis, possible rupture}.",
-"{Không có dịch tự do|Có dịch tự do ngoài tiểu khung, có thể vỡ u}."
+"{No free fluid|Free fluid beyond the pelvis, possible rupture}. No free air.",
+"{Không có dịch tự do|Có dịch tự do ngoài tiểu khung, có thể vỡ u}. Không có khí tự do."
 ],
 "bones": [
 "Lung bases: {no nodule|nodules up to {size3} mm}.",
@@ -375,12 +375,12 @@
 "T1, T2, DWI và chuỗi sau tiêm thuốc vùng bụng chậu."
 ],
 "spleen": [
-"{Right|Left} adrenal mass {size} × {size2} mm, heterogeneous, restricted diffusion{, with calcification on CT|}.",
-"Khối thượng thận {phải|trái} {size} × {size2} mm, không đồng nhất, hạn chế khuếch tán{, có vôi hóa trên CLVT|}."
+"{Right|Left} adrenal mass {size} × {size2} mm, heterogeneous, restricted diffusion{, with calcification on CT|}. Spleen normal; {kidneys normal|kidney on that side displaced by the mass}.",
+"Khối thượng thận {phải|trái} {size} × {size2} mm, không đồng nhất, hạn chế khuếch tán{, có vôi hóa trên CLVT|}. Lách bình thường; thận {bình thường|bị khối đẩy lệch}."
 ],
 "fluid": [
-"Image-defined risk factors: {encasement of the coeliac trunk and superior mesenteric artery|encasement of the renal pedicle|none}. {Spread into the spinal canal through {count} foramina|No intraspinal extension}. Retroperitoneal nodes {enlarged|not enlarged}.",
-"Yếu tố nguy cơ trên hình ảnh: {bao quanh thân tạng và động mạch mạc treo tràng trên|bao quanh cuống thận|không có}. {Lan vào ống sống qua {count} lỗ liên hợp|Không lan vào ống sống}. Hạch sau phúc mạc {to|không to}."
+"Image-defined risk factors: {encasement of the coeliac trunk and superior mesenteric artery|encasement of the renal pedicle|none}. {Spread into the spinal canal through {count} foramina|No intraspinal extension}. Retroperitoneal nodes {enlarged|not enlarged}. {No free fluid|Free fluid}.",
+"Yếu tố nguy cơ trên hình ảnh: {bao quanh thân tạng và động mạch mạc treo tràng trên|bao quanh cuống thận|không có}. {Lan vào ống sống qua {count} lỗ liên hợp|Không lan vào ống sống}. Hạch sau phúc mạc {to|không to}. {Không có dịch tự do|Có dịch tự do}."
 ],
 "liver": [
 "{No liver lesion|Multiple liver nodules}.",
@@ -1041,8 +1041,8 @@
 "T1, T2, DWI và chuỗi xóa mỡ sau tiêm thuốc vùng mặt, nền sọ và não."
 ],
 "cortex": [
-"Enhancing mass {size} mm in the {nasopharynx|middle ear|infratemporal fossa|orbit}, restricted diffusion; {bone erosion of the skull base with intracranial extension|no skull base erosion}.",
-"Khối ngấm thuốc {size} mm ở {vòm họng|tai giữa|hố dưới thái dương|hốc mắt}, hạn chế khuếch tán; {bào mòn nền sọ, lan vào nội sọ|không bào mòn nền sọ}."
+"Enhancing mass {size} mm in the {nasopharynx|middle ear|infratemporal fossa|orbit}, restricted diffusion; {bone erosion of the skull base with intracranial extension|no skull base erosion}. Brain parenchyma otherwise normal.",
+"Khối ngấm thuốc {size} mm ở {vòm họng|tai giữa|hố dưới thái dương|hốc mắt}, hạn chế khuếch tán; {bào mòn nền sọ, lan vào nội sọ|không bào mòn nền sọ}. Phần còn lại của nhu mô não bình thường."
 ]
 },
 "drop": [],
@@ -1062,8 +1062,8 @@
 ],
 "set": {
 "epididymis": [
-"Solid hypervascular mass {size} mm above the {right|left} testis, separate from it.",
-"Khối đặc tăng tưới máu {size} mm phía trên tinh hoàn {phải|trái}, tách biệt với tinh hoàn."
+"Solid hypervascular mass {size} mm above the {right|left} testis, separate from it. Epididymis {separate from the mass and normal|not separable from the mass}.",
+"Khối đặc tăng tưới máu {size} mm phía trên tinh hoàn {phải|trái}, tách biệt với tinh hoàn. Mào tinh hoàn {tách biệt khỏi khối và bình thường|không tách được khỏi khối}."
 ],
 "testis": [
 "Both testes normal.",
@@ -1580,8 +1580,8 @@
 "T1, T2, DWI và chuỗi sau tiêm thuốc hốc mắt và sọ."
 ],
 "cortex": [
-"Homogeneous enhancing soft tissue mass {size} mm {in the orbit|along the dura|in the skull bone}, markedly restricted diffusion.",
-"Khối mô mềm ngấm thuốc đồng nhất {size} mm {ở hốc mắt|dọc màng cứng|trong xương sọ}, hạn chế khuếch tán rõ."
+"Homogeneous enhancing soft tissue mass {size} mm {in the orbit|along the dura|in the skull bone}, markedly restricted diffusion. Brain parenchyma otherwise normal.",
+"Khối mô mềm ngấm thuốc đồng nhất {size} mm {ở hốc mắt|dọc màng cứng|trong xương sọ}, hạn chế khuếch tán rõ. Phần còn lại của nhu mô não bình thường."
 ]
 },
 "drop": [],

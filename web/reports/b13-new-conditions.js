@@ -739,8 +739,8 @@
 "CLVT hốc mắt và xoang sau tiêm thuốc."
 ],
 "parenchyma": [
-"Rim-enhancing lentiform collection {size} × {size2} mm along the {medial|superior} wall of the {right|left} orbit, next to opacified ethmoid cells; medial rectus displaced; proptosis {d} mm.",
-"Ổ tụ dịch hình thấu kính ngấm thuốc viền {size} × {size2} mm dọc thành {trong|trên} hốc mắt {phải|trái}, cạnh các tế bào sàng mờ; cơ thẳng trong bị đẩy; lồi mắt {d} mm."
+"Rim-enhancing lentiform collection {size} × {size2} mm along the {medial|superior} wall of the {right|left} orbit, next to opacified ethmoid cells; medial rectus displaced; proptosis {d} mm. Brain parenchyma otherwise normal.",
+"Ổ tụ dịch hình thấu kính ngấm thuốc viền {size} × {size2} mm dọc thành {trong|trên} hốc mắt {phải|trái}, cạnh các tế bào sàng mờ; cơ thẳng trong bị đẩy; lồi mắt {d} mm. Phần còn lại của nhu mô não bình thường."
 ],
 "bone": [
 "{Collection reaches the orbital apex|Orbital apex spared}. Cavernous sinus {normal|asymmetric}.",
@@ -764,8 +764,8 @@
 ],
 "set": {
 "parenchyma": [
-"Stranding of the {right|left} intraconal and extraconal fat, thickened medial rectus, no drainable collection; proptosis {d} mm.",
-"Thâm nhiễm mỡ trong và ngoài chóp cơ hốc mắt {phải|trái}, cơ thẳng trong dày, không có ổ tụ dịch dẫn lưu được; lồi mắt {d} mm."
+"Stranding of the {right|left} intraconal and extraconal fat, thickened medial rectus, no drainable collection; proptosis {d} mm. Brain parenchyma otherwise normal.",
+"Thâm nhiễm mỡ trong và ngoài chóp cơ hốc mắt {phải|trái}, cơ thẳng trong dày, không có ổ tụ dịch dẫn lưu được; lồi mắt {d} mm. Phần còn lại của nhu mô não bình thường."
 ]
 },
 "drop": [],
@@ -1191,8 +1191,8 @@
 "Thận trái to, dài {len2} mm, hình ảnh tương tự."
 ],
 "other": [
-"Liver {echogenic with dilated bile ducts (hepatic fibrosis)|normal}; spleen {enlarged|normal}.",
-"Gan {tăng âm, giãn đường mật (xơ gan bẩm sinh)|bình thường}; lách {to|bình thường}."
+"Liver {echogenic with dilated bile ducts (hepatic fibrosis)|normal}; spleen {enlarged|normal}. Adrenal glands unremarkable.",
+"Gan {tăng âm, giãn đường mật (xơ gan bẩm sinh)|bình thường}; lách {to|bình thường}. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -1220,8 +1220,8 @@
 "Thận trái dài {len2} mm có {n2} nang tới {size2} mm."
 ],
 "other": [
-"{No liver cyst|Liver cysts}. Parenchyma between the cysts normal.",
-"{Không có nang gan|Có nang gan}. Nhu mô giữa các nang bình thường."
+"{No liver cyst|Liver cysts}. Parenchyma between the cysts normal. Adrenal glands unremarkable.",
+"{Không có nang gan|Có nang gan}. Nhu mô giữa các nang bình thường. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -1249,8 +1249,8 @@
 "Thận trái tương tự{|, có một nang}."
 ],
 "other": [
-"Pancreas {normal|small}.",
-"Tụy {bình thường|nhỏ}."
+"Pancreas {normal|small}. Adrenal glands unremarkable.",
+"Tụy {bình thường|nhỏ}. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -1371,8 +1371,8 @@
 "{Nhu mô não bình thường|Vùng giảm tỷ trọng {size} mm thùy {thái dương|đỉnh} {phải|trái}, không theo vùng cấp máu động mạch}."
 ],
 "bleed": [
-"Hyperdense {superior sagittal|right transverse and sigmoid|left transverse and sigmoid|straight} sinus{; empty delta sign after contrast|, no contrast given}.",
-"Xoang {dọc trên|ngang và sigma phải|ngang và sigma trái|thẳng} tăng tỷ trọng{; dấu tam giác rỗng sau tiêm thuốc|, không tiêm thuốc}."
+"Hyperdense {superior sagittal|right transverse and sigmoid|left transverse and sigmoid|straight} sinus{; empty delta sign after contrast|, no contrast given}. No intracranial haemorrhage.",
+"Xoang {dọc trên|ngang và sigma phải|ngang và sigma trái|thẳng} tăng tỷ trọng{; dấu tam giác rỗng sau tiêm thuốc|, không tiêm thuốc}. Không có xuất huyết nội sọ."
 ],
 "bone": [
 "{Opacified mastoid air cells on the same side|Mastoids clear}.",

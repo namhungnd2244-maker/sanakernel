@@ -829,8 +829,8 @@
 "Chuỗi T1, T2 và khuếch tán lát mỏng mặt cắt dọc vùng mũi và nền sọ trước, kèm các chuỗi não."
 ],
 "cortex": [
-"Midline {cyst {size} mm with restricted diffusion at the nasal bridge|tract from a skin pit on the nasal dorsum} that {stays outside the skull|reaches the foramen caecum, which is widened, with a bifid crista galli|extends through the foramen caecum to a cyst in front of the crista galli}.",
-"{Nang {size} mm hạn chế khuếch tán ở sống mũi|Đường xoang từ lỗ da ở sống mũi} đường giữa {nằm ngoài sọ|đến lỗ tịt, lỗ tịt rộng, mào gà chẻ đôi|qua lỗ tịt đến nang phía trước mào gà}."
+"Midline {cyst {size} mm with restricted diffusion at the nasal bridge|tract from a skin pit on the nasal dorsum} that {stays outside the skull|reaches the foramen caecum, which is widened, with a bifid crista galli|extends through the foramen caecum to a cyst in front of the crista galli}. Brain parenchyma otherwise normal.",
+"{Nang {size} mm hạn chế khuếch tán ở sống mũi|Đường xoang từ lỗ da ở sống mũi} đường giữa {nằm ngoài sọ|đến lỗ tịt, lỗ tịt rộng, mào gà chẻ đôi|qua lỗ tịt đến nang phía trước mào gà}. Phần còn lại của nhu mô não bình thường."
 ]
 },
 "drop": [],
@@ -854,8 +854,8 @@
 "Chuỗi T1 và T2 lát mỏng mặt cắt dọc và đứng ngang vùng mũi và nền sọ trước, trước và sau tiêm thuốc."
 ],
 "cortex": [
-"Solid {extranasal|intranasal} mass {size} mm with signal like grey matter, {not connected to the brain|joined by a thin stalk to the skull base}; no CSF in the mass.",
-"Khối đặc {ngoài mũi|trong mũi} {size} mm, tín hiệu giống chất xám, {không thông với não|nối với nền sọ bằng cuống mảnh}; không có dịch não tủy trong khối."
+"Solid {extranasal|intranasal} mass {size} mm with signal like grey matter, {not connected to the brain|joined by a thin stalk to the skull base}; no CSF in the mass. Brain parenchyma otherwise normal.",
+"Khối đặc {ngoài mũi|trong mũi} {size} mm, tín hiệu giống chất xám, {không thông với não|nối với nền sọ bằng cuống mảnh}; không có dịch não tủy trong khối. Phần còn lại của nhu mô não bình thường."
 ]
 },
 "drop": [],
@@ -879,8 +879,8 @@
 "Chuỗi T1 và T2 lát mỏng mặt cắt dọc và đứng ngang vùng mũi và nền sọ trước, kèm các chuỗi não."
 ],
 "cortex": [
-"Herniation of {meninges and CSF|brain and meninges} through a {frontonasal|nasoethmoidal} skull defect {d} mm, continuous with the subarachnoid space.",
-"{Màng não và dịch não tủy|Não và màng não} thoát vị qua khuyết xương {trán - mũi|mũi - sàng} {d} mm, thông với khoang dưới nhện."
+"Herniation of {meninges and CSF|brain and meninges} through a {frontonasal|nasoethmoidal} skull defect {d} mm, continuous with the subarachnoid space. Brain parenchyma otherwise normal.",
+"{Màng não và dịch não tủy|Não và màng não} thoát vị qua khuyết xương {trán - mũi|mũi - sàng} {d} mm, thông với khoang dưới nhện. Phần còn lại của nhu mô não bình thường."
 ]
 },
 "drop": [],
@@ -1131,16 +1131,16 @@
 ],
 "set": {
 "bowel": [
-"{Circumferential bowel wall thickening of the {ileum|jejunum|colon} over {len} mm, without obstruction|Bowel normal}.",
-"{Dày thành ruột toàn chu vi ở {hồi tràng|hỗn tràng|đại tràng} trên đoạn {len} mm, không tắc|Ruột bình thường}."
+"{Circumferential bowel wall thickening of the {ileum|jejunum|colon} over {len} mm, without obstruction|Bowel normal}. Appendix normal.",
+"{Dày thành ruột toàn chu vi ở {hồi tràng|hỗn tràng|đại tràng} trên đoạn {len} mm, không tắc|Ruột bình thường}. Ruột thừa bình thường."
 ],
 "vessels": [
-"{Enlarged mesenteric and retroperitoneal nodes, largest {size} mm|No enlarged node}.",
-"{Hạch mạc treo và sau phúc mạc to, lớn nhất {size} mm|Không có hạch to}."
+"{Enlarged mesenteric and retroperitoneal nodes, largest {size} mm|No enlarged node}. Aorta and inferior vena cava patent.",
+"{Hạch mạc treo và sau phúc mạc to, lớn nhất {size} mm|Không có hạch to}. Động mạch chủ và tĩnh mạch chủ dưới thông."
 ],
 "liver": [
-"{Low-density masses in the liver, largest {size2} mm, {one at the transplant hilum|scattered}|Liver normal}.",
-"{Các khối giảm tỉ trọng ở gan, lớn nhất {size2} mm, {một khối ở rốn gan ghép|rải rác}|Gan bình thường}."
+"{Low-density masses in the liver, largest {size2} mm, {one at the transplant hilum|scattered}|Liver normal}. Gallbladder and bile ducts normal.",
+"{Các khối giảm tỉ trọng ở gan, lớn nhất {size2} mm, {một khối ở rốn gan ghép|rải rác}|Gan bình thường}. Túi mật và đường mật bình thường."
 ]
 },
 "drop": [],
@@ -1185,8 +1185,8 @@
 ],
 "set": {
 "vessels": [
-"Nodes and masses {smaller, largest now {size} mm|resolved|larger} compared with {date}.",
-"Hạch và khối {nhỏ lại, lớn nhất nay {size} mm|đã hết|to ra} so với ngày {date}."
+"Nodes and masses {smaller, largest now {size} mm|resolved|larger} compared with {date}. Aorta and inferior vena cava patent.",
+"Hạch và khối {nhỏ lại, lớn nhất nay {size} mm|đã hết|to ra} so với ngày {date}. Động mạch chủ và tĩnh mạch chủ dưới thông."
 ]
 },
 "drop": [],
@@ -1604,8 +1604,8 @@
 "Chuỗi T1, T2, DWI và dịch chuyển hóa học, trước và sau tiêm thuốc."
 ],
 "spleen": [
-"{Right|Left|Bilateral} adrenal mass {size} mm, very bright on T2, avidly enhancing{, with cystic areas|}; no signal drop on opposed phase; kidneys normal.",
-"Khối thượng thận {phải|trái|hai bên} {size} mm, tăng tín hiệu rất mạnh trên T2, ngấm thuốc mạnh{, có vùng dạng nang|}; không giảm tín hiệu ở thì đối pha; thận bình thường."
+"{Right|Left|Bilateral} adrenal mass {size} mm, very bright on T2, avidly enhancing{, with cystic areas|}; no signal drop on opposed phase; kidneys normal. Spleen normal.",
+"Khối thượng thận {phải|trái|hai bên} {size} mm, tăng tín hiệu rất mạnh trên T2, ngấm thuốc mạnh{, có vùng dạng nang|}; không giảm tín hiệu ở thì đối pha; thận bình thường. Lách bình thường."
 ]
 },
 "drop": [],
@@ -1625,8 +1625,8 @@
 ],
 "set": {
 "vessels": [
-"Enhancing mass {size} mm {beside the aorta at the organ of Zuckerkandl|at the renal hilum|in the bladder wall}{; a second lesion at {level}|}.",
-"Khối ngấm thuốc {size} mm {cạnh động mạch chủ tại cơ quan Zuckerkandl|ở rốn thận|ở thành bàng quang}{; tổn thương thứ hai ở {level}|}."
+"Enhancing mass {size} mm {beside the aorta at the organ of Zuckerkandl|at the renal hilum|in the bladder wall}{; a second lesion at {level}|}. No enlarged node.",
+"Khối ngấm thuốc {size} mm {cạnh động mạch chủ tại cơ quan Zuckerkandl|ở rốn thận|ở thành bàng quang}{; tổn thương thứ hai ở {level}|}. Không có hạch to."
 ]
 },
 "drop": [],
@@ -1650,8 +1650,8 @@
 "Chuỗi T1, T2 và DWI ổ bụng và chậu, không tiêm thuốc."
 ],
 "spleen": [
-"{No adrenal or paraganglionic mass|New {size} mm mass at {level}}; kidneys {normal|with cysts}; pancreas {normal|with cysts}.",
-"{Không có khối thượng thận hay cận hạch|Khối mới {size} mm ở {level}}; thận {bình thường|có nang}; tụy {bình thường|có nang}."
+"{No adrenal or paraganglionic mass|New {size} mm mass at {level}}; kidneys {normal|with cysts}; pancreas {normal|with cysts}. Spleen normal.",
+"{Không có khối thượng thận hay cận hạch|Khối mới {size} mm ở {level}}; thận {bình thường|có nang}; tụy {bình thường|có nang}. Lách bình thường."
 ]
 },
 "drop": [],

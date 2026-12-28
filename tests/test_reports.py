@@ -12,6 +12,8 @@ from sana_kernel.cases import Cases
 from sana_kernel.community import CommunityError
 from sana_kernel.reports import ReportDesk, check_templates, merge_parts, part_files, read_part, read_shipped, tokens
 
+from report_line_subjects import NOT_ORGAN_LINES, SUBJECTS
+
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 DATA = read_shipped(WEB / "report-data.js")
@@ -211,6 +213,36 @@ class TemplateTests(unittest.TestCase):
         self.assertLessEqual({"congenital-cmv", "cerebral-palsy", "scrotal-trauma", "orbital-fracture", "cholesteatoma", "nasal-mass",
                               "lung-metastases", "ptld", "aortopathy", "coronary-anomaly", "phaeochromocytoma"}, ids)
         self.assertGreaterEqual(len(ids), 200)
+
+    def test_every_exam_line_has_a_subject(self):
+        # A new exam line needs its words in tests/report_line_subjects.py, so the next test can watch it.
+        for exam in DATA["exams"]:
+            for key, _ in exam["lines"]:
+                if key not in NOT_ORGAN_LINES:
+                    self.assertTrue(SUBJECTS.get(exam["id"], {}).get(key), f"{exam['id']}/{key} has no subject words")
+
+    def test_a_finding_does_not_write_over_an_organ(self):
+        # A variant that writes its finding over an exam line must still say something about that
+        # line's organ, in that line or elsewhere in the report; otherwise the copied report leaves
+        # the organ out without saying so (once: an adrenal mass written over "Spleen, kidneys and adrenal glands").
+        exams = {exam["id"]: exam for exam in DATA["exams"]}
+        sides = {"right", "left", "right kidney", "left kidney", "right ovary", "left ovary"}
+        missing = []
+        for condition in DATA["conditions"]:
+            for variant in condition["variants"]:
+                own, drop = variant.get("set", {}), set(variant.get("drop", []))
+                report = " ".join((own[key] if key in own else text)[0] for key, text in exams[variant["exam"]]["lines"] if key not in drop).lower()
+                for key, text in own.items():
+                    line = text[0].lower()
+                    for group in SUBJECTS.get(variant["exam"], {}).get(key, []):
+                        if any(word in line for word in group):
+                            continue
+                        if any(word in sides for word in group) and ("{side}" in line or "{opp}" in line):
+                            continue
+                        if any(word in report for word in group if word not in sides):
+                            continue
+                        missing.append(f"{condition['id']}/{variant['id']} {key}: {group[0]}")
+        self.assertEqual(missing, [])
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
