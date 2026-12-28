@@ -1107,7 +1107,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "The authors note substantial loss to follow-up, and that neither prespecified threshold was met."
+    "The authors note substantial loss to follow-up, and that neither prespecified threshold was met.",
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis of seven randomised trials found more treatment failure at one year without surgery (PMID 41046476, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1139,9 +1140,7 @@
      "checked_in": [
       "PubMed"
      ],
-     "unverified": [
-      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
-     ]
+     "unverified": []
     }
    }
   },
