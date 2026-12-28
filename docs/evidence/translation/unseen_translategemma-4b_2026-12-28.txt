@@ -1,0 +1,240 @@
+1.6s 3 terms
+  The chest radiograph shows no pneumothorax or pleural effusion.
+  X-quang ngực không cho thấy có tràn khí màng phổi hoặc tràn dịch màng phổi.
+  []
+0.4s 0 terms
+  Both kidneys are normal in size and position.
+  Cả hai thận đều có kích thước và vị trí bình thường.
+  []
+0.9s 1 terms
+  There is a small amount of free fluid in the pelvis.
+  Có một lượng dịch tự do nhỏ trong ổ mông.
+  []
+0.5s 1 terms
+  The left clavicle is fractured at its middle third.
+  Xương đòn bên trái bị gãy ở phần giữa.
+  []
+0.7s 1 terms
+  No intracranial hemorrhage is seen on this head ultrasound.
+  Không thấy xuất huyết trong não trên kết quả siêu âm đầu.
+  []
+0.7s 1 terms
+  Please repeat the abdominal radiograph in six hours.
+  Vui lòng lặp lại phim X-quang bụng sau sáu giờ.
+  []
+0.7s 1 terms
+  The gallbladder is distended but contains no stones.
+  Túi mật bị phình to nhưng không chứa sỏi.
+  []
+1.1s 2 terms
+  The tip of the umbilical venous catheter projects over the right atrium.
+  Đầu của ống thông tĩnh mạch rốn hướng ra ngoài, vượt qua qua nhĩ phải.
+  []
+0.7s 1 terms
+  A swallowed coin is lodged in the upper esophagus.
+  Một đồng xu bị nuốt đã mắc kẹt ở phần trên của thực quản.
+  []
+1.1s 1 terms
+  The bone age is consistent with the chronological age of eight years.
+  Tuổi xương phù hợp với độ tuổi thực tế là tám năm.
+  []
+0.9s 1 terms
+  MRI of the right knee was performed without contrast.
+  Chụp MRI khớp gối bên phải không sử dụng thuốc tương phản.
+  []
+1.6s 1 terms
+  The spleen has enlarged since the study of 3 March.
+  Lách đã to hơn kể từ ngày 3 tháng 3.
+  [{'kind': 'units', 'detail': 'month'}]
+0.5s 0 terms
+  Keep the child fasting for four hours before the ultrasound.
+  Yêu cầu trẻ không ăn uống trong vòng 4 giờ trước khi thực hiện siêu âm.
+  [{'kind': 'units', 'detail': 'hour'}, {'kind': 'added_negation', 'detail': ''}]
+1.5s 1 terms
+  Grade III vesicoureteral reflux is present on the left, with mild blunting of the calyceal fornices.
+  Mức độ trào ngược bàng quang – niệu quản thứ III được ghi nhận ở bên trái, kèm theo sự biến dạng nhẹ của các nếp gấp Calyce.
+  [{'kind': 'numbers', 'detail': '3'}]
+1.3s 1 terms
+  The pyloric muscle measures 4.2 mm in thickness and the channel 19 mm in length, in keeping with hypertrophic pyloric stenosis.
+  Cơ môn vị có độ dày 4,2 mm và kênh có độ dài 19 mm, phù hợp với tình trạng hẹp phì đại môn vị.
+  []
+0.8s 2 terms
+  A non-compressible, blind-ending tubular structure 9 mm in diameter in the right lower quadrant is consistent with acute appendicitis.
+  Một cấu trúc hình ống có đường kính 9 mm, không thể nén, và có đầu tận cùng ở hố chậu phải, phù hợp với tình trạng viêm ruột thừa cấp tính.
+  [{'kind': 'opposite', 'detail': 'lower quadrant'}]
+0.5s 2 terms
+  Compared with the prior examination, the right upper lobe consolidation has partially resolved.
+  So với kết quả kiểm tra trước, tình trạng đông đặc ở thùy trên bên phải đã giảm bớt một phần.
+  [{'kind': 'terms', 'detail': 'Consolidation → Đông đặc phổi'}]
+1.9s 3 terms
+  An air enema successfully reduced the ileocolic intussusception on the second attempt, with no evidence of perforation.
+  Việc thực hiện tháo lồng bằng hơi đã thành công giảm tình trạng lồng ruột hồi - đại tràng ở lần thử thứ hai, không có dấu hiệu nào của thủng.
+  []
+0.5s 1 terms
+  We recommend a follow-up renal ultrasound at three months to reassess the pelviectasis.
+  Chúng tôi khuyến nghị thực hiện siêu âm thận lần thứ hai sau ba tháng để đánh giá lại tình trạng uốn cong.
+  [{'kind': 'terms', 'detail': 'Follow-up → Theo dõi'}]
+0.7s 0 terms
+  The estimated effective dose of the low-dose chest CT was 0.8 mSv.
+  Ước tính liều lượng bức xạ hiệu quả của chụp CT ngực với liều thấp là 0,8 mSv.
+  []
+1.2s 1 terms
+  There is diffuse gaseous distension of bowel loops without pneumatosis or portal venous gas.
+  Có sự giãn nở khí lan rộng của các đoạn ruột mà không có khí trong ruột hoặc khí trong tĩnh mạch cửa.
+  [{'kind': 'terms', 'detail': 'Bowel loop → Quai ruột'}]
+0.6s 0 terms
+  Gadobutrol was administered intravenously at 0.1 mmol/kg with no immediate adverse reaction.
+  Gadobutrol được tiêm tĩnh mạch với liều 0,1 mmol/kg, không có tác dụng phụ ngay lập tức.
+  []
+0.4s 2 terms
+  The physeal injury of the distal radius is best classified as Salter-Harris type II.
+  Chấn thương sụn ở đầu dưới xương quay được phân loại tốt nhất là loại Salter-Harris II.
+  [{'kind': 'numbers', 'detail': '2'}, {'kind': 'terms', 'detail': 'Physeal → Sụn tiếp hợp'}]
+0.7s 0 terms
+  Under ultrasound guidance, an 8 French pigtail drain was placed into the left pleural collection, yielding 120 mL of turbid fluid.
+  Dưới hướng dẫn của siêu âm, một ống thông nhỏ đường kính 8 Fr được đặt vào dịch tiết bên trái, thu được khoảng 120 mL dịch lơ lửng.
+  []
+0.7s 2 terms
+  Findings are equivocal for early avascular necrosis of the left femoral head; correlation with symptoms is advised.
+  Kết quả không rõ ràng cho tình trạng hoại tử do thiếu máu sớm ở chỏm xương đùi bên trái; việc liên hệ với các triệu chứng được khuyến cáo.
+  [{'kind': 'added_negation', 'detail': ''}]
+0.7s 2 terms
+  The upper gastrointestinal series shows the duodenojejunal junction to the right of the spine, concerning for malrotation.
+  Chụp lưu thông dạ dày - tá tràng cho thấy vị trí nối giữa tá tràng và hồi tràng bên phải cột sống, gợi ý khả năng xoay bất thường.
+  [{'kind': 'opposite', 'detail': 'upper'}]
+0.7s 2 terms
+  Sensitivity of ultrasound for appendicitis was 92.4% (95% CI, 88.1-95.3).
+  Độ nhạy của siêu âm đối với viêm ruột thừa là 92,4% (khoảng 95% CI, 88,1-95,3).
+  []
+1.0s 2 terms
+  Although a germinal matrix hemorrhage cannot be entirely excluded, the echogenic focus at the right caudothalamic groove more likely represents normal choroid plexus.
+  Mặc dù xuất huyết mầm không thể loại trừ hoàn toàn, nhưng điểm phản xạ ở rãnh đồi thị - nhân đuôi bên phải có khả năng cao hơn là biểu hiện bình thường của biểu mô đồi thị.
+  [{'kind': 'opposite', 'detail': 'echogenic'}]
+0.8s 1 terms
+  Restricted diffusion in the posterior limb of the internal capsule and ventrolateral thalami, in this clinical context, is highly suggestive of hypoxic-ischemic injury.
+  Hiện tượng hạn chế khuếch tán ở nhánh sau của nội tủy và vùng thalami bên, trong bối cảnh lâm sàng này, cho thấy rất cao khả năng tổn thương do thiếu oxy và thiếu máu.
+  []
+1.1s 6 terms
+  The heterogeneous suprarenal mass encases the aorta and crosses the midline, with stippled calcifications and probable extension through the neural foramina, features favoring neuroblastoma over Wilms tumor.
+  Nhiều khối ở vùng thượng thận, có tính chất không đồng nhất, bao quanh động mạch chủ và vượt qua đường giữa, với các vôi hóa dạng chấm và khả năng lan rộng qua các lỗ thần kinh, các đặc điểm này có lợi cho chẩn đoán là u nguyên bào thần kinh hơn là u Wilms.
+  [{'kind': 'terms', 'detail': 'Wilms tumor → U nguyên bào thận (u Wilms); Encase → Bọc quanh'}]
+0.9s 1 terms
+  Interobserver agreement was substantial for periportal fibrosis (kappa = 0.71) but only fair for gallbladder wall thickening (kappa = 0.34).
+  Mức độ đồng thuận giữa các bác sĩ là đáng kể đối với xơ vùng xung quanh túi mật (kappa = 0.71), nhưng chỉ đạt mức trung bình đối với sự dày lên thành túi mật (kappa = 0.34).
+  []
+1.1s 2 terms
+  In this retrospective single-center study, children who underwent fluoroscopy-guided gastrojejunostomy tube exchange received a median dose-area product of 14 cGy·cm² (interquartile range, 7-31).
+  Trong nghiên cứu hồi cứu tại một trung tâm, trẻ em đã trải qua việc thay thế ống nối dạ dày – ruột dưới hướng dẫn bằng chụp X-quang đã nhận được liều lượng – diện tích trung bình là 14 cGy·cm² (khoảng tứ phân vị, 7-31).
+  [{'kind': 'opposite', 'detail': 'median'}]
+0.9s 1 terms
+  The absence of a triangular cord sign does not rule out biliary atresia, and hepatobiliary scintigraphy or percutaneous cholecystocholangiography should be considered if cholestasis persists.
+  Sự vắng mặt của dấu hiệu dây tam giác không loại trừ khả năng mắc bệnh teo đường mật, và nên xem xét kỹ thuật chụp cộng hưởng mô phỏng hoặc chụp cholecystocholangiography qua da nếu tình trạng tắc nghẽn đường mật vẫn tiếp diễn.
+  []
+1.2s 2 terms
+  Following sclerotherapy with doxycycline, the macrocystic lymphatic malformation of the left neck has decreased from 6.3 x 4.1 cm to 2.8 x 1.9 cm, with residual septations but no airway compromise.
+  Sau khi thực hiện tiêm xơ với doxycycline, khối u bạch huyết dạng túi lớn ở cổ trái đã giảm từ 6.3 x 4.1 cm xuống 2.8 x 1.9 cm, vẫn còn các vách ngăn nhưng không gây tắc nghẽn đường thở.
+  [{'kind': 'terms', 'detail': 'Lymphatic malformation → Dị dạng bạch huyết'}]
+0.9s 2 terms
+  There is no convincing evidence of a tethered cord; the conus terminates at the L2-L3 disc level, which may be within normal limits for a preterm infant at this corrected age.
+  Không có bằng chứng thuyết phục nào về tủy bám thấp; phần đỉnh của tủy kết thúc ở mức đĩa đệm L2-L3, điều này có thể nằm trong phạm vi bình thường cho trẻ sinh non ở độ tuổi đã điều chỉnh này.
+  []
+1.0s 1 terms
+  Multivariable logistic regression identified symptom duration longer than 48 hours as an independent predictor of failed enema reduction (adjusted odds ratio, 3.2; P = .004).
+  Phân tích hồi quy logistic đa biến xác định thời gian triệu chứng kéo dài hơn 48 giờ là một yếu tố độc lập dự đoán việc giảm hiệu quả của thủ thuật thụt hậu (tỷ số chênh đã điều chỉnh, 3.2; P = .004).
+  []
+0.7s 1 terms
+  Do not attempt pneumatic reduction if there are signs of peritonitis or free intraperitoneal air; contact the surgical team immediately.
+  Không nên thực hiện giảm áp bằng khí nếu có dấu hiệu của viêm phúc mạc hoặc khí tự do trong ổ bụng; hãy liên hệ ngay với nhóm phẫu thuật.
+  []
+1.0s 2 terms
+  Signal abnormality along the metaphyses adjacent to the physes is favored to reflect residual red marrow rather than chronic recurrent multifocal osteomyelitis, given its symmetry and the lack of periosteal edema.
+  Dấu hiệu bất thường dọc theo mép xương gần các mỏm xương có khả năng phản ánh tủy xương đỏ còn sót lại thay vì viêm xương tủy mạn tính, tái phát đa ổ, do tính đối xứng và sự thiếu vắng phù nề quanh xương.
+  [{'kind': 'terms', 'detail': 'Osteomyelitis → Viêm xương tủy (cốt tủy viêm)'}]
+1.2s 3 terms
+  CT angiography demonstrates an anomalous systemic artery arising from the descending thoracic aorta and supplying a solid-cystic lesion in the left lower lobe, compatible with a hybrid lesion of sequestration and congenital pulmonary airway malformation.
+  Chụp động mạch bằng CT cho thấy một động mạch hệ thống bất thường xuất phát từ động mạch chủ thắt lưng và cung cấp cho một khối tổn thương rắn chắc – dịch ở thùy dưới bên trái, phù hợp với một khối tổn thương kết hợp của dị dạng đường thở phổi bẩm sinh và sự tách rời.
+  []
+0.9s 3 terms
+  Transjugular liver biopsy was chosen over the percutaneous route because of the patient's coagulopathy and large-volume ascites, and three cores were obtained without complication.
+  Việc sinh thiết gan qua tĩnh mạch được lựa chọn thay thế phương pháp thông qua da vì tình trạng rối loạn đông máu và lượng dịch ổ bụng lớn của bệnh nhân, và ba mẫu sinh thiết đã được lấy ra mà không gặp biến chứng.
+  [{'kind': 'terms', 'detail': 'Ascites → Dịch ổ bụng (cổ trướng)'}]
+1.2s 3 terms
+  Không thấy hình ảnh gãy xương trên phim X-quang cổ tay phải.
+  No fracture is seen on the right wrist radiograph.
+  []
+0.6s 2 terms
+  Gan không to, nhu mô đồng nhất, không thấy khối khu trú.
+  The liver is not enlarged, the tissue is homogeneous, and there are no localized masses.
+  []
+0.5s 2 terms
+  Tinh hoàn trái nằm trong ống bẹn, kích thước nhỏ hơn bên phải.
+  The left testis is located in the inguinal canal, and it is smaller than the right testis.
+  []
+0.5s 0 terms
+  Đề nghị siêu âm kiểm tra lại sau hai tuần.
+  We recommend a repeat ultrasound examination after two weeks.
+  []
+0.4s 1 terms
+  Phim chụp ngực cho thấy bóng tim không to.
+  The chest X-ray shows a normal-sized heart shadow.
+  []
+0.9s 2 terms
+  Bàng quang căng, thành đều, không có sỏi.
+  The bladder is distended and uniform, without any calculi.
+  [{'kind': 'terms', 'detail': 'Sỏi → Calculus'}]
+0.3s 0 terms
+  Trẻ cần nhịn tiểu trước khi siêu âm bụng dưới.
+  Children need to empty their bladder before undergoing abdominal ultrasound.
+  []
+1.5s 3 terms
+  Thận phải ứ nước độ II, đường kính trước sau bể thận 14 mm, niệu quản không giãn.
+  Right kidney, grade II hydronephrosis, anterior-posterior diameter of the renal pelvis is 14 mm, ureter is not dilated.
+  []
+0.6s 1 terms
+  So với phim ngày hôm trước, đầu ống nội khí quản đã được rút lên, hiện cách carina khoảng 1,5 cm.
+  Compared to the film from the previous day, the tip of the endotracheal tube has been advanced upwards, and is currently approximately 1.5 cm from the carina.
+  [{'kind': 'opposite', 'detail': 'rút'}]
+1.0s 1 terms
+  Khớp háng hai bên phân loại Graf IIa bên trái và Graf I bên phải.
+  The right hip shows a Graf IIa classification, while the left hip shows a Graf I classification.
+  [{'kind': 'numbers', 'detail': 'hai'}, {'kind': 'bilateral', 'detail': ''}, {'kind': 'sides', 'detail': ''}]
+0.6s 2 terms
+  Hình ảnh bóng khí đôi, không có hơi ở ruột phía xa, phù hợp với tắc tá tràng bẩm sinh.
+  The image shows air-fluid levels, with no free air in the distal bowel, which is consistent with congenital duodenal obstruction.
+  [{'kind': 'bilateral', 'detail': ''}, {'kind': 'terms', 'detail': 'Tá tràng → Duodenum'}]
+1.2s 2 terms
+  Trên CT sọ não có khối máu tụ ngoài màng cứng vùng thái dương trái dày 11 mm, đẩy lệch đường giữa 4 mm.
+  On the CT scan of the head, there is a large hematoma outside the dura mater in the left temporal region, measuring 11 mm in thickness, with a midline shift of 4 mm.
+  [{'kind': 'terms', 'detail': 'Não → Brain'}]
+0.5s 4 terms
+  Chụp bàng quang niệu đạo lúc đi tiểu cho thấy niệu đạo sau giãn, theo dõi van niệu đạo sau.
+  Voiding cystourethroscopy shows posterior urethral valve dilation, with follow-up of the posterior urethral valves.
+  [{'kind': 'terms', 'detail': 'Bàng quang → Bladder'}]
+0.5s 1 terms
+  Liều thuốc cản quang i-ốt tĩnh mạch là 2 ml/kg, không ghi nhận phản ứng phản vệ.
+  The dose of intravenous iodine contrast agent is 2 ml/kg, with no allergic reactions observed.
+  []
+0.8s 1 terms
+  Chưa loại trừ viêm xương tủy giai đoạn sớm ở đầu dưới xương đùi phải, đề nghị chụp cộng hưởng từ có tiêm thuốc tương phản nếu trẻ còn sốt và đau.
+  Early subtrochanteric bone marrow edema is still suspected in the right femur; MRI with contrast should be performed if the child is still febrile and in pain.
+  [{'kind': 'negation', 'detail': ''}]
+1.0s 4 terms
+  Các quai ruột non thành dày, có hơi trong thành ruột và hơi trong tĩnh mạch cửa, nghĩ đến viêm ruột hoại tử giai đoạn II theo Bell, hiện chưa thấy hơi tự do trong ổ bụng.
+  The small bowel loops are thickened, with mild thickening of the bowel wall and mild engorgement of the portal vein, suggestive of Bell's stage II necrotizing enterocolitis, with no free fluid in the abdomen.
+  []
+0.8s 3 terms
+  Tổn thương dạng nang nhiều vách ở buồng trứng phải, không có nhú sùi hay thành phần đặc tăng sinh mạch, nhiều khả năng lành tính, tuy nhiên cần theo dõi sau một chu kỳ kinh.
+  Multiple-walled cyst-like lesions in the right ovary, without any papillary or solid, vascularized components, are likely benign, but require follow-up after one menstrual cycle.
+  [{'kind': 'opposite', 'detail': 'tăng'}]
+1.0s 2 terms
+  Nút mạch dị dạng động tĩnh mạch vùng má trái được thực hiện qua đường động mạch đùi phải dưới gây mê, sau can thiệp ổ dị dạng tắc khoảng 80%, không có biến chứng thiếu máu da.
+  Anomalous venous malformation of the left facial region was treated via the right femoral artery under anesthesia. After intervention, approximately 80% of the malformation was embolized, with no complications such as skin ischemia.
+  [{'kind': 'terms', 'detail': 'Nút mạch → Embolization'}]
+0.9s 0 terms
+  Nghiên cứu mô tả cắt ngang trên 214 trẻ cho thấy tỷ lệ phát hiện dị tật đường tiết niệu trên siêu âm là 6,5%, không khác biệt có ý nghĩa thống kê giữa hai giới (p = 0,42).
+  A cross-sectional study on 214 children showed that the detection rate of urinary tract abnormalities on ultrasound was 6.5%, with no statistically significant difference between the sexes (p = 0.42).
+  [{'kind': 'numbers', 'detail': 'hai'}]
+1.0s 4 terms
+  Tín hiệu bất thường chất trắng quanh não thất hai bên kèm mỏng thể chai phần sau, phù hợp với di chứng nhuyễn chất trắng quanh não thất ở trẻ có tiền sử sinh non, ít nghĩ đến bệnh lý thoái hóa myelin tiến triển.
+  Abnormal white matter around the lateral ventricles, with a thinned posterior corpus callosum, is consistent with periventricular leukomalacia sequelae in a child with a history of preterm birth and suspected progressive demyelinating disease.
+  [{'kind': 'numbers', 'detail': 'hai'}, {'kind': 'bilateral', 'detail': ''}, {'kind': 'terms', 'detail': 'Não → Brain'}]

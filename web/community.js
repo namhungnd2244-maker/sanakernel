@@ -1,13 +1,13 @@
-// Community knowledge station: a reading library by topic, and proposals from readers.
-// app.js loads it with the shared helpers. Every value from the library or the inbox
+// The reading library that the reader connected, its PDFs and approved knowledge, and proposals from
+// readers. documents.js shows the library, discussion.js the proposals. Every value from the library or the inbox
 // comes from outside, so it is escaped before it joins the page.
 window.SANA_COMMUNITY = (ui) => {
   "use strict";
 
-  const { bi, biHtml, notice, esc, fold, toEnglish, section, rule, heading, refresh, analyse, ask, isLocal, connected } = ui;
+  const { bi, biHtml, notice, esc, fold, toEnglish, section, refresh, ask, isLocal, connected } = ui;
 
-  const state = { topic: "", part: "", kind: "", words: "", pdf: false, shown: 25, form: "source" };
-  let library = null, problem = "", loading = false, tried = false, proposals = [], approved = [], shelf = null, timer = 0;
+  const state = { topic: "", form: "source" };
+  let library = null, problem = "", loading = null, done = false, saver = null, proposals = [], approved = [], shelf = null, timer = 0;
 
   const kinds = {
     guideline: ["Guidelines and consensus", "Khuyến cáo và đồng thuận"],
@@ -33,7 +33,7 @@ window.SANA_COMMUNITY = (ui) => {
   // Open-access PDFs. The local server keeps them on this computer; without it, the link
   // goes to the public PMC collection.
 
-  const pdfOf = (item) => shelf && shelf.articles[item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`];
+  const keyOf = (item) => (item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`);
   const megabytes = (bytes) => (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0);
 
   function pdfLink(pdf) {
@@ -44,6 +44,73 @@ window.SANA_COMMUNITY = (ui) => {
       <a href="${esc(pdf.licence[1])}" target="_blank" rel="noopener noreferrer">${esc(pdf.licence[0])}</a><span>${esc(size.slice(3))}</span>`;
   }
 
+  // The reader's own copy. It is theirs alone, so no licence stands beside it.
+  const ownLink = (file) => `<a class="pdf" href="./own/${encodeURIComponent(file.id)}.pdf" target="_blank" rel="noopener noreferrer">${bi(["My PDF", "PDF của tôi"], "span", "inline")}</a>`;
+
+  // A copy on another site: only a link. "Free to read" is not a permission to copy, and says so.
+  function copyLink(copy) {
+    const label = copy.kind === "licensed" ? [`Open licence ${copy.licence}: read or save at the source`, `Giấy phép mở ${copy.licence}: đọc hoặc tải tại nguồn`] : ["Free to read at the source", "Đọc miễn phí tại nguồn"];
+    const [en, vi] = label.map(esc);
+    return ui.safeLink(copy.url, `${biHtml(en, vi, "span", "inline")} (${esc(copy.site)})`);
+  }
+
+  // -- The reader's own PDFs ----------------------------------------------------
+  // Files the reader obtained personally. They stay in a private folder of this computer, and are in
+  // no export, no search index and no shared file.
+
+  const ownFiles = () => (shelf && shelf.own) || [];
+  const chooser = (label, key = "", look = "") => `<label class="${look === "chip" ? "" : `button ${look} choose`}">${bi(label, "span", "inline")}<input type="file" name="own-pdf" data-key="${esc(key)}" accept=".pdf,.zip"${key ? "" : " multiple"}></label>`;
+
+  function ownRow(file) {
+    const titles = new Map(library.items.map((item) => [keyOf(item), item.title]));
+    const same = file.suggested.map((key) => `<li>${bi(["Same title", "Trùng tên bài"], "span", "inline")}: <span lang="en">${esc(titles.get(key))}</span> <button type="button" data-own-match="${esc(file.id)}" data-key="${esc(key)}">${bi(["Yes, file it here", "Đúng, ghép vào bài này"], "span", "inline")}</button></li>`).join("");
+    return `<li class="ref"><h3 lang="und">${esc(file.title || file.name)}</h3><p class="quiet">${esc([file.name, file.doi, `${megabytes(file.bytes)} MB`].filter(Boolean).join(" · "))}</p>
+      ${file.key ? "" : bi(same ? ["Not matched by DOI yet.", "Chưa khớp theo DOI."] : ["Not in the library. You can still read it here.", "Không có trong thư viện. Bạn vẫn đọc được tại đây."], "p", "columns quiet")}${same ? `<ul>${same}</ul>` : ""}
+      <p class="ref-foot">${ownLink(file)}${file.key ? `<button type="button" data-open="${esc(file.key)}">${bi(["Open the article", "Mở bài"], "span", "inline")}</button>` : ""}<button type="button" data-own-remove="${esc(file.id)}">${bi(["Remove from this program", "Gỡ khỏi chương trình"], "span", "inline")}</button></p></li>`;
+  }
+
+  function ownPanel() {
+    const files = ownFiles(), loose = files.filter((file) => !file.key).length;
+    const count = files.length ? bi([`*${files.length}* files, ${files.length - loose} beside their article.`, `*${files.length}* tệp, ${files.length - loose} tệp đã nằm cạnh bài báo.`], "p", "columns quiet") : "";
+    return section(["My PDFs", "PDF của tôi"], `<div class="actions">${chooser(["Add PDFs or a ZIP", "Thêm PDF hoặc tệp ZIP"], "", "primary")}</div><div class="own-status" role="status"></div>${count}
+      ${files.length ? `<details${loose && loose === files.length ? " open" : ""}><summary>${bi(["Show my files", "Xem các tệp của tôi"], "span", "inline")}</summary><ul class="refs">${[...files].sort((a, b) => b.suggested.length - a.suggested.length || Boolean(b.key) - Boolean(a.key)).map(ownRow).join("")}</ul></details>` : ""}`,
+      ["For PDFs you downloaded *yourself*. They are filed beside their article by DOI and stay *on this computer*, for your own reading: never in an export or on GitHub.", "Dành cho PDF *chính bạn* đã tải. Tệp được ghép vào đúng bài theo DOI và chỉ nằm *trên máy này* để bạn tự đọc: không vào tệp xuất, không lên GitHub."]);
+  }
+
+  const ownSay = (pair, detail = "") => document.querySelectorAll(".own-status").forEach((node) => { node.innerHTML = notice(pair, { detail }); });
+  const ownErrors = [[/too large|too much|empty/, ["The file is empty or too large.", "Tệp trống hoặc quá lớn."]], [/damaged/, ["The ZIP is damaged.", "Tệp ZIP bị hỏng."]], [/one PDF for/, ["Choose *one PDF* for this article.", "Hãy chọn *một tệp PDF* cho bài này."]], [/PDF/, ["This is *not a PDF* or a ZIP of PDFs.", "Đây *không phải PDF* hoặc ZIP chứa PDF."]]];
+
+  async function changeOwn(work) {
+    try {
+      const pair = await work();
+      await watchShelf();
+      const panel = document.getElementById("own-pdfs");
+      if (panel) panel.innerHTML = ownPanel();
+      await ui.relist();
+      ownSay(...pair);
+    } catch { ownSay(["The local server *did not answer*.", "Máy chủ trên máy *không trả lời*."]); }
+  }
+
+  const addOwn = (files, key) => changeOwn(async () => {
+    let kept = 0, matched = 0, differs = false;
+    const refused = [];
+    for (const file of files) {
+      ownSay([`Reading ${files.length > 1 ? `${files.length} files` : "the file"}.`, `Đang đọc ${files.length > 1 ? `${files.length} tệp` : "tệp"}.`]);
+      const response = await ask(`own?name=${encodeURIComponent(file.name)}&key=${encodeURIComponent(key)}`, file);
+      const result = await response.json();
+      if (response.ok) {
+        kept += result.kept;
+        matched += result.matched;
+        differs = differs || result.files.some((one) => one.differs);
+        refused.push(...result.refused.map((one) => one.name));
+      } else refused.push(`${file.name}: ${((ownErrors.find(([words]) => words.test(result.error)) || [, [result.error, result.error]])[1][document.documentElement.lang === "en" ? 0 : 1]).replace(/\*/g, "")}`);
+    }
+    if (differs) return [["Saved. This PDF names *another DOI*: please check that it belongs here.", "Đã lưu. PDF này ghi *một DOI khác*: hãy kiểm tra xem có đúng bài không."]];
+    return [[`Kept *${kept}*; ${matched} beside their article.${refused.length ? ` Not taken: ${refused.length}.` : ""}`, `Đã lưu *${kept}* tệp; ${matched} tệp khớp với bài trong thư viện.${refused.length ? ` Không nhận: ${refused.length}.` : ""}`], refused.join("; ")];
+  });
+
+  const sendOwn = (path, body, done) => changeOwn(async () => ((await ask(path, body)).ok ? [done] : path === "own/remove" ? [["*Not removed.* Close the PDF if it is open, then try again.", "*Chưa gỡ được.* Hãy đóng tệp PDF nếu đang mở rồi thử lại."]] : [["This could *not* be saved.", "*Chưa* lưu được."]]));
+
   function shelfLine() {
     if (!shelf) return "";
     const { found, saved, bytes, activity } = shelf.status;
@@ -51,6 +118,7 @@ window.SANA_COMMUNITY = (ui) => {
     const steps = {
       licence: [`Checking licences: ${count}.`, `Đang kiểm tra giấy phép: ${count}.`],
       pubmed: [`Asking PubMed about retractions: ${count}.`, `Đang hỏi PubMed về bài bị rút: ${count}.`],
+      elsewhere: [`Looking for free copies on other sites: ${count}.`, `Đang tìm bản đọc miễn phí ở nơi khác: ${count}.`],
       pdf: [`Saving PDFs: ${count}.`, `Đang lưu PDF: ${count}.`]
     };
     const kept = isLocal()
@@ -71,15 +139,15 @@ window.SANA_COMMUNITY = (ui) => {
 
   // Search inside the open full texts, a moment after the last key press.
   let asked = 0, pause = 0;
-  function searchInside() {
+  function searchInside(typed) {
     clearTimeout(pause);
     const mine = ++asked;
     const show = (found) => {
       const node = document.getElementById("inside-results");
       if (node && mine === asked) node.innerHTML = insideResults(found, english);
     };
-    const english = toEnglish(state.words);
-    const words = english || state.words.trim();
+    const english = toEnglish(typed);
+    const words = english || typed.trim();
     if (!isLocal() || words.length < 3) {
       show([]);
       return;
@@ -93,23 +161,20 @@ window.SANA_COMMUNITY = (ui) => {
   }
 
   function insideResults(found, english) {
-    const byKey = new Map(library.items.map((item) => [item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`, item]));
+    const byKey = new Map(library.items.map((item) => [keyOf(item), item]));
     const hits = found.map((hit) => [byKey.get(hit.key), hit.quote]).filter(([item]) => item);
     if (!hits.length) return "";
     const marked = (quote) => esc(quote).replace(/\u0002/g, "<mark>").replace(/\u0003/g, "</mark>");
     return `${bi(["Found inside open articles", "Tìm thấy trong nội dung bài mở"], "h2", "pair")}
       ${bi(english ? [`Best match first. Searched in English for *${english}*.`, `Khớp nhất xếp trước. Đã tìm bằng tiếng Anh: *${english}*.`]
         : ["Best match first. The articles are in *English*.", "Khớp nhất xếp trước. Bài viết bằng *tiếng Anh*."], "p", "columns quiet")}
-      <ul class="refs">${hits.map(([item, quote]) => reference(item, `<blockquote lang="en">${marked(quote)}</blockquote>`)).join("")}</ul>`;
+      <ul class="refs">${hits.map(([item, quote]) => `<li class="ref"><h3 lang="und"><button type="button" class="plain" data-open="${esc(keyOf(item))}">${esc(item.title)}</button></h3><p class="quiet">${esc([item.by, item.in, item.year].filter(Boolean).join(" · "))}</p><blockquote lang="en">${marked(quote)}</blockquote></li>`).join("")}</ul>`;
   }
 
   // -- Library ----------------------------------------------------------------
 
   // Sources arrive ordered by study type, then newest first.
   function prepare(data) {
-    data.items.forEach((item) => {
-      item.text = fold([item.title, item.vi, item.by, item.in, item.year, item.doi, item.pmid].join(" "));
-    });
     data.topics.forEach((topic, index) => {
       topic.items = data.items.filter((item) => item.at.some((place) => place[0] === index));
       topic.count = (kind) => topic.items.filter((item) => item.kind === kind).length;
@@ -119,9 +184,16 @@ window.SANA_COMMUNITY = (ui) => {
   }
 
   // Served locally, the library comes from the registry. As a file, from library.js if present.
-  async function load() {
-    if (tried) return;
-    tried = loading = true;
+  function load() {
+    loading = loading || read().then(() => {
+      done = true;
+      refresh();
+    });
+    // The shelf changes while the page is open: its present state, not the first one.
+    return loading.then(() => ({ library, shelf }));
+  }
+
+  async function read() {
     try {
       await connected();
       if (isLocal()) {
@@ -143,51 +215,18 @@ window.SANA_COMMUNITY = (ui) => {
         });
         if (window.SANA_LIBRARY) library = prepare(window.SANA_LIBRARY);
         if (library) shelf = library.shelf || null;
+        // On claude.ai the page may offer files, once the reader allows it.
+        if (library && window.claude && window.claude.use) window.claude.use("downloads").then((found) => {
+          saver = found;
+          if (saver) refresh();
+        }, () => {});
       }
     } catch {
       problem = "sana-web";
     }
-    loading = false;
-    refresh();
   }
 
   const topicOf = (code) => library.topics.find((topic) => topic.code === code);
-
-  function matching() {
-    const words = fold(state.words).split(/\s+/).filter(Boolean);
-    const topic = state.topic && topicOf(state.topic);
-    return (topic ? topic.items : library.items).filter((item) =>
-      (!state.kind || item.kind === state.kind) &&
-      (!state.pdf || pdfOf(item)) &&
-      (!topic || state.part === "" || item.at.some((place) => place[0] === topic.index && place[1] === Number(state.part))) &&
-      words.every((word) => item.text.includes(word)));
-  }
-
-  function reference(item, quote = "") {
-    const link = item.doi ? `https://doi.org/${encodeURI(item.doi)}` : item.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(item.pmid)}/` : "";
-    const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a>` : esc(item.title);
-    const facts = [item.by, item.in, item.year].filter(Boolean).map(esc).join(" · ");
-    const labels = [...item.mod, ...item.age].map((code) => library.labels[code] || [code, code]);
-    const pdf = pdfOf(item);
-    const notice = shelf && notices[shelf.notices[item.pmid]];
-    return `<li class="ref"><div class="ref-title"><h3 lang="und">${title}</h3>${item.vi ? `<p lang="vi">${esc(item.vi)}</p>` : ""}</div>
-      <p class="quiet">${facts}</p>
-      ${quote}${notice ? bi(notice, "p", "columns missing") : ""}
-      <p class="ref-foot">${pdf ? pdfLink(pdf) : ""}${bi(kinds[item.kind], "b", "inline")}${labels.map((pair) => bi(pair, "span", "inline")).join("")}
-      ${item.doi ? `<button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}</p></li>`;
-  }
-
-  // The full list appears only inside a topic or for a search.
-  function results() {
-    if (!state.topic && !state.words && !state.pdf) return "";
-    const found = matching();
-    if (!found.length) return bi(["No title, author or journal here matches. That does *not* mean no evidence exists.", "Không có tên bài, tác giả hay tạp chí nào khớp. Điều đó *không* có nghĩa là không có bằng chứng."], "p", "columns none");
-    const more = found.length - state.shown;
-    return `<div class="list-head">${bi([`${found.length} sources, by study type and then newest first.`, `${found.length} nguồn, xếp theo loại nghiên cứu, mới nhất trước.`], "p", "columns quiet")}
-      <button class="button" type="button" data-export>${bi(["Export to Zotero or EndNote", "Xuất sang Zotero hoặc EndNote"], "span", "inline")}</button></div>
-      <ul class="refs">${found.slice(0, state.shown).map(reference).join("")}</ul>
-      ${more > 0 ? `<button class="button" type="button" data-more>${bi([`Show ${Math.min(more, 25)} more`, `Xem thêm ${Math.min(more, 25)}`], "span", "inline")}</button>` : ""}`;
-  }
 
   // The current list as RIS, which reference managers import.
   function risOf(item) {
@@ -197,15 +236,19 @@ window.SANA_COMMUNITY = (ui) => {
     return `${lines.filter(([, value]) => value).map(([tag, value]) => `${tag}  - ${String(value).replace(/\s+/g, " ")}`).join("\r\n")}\r\nER  - \r\n`;
   }
 
-  async function exportList(button) {
-    const text = matching().map(risOf).join("\r\n");
+  function saveFile(text, name, type) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+
+  async function exportList(button, items) {
+    const text = items.map(risOf).join("\r\n");
     let done = ["Saved as sana-references.ris", "Đã lưu thành sana-references.ris"];
     if (isLocal() || window.location.protocol === "file:") {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([text], { type: "application/x-research-info-systems" }));
-      link.download = "sana-references.ris";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      saveFile(text, "sana-references.ris", "application/x-research-info-systems");
     } else {
       // An embedded preview may not save files.
       try {
@@ -222,17 +265,6 @@ window.SANA_COMMUNITY = (ui) => {
 
   const bar = (value, most) => `<span class="bar" aria-hidden="true"><i data-width="${Math.max(1, Math.round(100 * value / most))}"></i></span>`;
 
-  function directory() {
-    const most = Math.max(...library.topics.map((topic) => topic.items.length));
-    const branches = Object.entries(library.branches).sort(([a], [b]) => (a < b ? -1 : 1));
-    return branches.map(([code, name]) => {
-      const topics = library.topics.filter((topic) => topic.branch === code).sort((a, b) => b.items.length - a.items.length);
-      return `<section class="branch">${bi(name, "h3", "pair")}<ul class="topics">${topics.map((topic) => `<li><button type="button" data-topic="${esc(topic.code)}">
-        ${bi(topic.name, "span", "stack")}${bar(topic.items.length, most)}<b>${topic.items.length}</b>
-        ${bi([`${topic.count("guideline")} guidelines`, `${topic.count("guideline")} khuyến cáo`], "small", "inline")}</button></li>`).join("")}</ul></section>`;
-    }).join("");
-  }
-
   // What the list lacks. It describes this library, never the whole literature.
   function gaps(topic) {
     const found = [];
@@ -248,15 +280,11 @@ window.SANA_COMMUNITY = (ui) => {
     return found;
   }
 
-  function topicView(topic) {
-    const most = Math.max(...Object.keys(kinds).map(topic.count));
-    const missing = gaps(topic);
-    return `<button class="back" type="button" data-topic="">${bi(["All topics", "Tất cả chủ đề"], "span", "inline")}</button>
-      ${bi(topic.name, "h1", "pair topic-name")}
-      <div class="evidence">${Object.entries(kinds).filter(([kind]) => topic.count(kind)).map(([kind, name]) =>
-        `<button type="button" data-kind="${kind}" aria-pressed="${state.kind === kind}">${bi(name, "span", "stack")}${bar(topic.count(kind), most)}<b>${topic.count(kind)}</b></button>`).join("")}</div>
-      ${missing.length ? `<aside class="gaps">${bi(["What this list still lacks", "Danh sách này còn thiếu"], "h3", "pair")}${missing.map((pair) => bi(pair, "p", "pair")).join("")}
-        <button class="button" type="button" data-form="source">${bi(["Suggest an article", "Đề xuất bài báo"], "span", "inline")}</button></aside>` : ""}
+  // Shown above the results while a topic is chosen.
+  function topicPanel(code) {
+    const topic = topicOf(code), missing = gaps(topic);
+    state.topic = code;
+    return `${missing.length ? `<aside class="gaps">${bi(["What this topic still lacks", "Chủ đề này còn thiếu"], "h3", "pair")}${missing.map((pair) => bi(pair, "p", "pair")).join("")}</aside>` : ""}
       ${isLocal() ? `<div class="newer"><button class="button" type="button" data-new="${esc(topic.code)}">${bi(["Search PubMed for what is missing", "Tìm trên PubMed những bài còn thiếu"], "span", "inline")}</button><div id="new-results" aria-live="polite"></div></div>` : ""}`;
   }
 
@@ -285,17 +313,7 @@ window.SANA_COMMUNITY = (ui) => {
     return `${bi(["Guidelines and systematic reviews from the last three years that are *not in this library*. Found automatically, *not reviewed*.", "Khuyến cáo và tổng quan hệ thống trong ba năm gần đây *chưa có trong thư viện*. Tìm tự động, *chưa thẩm định*."], "p", "columns")}
       <ul class="refs">${found.map((item) => `<li class="ref"><h3 lang="und"><a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(item.pmid)}/" target="_blank" rel="noopener noreferrer">${esc(item.title)}</a></h3>
         <p class="ref-foot">${bi(kinds[item.kind] || kinds.other, "b", "inline")}<span>${esc([item.in, item.year].filter(Boolean).join(" · "))}</span>
-        ${item.doi ? `<button type="button" data-suggest="${esc(item.doi)}">${bi(["Suggest for the library", "Đề xuất vào thư viện"], "span", "inline")}</button><button type="button" data-analyse="${esc(item.doi)}">${bi(["Abstract and figures", "Tóm tắt và hình ảnh"], "span", "inline")}</button>` : ""}</p></li>`).join("")}</ul>`;
-  }
-
-  function searchBox(topic) {
-    return `<form class="tool" id="library-form">
-      <label for="library-query">${bi(["Search titles, authors, journals, in either language", "Tìm theo tên bài, tác giả, tạp chí, bằng tiếng Anh hoặc tiếng Việt"], "span", "inline")}</label>
-      <input id="library-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="vien ruot thua sieu am">
-      ${topic ? `<label for="library-part">${bi(["Part of the topic", "Mục trong chủ đề"], "span", "inline")}</label>
-      <select id="library-part"><option value="">${esc("Tất cả · All")}</option>${topic.parts.map((part, i) => `<option value="${i}"${state.part === String(i) ? " selected" : ""}>${esc(part)}</option>`).join("")}</select>` : ""}
-      ${shelf ? `<div class="chips"><label><input type="checkbox" id="library-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label></div><div id="shelf-line">${shelfLine()}</div>` : ""}
-    </form>`;
+        ${item.doi ? `<button type="button" data-suggest="${esc(item.doi)}">${bi(["Suggest for the library", "Đề xuất vào thư viện"], "span", "inline")}</button><button type="button" data-analyse="${esc(item.doi)}">${bi(["Check this article", "Kiểm tra bài này"], "span", "inline")}</button>` : ""}</p></li>`).join("")}</ul>`;
   }
 
   // -- Approved knowledge -----------------------------------------------------
@@ -331,9 +349,8 @@ window.SANA_COMMUNITY = (ui) => {
   }
 
   function proposalList() {
-    const visible = proposals.filter((entry) => !state.topic || entry.topic === state.topic);
-    if (!visible.length) return bi(["No proposals here yet.", "Chưa có đề xuất nào ở đây."], "p", "columns quiet");
-    return `<ul class="refs">${visible.map((entry) => `<li class="ref"><h3 lang="und">${esc(entry.subject)}</h3><p class="said">${esc(entry.detail)}</p>
+    if (!proposals.length) return bi(["No proposals here yet.", "Chưa có đề xuất nào ở đây."], "p", "columns quiet");
+    return `<ul class="refs">${proposals.map((entry) => `<li class="ref"><h3 lang="und">${esc(entry.subject)}</h3><p class="said">${esc(entry.detail)}</p>
       <p class="ref-foot">${bi((forms[entry.kind] || forms.question).name, "b", "inline")}${bi(statuses[entry.status] || statuses.PROPOSED, "span", "inline")}<span>${esc(entry.name || "—")}</span><span>${esc(entry.received_at.slice(0, 10))}</span></p>
       ${entry.reason ? `<p class="missing">${esc(entry.reason)}</p>` : ""}</li>`).join("")}</ul>`;
   }
@@ -382,32 +399,90 @@ window.SANA_COMMUNITY = (ui) => {
 
   // -- Page -------------------------------------------------------------------
 
-  function page() {
-    const head = heading(["Community knowledge station", "Trạm tri thức cộng đồng"], ["Find pediatric imaging literature *by topic*, see what is *missing*, and help fill the gaps.", "Tìm tài liệu chẩn đoán hình ảnh nhi khoa *theo chủ đề*, thấy chỗ *còn thiếu* và cùng bổ sung."]);
-    if (!library) {
-      load();
-      if (loading) return head + bi(["Opening the library.", "Đang mở thư viện."], "p", "columns none");
-      return `${head}${section(["The library is not connected", "Chưa kết nối thư viện"], problem ? `<p class="quiet">${esc(problem)}</p>` : "", ["The station reads your *PRKI-NETWORK* registry. Start sana-web with --library and the path to its database.", "Trạm đọc sổ đăng ký *PRKI-NETWORK* của bạn. Hãy chạy sana-web với --library và đường dẫn đến cơ sở dữ liệu."])}
-        ${section(["Contribute", "Đóng góp"], proposalForm())}`;
+  // -- Moving the library between computers -------------------------------------
+
+  function fileChooser(label, look = "") {
+    return `<div class="actions"><label class="button ${look} choose">${bi(label, "span", "inline")}<input type="file" id="library-file" accept=".json,.sqlite,.sqlite3,.db"></label>${library ? `<button type="button" class="button" data-save-library>${bi(["Save library file", "Lưu tệp thư viện"], "span", "inline")}</button>` : ""}</div><div id="library-status" role="status"></div>`;
+  }
+
+  const libraryStatus = (pair, detail = "") => {
+    const node = document.getElementById("library-status");
+    if (node) node.innerHTML = notice(pair, { detail });
+  };
+
+  async function chooseLibrary(file) {
+    libraryStatus(["Reading the file.", "Đang đọc tệp."]);
+    try {
+      const response = await ask("library", file);
+      const result = await response.json();
+      if (!response.ok) {
+        libraryStatus(["This file is *not a library* SANA can read. Nothing was changed.", "Tệp này *không phải thư viện* mà SANA đọc được. Chưa thay đổi gì."], result.error);
+        return;
+      }
+      state.topic = "";
+      loading = null;
+      done = false;
+      library = null;
+      await load();
+    } catch {
+      libraryStatus(["The local server *did not answer*.", "Máy chủ trên máy *không trả lời*."]);
     }
-    const topic = state.topic && topicOf(state.topic);
-    return `${topic ? `<div class="block">${topicView(topic)}</div>` : head}
-      ${searchBox(topic)}
-      <div id="library-results" aria-live="polite">${results()}</div>
-      <div id="inside-results" aria-live="polite"></div>
-      ${topic || !isLocal() ? "" : section(["Approved knowledge", "Tri thức đã phê duyệt"], approvedList())}
-      ${topic ? "" : section(["Topics", "Chủ đề"], directory(), [`${library.items.length} sources from the PRKI-NETWORK registry. The bar shows how many each topic holds.`, `${library.items.length} nguồn từ sổ đăng ký PRKI-NETWORK. Thanh ngang cho biết số nguồn của mỗi chủ đề.`])}
-      <div id="contribute">${section(["Contribute", "Đóng góp"], proposalForm(), topic ? [`About: ${topic.name[0]}.`, `Về chủ đề: ${topic.name[1]}.`] : null)}</div>
-      ${section(["Proposals from the community", "Đề xuất của cộng đồng"], `<div id="proposal-list">${proposalList()}</div>`, ["Unverified. Accepting a proposal means someone will *work on it*, not that it is *approved knowledge*.", "Chưa được xác minh. Nhận một đề xuất nghĩa là sẽ có người *xử lý*, không phải *tri thức đã phê duyệt*."])}
-      ${rule(["A reading list, not medical advice", "Danh mục đọc, không phải lời khuyên y khoa"], ["For *imaging professionals*. Topic labels and Vietnamese titles were made *automatically* and have not been reviewed. Open the original before you rely on it.", "Dành cho *người làm chẩn đoán hình ảnh*. Nhãn chủ đề và tên bài tiếng Việt được tạo *tự động*, chưa thẩm định. Hãy mở bản gốc trước khi sử dụng."])}`;
+  }
+
+  // The library as load_library reads it, without what this page added.
+  function libraryText() {
+    const only = (names, value) => Object.fromEntries(names.map((name) => [name, value[name]]));
+    return JSON.stringify({
+      ...only(["format", "version", "read_at", "excerpts", "branches", "labels"], library),
+      topics: library.topics.map((topic) => only(["code", "branch", "name", "parts"], topic)),
+      items: library.items.map((item) => only(["title", "vi", "by", "in", "year", "doi", "pmid", "pmc", "kind", "at", "mod", "age", "org"], item))
+    });
+  }
+
+  async function saveLibrary() {
+    if (!isLocal()) {
+      try {
+        await saver.save({ filename: "SANA-library.json", data: libraryText() });
+        libraryStatus(["Saved as *SANA-library.json*, usually in Downloads. In SANA Kernel on your computer, open this page and choose that file.", "Đã lưu thành *SANA-library.json*, thường nằm trong Downloads. Trong SANA Kernel trên máy, mở trang này và chọn tệp đó."]);
+      } catch (error) {
+        libraryStatus(["The file was not saved.", "Tệp chưa được lưu."], error && error.code !== "declined" ? error.message : "");
+      }
+      return;
+    }
+    const response = await ask("library");
+    if (response.ok) saveFile(await response.text(), "SANA-library.json", "application/json");
+    libraryStatus(response.ok ? ["Saved as *SANA-library.json*. On the other computer, open this page and choose that file.", "Đã lưu thành *SANA-library.json*. Trên máy kia, mở trang này và chọn tệp đó."] : ["The library could not be saved.", "Không lưu được thư viện."]);
+  }
+
+  // Shown in place of the results until a library is chosen.
+  function connectBox() {
+    if (!done) { load(); return bi(["Opening the library.", "Đang mở thư viện."], "p", "columns none"); }
+    return section(["The library is not connected", "Chưa kết nối thư viện"], isLocal() ? fileChooser(["Choose library file", "Chọn tệp thư viện"], "primary") : problem ? `<p class="quiet">${esc(problem)}</p>` : "", isLocal()
+      ? ["Choose *SANA-library.json*, or the *prki-dev.sqlite* registry of PRKI-NETWORK. It is kept on this computer and opens by itself next time.", "Chọn tệp *SANA-library.json*, hoặc sổ đăng ký *prki-dev.sqlite* của PRKI-NETWORK. Tệp được lưu trên máy này và tự mở ở lần sau."]
+      : ["The library opens when SANA Kernel runs on your computer.", "Thư viện mở khi SANA Kernel chạy trên máy của bạn."]);
+  }
+
+  // Below the results: approved knowledge, and moving the library to another computer.
+  function libraryExtras() {
+    if (!library) return "";
+    return `${isLocal() && shelf ? `<div id="own-pdfs">${ownPanel()}</div>` : ""}${isLocal() ? section(["Approved knowledge", "Tri thức đã phê duyệt"], approvedList()) : ""}
+      ${isLocal() || !saver ? "" : section(["Take this library to your computer", "Đưa thư viện này vào máy của bạn"], `<div class="actions"><button type="button" class="button primary" data-save-library>${bi(["Save library file", "Lưu tệp thư viện"], "span", "inline")}</button></div><div id="library-status" role="status"></div>`, ["For SANA Kernel on your own computer. The file holds titles, authors and links; keep it within your *named internal group*.", "Dùng cho SANA Kernel trên máy của bạn. Tệp chứa tên bài, tác giả và đường dẫn; chỉ dùng trong *nhóm nội bộ có tên*."])}
+      ${isLocal() ? section(["This library on another computer", "Dùng thư viện này trên máy khác"], fileChooser(["Replace with another file", "Thay bằng tệp khác"]), ["The file holds titles, authors and links only. PRKI-NETWORK's rights policy allows it for a *named internal group*, not for the public.", "Tệp chỉ chứa tên bài, tác giả và đường dẫn. Chính sách quyền của PRKI-NETWORK chỉ cho phép dùng trong *nhóm nội bộ có tên*, không công khai."]) : ""}`;
+  }
+
+  // On the discussion page: suggest an article, report an error, improve a term.
+  const contribute = () => `<div id="contribute">${section(["Contribute to the library", "Đóng góp cho thư viện"], proposalForm())}</div>
+      ${section(["Proposals received", "Đề xuất đã nhận"], `<div id="proposal-list">${proposalList()}</div>`, ["Unverified. Accepting a proposal means someone will *work on it*, not that it is *approved knowledge*.", "Chưa được xác minh. Nhận một đề xuất nghĩa là sẽ có người *xử lý*, không phải *tri thức đã phê duyệt*."])}`;
+
+  function noticeOf(entry) {
+    const found = entry.notice && notices[entry.notice];
+    return found ? bi(found, "p", "columns missing") : "";
   }
 
   // Widths are set through the DOM: the content policy refuses inline style attributes.
   function draw() {
     document.querySelectorAll(".bar i").forEach((node) => { node.style.width = `${node.dataset.width}%`; });
   }
-
-  const update = () => { document.getElementById("library-results").innerHTML = results(); };
 
   function choose(kind) {
     state.form = kind;
@@ -417,59 +492,30 @@ window.SANA_COMMUNITY = (ui) => {
     labels[1].innerHTML = bi(forms[kind].detail, "span", "inline");
   }
 
-  function show(topic, words = "") {
-    Object.assign(state, { topic, words, part: "", kind: "", shown: 25 });
-    refresh(true);
-    if (words) searchInside();
+  // A suggestion from the PubMed list goes to the form on the discussion page.
+  function suggest(doi) {
+    ui.toDiscussion();
+    choose("source");
+    document.getElementById("contribute").scrollIntoView();
+    document.getElementById("proposal-subject").value = doi;
+    document.getElementById("proposal-detail").focus({ preventScroll: true });
   }
 
-  // The browser's Back button leaves a topic before it leaves the page.
-  window.addEventListener("popstate", (event) => {
-    const topic = (event.state && event.state.topic) || "";
-    if (library && topic !== state.topic) show(topic);
-  });
-
   return {
-    page, draw, pdfLink, show,
+    draw, pdfLink, ownLink, copyLink, ownFor: (key) => ownFiles().find((file) => file.key === key), ownChooser: (key) => chooser(["Add my PDF", "Thêm PDF của tôi"], key, key ? "" : "chip"),  load, kinds, connectBox, topicPanel, libraryExtras, contribute, noticeOf, shelfLine, searchInside, exportList,
+    data: () => ({ library, shelf }),
     click(target) {
-      const topic = target.closest("[data-topic]"), kind = target.closest("[data-kind]"), form = target.closest("[data-form]"), article = target.closest("[data-analyse]");
-      if (topic) {
-        window.history.pushState({ ...window.history.state, topic: topic.dataset.topic }, "");
-        show(topic.dataset.topic);
-      } else if (kind) {
-        Object.assign(state, { kind: state.kind === kind.dataset.kind ? "" : kind.dataset.kind, shown: 25 });
-        document.querySelectorAll("[data-kind]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.kind === state.kind)));
-        update();
-      } else if (target.closest("[data-export]")) {
-        exportList(target.closest("[data-export]"));
-      } else if (target.closest("[data-more]")) {
-        state.shown += 25;
-        update();
-      } else if (target.closest("[data-new]")) {
-        searchNewer(target.closest("[data-new]").dataset.new);
-      } else if (target.closest("[data-suggest]")) {
-        choose("source");
-        document.getElementById("contribute").scrollIntoView();
-        document.getElementById("proposal-subject").value = target.closest("[data-suggest]").dataset.suggest;
-        document.getElementById("proposal-detail").focus({ preventScroll: true });
-      } else if (form) {
-        choose(form.dataset.form);
-        document.getElementById("contribute").scrollIntoView();
-        document.getElementById("proposal-subject").focus({ preventScroll: true });
-      } else if (article) analyse(article.dataset.analyse);
+      if (target.closest("[data-save-library]")) saveLibrary();
+      else if (target.closest("[data-own-match]")) sendOwn("own/match", { id: target.closest("[data-own-match]").dataset.ownMatch, key: target.closest("[data-own-match]").dataset.key }, ["Filed beside the article.", "Đã ghép vào bài."]);
+      else if (target.closest("[data-own-remove]")) sendOwn("own/remove", { id: target.closest("[data-own-remove]").dataset.ownRemove }, ["Removed. The file you downloaded is untouched.", "Đã gỡ. Tệp gốc bạn đã tải vẫn còn nguyên."]);
+      else if (target.closest("[data-new]")) searchNewer(target.closest("[data-new]").dataset.new);
+      else if (target.closest("[data-suggest]")) suggest(target.closest("[data-suggest]").dataset.suggest);
+      else if (target.closest("[data-analyse]")) ui.analyse(target.closest("[data-analyse]").dataset.analyse);
     },
-    input({ id, name, value, checked }) {
-      if (id === "library-query") {
-        Object.assign(state, { words: value, shown: 25 });
-        searchInside();
-      }
-      else if (id === "library-pdf") Object.assign(state, { pdf: checked, shown: 25 });
-      else if (id === "library-part") Object.assign(state, { part: value, shown: 25 });
-      else {
-        if (name === "proposal-kind") choose(value);
-        return;
-      }
-      update();
+    input({ id, name, value, files, dataset }) {
+      if (name === "own-pdf") { if (files.length) addOwn([...files], dataset.key); return; }
+      if (id === "library-file" && files.length) chooseLibrary(files[0]);
+      else if (name === "proposal-kind") choose(value);
     },
     submit(id) { if (id === "proposal-form") send(); }
   };

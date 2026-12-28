@@ -38,7 +38,8 @@ jobs:
 
       - name: Check web JavaScript syntax
         id: node_check
-        run: node --check web/app.js && node --check web/terms.js && node --check web/example.js && node --check web/community.js && node --check web/governance.js && node --check web/desk.js
+        shell: bash
+        run: for file in web/*.js translator/*.js; do node --check "$file" || exit 1; done
 
       - name: Compile live-smoke entry points without running live checks
         id: smoke_compile
@@ -74,6 +75,28 @@ jobs:
         run: |
           ./scripts/install_windows.ps1 -Email ci@example.org -NoStart
           if (-not (Test-Path "$HOME\.sana-kernel\settings.json")) { throw "settings were not saved" }
+          # A library file waiting in Downloads is connected, even when the given folder does not exist.
+          $downloads = (New-Object -ComObject Shell.Application).NameSpace("shell:Downloads").Self.Path
+          New-Item -ItemType Directory -Force -Path $downloads | Out-Null
+          python -c "import json,sys; label=['A','B']; json.dump({'format':'SANA-COMMUNITY-LIBRARY','version':1,'read_at':'2026-01-01T00:00:00+00:00','excerpts':0,'branches':{'R':label},'labels':{},'topics':[{'code':'T','branch':'R','name':label,'parts':['P']}],'items':[{'title':'T','vi':'','by':'','in':'','doi':'','pmid':'','pmc':'','year':2024,'kind':'study','at':[[0,0]],'mod':[],'age':[],'org':[]}]}, open(sys.argv[1],'w'))" "$downloads\SANA-library.json"
+          ./scripts/install_windows.ps1 -Registry "D:\no such folder" -NoShortcut -NoStart
+          $saved = Get-Content -Raw -Encoding UTF8 "$HOME\.sana-kernel\settings.json" | ConvertFrom-Json
+          if ($saved.library -notlike "*library.json" -or $saved.email -ne "ci@example.org") { throw "the library was not connected" }
+          # What a second double-click and the page itself rely on.
+          $server = Start-Process -FilePath ".venv\Scripts\sana-web.exe" -ArgumentList "--no-browser", "--no-pdf-download", "--no-channels", "--port", "8093" -PassThru
+          $items = $null
+          for ($i = 0; $i -lt 20 -and -not $items; $i++) {
+            Start-Sleep 1
+            try { $items = (Invoke-RestMethod "http://127.0.0.1:8093/api/library" -Headers @{ "X-SANA-Request" = "1" } -TimeoutSec 5).items } catch { }
+          }
+          if (@($items).Count -ne 1) { throw "the workbench did not serve the library" }
+          ./scripts/install_windows.ps1 -NoShortcut -NoStart
+          Start-Sleep 1
+          ./scripts/update_windows.ps1 -NoStart
+          foreach ($name in "SANA Kernel.lnk", "SANA Kernel - Cap nhat.lnk") {
+            if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath("Desktop")) $name))) { throw "no shortcut $name" }
+          }
+          if (Get-NetTCPConnection -LocalPort 8093 -State Listen -ErrorAction SilentlyContinue) { throw "the old workbench is still running" }
 
       - name: Write sanitized CI evidence manifest
         id: evidence

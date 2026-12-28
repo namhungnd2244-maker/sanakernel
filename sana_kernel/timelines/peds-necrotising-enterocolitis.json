@@ -1,0 +1,1512 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-necrotising-enterocolitis",
+ "title": {
+  "en": "Necrotising enterocolitis of the newborn",
+  "vi": "Viêm ruột hoại tử ở trẻ sơ sinh"
+ },
+ "scope": {
+  "en": "Necrotising enterocolitis, mainly in preterm infants, seen through imaging: gas in the bowel wall and portal vein on radiographs, staging, and what ultrasound adds, with the trials of surgery and of feeding. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Viêm ruột hoại tử, chủ yếu ở trẻ sinh non, nhìn từ hình ảnh học: khí trong thành ruột và tĩnh mạch cửa trên X-quang, phân giai đoạn, và siêu âm bổ sung được gì, cùng các thử nghiệm về phẫu thuật và nuôi dưỡng. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "nec": {
+   "en": "Necrotising enterocolitis",
+   "vi": "Viêm ruột hoại tử"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Guideline on surgical aspects",
+    "vi": "Hướng dẫn về các khía cạnh ngoại khoa"
+   },
+   "links": [
+    {
+     "title": "European Reference Network for Inherited and Congenital Anomalies Evidence-Based Guideline on Surgical Aspects of Necrotizing Enterocolitis in Premature Neonates.",
+     "pmid": "39925108",
+     "year": 2025,
+     "doi": "10.1159/000542540"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Diagnosis, treatment and prevention: Turkish guideline",
+    "vi": "Chẩn đoán, điều trị và dự phòng: hướng dẫn của Thổ Nhĩ Kỳ"
+   },
+   "links": [
+    {
+     "title": "Turkish Neonatal Society Necrotizing Enterocolitis Diagnosis, Treatment and Prevention Guidelines.",
+     "pmid": "35110122",
+     "year": 2021,
+     "doi": "10.5152/TurkArchPediatr.2021.21164"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Ultrasound: review",
+    "vi": "Siêu âm: bài tổng quan"
+   },
+   "links": [
+    {
+     "title": "The role of ultrasound in necrotizing enterocolitis.",
+     "pmid": "34654968",
+     "year": 2022,
+     "doi": "10.1007/s00247-021-05187-5"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Probiotics: society papers and Cochrane review",
+    "vi": "Men vi sinh: tài liệu của các hội và tổng quan Cochrane"
+   },
+   "links": [
+    {
+     "title": "Use of Probiotics in Preterm Infants.",
+     "pmid": "34031231",
+     "year": 2021,
+     "doi": "10.1542/peds.2021-051485"
+    },
+    {
+     "title": "Probiotics and Preterm Infants: A Position Paper by the European Society for Paediatric Gastroenterology Hepatology and Nutrition Committee on Nutrition and the European Society for Paediatric Gastroenterology Hepatology and Nutrition Working Group for Probiotics and Prebiotics.",
+     "pmid": "32332478",
+     "year": 2020,
+     "doi": "10.1097/MPG.0000000000002655"
+    },
+    {
+     "title": "Probiotics to prevent necrotising enterocolitis in very preterm or very low birth weight infants.",
+     "pmid": "37493095",
+     "year": 2023,
+     "doi": "10.1002/14651858.CD005496.pub6"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "No guideline devoted to imaging was found on PubMed; the 2025 European guideline states that it does not cover diagnosis or prevention.",
+   "vi": "Không tìm thấy hướng dẫn riêng về hình ảnh học trên PubMed; hướng dẫn châu Âu năm 2025 nêu rằng tài liệu không bao gồm chẩn đoán và dự phòng."
+  },
+  {
+   "en": "Descriptions of the disease before 1964 are not sourced yet.",
+   "vi": "Các mô tả bệnh trước năm 1964 chưa có nguồn."
+  },
+  {
+   "en": "Antibiotic choice, feeding speed, long-term outcome and spontaneous intestinal perforation as a disease of its own are not covered.",
+   "vi": "Chưa bao gồm lựa chọn kháng sinh, tốc độ tăng sữa, kết cục lâu dài và thủng ruột tự phát như một bệnh riêng."
+  },
+  {
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers, unless a record says otherwise.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn, trừ khi bản ghi nói khác."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0231",
+   "title": "Radiology paper on necrotising enterocolitis in the premature infant (1964)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Berdon, Grossman, Baker and colleagues in the journal Radiology.",
+   "claims": [
+    {
+     "text": "Berdon, Grossman, Baker and colleagues published a paper on necrotising enterocolitis in the premature infant in a radiology journal.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-14229131"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-14229131",
+     "title": "NECROTIZING ENTEROCOLITIS IN THE PREMATURE INFANT.",
+     "pmid": "14229131",
+     "year": 1964,
+     "journal": "Radiology",
+     "first_author": "Berdon WE",
+     "publication_type": "journal_article",
+     "doi": "10.1148/83.5.879"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1964-11",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Berdon, Grossman, Baker and colleagues published a paper on necrotising enterocolitis in the premature infant in a radiology journal.",
+     "vi": "Berdon, Grossman, Baker và cộng sự công bố bài báo về viêm ruột hoại tử ở trẻ sinh non trên một tạp chí điện quang."
+    },
+    "people_as_listed": [
+     "Berdon WE",
+     "Grossman H",
+     "Baker DH",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The study design and the radiography tag are assumed.",
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0232",
+   "title": "Review of 64 cases links mucosal injury, bacteria and feeding (1975)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Santulli and colleagues review acute necrotising enterocolitis.",
+   "claims": [
+    {
+     "text": "Reviewing 64 cases, Santulli and colleagues named three important factors, injury to the intestinal mucosa, bacteria and feedings, and gave pneumoperitoneum, signs of peritonitis and intestinal obstruction as the indications for surgery.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1143976"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-1143976",
+     "title": "Acute necrotizing enterocolitis in infancy: a review of 64 cases.",
+     "pmid": "1143976",
+     "year": 1975,
+     "journal": "Pediatrics",
+     "first_author": "Sántulli TV",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract gives no mortality figure, only that it was high.",
+    "Not replaced in this timeline. Later source checked: the Turkish guideline calls pneumoperitoneum the absolute indication for surgery (PMID 35110122, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1975-03",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Reviewing 64 cases, Santulli and colleagues named three important factors, injury to the intestinal mucosa, bacteria and feedings, and gave pneumoperitoneum, signs of peritonitis and intestinal obstruction as the indications for surgery.",
+     "vi": "Xem lại 64 ca, Santulli và cộng sự nêu ba yếu tố quan trọng là tổn thương niêm mạc ruột, vi khuẩn và việc cho ăn, và nêu tràn khí phúc mạc, dấu hiệu viêm phúc mạc và tắc ruột là các chỉ định phẫu thuật."
+    },
+    "people_as_listed": [
+     "Sántulli TV",
+     "Schullinger JN",
+     "Heird WC",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no DOI for this paper."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0233",
+   "title": "Peritoneal drainage under local anaesthesia in five very small infants (1977)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Ein, Marshall and Girvan treat perforation without laparotomy.",
+   "claims": [
+    {
+     "text": "Five newborns weighing 760 to 1600 g, too ill for laparotomy, had their perforated enterocolitis drained through a small incision under local anaesthesia; the abdomen improved in all within a week, two died of other causes, and one of the three survivors later needed a stricture resected.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-592076"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-592076",
+     "title": "Peritoneal drainage under local anesthesia for perforations from necrotizing enterocolitis.",
+     "pmid": "592076",
+     "year": 1977,
+     "journal": "J Pediatr Surg",
+     "first_author": "Ein SH",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(77)90607-8"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Five infants without a comparison group.",
+    "Not replaced in this timeline. Later source checked: the 2025 European guideline suggests drainage as a bridge when direct operation is not possible or available, on low certainty (PMID 39925108, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1977-12",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Five newborns weighing 760 to 1600 g, too ill for laparotomy, had their perforated enterocolitis drained through a small incision under local anaesthesia; the abdomen improved in all within a week, two died of other causes, and one of the three survivors later needed a stricture resected.",
+     "vi": "Năm trẻ sơ sinh cân nặng 760 đến 1600 g, bệnh quá nguy kịch để mổ bụng, được dẫn lưu ổ bụng do viêm ruột hoại tử thủng qua một đường rạch nhỏ dưới gây tê tại chỗ; tình trạng bụng của tất cả cải thiện trong vòng một tuần, hai trẻ tử vong vì nguyên nhân khác, và một trong ba trẻ sống sót về sau cần cắt đoạn hẹp."
+    },
+    "people_as_listed": [
+     "Ein SH",
+     "Marshall DG",
+     "Girvan D"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0234",
+   "title": "Bell and colleagues propose clinical staging in three stages (1978)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Treatment graded by stage in 48 infants.",
+   "claims": [
+    {
+     "text": "Bell and colleagues proposed a clinical staging and treated 48 infants according to their stage at diagnosis; all Stage I patients survived, as did 32 of 38 (85%) in Stages II and III.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-413500"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-413500",
+     "title": "Neonatal necrotizing enterocolitis. Therapeutic decisions based upon clinical staging.",
+     "pmid": "413500",
+     "year": 1978,
+     "journal": "Ann Surg",
+     "first_author": "Bell MJ",
+     "publication_type": "journal_article",
+     "doi": "10.1097/00000658-197801000-00001"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The percentage is printed as in the abstract; 32 of 38 is closer to 84%.",
+    "The Turkish guideline (PMID 35110122, read in the full text) says that Walsh and Kliegman modified these criteria."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1978-01",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Bell and colleagues proposed a clinical staging and treated 48 infants according to their stage at diagnosis; all Stage I patients survived, as did 32 of 38 (85%) in Stages II and III.",
+     "vi": "Bell và cộng sự đề xuất cách phân giai đoạn lâm sàng và điều trị 48 trẻ theo giai đoạn lúc chẩn đoán; mọi bệnh nhân giai đoạn I đều sống, cũng như 32 trên 38 trẻ (85%) ở giai đoạn II và III."
+    },
+    "people_as_listed": [
+     "Bell MJ",
+     "Ternberg JL",
+     "Feigin RD",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "replaced",
+    "replaced_by": [
+     "SANA-HIS-D02-0236"
+    ],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0235",
+   "title": "Ultrasound shows portal venous gas, in five infants before any radiographic change (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Merritt, Goldsmith and Sharp scan the liver.",
+   "claims": [
+    {
+     "text": "A characteristic pattern in the liver and portal vein, attributed to small amounts of gas, was seen on ultrasound in 12 infants with enterocolitis, in five of them before any radiographic abnormality, and in none of 232 infants without the disease.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6385670"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-6385670",
+     "title": "Sonographic detection of portal venous gas in infants with necrotizing enterocolitis.",
+     "pmid": "6385670",
+     "year": 1984,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Merritt CR",
+     "publication_type": "journal_article",
+     "doi": "10.2214/ajr.143.5.1059"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract does not say how many infants with enterocolitis lacked the pattern.",
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports that ultrasound shows portal venous gas more often than radiographs (PMID 42591361, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1984-11",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "A characteristic pattern in the liver and portal vein, attributed to small amounts of gas, was seen on ultrasound in 12 infants with enterocolitis, in five of them before any radiographic abnormality, and in none of 232 infants without the disease.",
+     "vi": "Một hình ảnh đặc trưng ở gan và tĩnh mạch cửa, được cho là do lượng khí nhỏ, thấy trên siêu âm ở 12 trẻ bị viêm ruột hoại tử, trong đó năm trẻ trước khi có bất thường trên X-quang, và không gặp ở trẻ nào trong 232 trẻ không mắc bệnh."
+    },
+    "people_as_listed": [
+     "Merritt CR",
+     "Goldsmith JP",
+     "Sharp MJ"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0236",
+   "title": "Walsh and Kliegman base treatment on staging criteria (1986)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Review of treatment by stage.",
+   "claims": [
+    {
+     "text": "Walsh and Kliegman published a review of treatment based on staging criteria and argued that proper staging helps improve reporting and management.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3081865"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3081865",
+     "title": "Necrotizing enterocolitis: treatment based on staging criteria.",
+     "pmid": "3081865",
+     "year": 1986,
+     "journal": "Pediatr Clin North Am",
+     "first_author": "Walsh MC",
+     "publication_type": "review",
+     "doi": "10.1016/s0031-3955(16)34975-6"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract does not list the criteria. As tabulated in the Turkish guideline, they run from stage IA to IIIB and take in pneumatosis, portal venous gas, ascites and pneumoperitoneum.",
+    "Not replaced in this timeline. Later source checked: the Turkish guideline calls the modified Bell criteria of these authors the most commonly used staging tool (PMID 35110122, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1986-02",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Walsh and Kliegman published a review of treatment based on staging criteria and argued that proper staging helps improve reporting and management.",
+     "vi": "Walsh và Kliegman công bố bài tổng quan về điều trị dựa trên tiêu chuẩn phân giai đoạn và lập luận rằng phân giai đoạn đúng giúp cải thiện việc báo cáo và xử trí."
+    },
+    "people_as_listed": [
+     "Walsh MC",
+     "Kliegman RM"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0237",
+   "title": "Enterocolitis 6 to 10 times more common with formula alone than with breast milk alone (1990)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Lucas and Cole follow 926 preterm infants.",
+   "claims": [
+    {
+     "text": "Among 926 preterm infants, enterocolitis developed in 51 (5.5%); confirmed disease was 6 to 10 times more common in babies fed only formula than in those fed only breast milk, and pasteurised donor milk seemed as protective as raw maternal milk.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1979363"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-1979363",
+     "title": "Breast milk and neonatal necrotising enterocolitis.",
+     "pmid": "1979363",
+     "year": 1990,
+     "journal": "Lancet",
+     "first_author": "Lucas A",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0140-6736(90)93304-8"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "PubMed labels the study a randomised trial, but breast milk against formula alone was not a random comparison as far as the abstract shows; the design is recorded cautiously here.",
+    "Not replaced in this timeline. Later source checked: a 2024 Cochrane review of trials also reports less enterocolitis with donor milk than with formula (PMID 39239939, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "1990-12",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Among 926 preterm infants, enterocolitis developed in 51 (5.5%); confirmed disease was 6 to 10 times more common in babies fed only formula than in those fed only breast milk, and pasteurised donor milk seemed as protective as raw maternal milk.",
+     "vi": "Trong 926 trẻ sinh non, viêm ruột hoại tử xảy ra ở 51 trẻ (5,5%); bệnh được xác nhận gặp nhiều hơn 6 đến 10 lần ở trẻ chỉ ăn sữa công thức so với trẻ chỉ ăn sữa mẹ, và sữa hiến tặng đã thanh trùng dường như có tác dụng bảo vệ như sữa mẹ tươi."
+    },
+    "people_as_listed": [
+     "Lucas A",
+     "Cole TJ"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0238",
+   "title": "Absent bowel-wall flow on colour Doppler matched severe disease (2005)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Faingold and colleagues compare ultrasound with radiographs.",
+   "claims": [
+    {
+     "text": "In 30 newborns with proved or suspected enterocolitis, absent flow on colour Doppler had a sensitivity of 100% for severe disease with necrotic bowel, against 40% for free air on the radiograph; 30 control newborns all had visible bowel-wall flow.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-15858098"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-15858098",
+     "title": "Necrotizing enterocolitis: assessment of bowel viability with color doppler US.",
+     "pmid": "15858098",
+     "year": 2005,
+     "journal": "Radiology",
+     "first_author": "Faingold R",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiol.2352031718"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Only ten newborns had severe disease, and the reference was the modified Bell staging.",
+    "Not replaced in this timeline. Later source checked: a 2022 review still lists bowel perfusion among the findings that ultrasound helps to characterise (PMID 34654968, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2005-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 30 newborns with proved or suspected enterocolitis, absent flow on colour Doppler had a sensitivity of 100% for severe disease with necrotic bowel, against 40% for free air on the radiograph; 30 control newborns all had visible bowel-wall flow.",
+     "vi": "Ở 30 trẻ sơ sinh đã xác định hoặc nghi viêm ruột hoại tử, dấu hiệu mất dòng chảy trên Doppler màu có độ nhạy 100% với bệnh nặng có hoại tử ruột, so với 40% của khí tự do trên X-quang; 30 trẻ sơ sinh nhóm chứng đều thấy được dòng chảy ở thành ruột."
+    },
+    "people_as_listed": [
+     "Faingold R",
+     "Daneman A",
+     "Tomlinson G",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0239",
+   "title": "Trial: drainage or laparotomy, similar survival at 90 days (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Moss and colleagues randomise 117 preterm infants with perforation.",
+   "claims": [
+    {
+     "text": "Among 117 preterm infants under 1500 g with perforated enterocolitis, 19 of 55 (34.5%) died by 90 days after drainage and 22 of 62 (35.5%) after laparotomy; dependence on parenteral nutrition and length of stay were also similar.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16723614"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-16723614",
+     "title": "Laparotomy versus peritoneal drainage for necrotizing enterocolitis and perforation.",
+     "pmid": "16723614",
+     "year": 2006,
+     "journal": "N Engl J Med",
+     "first_author": "Moss RL",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJMoa054605"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: the 2025 European guideline analysed two randomised trials with 212 patients in all, found no significant difference in deaths, and suggests either operation on low certainty; this trial is one of the two (PMID 39925108, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2006-05-25",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Among 117 preterm infants under 1500 g with perforated enterocolitis, 19 of 55 (34.5%) died by 90 days after drainage and 22 of 62 (35.5%) after laparotomy; dependence on parenteral nutrition and length of stay were also similar.",
+     "vi": "Trong 117 trẻ sinh non dưới 1500 g bị viêm ruột hoại tử thủng, 19 trên 55 trẻ (34,5%) tử vong trong 90 ngày sau dẫn lưu và 22 trên 62 trẻ (35,5%) sau mổ bụng; tỉ lệ phụ thuộc nuôi dưỡng tĩnh mạch và thời gian nằm viện cũng tương tự."
+    },
+    "people_as_listed": [
+     "Moss RL",
+     "Dimmitt RA",
+     "Barnhart DC",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed lists a published correction (N Engl J Med 2006;355:856) that was not read."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0240",
+   "title": "Ultrasound findings linked to surgery or death (2007)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Silva and colleagues review 40 infants.",
+   "claims": [
+    {
+     "text": "Among 40 infants scanned before any operation, free gas (six) and focal fluid collections (three) were seen only in the 22 who needed surgery or died; three or more of seven other signs, among them absent perfusion, wall thinning and portal venous gas, also went with an adverse outcome.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-17225155"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-17225155",
+     "title": "Correlation of sonographic findings and outcome in necrotizing enterocolitis.",
+     "pmid": "17225155",
+     "year": 2007,
+     "journal": "Pediatr Radiol",
+     "first_author": "Silva CT",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-006-0393-x"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, cases from 2003 to 2005.",
+    "Not replaced in this timeline. Later source checked: a 2022 review still describes ultrasound as a complement to radiographs in this disease (PMID 34654968, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2007-03",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 40 infants scanned before any operation, free gas (six) and focal fluid collections (three) were seen only in the 22 who needed surgery or died; three or more of seven other signs, among them absent perfusion, wall thinning and portal venous gas, also went with an adverse outcome.",
+     "vi": "Trong 40 trẻ được siêu âm trước mọi phẫu thuật, khí tự do (sáu trẻ) và ổ dịch khu trú (ba trẻ) chỉ gặp ở nhóm 22 trẻ được mổ hoặc tử vong; có từ ba trở lên trong bảy dấu hiệu khác, trong đó có mất tưới máu, mỏng thành ruột và khí tĩnh mạch cửa, cũng đi kèm kết cục xấu."
+    },
+    "people_as_listed": [
+     "Silva CT",
+     "Daneman A",
+     "Navarro OM",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0241",
+   "title": "A 10-point radiographic scale: higher scores, more operations (2009)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Coursey and colleagues test the Duke abdominal assessment scale.",
+   "claims": [
+    {
+     "text": "In 43 infants who had surgery and 86 who did not, each one-point rise on the 10-point Duke scale raised the odds of surgery (odds ratio 1.69, 95% CI 1.40 to 2.03; c statistic 0.83).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-19843760"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-19843760",
+     "title": "Radiographic predictors of disease severity in neonates and infants with necrotizing enterocolitis.",
+     "pmid": "19843760",
+     "year": 2009,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Coursey CA",
+     "publication_type": "journal_article",
+     "doi": "10.2214/AJR.08.2306"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Having an operation stood in for severe disease; two radiologists did the scoring."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2009-11",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 43 infants who had surgery and 86 who did not, each one-point rise on the 10-point Duke scale raised the odds of surgery (odds ratio 1.69, 95% CI 1.40 to 2.03; c statistic 0.83).",
+     "vi": "Ở 43 trẻ được phẫu thuật và 86 trẻ không phẫu thuật, mỗi điểm tăng trên thang Duke 10 điểm làm tăng khả năng phải mổ (tỉ số chênh 1,69, KTC 95% 1,40 đến 2,03; thống kê c 0,83)."
+    },
+    "people_as_listed": [
+     "Coursey CA",
+     "Hollingsworth CL",
+     "Wriston C",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0242",
+   "title": "Large trial of one probiotic strain: no evidence of benefit (2016)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Costeloe and colleagues test Bifidobacterium breve BBG-001.",
+   "claims": [
+    {
+     "text": "In 1,310 very preterm infants analysed, enterocolitis occurred in 61 (9%) given the probiotic and 66 (10%) given placebo (adjusted risk ratio 0.93, 95% CI 0.68 to 1.27), with no significant difference in sepsis or death.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-26628328"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-26628328",
+     "title": "Bifidobacterium breve BBG-001 in very preterm infants: a randomised controlled phase 3 trial.",
+     "pmid": "26628328",
+     "year": 2016,
+     "journal": "Lancet",
+     "first_author": "Costeloe K",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/S0140-6736(15)01027-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The figure of 1,310 is the sum of the two groups analysed, 650 and 660.",
+    "Not replaced in this timeline. Later source checked: a 2023 Cochrane review of 60 trials reports that probiotics taken together may lower the risk, with low certainty; it does not single out this strain in its abstract (PMID 37493095, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2016-02",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 1,310 very preterm infants analysed, enterocolitis occurred in 61 (9%) given the probiotic and 66 (10%) given placebo (adjusted risk ratio 0.93, 95% CI 0.68 to 1.27), with no significant difference in sepsis or death.",
+     "vi": "Ở 1.310 trẻ rất non tháng được phân tích, viêm ruột hoại tử xảy ra ở 61 trẻ (9%) dùng men vi sinh và 66 trẻ (10%) dùng giả dược (tỉ số nguy cơ hiệu chỉnh 0,93, KTC 95% 0,68 đến 1,27), không khác biệt có ý nghĩa về nhiễm khuẩn huyết hay tử vong."
+    },
+    "people_as_listed": [
+     "Costeloe K",
+     "Hardy P",
+     "Juszczak E",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0243",
+   "title": "Meta-analysis: single ultrasound signs are specific but not sensitive (2018)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Cuna and colleagues pool six studies.",
+   "claims": [
+    {
+     "text": "Across six studies and 462 infants, portal venous gas, pneumatosis and free air on ultrasound had pooled sensitivities of 0.27 to 0.48 and specificities of 0.91 to 0.99; the authors saw a possible role for ultrasound as an adjunct to radiographs.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-29369246"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-29369246",
+     "title": "Bowel Ultrasound for the Diagnosis of Necrotizing Enterocolitis: A Meta-analysis.",
+     "pmid": "29369246",
+     "year": 2018,
+     "journal": "Ultrasound Q",
+     "first_author": "Cuna AC",
+     "publication_type": "review",
+     "doi": "10.1097/RUQ.0000000000000342"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The reference standard, modified Bell staging, itself includes radiographic signs (editor's appraisal).",
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports that ultrasound shows portal venous gas more often than radiographs, with no significant difference for the other signs compared (PMID 42591361, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2018-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Across six studies and 462 infants, portal venous gas, pneumatosis and free air on ultrasound had pooled sensitivities of 0.27 to 0.48 and specificities of 0.91 to 0.99; the authors saw a possible role for ultrasound as an adjunct to radiographs.",
+     "vi": "Qua sáu nghiên cứu với 462 trẻ, khí tĩnh mạch cửa, khí thành ruột và khí tự do trên siêu âm có độ nhạy gộp 0,27 đến 0,48 và độ đặc hiệu gộp 0,91 đến 0,99; các tác giả cho rằng siêu âm có thể bổ trợ cho X-quang."
+    },
+    "people_as_listed": [
+     "Cuna AC",
+     "Lee JC",
+     "Robinson AL",
+     "et al."
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0244",
+   "title": "Cochrane review: donor milk lowers the risk of enterocolitis by about half (2024)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Quigley, Embleton, Meader and McGuire pool trials against formula; update of an earlier review.",
+   "claims": [
+    {
+     "text": "In 11 trials with 2,261 very preterm or very low birth weight infants, donor human milk reduced the risk of enterocolitis compared with formula (risk ratio 0.53, 95% CI 0.37 to 0.76, high certainty), with probably little or no effect on late invasive infection or death before discharge.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-39239939"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-39239939",
+     "title": "Donor human milk for preventing necrotising enterocolitis in very preterm or very low-birthweight infants.",
+     "pmid": "39239939",
+     "year": 2024,
+     "journal": "Cochrane Database Syst Rev",
+     "first_author": "Quigley M",
+     "publication_type": "review",
+     "doi": "10.1002/14651858.CD002971.pub6"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Most of the 12 trials included were small, and five were done more than 40 years ago."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2024-09-06",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 11 trials with 2,261 very preterm or very low birth weight infants, donor human milk reduced the risk of enterocolitis compared with formula (risk ratio 0.53, 95% CI 0.37 to 0.76, high certainty), with probably little or no effect on late invasive infection or death before discharge.",
+     "vi": "Trong 11 thử nghiệm với 2.261 trẻ rất non tháng hoặc rất nhẹ cân, sữa mẹ hiến tặng làm giảm nguy cơ viêm ruột hoại tử so với sữa công thức (tỉ số nguy cơ 0,53, KTC 95% 0,37 đến 0,76, độ chắc chắn cao), và có lẽ ít hoặc không ảnh hưởng lên nhiễm khuẩn xâm lấn muộn hay tử vong trước xuất viện."
+    },
+    "people_as_listed": [
+     "Quigley M",
+     "Embleton ND",
+     "Meader N",
+     "et al."
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0245",
+   "title": "Trial: laparotomy or drainage, similar overall, but the preoperative diagnosis mattered (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Blakely and colleagues randomise 310 extremely low birth weight infants.",
+   "claims": [
+    {
+     "text": "Death or neurodevelopmental impairment at 18 to 22 months followed laparotomy in 69% and drainage in 70%; in infants thought before surgery to have enterocolitis the figures were 69% and 85% (adjusted relative risk 0.81, 95% CI 0.64 to 1.04), and in those thought to have isolated perforation 69% and 63%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-34506326"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-34506326",
+     "title": "Initial Laparotomy Versus Peritoneal Drainage in Extremely Low Birthweight Infants With Surgical Necrotizing Enterocolitis or Isolated Intestinal Perforation: A Multicenter Randomized Clinical Trial.",
+     "pmid": "34506326",
+     "year": 2021,
+     "journal": "Ann Surg",
+     "first_author": "Blakely ML",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1097/SLA.0000000000005099"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The interval for the enterocolitis group includes no difference; the authors also gave a 97% Bayesian probability of benefit from laparotomy there.",
+    "Not replaced in this timeline. Later source checked: the 2025 European guideline suggests either operation, on low certainty; this trial is one of the two it analysed (PMID 39925108, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2021-10-01",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Death or neurodevelopmental impairment at 18 to 22 months followed laparotomy in 69% and drainage in 70%; in infants thought before surgery to have enterocolitis the figures were 69% and 85% (adjusted relative risk 0.81, 95% CI 0.64 to 1.04), and in those thought to have isolated perforation 69% and 63%.",
+     "vi": "Tử vong hoặc suy giảm phát triển thần kinh lúc 18 đến 22 tháng gặp ở 69% sau mổ bụng và 70% sau dẫn lưu; ở trẻ được cho là viêm ruột hoại tử trước mổ, tỉ lệ là 69% và 85% (nguy cơ tương đối hiệu chỉnh 0,81, KTC 95% 0,64 đến 1,04), và ở trẻ được cho là thủng ruột đơn độc là 69% và 63%."
+    },
+    "people_as_listed": [
+     "Blakely ML",
+     "Tyson JE",
+     "Lally KP",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0246",
+   "title": "Trial: donor milk or preterm formula in extremely preterm infants (2024)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Colaizy and colleagues randomise 483 infants.",
+   "claims": [
+    {
+     "text": "In infants who received little or no milk from their own mothers, cognitive scores at 22 to 26 months did not differ between donor milk and preterm formula (80.7 and 81.1); enterocolitis occurred in 4.2% on donor milk and 9.0% on formula, and weight gain was slower on donor milk.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-38497706"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-38497706",
+     "title": "Neurodevelopmental Outcomes of Extremely Preterm Infants Fed Donor Milk or Preterm Infant Formula: A Randomized Clinical Trial.",
+     "pmid": "38497706",
+     "year": 2024,
+     "journal": "JAMA",
+     "first_author": "Colaizy TT",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1001/jama.2023.27693"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Enterocolitis was one of 24 secondary outcomes.",
+    "Not replaced in this timeline. Later source checked: a Cochrane review published later in 2024 reports, with high certainty, less enterocolitis with donor milk than with formula (PMID 39239939, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2024-02-20",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In infants who received little or no milk from their own mothers, cognitive scores at 22 to 26 months did not differ between donor milk and preterm formula (80.7 and 81.1); enterocolitis occurred in 4.2% on donor milk and 9.0% on formula, and weight gain was slower on donor milk.",
+     "vi": "Ở trẻ được rất ít hoặc không được sữa của mẹ ruột, điểm nhận thức lúc 22 đến 26 tháng không khác biệt giữa sữa hiến tặng và sữa công thức cho trẻ non tháng (80,7 và 81,1); viêm ruột hoại tử xảy ra ở 4,2% trẻ dùng sữa hiến tặng và 9,0% trẻ dùng sữa công thức, và tăng cân chậm hơn khi dùng sữa hiến tặng."
+    },
+    "people_as_listed": [
+     "Colaizy TT",
+     "Poindexter BB",
+     "McDonald SA",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0247",
+   "title": "European guideline on surgical aspects, mostly on low-certainty evidence (2025)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Reference network for inherited and congenital anomalies (ERNICA).",
+   "claims": [
+    {
+     "text": "A European expert group issued seven recommendations and three good practice statements; it suggested that a fixed bowel loop alone not be read as an indication for surgery, and suggested either laparotomy or drainage for perforation, depending on the centre's preference and experience.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-39925108"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-39925108",
+     "title": "European Reference Network for Inherited and Congenital Anomalies Evidence-Based Guideline on Surgical Aspects of Necrotizing Enterocolitis in Premature Neonates.",
+     "pmid": "39925108",
+     "year": 2025,
+     "journal": "Neonatology",
+     "first_author": "Hulscher J",
+     "publication_type": "guideline",
+     "doi": "10.1159/000542540"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Read in the full text: it covers preterm infants with confirmed disease and leaves out diagnosis and prevention; the fixed-loop statement rests on one study of 38 patients.",
+    "The panel found no eligible study on portal venous gas as an indication for surgery."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "event_date": "2025",
+    "date_precision": "year",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "A European expert group issued seven recommendations and three good practice statements; it suggested that a fixed bowel loop alone not be read as an indication for surgery, and suggested either laparotomy or drainage for perforation, depending on the centre's preference and experience.",
+     "vi": "Một nhóm chuyên gia châu Âu đưa ra bảy khuyến cáo và ba tuyên bố thực hành tốt; nhóm đề xuất không xem riêng dấu hiệu quai ruột cố định là chỉ định phẫu thuật, và đề xuất mổ bụng hoặc dẫn lưu khi thủng ruột, tùy ưu tiên và kinh nghiệm của trung tâm."
+    },
+    "people_as_listed": [
+     "Hulscher J",
+     "Irvine W",
+     "Conforti A",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0133",
+   "title": "Ultrasound beside the radiograph: reviews describe a complement to it",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2018 meta-analysis found single ultrasound signs specific but not sensitive; a 2022 review describes ultrasound as a complement to radiographs; a 2026 meta-analysis of 20 studies (1,793 newborns) reports that ultrasound showed portal venous gas more often (odds ratio 2.32), with no significant difference for pneumatosis, free air or bowel dilatation. The Turkish guideline notes that expertise may not be widely available.",
+   "claims": [
+    {
+     "text": "A 2018 meta-analysis found single ultrasound signs specific but not sensitive; a 2022 review describes ultrasound as a complement to radiographs; a 2026 meta-analysis of 20 studies (1,793 newborns) reports that ultrasound showed portal venous gas more often (odds ratio 2.32), with no significant difference for pneumatosis, free air or bowel dilatation. The Turkish guideline notes that expertise may not be widely available.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-29369246",
+      "PMID-34654968",
+      "PMID-42591361",
+      "PMID-35110122"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "sources": [
+    {
+     "id": "PMID-29369246",
+     "title": "Bowel Ultrasound for the Diagnosis of Necrotizing Enterocolitis: A Meta-analysis.",
+     "pmid": "29369246",
+     "year": 2018,
+     "journal": "Ultrasound Q",
+     "first_author": "Cuna AC",
+     "publication_type": "review",
+     "doi": "10.1097/RUQ.0000000000000342"
+    },
+    {
+     "id": "PMID-34654968",
+     "title": "The role of ultrasound in necrotizing enterocolitis.",
+     "pmid": "34654968",
+     "year": 2022,
+     "journal": "Pediatr Radiol",
+     "first_author": "Hwang M",
+     "publication_type": "review",
+     "doi": "10.1007/s00247-021-05187-5"
+    },
+    {
+     "id": "PMID-42591361",
+     "title": "Comparison of detection frequencies between ultrasonography and abdominal radiography for abnormal signs in necrotizing enterocolitis: a systematic review and meta-analysis.",
+     "pmid": "42591361",
+     "year": 2026,
+     "journal": "Front Pediatr",
+     "first_author": "Huang J",
+     "publication_type": "review",
+     "doi": "10.3389/fped.2026.1889902"
+    },
+    {
+     "id": "PMID-35110122",
+     "title": "Turkish Neonatal Society Necrotizing Enterocolitis Diagnosis, Treatment and Prevention Guidelines.",
+     "pmid": "35110122",
+     "year": 2021,
+     "journal": "Turk Arch Pediatr",
+     "first_author": "Ergenekon E",
+     "publication_type": "guideline",
+     "doi": "10.5152/TurkArchPediatr.2021.21164"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The 2026 analysis compared how often signs were seen, not how often they were right.",
+    "The Turkish guideline was read in the full text."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "statement": {
+     "en": "A 2018 meta-analysis found single ultrasound signs specific but not sensitive; a 2022 review describes ultrasound as a complement to radiographs; a 2026 meta-analysis of 20 studies (1,793 newborns) reports that ultrasound showed portal venous gas more often (odds ratio 2.32), with no significant difference for pneumatosis, free air or bowel dilatation. The Turkish guideline notes that expertise may not be widely available.",
+     "vi": "Một phân tích gộp năm 2018 ghi nhận từng dấu hiệu siêu âm riêng lẻ có độ đặc hiệu cao nhưng không nhạy; một tổng quan năm 2022 mô tả siêu âm bổ sung cho X-quang; một phân tích gộp năm 2026 từ 20 nghiên cứu (1.793 trẻ sơ sinh) ghi nhận siêu âm thấy khí tĩnh mạch cửa thường hơn (tỉ số chênh 2,32), không khác biệt có ý nghĩa về khí thành ruột, khí tự do hay giãn ruột. Hướng dẫn của Thổ Nhĩ Kỳ lưu ý chuyên môn này có thể chưa phổ biến rộng."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0134",
+   "title": "Probiotics: pooled trials look favourable, society papers differ",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly; in extremely preterm infants, on few data, they may have little or no effect. A 2020 European position paper gives a conditional recommendation, with low certainty, for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
+   "claims": [
+    {
+     "text": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly; in extremely preterm infants, on few data, they may have little or no effect. A 2020 European position paper gives a conditional recommendation, with low certainty, for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-37493095",
+      "PMID-32332478",
+      "PMID-34031231"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "sources": [
+    {
+     "id": "PMID-37493095",
+     "title": "Probiotics to prevent necrotising enterocolitis in very preterm or very low birth weight infants.",
+     "pmid": "37493095",
+     "year": 2023,
+     "journal": "Cochrane Database Syst Rev",
+     "first_author": "Sharif S",
+     "publication_type": "review",
+     "doi": "10.1002/14651858.CD005496.pub6"
+    },
+    {
+     "id": "PMID-32332478",
+     "title": "Probiotics and Preterm Infants: A Position Paper by the European Society for Paediatric Gastroenterology Hepatology and Nutrition Committee on Nutrition and the European Society for Paediatric Gastroenterology Hepatology and Nutrition Working Group for Probiotics and Prebiotics.",
+     "pmid": "32332478",
+     "year": 2020,
+     "journal": "J Pediatr Gastroenterol Nutr",
+     "first_author": "van den Akker CHP",
+     "publication_type": "consensus_statement",
+     "doi": "10.1097/MPG.0000000000002655"
+    },
+    {
+     "id": "PMID-34031231",
+     "title": "Use of Probiotics in Preterm Infants.",
+     "pmid": "34031231",
+     "year": 2021,
+     "journal": "Pediatrics",
+     "first_author": "Poindexter B",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.2021-051485",
+     "correction": {
+      "pmid": "34845495",
+      "doi": "10.1542/peds.2021-054370"
+     }
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Products and strains differ between trials; one cohort that saw less enterocolitis with probiotics also reported a sepsis case caused by the probiotic, and more deaths from other causes, with overall deaths unchanged (PMID 42671836).",
+    "The American paper is a clinical report and concerns the products available in the United States."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-necrotising-enterocolitis",
+    "entity": "nec",
+    "statement": {
+     "en": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly; in extremely preterm infants, on few data, they may have little or no effect. A 2020 European position paper gives a conditional recommendation, with low certainty, for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
+     "vi": "Một tổng quan Cochrane năm 2023 gồm 60 thử nghiệm ghi nhận men vi sinh có thể làm giảm viêm ruột hoại tử (tỉ số nguy cơ 0,54, độ chắc chắn thấp) và có lẽ làm giảm nhẹ tử vong, còn ở trẻ cực non, với ít dữ liệu, có thể ít hoặc không có tác dụng. Nhóm tác giả của một tài liệu quan điểm châu Âu năm 2020 đưa ra khuyến cáo có điều kiện, độ chắc chắn thấp, cho một số chủng nếu đạt các yêu cầu an toàn, trong khi một tài liệu năm 2021 của Viện Hàn lâm Nhi khoa Hoa Kỳ nêu rằng bằng chứng hiện có không ủng hộ việc dùng thường quy cho mọi trẻ."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The published correction to the American paper (PMID 34845495) has no abstract and was not read."
+     ]
+    }
+   }
+  }
+ ]
+}

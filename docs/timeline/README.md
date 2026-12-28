@@ -72,6 +72,30 @@ bundle's `local_caveats` (`{"<record id>": {"en": "...", "vi": "..."}}`), never 
 own notes travel with it to every timeline that shares it. / Lưu ý chỉ đúng với một trục thì ghi ở
 `local_caveats` của trục đó, không ghi vào bản ghi, vì ghi chú trong bản ghi đi theo sang mọi trục dùng chung.
 
+## Vietnamese / Tiếng Việt
+
+`--lang vi` shows titles, limitations, appraisals, unverified notes and tumour groups in Vietnamese, with
+the English title on its own line. Paper titles, study names and drug names stay as published. `--lang both`
+shows both languages, `--lang en` the English only; the JSON output carries both (`vi`, `entity_label`,
+`translation`). Every Vietnamese or bilingual view says that the Vietnamese is an **AI draft nobody has
+reviewed** and that the English is the original.
+
+These translations live in `sana_kernel/timelines/vi/<disease_id>.json`, not in the records: `texts` maps
+the exact English text to its Vietnamese, `groups` does the same for shared group names. To correct one,
+edit its line there. When the English text changes, its translation no longer matches, so the view falls
+back to the English marked "(chưa dịch)" until a new translation is added; `translation.untranslated`
+counts these. A timeline without a translation file still works the same way. A shared record brings the
+translation from the timeline it comes from.
+
+The validator refuses a translation whose numbers or Roman stages differ from the English, that drops or
+adds a "may/might/could" or a "not", that adds a priority word, or that reads as advice. It cannot judge the
+wording: a Vietnamese-speaking clinician still has to.
+
+`--lang vi` hiện tiêu đề, hạn chế, nhận định và ghi chú bằng tiếng Việt, kèm tiêu đề gốc tiếng Anh. Bản
+dịch là **bản nháp do AI làm, chưa có người duyệt**, nằm trong `sana_kernel/timelines/vi/`; muốn sửa câu
+nào thì sửa đúng dòng đó. Câu chưa dịch hiện bằng tiếng Anh kèm chữ "(chưa dịch)". Máy chỉ kiểm được con
+số, giai đoạn, mức dè dặt và chữ "không"; cách dùng từ cần bác sĩ duyệt.
+
 ## Rules the validator enforces / Quy tắc được kiểm tra
 
 - Every source has a DOI or PMID; a web page alone is not enough.
@@ -130,14 +154,21 @@ bên nào.
 
 ## Top 100 common pediatric diseases / 100 bệnh nhi thường gặp
 
-[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batch 1
-adds three, each with 7 key milestones, all DRAFT, AI-assisted and checked on PubMed (abstracts or
-titles, not full papers) on 2026-12-26. / Danh sách 100 bệnh dự kiến kèm căn cứ; đợt 1 thêm ba trục,
-mỗi trục 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
-không phải toàn văn).
+[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batches 1,
+2 and 3 add three each, with 6 or 7 key milestones per timeline, all DRAFT, AI-assisted and checked on PubMed
+(abstracts or titles, not full papers, unless a record says otherwise) on 2026-12-26.
+Their Vietnamese notes are unreviewed AI drafts too. / Danh sách 100 bệnh dự
+kiến kèm căn cứ; đợt 1, 2 và 3 mỗi đợt thêm ba trục, mỗi trục 6 hoặc 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
+không phải toàn văn, trừ khi bản ghi nói khác). Phần ghi chú tiếng Việt cũng là bản nháp AI chưa được duyệt.
 
 | Timeline / Trục | Milestones / Mốc | Trends / Xu hướng |
 |---|---|---|
 | `peds-intussusception.json`: intussusception / lồng ruột | 12 (1948–2018) | 3 |
 | `peds-pyloric-stenosis.json`: hypertrophic pyloric stenosis / hẹp phì đại môn vị | 9 (1977–2019) | 3 |
 | `peds-hip-dysplasia.json`: developmental dysplasia of the hip / loạn sản phát triển khớp háng | 12 (1957–2019) | 2 |
+| `peds-pneumonia.json`: community-acquired pneumonia / viêm phổi cộng đồng | 20 (1978–2026) | 2 |
+| `peds-appendicitis.json`: acute appendicitis / viêm ruột thừa cấp | 17 (1983–2025), one shared / 1 mốc dùng chung | 3 |
+| `peds-uti-reflux.json`: urinary tract infection and vesicoureteral reflux / nhiễm khuẩn tiết niệu và trào ngược bàng quang - niệu quản | 20 (1960–2026) | 3 |
+| `peds-malrotation.json`: malrotation and midgut volvulus / ruột xoay bất toàn và xoắn ruột giữa | 18 (1972–2025) | 2 |
+| `peds-necrotising-enterocolitis.json`: necrotising enterocolitis / viêm ruột hoại tử | 17 (1964–2025) | 2 |
+| `peds-ivh-prematurity.json`: intraventricular haemorrhage of prematurity / xuất huyết não thất ở trẻ sinh non | 20 (1976–2021) | 2 |

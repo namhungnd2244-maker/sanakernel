@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import csv
 import json
 from pathlib import Path
 import re
@@ -53,7 +54,7 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "community", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
+            {"overview", "documents", "cme", "translate", "reports", "discussion", "timelines", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
@@ -140,6 +141,50 @@ class GovernanceStandardTests(unittest.TestCase):
         self.assertIn("It takes effect only when *Owner_A* approves it", (WEB / "app.js").read_text(encoding="utf-8"))
 
 
+class NavigationTests(unittest.TestCase):
+    def test_the_menu_starts_with_what_a_reader_opens_every_day(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        menu = html.split('<nav id="nav">', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(re.findall(r'data-view="(\w+)"', menu)[:7],
+                         ["overview", "documents", "cme", "translate", "figures", "reports", "discussion"])
+        js = (WEB / "app.js").read_text(encoding="utf-8")
+        for name in ('documents: ["Documents", "Tài liệu"]', 'discussion: ["Discussion", "Thảo luận"]', 'cme: ["CME", "CME"]'):
+            self.assertIn(name, js)
+
+
+class FigureLibraryTests(unittest.TestCase):
+    def test_every_figure_carries_its_credit_and_nothing_is_interpreted(self):
+        js = (WEB / "figures.js").read_text(encoding="utf-8")
+        for part in ("Chép dòng ghi công", "figure.licence[1]", "Gợi ý từ chú thích, chưa kiểm tra:", "vì có thể nhận ra trẻ"):
+            self.assertIn(part, js)
+        self.assertNotIn("fetch(", js)
+
+    def test_translation_stays_in_the_program_and_is_labelled_a_draft(self):
+        self.assertNotIn("claude.ai", (WEB / "app.js").read_text(encoding="utf-8") + (WEB / "index.html").read_text(encoding="utf-8"))
+        js = (WEB / "translate.js").read_text(encoding="utf-8")
+        self.assertNotRegex(js, r"https?:|fetch\(|localStorage")
+        for part in ("Không dùng cho lâm sàng", "chưa có bác sĩ kiểm tra", "Không có cảnh báo không có nghĩa là không có lỗi"):
+            self.assertIn(part, js)
+
+
+class DashboardTests(unittest.TestCase):
+    def test_no_number_is_written_into_the_page(self):
+        js = (WEB / "dashboard.js").read_text(encoding="utf-8")
+        self.assertNotRegex(js, r"\b(4[.,]?44[01]|924|169|310)\b")
+        self.assertIn('value === null ? "—"', js)
+
+    def test_a_year_opens_that_year_and_not_a_text_search(self):
+        self.assertIn('data-filter-year="${year}"', (WEB / "dashboard.js").read_text(encoding="utf-8"))
+        documents = (WEB / "documents.js").read_text(encoding="utf-8")
+        self.assertIn('year: year ? String(year) : ""', documents)
+        self.assertIn("entry.facets[name].includes(value)", documents)
+
+    def test_the_reading_list_is_never_counted_as_approved_knowledge(self):
+        js = (WEB / "dashboard.js").read_text(encoding="utf-8")
+        self.assertIn("(knowledge.APPROVED_REFERENCE || 0) + (knowledge.CLINICALLY_APPROVED || 0)", js)
+        self.assertIn("not reviewed knowledge", js)
+
+
 class CommunityStationTests(unittest.TestCase):
     def setUp(self):
         self.js = (WEB / "community.js").read_text(encoding="utf-8")
@@ -151,7 +196,7 @@ class CommunityStationTests(unittest.TestCase):
     def test_station_says_what_its_content_is_not(self):
         for text in ("A reading list, not medical advice", "not that it is *approved knowledge*",
                      "does *not* mean no evidence exists", "*Never* include patient names"):
-            self.assertIn(text, self.js)
+            self.assertIn(text, self.js + (WEB / "documents.js").read_text(encoding="utf-8"))
 
     def test_every_study_type_of_the_library_has_a_name(self):
         kinds = self.js.split("const kinds = {", 1)[1].split("};", 1)[0]
@@ -172,7 +217,7 @@ class BilingualTests(unittest.TestCase):
 
     def test_key_terms_are_paired_across_languages(self):
         # Side-by-side mode marks the n-th key term's counterpart, so counts must agree.
-        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js"))
+        js = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "community.js", "governance.js", "desk.js", "dashboard.js", "figures.js", "documents.js", "cme.js", "video.js", "discussion.js", "today.js", "reports.js", "normals.js", "cases.js", "timelines.js", "about.js"))
         text = r'"((?:[^"\\]|\\.)*)"'
         pairs = re.findall(r"\[" + text + ", " + text + r"\]", js)
         self.assertGreater(len(pairs), 100)
@@ -205,6 +250,24 @@ class BilingualTests(unittest.TestCase):
         for column in (1, 2):
             values = [term[column].casefold() for term in terms]
             self.assertEqual(len(values), len(set(values)))
+
+    def test_the_translation_page_states_the_error_figure_that_the_repository_can_show(self):
+        with (WEB.parent / "docs/evidence/translation/scoring_60_2026-12-28.csv").open(encoding="utf-8-sig", newline="") as handle:
+            judged = list(csv.DictReader(handle))
+        wrong = [row for row in judged if row["Kết quả"] == "Sai nghiêm trọng"]
+        silent = [row for row in wrong if row["Cảnh báo của chương trình"] == "không có"]
+        page = (WEB / "translate.js").read_text(encoding="utf-8")
+        for words in (f"test of {len(judged)} invented", f"serious error in {len(wrong)}*", f"*{len(silent)} of those had no warning*",
+                      f"{len(judged)} câu tự soạn", f"sai nghiêm trọng {len(wrong)} câu*", f"*{len(silent)} câu không có cảnh báo*"):
+            self.assertIn(words, page)
+
+    def test_translation_terms_are_unique_and_marked_as_unreviewed(self):
+        script = (WEB / "translate-terms.js").read_text(encoding="utf-8")
+        self.assertIn("not yet reviewed", script)
+        pairs = json.loads(script.split("window.SANA_TRANSLATE_TERMS = ", 1)[1].rstrip().rstrip(";"))
+        english = [en.lower() for en, _vi in pairs]
+        self.assertEqual(len(english), len(set(english)))
+        self.assertTrue(all(vi.strip() for _en, vi in pairs))
 
     def test_vietnamese_terms_are_marked_as_unreviewed(self):
         js = (WEB / "app.js").read_text(encoding="utf-8")

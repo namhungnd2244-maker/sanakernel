@@ -50,6 +50,7 @@ DESIGN_WORDS = (
     ("study", ("hồi cứu", "tiến cứu", "chẩn đoán", "dự báo", "retrospective", "prospective", "diagnostic")),
     ("review", ("tổng quan", "review")), ("case", ("ca lâm sàng", "case")),
 )
+KIND_ORDER = ("guideline", "synthesis", "study", "review", "case", "other")
 UNSPECIFIC = {"MOD.NONSPEC", "ORG.MULTI", "AGE.UNSPECIFIED"}
 
 
@@ -61,8 +62,62 @@ def _evidence(codes: List[str], design: str) -> str:
     return next((kind for kind, words in DESIGN_WORDS if any(word in text for word in words)), "other")
 
 
+def check_library(value: Any) -> Dict[str, Any]:
+    """A library file written by another copy of this program: the known fields only, each checked."""
+    def need(condition):
+        if not condition:
+            raise CommunityError("this is not a SANA library file, or it is damaged")
+
+    def text(item, limit=4000):
+        need(isinstance(item, str) and len(item) <= limit)
+        return item
+
+    def pair(item):
+        need(isinstance(item, list) and len(item) == 2)
+        return [text(part, 400) for part in item]
+
+    def code(item):
+        need(isinstance(item, str) and re.fullmatch(r"[\w.-]{1,80}", item))
+        return item
+
+    need(isinstance(value, dict) and value.get("format") == "SANA-COMMUNITY-LIBRARY" and value.get("version") == 1)
+    need(all(isinstance(value.get(name), dict) for name in ("branches", "labels")))
+    need(all(isinstance(value.get(name), list) and value[name] for name in ("topics", "items")))
+    need(type(value.get("excerpts", 0)) is int and re.fullmatch(r"\d{4}-\d\d-\d\d[\dT:+.Z-]{0,30}", text(value.get("read_at"))))
+    branches = {code(name): pair(names) for name, names in value["branches"].items()}
+    labels = {code(name): pair(names) for name, names in value["labels"].items()}
+    topics, items = [], []
+    for topic in value["topics"]:
+        need(isinstance(topic, dict) and topic.get("branch") in branches and isinstance(topic.get("parts"), list))
+        topics.append({"code": code(topic.get("code")), "branch": topic["branch"], "name": pair(topic.get("name")),
+                       "parts": [text(part) for part in topic["parts"]]})
+    for item in value["items"]:
+        need(isinstance(item, dict) and item.get("kind") in KIND_ORDER and isinstance(item.get("at"), list) and item["at"])
+        need(item.get("year") is None or type(item["year"]) is int and 1000 <= item["year"] <= 3000)
+        for place in item["at"]:
+            need(isinstance(place, list) and len(place) == 2 and all(type(number) is int for number in place)
+                 and 0 <= place[0] < len(topics) and 0 <= place[1] < len(topics[place[0]]["parts"]))
+        for name, pattern in (("doi", r"(?:10\.\d{4,9}/\S+)?"), ("pmid", r"\d{0,9}"), ("pmc", r"(?:PMC\d+)?")):
+            need(re.fullmatch(pattern, text(item.get(name), 300)))
+        need(all(isinstance(item.get(name), list) and all(isinstance(label, str) and label in labels for label in item[name])
+                 for name in ("mod", "age", "org")))
+        items.append({**{name: text(item.get(name), 20_000) for name in ("title", "vi", "by", "in", "doi", "pmid", "pmc")},
+                      **{name: item[name] for name in ("year", "kind", "at", "mod", "age", "org")}})
+    return {"format": "SANA-COMMUNITY-LIBRARY", "version": 1, "read_at": value["read_at"], "excerpts": value.get("excerpts", 0),
+            "branches": branches, "topics": topics, "items": items, "labels": labels}
+
+
+def write_library(library: Dict[str, Any], destination: Path) -> None:
+    """Keep a library as one file, which another computer can open."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    part = destination.with_name(destination.name + ".part")
+    part.write_text(json.dumps(library, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.chmod(part, 0o600)
+    os.replace(part, destination)
+
+
 def load_library(registry: str | Path) -> Dict[str, Any]:
-    """Read the shareable part of a PRKI-NETWORK registry without changing it.
+    """Read a library file, or the shareable part of a PRKI-NETWORK registry, without changing it.
 
     Only bibliographic facts whose storage is allowed are read, and links only where linking
     is allowed. Abstracts, excerpts, key findings, journal rankings, core-item stars and
@@ -71,6 +126,12 @@ def load_library(registry: str | Path) -> Dict[str, Any]:
     path = Path(registry).expanduser()
     if not path.is_file():
         raise CommunityError(f"no PRKI registry at {path}")
+    with path.open("rb") as handle:
+        if handle.read(1) == b"{":
+            try:
+                return check_library(json.loads(path.read_text(encoding="utf-8")))
+            except ValueError as exc:
+                raise exc if isinstance(exc, CommunityError) else CommunityError("this library file is damaged") from exc
     try:
         db = sqlite3.connect("file:" + quote(str(path.resolve())) + "?mode=ro", uri=True)
     except sqlite3.Error as exc:
@@ -153,11 +214,14 @@ def _read_library(db: sqlite3.Connection) -> Dict[str, Any]:
         })
     if not items:
         raise CommunityError("the PRKI registry has no sources that may be shown")
-    rank = {kind: i for i, kind in enumerate(("guideline", "synthesis", "study", "review", "case", "other"))}
+    rank = {kind: i for i, kind in enumerate(KIND_ORDER)}
     items.sort(key=lambda item: (rank[item["kind"]], -(item["year"] or 0), item["title"]))
     return {
         "format": "SANA-COMMUNITY-LIBRARY", "version": 1,
         "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        # How far the owner's rights review has come: sources whose text may be quoted.
+        "excerpts": db.execute("""SELECT COUNT(DISTINCT source_id) FROM source_rights
+            WHERE purpose = 'EXCERPT' AND decision IN ('ALLOWED', 'CONDITIONAL')""").fetchone()[0],
         "branches": branches, "topics": [topics[code] for code in order], "items": items,
         "labels": {row["code"]: [row["label_en"] or row["label_vi"], row["label_vi"]]
                    for row in concepts.values() if row["axis"] in {"MODALITY", "AGE", "ORGAN"}},
@@ -349,7 +413,7 @@ def main(argv: Optional[list] = None) -> int:
     decide.add_argument("proposal_id")
     decide.add_argument("decision", choices=DECISIONS)
     decide.add_argument("--reason", required=True, help="shown to the community")
-    export = commands.add_parser("export-library", help="write the reading library as a file for an offline page")
+    export = commands.add_parser("export-library", help="write the reading library as a file: .json for another computer, .js for an offline page")
     export.add_argument("registry", help="PRKI-NETWORK SQLite registry; it is only read")
     export.add_argument("destination", type=Path)
     export.add_argument("--shelf", type=Path, help="PDF shelf whose open-access links are added")
@@ -364,9 +428,13 @@ def main(argv: Optional[list] = None) -> int:
             if args.shelf:
                 shelf = Shelf(args.shelf)
                 library["shelf"] = {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices()}
-            args.destination.write_text(
-                "window.SANA_LIBRARY = " + json.dumps(library, ensure_ascii=False, separators=(",", ":")) + ";\n",
-                encoding="utf-8")
+            if args.destination.suffix == ".json":
+                library.pop("shelf", None)
+                write_library(library, args.destination)
+            else:
+                args.destination.write_text(
+                    "window.SANA_LIBRARY = " + json.dumps(library, ensure_ascii=False, separators=(",", ":")) + ";\n",
+                    encoding="utf-8")
             print(f"{len(library['items'])} sources in {len(library['topics'])} topics written to {args.destination}")
         elif args.command == "pdfs":
             result = Shelf(args.shelf, limit_bytes=int(args.limit_gb * 1e9)).sync(load_library(args.registry)["items"])

@@ -1,0 +1,1663 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-malrotation",
+ "title": {
+  "en": "Intestinal malrotation and midgut volvulus in children",
+  "vi": "Ruột xoay bất toàn và xoắn ruột giữa ở trẻ em"
+ },
+ "scope": {
+  "en": "Intestinal malrotation and midgut volvulus in children, seen through imaging: from the upper gastrointestinal contrast series to the mesenteric vessels, the whirlpool sign and the third portion of the duodenum on ultrasound. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Ruột xoay bất toàn và xoắn ruột giữa ở trẻ em, nhìn từ hình ảnh học: từ chụp dạ dày - tá tràng có thuốc cản quang đến mạch mạc treo, dấu hiệu xoáy nước và đoạn ba tá tràng trên siêu âm. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "malrotation": {
+   "en": "Malrotation",
+   "vi": "Ruột xoay bất toàn"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Ultrasound for malrotation and volvulus: reviews and practice",
+    "vi": "Siêu âm trong ruột xoay bất toàn và xoắn ruột: tổng quan và thực hành"
+   },
+   "links": [
+    {
+     "title": "Ultrasound for Midgut Malrotation and Midgut Volvulus: AJR Expert Panel Narrative Review.",
+     "pmid": "35107311",
+     "year": 2022,
+     "doi": "10.2214/AJR.21.27242"
+    },
+    {
+     "title": "Ultrasound for the diagnosis of malrotation and volvulus in children and adolescents: a systematic review and meta-analysis.",
+     "pmid": "33879472",
+     "year": 2021,
+     "doi": "10.1136/archdischild-2020-321082"
+    },
+    {
+     "title": "International practice patterns in the use of ultrasound as first-line imaging for suspected midgut volvulus in children: a joint society for pediatric radiology-European society of paediatric radiology survey.",
+     "pmid": "42776228",
+     "year": 2026,
+     "doi": "10.1007/s00247-026-06792-y"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Malrotation without symptoms",
+    "vi": "Ruột xoay bất toàn không triệu chứng"
+   },
+   "links": [
+    {
+     "title": "Asymptomatic malrotation: Diagnosis and surgical management: An American Pediatric Surgical Association outcomes and evidence based practice committee systematic review.",
+     "pmid": "26205079",
+     "year": 2015,
+     "doi": "10.1016/j.jpedsurg.2015.06.019"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Laparoscopic or open Ladd's procedure",
+    "vi": "Phẫu thuật Ladd nội soi hay mổ mở"
+   },
+   "links": [
+    {
+     "title": "Laparoscopic Vs Open Ladd's Procedure for Intestinal Malrotation in Infants and Children: A Systematic Review and Meta-Analysis.",
+     "pmid": "42264504",
+     "year": 2026,
+     "doi": "10.1177/15533506261460156"
+    },
+    {
+     "title": "Laparoscopic Versus Open Ladd's Procedure for Intestinal Malrotation in Infants and Children: A Systematic Review and Meta-Analysis.",
+     "pmid": "34609912",
+     "year": 2022,
+     "doi": "10.1089/lap.2021.0436"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "No formal imaging guideline for suspected malrotation was found on PubMed; in a 2026 international survey, respondents named formal guidelines as what would most help ultrasound to be adopted.",
+   "vi": "Không tìm thấy hướng dẫn hình ảnh học chính thức nào về nghi ngờ ruột xoay bất toàn trên PubMed; trong một khảo sát quốc tế năm 2026, người trả lời nêu hướng dẫn chính thức là điều giúp ích nhất cho việc áp dụng siêu âm."
+  },
+  {
+   "en": "William Ladd's own papers of the 1930s were not found on PubMed, so his operation has no milestone here.",
+   "vi": "Các bài báo gốc của William Ladd trong thập niên 1930 không tìm thấy trên PubMed; vì vậy phẫu thuật mang tên ông chưa có mốc ở đây."
+  },
+  {
+   "en": "Embryology, prenatal diagnosis, and malrotation with heterotaxy or abdominal wall defects are not covered.",
+   "vi": "Chưa bao gồm phôi thai học, chẩn đoán trước sinh, và ruột xoay bất toàn đi kèm bất thường vị trí tạng hoặc khuyết thành bụng."
+  },
+  {
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers, unless a record says otherwise.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn, trừ khi bản ghi nói khác."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0211",
+   "title": "Paper on the value of the upper gastrointestinal series in midgut malrotation (1972)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Simpson and colleagues on the radiographic diagnosis of malrotation.",
+   "claims": [
+    {
+     "text": "Simpson, Leonidas, Krasna and colleagues published a paper on the value of the upper gastrointestinal radiographic study in the diagnosis of midgut malrotation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-5023200"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-5023200",
+     "title": "Roentgen diagnosis of midgut malrotation: value of upper gastrointestinal radiographic study.",
+     "pmid": "5023200",
+     "year": 1972,
+     "journal": "J Pediatr Surg",
+     "first_author": "Simpson AJ",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(72)90502-7"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: a 2021 review states that the contrast series emerged as the preferred test in the late 1960s, and that ultrasound is now debated as a replacement (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1972-04",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Simpson, Leonidas, Krasna and colleagues published a paper on the value of the upper gastrointestinal radiographic study in the diagnosis of midgut malrotation.",
+     "vi": "Simpson, Leonidas, Krasna và cộng sự công bố bài báo về giá trị của chụp X-quang đường tiêu hóa trên có thuốc cản quang trong chẩn đoán ruột xoay bất toàn."
+    },
+    "people_as_listed": [
+     "Simpson AJ",
+     "Leonidas JC",
+     "Krasna IH",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The study design is assumed."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): published in a paediatric surgery journal; the ages studied were not read."
+  },
+  {
+   "id": "SANA-HIS-D02-0212",
+   "title": "Superior mesenteric vein rotation described as a CT sign of malrotation (1983)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Nichols and Li describe a vascular sign on CT.",
+   "claims": [
+    {
+     "text": "Nichols and Li described rotation of the superior mesenteric vein as a CT sign of midgut malrotation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6604422"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-6604422",
+     "title": "Superior mesenteric vein rotation: a CT sign of midgut malrotation.",
+     "pmid": "6604422",
+     "year": 1983,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Nichols DM",
+     "publication_type": "journal_article",
+     "doi": "10.2214/ajr.141.4.707"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: a 2021 review quotes a case-control study in which the vessel relationship on CT had a sensitivity of 71% and a specificity of 79% (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1983-10",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Nichols and Li described rotation of the superior mesenteric vein as a CT sign of midgut malrotation.",
+     "vi": "Nichols và Li mô tả sự xoay của tĩnh mạch mạc treo tràng trên như một dấu hiệu của ruột xoay bất toàn trên CT."
+    },
+    "people_as_listed": [
+     "Nichols DM",
+     "Li DK"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The study design is assumed."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the ages of the patients were not read."
+  },
+  {
+   "id": "SANA-HIS-D02-0213",
+   "title": "Ultrasound shows abnormal orientation of the mesenteric vessels in six cases (1987)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Gaines, Saunders and Drake look at the vessels, not the bowel.",
+   "claims": [
+    {
+     "text": "Gaines and colleagues used ultrasound to show the abnormal orientation of the mesenteric vessels in six cases of malrotation; five were already known, and in one malrotation was predicted from the scan and confirmed by barium study and at operation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3545635"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3545635",
+     "title": "Midgut malrotation diagnosed by ultrasound.",
+     "pmid": "3545635",
+     "year": 1987,
+     "journal": "Clin Radiol",
+     "first_author": "Gaines PA",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0009-9260(87)80401-4"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: a 2021 meta-analysis pools 13 studies of the vessel relationship on ultrasound, with a sensitivity of 95% and a specificity of 100% (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1987-01",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Gaines and colleagues used ultrasound to show the abnormal orientation of the mesenteric vessels in six cases of malrotation; five were already known, and in one malrotation was predicted from the scan and confirmed by barium study and at operation.",
+     "vi": "Gaines và cộng sự dùng siêu âm cho thấy hướng bất thường của mạch mạc treo ở sáu ca ruột xoay bất toàn; năm ca đã biết từ trước, và ở một ca bệnh được dự đoán từ siêu âm rồi được xác nhận bằng chụp barit và khi mổ."
+    },
+    "people_as_listed": [
+     "Gaines PA",
+     "Saunders AJ",
+     "Drake D"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed lists a published correction (Clin Radiol 1987;38:558) that was not read."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): PubMed indexes adults as well as children; the abstract does not give the ages."
+  },
+  {
+   "id": "SANA-HIS-D02-0214",
+   "title": "Half of 70 children with malrotation were older than two months at presentation (1989)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Powell, Othersen and Smith review 70 consecutive children.",
+   "claims": [
+    {
+     "text": "Of 70 consecutive children, 27 (39%) had symptoms within ten days of birth but 35 (50%) were older than 2 months; volvulus, gangrene and death occurred regardless of age or duration of symptoms, and all seven deaths were in patients with volvulus and intestinal necrosis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-2769545"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-2769545",
+     "title": "Malrotation of the intestines in children: the effect of age on presentation and therapy.",
+     "pmid": "2769545",
+     "year": 1989,
+     "journal": "J Pediatr Surg",
+     "first_author": "Powell DM",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3468(89)80535-4"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre's chart review.",
+    "The authors argued for operating even on malrotation found by chance; a 2015 review (PMID 26205079) describes that question as controversial."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1989-08",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Of 70 consecutive children, 27 (39%) had symptoms within ten days of birth but 35 (50%) were older than 2 months; volvulus, gangrene and death occurred regardless of age or duration of symptoms, and all seven deaths were in patients with volvulus and intestinal necrosis.",
+     "vi": "Trong 70 trẻ liên tiếp, 27 trẻ (39%) có triệu chứng trong vòng mười ngày sau sinh nhưng 35 trẻ (50%) đã trên 2 tháng tuổi; xoắn ruột, hoại tử và tử vong xảy ra bất kể tuổi hay thời gian có triệu chứng, và cả bảy ca tử vong đều ở bệnh nhân bị xoắn và hoại tử ruột."
+    },
+    "people_as_listed": [
+     "Powell DM",
+     "Othersen HB",
+     "Smith CD"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0215",
+   "title": "The whirlpool sign on ultrasound in midgut volvulus (1992)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Pracros and colleagues scan 24 children before surgery.",
+   "claims": [
+    {
+     "text": "In 24 patients with proved complicated malrotation, ultrasound showed the superior mesenteric vein and mesentery wrapped around the superior mesenteric artery, the whirlpool pattern, in 15 of the 18 with midgut volvulus; it was best seen with colour Doppler.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1594304"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-1594304",
+     "title": "Ultrasound diagnosis of midgut volvulus: the \"whirlpool\" sign.",
+     "pmid": "1594304",
+     "year": 1992,
+     "journal": "Pediatr Radiol",
+     "first_author": "Pracros JP",
+     "publication_type": "journal_article",
+     "doi": "10.1007/BF02011603"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Every patient had proved disease, so the study cannot tell how often the sign is falsely positive (editor's appraisal).",
+    "The abstract does not give the ages.",
+    "Not replaced in this timeline. Later source checked: a 2021 meta-analysis pools 8 studies of the whirlpool sign, with a sensitivity of 92% and a specificity of 99% (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1992",
+    "date_precision": "year",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 24 patients with proved complicated malrotation, ultrasound showed the superior mesenteric vein and mesentery wrapped around the superior mesenteric artery, the whirlpool pattern, in 15 of the 18 with midgut volvulus; it was best seen with colour Doppler.",
+     "vi": "Ở 24 bệnh nhân ruột xoay bất toàn có biến chứng đã được chứng minh, siêu âm cho thấy tĩnh mạch mạc treo tràng trên và mạc treo quấn quanh động mạch mạc treo tràng trên, tức hình xoáy nước, ở 15 trong 18 ca xoắn ruột giữa; hình ảnh rõ nhất trên Doppler màu."
+    },
+    "people_as_listed": [
+     "Pracros JP",
+     "Sann L",
+     "Genin G",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0216",
+   "title": "A normal vein position on ultrasound does not exclude malrotation (1992)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Dufour and colleagues scan 427 children before a contrast study.",
+   "claims": [
+    {
+     "text": "Among 360 children whose mesenteric vessels could be seen, a left-sided superior mesenteric vein was found in 4%, all with malrotation; an anterior vein in 5%, of whom 28% had malrotation; and a normal right-sided vein in 91%, of whom 3% still had malrotation. Bowel gas hid the vessels in 67 of the 427.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1594305"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-1594305",
+     "title": "Midgut malrotation, the reliability of sonographic diagnosis.",
+     "pmid": "1594305",
+     "year": 1992,
+     "journal": "Pediatr Radiol",
+     "first_author": "Dufour D",
+     "publication_type": "journal_article",
+     "doi": "10.1007/BF02011604"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "95% of the children were infants.",
+    "Not replaced in this timeline. Later source checked: a 2021 meta-analysis pools 13 studies of the vessel relationship, this one among them, with a sensitivity of 95% and a specificity of 100% (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1992",
+    "date_precision": "year",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 360 children whose mesenteric vessels could be seen, a left-sided superior mesenteric vein was found in 4%, all with malrotation; an anterior vein in 5%, of whom 28% had malrotation; and a normal right-sided vein in 91%, of whom 3% still had malrotation. Bowel gas hid the vessels in 67 of the 427.",
+     "vi": "Trong 360 trẻ thấy được mạch mạc treo, tĩnh mạch mạc treo tràng trên nằm bên trái gặp ở 4%, tất cả đều có ruột xoay bất toàn; nằm phía trước ở 5%, trong đó 28% có bệnh; và nằm bên phải bình thường ở 91%, trong đó 3% vẫn có bệnh. Hơi trong ruột che mất mạch ở 67 trên 427 trẻ."
+    },
+    "people_as_listed": [
+     "Dufour D",
+     "Delaet MH",
+     "Dassonville M",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0217",
+   "title": "Vessel inversion missed three of nine proved malrotations (1992)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Zerin and DiPietro test the vessel sign prospectively.",
+   "claims": [
+    {
+     "text": "In nine patients with surgically confirmed malrotation, the superior mesenteric artery and vein were inverted on ultrasound in six (67%) and normal in three (33%), one of whom had midgut volvulus; the authors judged the sign not sensitive enough for screening.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-1584922"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-1584922",
+     "title": "Superior mesenteric vascular anatomy at US in patients with surgically proved malrotation of the midgut.",
+     "pmid": "1584922",
+     "year": 1992,
+     "journal": "Radiology",
+     "first_author": "Zerin JM",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.183.3.1584922"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Nine patients only.",
+    "Not replaced in this timeline. Later source checked: a 2021 meta-analysis pools 13 studies of the vessel relationship with a sensitivity of 95%, higher than in this small series, which it quotes (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1992-06",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In nine patients with surgically confirmed malrotation, the superior mesenteric artery and vein were inverted on ultrasound in six (67%) and normal in three (33%), one of whom had midgut volvulus; the authors judged the sign not sensitive enough for screening.",
+     "vi": "Ở chín bệnh nhân ruột xoay bất toàn được phẫu thuật xác nhận, động mạch và tĩnh mạch mạc treo tràng trên đảo vị trí trên siêu âm ở sáu ca (67%) và bình thường ở ba ca (33%), trong đó một ca bị xoắn ruột giữa; các tác giả đánh giá dấu hiệu này không đủ nhạy để tầm soát."
+    },
+    "people_as_listed": [
+     "Zerin JM",
+     "DiPietro MA"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0218",
+   "title": "A clockwise whirlpool on colour Doppler in 12 of 13 children with volvulus (1996)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Shimanuki and colleagues study 236 children with possible volvulus.",
+   "claims": [
+    {
+     "text": "Among 236 children scanned for possible midgut volvulus, the whirlpool was clockwise in 12 of 13 with surgically confirmed volvulus and counterclockwise in three without it, giving a sensitivity of 92% and a specificity of 100% for the clockwise sign.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8633156"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8633156",
+     "title": "Clockwise whirlpool sign at color Doppler US: an objective and definite sign of midgut volvulus.",
+     "pmid": "8633156",
+     "year": 1996,
+     "journal": "Radiology",
+     "first_author": "Shimanuki Y",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.199.1.8633156"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Only 13 children had confirmed volvulus.",
+    "Not replaced in this timeline. Later source checked: a 2021 meta-analysis pools 8 studies of the whirlpool sign, with a sensitivity of 92% and a specificity of 99% (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1996-04",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 236 children scanned for possible midgut volvulus, the whirlpool was clockwise in 12 of 13 with surgically confirmed volvulus and counterclockwise in three without it, giving a sensitivity of 92% and a specificity of 100% for the clockwise sign.",
+     "vi": "Trong 236 trẻ được siêu âm vì có thể bị xoắn ruột giữa, hình xoáy nước quay theo chiều kim đồng hồ ở 12 trong 13 ca xoắn ruột được phẫu thuật xác nhận và ngược chiều ở ba ca không xoắn, tương ứng độ nhạy 92% và độ đặc hiệu 100% của dấu hiệu cùng chiều kim đồng hồ."
+    },
+    "people_as_listed": [
+     "Shimanuki Y",
+     "Aihara T",
+     "Takano H",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0219",
+   "title": "Pitfalls of the contrast series: 12 false positives among 81 operated children (1996)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Long and colleagues review difficult radiographic cases.",
+   "claims": [
+    {
+     "text": "Among 81 symptomatic children operated on for presumed malrotation, 12 had false-positive contrast studies, mostly from normal duodenal variants not recognised as such, and 11 had subtle abnormalities; two children with variants of malrotation had normal studies.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8628870"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-8628870",
+     "title": "Intestinal malrotation in children: tutorial on radiographic diagnosis in difficult cases.",
+     "pmid": "8628870",
+     "year": 1996,
+     "journal": "Radiology",
+     "first_author": "Long FR",
+     "publication_type": "journal_article",
+     "doi": "10.1148/radiology.198.3.8628870"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Only operated children were studied, so the rates do not apply to all children examined (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1996-03",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 81 symptomatic children operated on for presumed malrotation, 12 had false-positive contrast studies, mostly from normal duodenal variants not recognised as such, and 11 had subtle abnormalities; two children with variants of malrotation had normal studies.",
+     "vi": "Trong 81 trẻ có triệu chứng được mổ vì nghĩ là ruột xoay bất toàn, 12 trẻ có kết quả chụp cản quang dương tính giả, phần lớn do biến thể tá tràng bình thường không được nhận ra, và 11 trẻ có bất thường kín đáo; hai trẻ có biến thể của ruột xoay bất toàn lại có phim bình thường."
+    },
+    "people_as_listed": [
+     "Long FR",
+     "Kramer SS",
+     "Markowitz RI",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0220",
+   "title": "Laparoscopic treatment described in nine children (1998)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Bax and van der Zee describe their technique.",
+   "claims": [
+    {
+     "text": "Bax and van der Zee described laparoscopic treatment in nine children, five of them newborns, working from the duodenum instead of the bowel loops, and noted no complications.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9788854"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-9788854",
+     "title": "Laparoscopic treatment of intestinal malrotation in children.",
+     "pmid": "9788854",
+     "year": 1998,
+     "journal": "Surg Endosc",
+     "first_author": "Bax NM",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s004649900848"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Nine children over 18 months; the length of follow-up is not in the abstract.",
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports faster recovery and fewer complications with laparoscopy, but more postoperative volvulus and reoperation (PMID 42264504, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "1998-11",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Bax and van der Zee described laparoscopic treatment in nine children, five of them newborns, working from the duodenum instead of the bowel loops, and noted no complications.",
+     "vi": "Bax và van der Zee mô tả điều trị nội soi ở chín trẻ, trong đó năm trẻ sơ sinh, bắt đầu từ tá tràng thay vì từ các quai ruột, và không ghi nhận biến chứng."
+    },
+    "people_as_listed": [
+     "Bax NM",
+     "van der Zee DC"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0221",
+   "title": "Contrast series: 96% sensitive for malrotation, but volvulus shown in 30 of 38 (2008)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Sizemore and colleagues review 166 patients who had a Ladd procedure.",
+   "claims": [
+    {
+     "text": "Among 163 patients with surgically verified malrotation, the upper gastrointestinal series was positive in 156 (sensitivity 96%), with seven false negatives, six of them with a normal jejunal position; of 38 with verified volvulus, the series showed it in 30.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-18265969"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-18265969",
+     "title": "Diagnostic performance of the upper gastrointestinal series in the evaluation of children with clinically suspected malrotation.",
+     "pmid": "18265969",
+     "year": 2008,
+     "journal": "Pediatr Radiol",
+     "first_author": "Sizemore AW",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-008-0762-8"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Only patients who went on to surgery were included, so specificity cannot be judged (editor's appraisal).",
+    "Not replaced in this timeline. Later source checked: a 2021 meta-analysis pools 11 studies of the contrast series, with a sensitivity of 91% and a specificity of 94% (PMID 33879472, read in the full text)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2008-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Among 163 patients with surgically verified malrotation, the upper gastrointestinal series was positive in 156 (sensitivity 96%), with seven false negatives, six of them with a normal jejunal position; of 38 with verified volvulus, the series showed it in 30.",
+     "vi": "Trong 163 bệnh nhân ruột xoay bất toàn được phẫu thuật xác nhận, chụp dạ dày - tá tràng cản quang dương tính ở 156 ca (độ nhạy 96%), âm tính giả ở bảy ca, trong đó sáu ca có vị trí hỗng tràng bình thường; trong 38 ca xoắn ruột được xác nhận, phim cho thấy xoắn ở 30 ca."
+    },
+    "people_as_listed": [
+     "Sizemore AW",
+     "Rabbani KZ",
+     "Ladd A",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): patients up to 21 years were eligible; the median age was 67 days, so most were infants."
+  },
+  {
+   "id": "SANA-HIS-D02-0222",
+   "title": "Attention shifts to the third portion of the duodenum behind the artery (2009)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Yousefzadeh argues against relying on the duodenojejunal junction.",
+   "claims": [
+    {
+     "text": "In a personal review, Yousefzadeh argued that neither the duodenojejunal junction nor the mesenteric vessels address the underlying anatomy, and proposed ultrasound proof that the third portion of the duodenum passes between the aorta and the superior mesenteric artery as the way to exclude malrotation.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-19308381"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-19308381",
+     "title": "The position of the duodenojejunal junction: the wrong horse to bet on in diagnosing or excluding malrotation.",
+     "pmid": "19308381",
+     "year": 2009,
+     "journal": "Pediatr Radiol",
+     "first_author": "Yousefzadeh DK",
+     "publication_type": "review",
+     "doi": "10.1007/s00247-008-1116-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One author's experience; the abstract gives no number of patients and no accuracy figures.",
+    "Not replaced in this timeline. Later source checked: in a 2025 multicentre study, a third portion of the duodenum lying inside the peritoneum was the most accurate ultrasound sign of malrotation (PMID 40499019, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2009-04",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In a personal review, Yousefzadeh argued that neither the duodenojejunal junction nor the mesenteric vessels address the underlying anatomy, and proposed ultrasound proof that the third portion of the duodenum passes between the aorta and the superior mesenteric artery as the way to exclude malrotation.",
+     "vi": "Trong một bài tổng quan mang tính cá nhân, Yousefzadeh lập luận rằng cả góc tá - hỗng tràng lẫn mạch mạc treo đều không phản ánh giải phẫu gốc của bệnh, và đề xuất dùng siêu âm chứng minh đoạn ba tá tràng đi giữa động mạch chủ và động mạch mạc treo tràng trên để loại trừ ruột xoay bất toàn."
+    },
+    "people_as_listed": [
+     "Yousefzadeh DK"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0223",
+   "title": "Ultrasound and contrast series agreed on normal rotation in 82 of 85 children (2012)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Menten and colleagues compare the duodenum on both tests.",
+   "claims": [
+    {
+     "text": "In 85 children aged 5 months to 14 years referred for a contrast series, both tests suggested normal rotation in 82 (96%); in the other three, ultrasound showed a normal third portion of the duodenum while the contrast series showed an abnormal duodenojejunal junction.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-22684229"
+     ]
+    }
+   ],
+   "age_groups": [
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-22684229",
+     "title": "Sonographic assessment of the retroperitoneal position of the third portion of the duodenum: an indicator of normal intestinal rotation.",
+     "pmid": "22684229",
+     "year": 2012,
+     "journal": "Pediatr Radiol",
+     "first_author": "Menten R",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-012-2403-5"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract reports no child in whom both tests showed malrotation, so sensitivity was not tested; newborns were not included (editor's appraisal).",
+    "Not replaced in this timeline. Later source checked: in a 2025 multicentre study, a third portion of the duodenum lying inside the peritoneum was the most accurate ultrasound sign of malrotation (PMID 40499019, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2012-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 85 children aged 5 months to 14 years referred for a contrast series, both tests suggested normal rotation in 82 (96%); in the other three, ultrasound showed a normal third portion of the duodenum while the contrast series showed an abnormal duodenojejunal junction.",
+     "vi": "Ở 85 trẻ từ 5 tháng đến 14 tuổi được chỉ định chụp cản quang, cả hai phương pháp đều gợi ý ruột xoay bình thường ở 82 trẻ (96%); ở ba trẻ còn lại, siêu âm thấy đoạn ba tá tràng bình thường trong khi phim cản quang thấy góc tá - hỗng tràng bất thường."
+    },
+    "people_as_listed": [
+     "Menten R",
+     "Reding R",
+     "Godding V",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0224",
+   "title": "Surgical association review: little evidence to guide malrotation without symptoms (2015)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "American Pediatric Surgical Association committee reviews the literature from 1980 to 2013.",
+   "claims": [
+    {
+     "text": "The review found minimal evidence to support screening of patients without symptoms and a lack of quality data on managing malrotation found by chance; it described the contrast series as the standard of care for diagnosis and ultrasound as possibly useful for screening.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-26205079"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "fluoroscopy",
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-26205079",
+     "title": "Asymptomatic malrotation: Diagnosis and surgical management: An American Pediatric Surgical Association outcomes and evidence based practice committee systematic review.",
+     "pmid": "26205079",
+     "year": 2015,
+     "journal": "J Pediatr Surg",
+     "first_author": "Graziano K",
+     "publication_type": "review",
+     "doi": "10.1016/j.jpedsurg.2015.06.019"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "A systematic review by a society committee, not a graded guideline.",
+    "The review also gives views on when surgery or observation fits patients without symptoms; they are left out here because this timeline gives no advice."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2015-10",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The review found minimal evidence to support screening of patients without symptoms and a lack of quality data on managing malrotation found by chance; it described the contrast series as the standard of care for diagnosis and ultrasound as possibly useful for screening.",
+     "vi": "Tổng quan ghi nhận rất ít bằng chứng ủng hộ việc tầm soát người không triệu chứng và thiếu dữ liệu chất lượng về xử trí ruột xoay bất toàn phát hiện tình cờ; tài liệu mô tả chụp cản quang là tiêu chuẩn chăm sóc để chẩn đoán và siêu âm có thể có ích trong tầm soát."
+    },
+    "people_as_listed": [
+     "Graziano K",
+     "Islam S",
+     "Dasgupta R",
+     "et al."
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0225",
+   "title": "Laparoscopy: faster recovery but more volvulus afterwards, in retrospective studies (2016)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Meta-analysis of nine studies and 1,003 patients.",
+   "claims": [
+    {
+     "text": "Across nine retrospective studies (744 open and 259 laparoscopic operations), laparoscopy went with fewer overall complications (8% versus 21%) and shorter stay, but postoperative volvulus was more frequent (3.5% versus 1.4%); 25.3% of laparoscopic operations were converted to open surgery.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-27709290"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-27709290",
+     "title": "Open versus laparoscopic approach for intestinal malrotation in infants and children: a systematic review and meta-analysis.",
+     "pmid": "27709290",
+     "year": 2016,
+     "journal": "Pediatr Surg Int",
+     "first_author": "Catania VD",
+     "publication_type": "review",
+     "doi": "10.1007/s00383-016-3974-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "No randomised study; children who had open surgery were younger, so the groups differ.",
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis of 18 studies also reports more postoperative volvulus after laparoscopy, and more reoperation (PMID 42264504, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2016-12",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Across nine retrospective studies (744 open and 259 laparoscopic operations), laparoscopy went with fewer overall complications (8% versus 21%) and shorter stay, but postoperative volvulus was more frequent (3.5% versus 1.4%); 25.3% of laparoscopic operations were converted to open surgery.",
+     "vi": "Qua chín nghiên cứu hồi cứu (744 ca mổ mở và 259 ca nội soi), nội soi đi kèm ít biến chứng chung hơn (8% so với 21%) và nằm viện ngắn hơn, nhưng xoắn ruột sau mổ gặp nhiều hơn (3,5% so với 1,4%); 25,3% ca nội soi phải chuyển sang mổ mở."
+    },
+    "people_as_listed": [
+     "Catania VD",
+     "Lauriti G",
+     "Pierro A",
+     "et al."
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0226",
+   "title": "Meta-analysis: ultrasound 94% sensitive and 100% specific for malrotation (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Nguyen and colleagues pool 17 studies.",
+   "claims": [
+    {
+     "text": "Across 17 studies and 2,257 participants aged 0 to 21 years, ultrasound had a pooled sensitivity of 94% (95% CI 89 to 97) and specificity of 100% (95% CI 97 to 100) for malrotation with or without volvulus, on moderate-certainty evidence.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-33879472"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33879472",
+     "title": "Ultrasound for the diagnosis of malrotation and volvulus in children and adolescents: a systematic review and meta-analysis.",
+     "pmid": "33879472",
+     "year": 2021,
+     "journal": "Arch Dis Child",
+     "first_author": "Nguyen HN",
+     "publication_type": "review",
+     "doi": "10.1136/archdischild-2020-321082"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Read in the full text: the studies differed considerably, many did not follow up children with a negative scan, and one interpreter or added enteric fluid went with better accuracy.",
+    "Not replaced in this timeline. Later source checked: a 2025 multicentre study reports sensitivity and specificity of 93% or higher for both malrotation and volvulus, after leaving out non-diagnostic and equivocal studies (PMID 40499019, read as an abstract)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2021-12",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Across 17 studies and 2,257 participants aged 0 to 21 years, ultrasound had a pooled sensitivity of 94% (95% CI 89 to 97) and specificity of 100% (95% CI 97 to 100) for malrotation with or without volvulus, on moderate-certainty evidence.",
+     "vi": "Qua 17 nghiên cứu với 2.257 người từ 0 đến 21 tuổi, siêu âm có độ nhạy gộp 94% (KTC 95% 89 đến 97) và độ đặc hiệu gộp 100% (KTC 95% 97 đến 100) với ruột xoay bất toàn có hoặc không kèm xoắn, trên bằng chứng có độ chắc chắn trung bình."
+    },
+    "people_as_listed": [
+     "Nguyen HN",
+     "Kulkarni M",
+     "Jose J",
+     "et al."
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): participants were 0 to 21 years old; accuracy was reported as better in newborns and infants."
+  },
+  {
+   "id": "SANA-HIS-D02-0227",
+   "title": "A British children's centre moves ultrasound ahead of the contrast study (2024)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Meshaka and colleagues report 22 months of a new pathway.",
+   "claims": [
+    {
+     "text": "Of 101 infants imaged after the change, the pathway diagnosed 7 of 8 with malrotation; the other had an inconclusive ultrasound and was found to have volvulus at surgery. The duodenum was seen in 6 of 15 scans (40%) in the opening 6 months and in 23 of 34 (68%) after a year.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-38007334"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant"
+   ],
+   "modalities": [
+    "ultrasound",
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-38007334",
+     "title": "Ultrasound as the first line investigation for midgut malrotation: a UK tertiary centre experience.",
+     "pmid": "38007334",
+     "year": 2024,
+     "journal": "Clin Radiol",
+     "first_author": "Meshaka R",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.crad.2023.10.031"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre and only eight children with the disease.",
+    "In a 2026 American pre-post study (PMID 43072556), 37.8% of 45 ultrasound examinations were inconclusive.",
+    "Not replaced in this timeline. Later source checked: in a 2025 survey published in 2026, ultrasound was the initial test in 78.2% of European but 28.9% of North American hospitals that answered (PMID 42776228, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2024-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Of 101 infants imaged after the change, the pathway diagnosed 7 of 8 with malrotation; the other had an inconclusive ultrasound and was found to have volvulus at surgery. The duodenum was seen in 6 of 15 scans (40%) in the opening 6 months and in 23 of 34 (68%) after a year.",
+     "vi": "Trong 101 trẻ nhỏ được chụp chiếu sau khi đổi quy trình, quy trình chẩn đoán được 7 trong 8 ca ruột xoay bất toàn; ca còn lại có siêu âm không kết luận được và khi mổ mới thấy xoắn ruột. Tá tràng thấy được ở 6 trên 15 lần siêu âm (40%) trong 6 tháng mở đầu và ở 23 trên 34 lần (68%) sau một năm."
+    },
+    "people_as_listed": [
+     "Meshaka R",
+     "Leung G",
+     "Easty M",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0228",
+   "title": "Multicentre study separates accuracy for malrotation from accuracy for volvulus (2025)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Nguyen and colleagues review children scanned from 2018 to 2021.",
+   "claims": [
+    {
+     "text": "By original report, ultrasound had a sensitivity of 93% and a specificity of 96% for malrotation (384 examinations), and 97% and 98% for volvulus (900 examinations); the most accurate signs were an intraperitoneal third portion of the duodenum and the whirlpool sign.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-40499019"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-40499019",
+     "title": "Diagnostic Performance of Ultrasound for Diagnosing Midgut Malrotation and Volvulus in Children: A Multiinstitutional Retrospective Review.",
+     "pmid": "40499019",
+     "year": 2025,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Nguyen HN",
+     "publication_type": "journal_article",
+     "doi": "10.2214/AJR.25.32660"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Non-diagnostic and equivocal examinations were left out, which can make accuracy look better than in daily use (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "event_date": "2025-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "By original report, ultrasound had a sensitivity of 93% and a specificity of 96% for malrotation (384 examinations), and 97% and 98% for volvulus (900 examinations); the most accurate signs were an intraperitoneal third portion of the duodenum and the whirlpool sign.",
+     "vi": "Theo kết quả đọc ban đầu, siêu âm có độ nhạy 93% và độ đặc hiệu 96% với ruột xoay bất toàn (384 lần khám), và 97% và 98% với xoắn ruột (900 lần khám); các dấu hiệu chính xác nhất là đoạn ba tá tràng nằm trong phúc mạc và dấu hiệu xoáy nước."
+    },
+    "people_as_listed": [
+     "Nguyen HN",
+     "El-Ali AM",
+     "Van Tassel D",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0131",
+   "title": "Ultrasound or contrast series: reviews report similar sensitivity, and practice differs",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2021 meta-analysis reports a pooled sensitivity of 94% and specificity of 100% for ultrasound (17 studies) against 91% and 94% for the contrast series (11 studies): the sensitivities did not differ significantly, the specificities did. A 2022 expert panel review notes that the contrast series has historically been preferred while use of ultrasound is increasing, and proposes a path and safeguards for a transition.",
+   "claims": [
+    {
+     "text": "A 2021 meta-analysis reports a pooled sensitivity of 94% and specificity of 100% for ultrasound (17 studies) against 91% and 94% for the contrast series (11 studies): the sensitivities did not differ significantly, the specificities did. A 2022 expert panel review notes that the contrast series has historically been preferred while use of ultrasound is increasing, and proposes a path and safeguards for a transition.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-33879472",
+      "PMID-35107311"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33879472",
+     "title": "Ultrasound for the diagnosis of malrotation and volvulus in children and adolescents: a systematic review and meta-analysis.",
+     "pmid": "33879472",
+     "year": 2021,
+     "journal": "Arch Dis Child",
+     "first_author": "Nguyen HN",
+     "publication_type": "review",
+     "doi": "10.1136/archdischild-2020-321082"
+    },
+    {
+     "id": "PMID-35107311",
+     "title": "Ultrasound for Midgut Malrotation and Midgut Volvulus: AJR Expert Panel Narrative Review.",
+     "pmid": "35107311",
+     "year": 2022,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "Nguyen HN",
+     "publication_type": "review",
+     "doi": "10.2214/AJR.21.27242"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "In a survey of 179 hospitals (PMID 42776228), ultrasound was the initial test in 78.2% of European, 28.9% of North American and 61.1% of other hospitals.",
+    "The figures for the contrast series come from the full text of the 2021 meta-analysis.",
+    "Pooled accuracy leaves out much of the problem of inconclusive scans: 37.8% in one 2026 American study (PMID 43072556)."
+   ],
+   "evidence_population": "mixed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "statement": {
+     "en": "A 2021 meta-analysis reports a pooled sensitivity of 94% and specificity of 100% for ultrasound (17 studies) against 91% and 94% for the contrast series (11 studies): the sensitivities did not differ significantly, the specificities did. A 2022 expert panel review notes that the contrast series has historically been preferred while use of ultrasound is increasing, and proposes a path and safeguards for a transition.",
+     "vi": "Một phân tích gộp năm 2021 ghi nhận độ nhạy gộp 94% và độ đặc hiệu gộp 100% với siêu âm (17 nghiên cứu) so với 91% và 94% với chụp cản quang (11 nghiên cứu): độ nhạy không khác biệt có ý nghĩa, độ đặc hiệu thì có. Một tổng quan của nhóm chuyên gia năm 2022 ghi nhận chụp cản quang vốn được ưa dùng trong khi việc dùng siêu âm đang tăng, và đề xuất lộ trình cùng biện pháp an toàn cho việc chuyển đổi."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the meta-analysis covers ages 0 to 21 years."
+  },
+  {
+   "id": "SANA-TRN-D02-0132",
+   "title": "Laparoscopic Ladd's procedure: reviews agree on faster recovery and on more volvulus",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "Three meta-analyses, of 9 studies in 2016, 14 in 2022 and 18 in 2026, report a shorter hospital stay and fewer overall complications after laparoscopic than after open surgery, and also more postoperative volvulus (odds ratio 2.97 in 2022 and 3.26 in 2026). Reoperation was significantly more frequent in the 2026 analysis (odds ratio 1.67) but not in that of 2022.",
+   "claims": [
+    {
+     "text": "Three meta-analyses, of 9 studies in 2016, 14 in 2022 and 18 in 2026, report a shorter hospital stay and fewer overall complications after laparoscopic than after open surgery, and also more postoperative volvulus (odds ratio 2.97 in 2022 and 3.26 in 2026). Reoperation was significantly more frequent in the 2026 analysis (odds ratio 1.67) but not in that of 2022.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-27709290",
+      "PMID-34609912",
+      "PMID-42264504"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-27709290",
+     "title": "Open versus laparoscopic approach for intestinal malrotation in infants and children: a systematic review and meta-analysis.",
+     "pmid": "27709290",
+     "year": 2016,
+     "journal": "Pediatr Surg Int",
+     "first_author": "Catania VD",
+     "publication_type": "review",
+     "doi": "10.1007/s00383-016-3974-2"
+    },
+    {
+     "id": "PMID-34609912",
+     "title": "Laparoscopic Versus Open Ladd's Procedure for Intestinal Malrotation in Infants and Children: A Systematic Review and Meta-Analysis.",
+     "pmid": "34609912",
+     "year": 2022,
+     "journal": "J Laparoendosc Adv Surg Tech A",
+     "first_author": "Zhang Z",
+     "publication_type": "review",
+     "doi": "10.1089/lap.2021.0436"
+    },
+    {
+     "id": "PMID-42264504",
+     "title": "Laparoscopic Vs Open Ladd's Procedure for Intestinal Malrotation in Infants and Children: A Systematic Review and Meta-Analysis.",
+     "pmid": "42264504",
+     "year": 2026,
+     "journal": "Surg Innov",
+     "first_author": "Lang Y",
+     "publication_type": "review",
+     "doi": "10.1177/15533506261460156"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The three analyses are likely to share many of the same studies (editor's appraisal), and the 2016 one contained only retrospective studies."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-malrotation",
+    "entity": "malrotation",
+    "statement": {
+     "en": "Three meta-analyses, of 9 studies in 2016, 14 in 2022 and 18 in 2026, report a shorter hospital stay and fewer overall complications after laparoscopic than after open surgery, and also more postoperative volvulus (odds ratio 2.97 in 2022 and 3.26 in 2026). Reoperation was significantly more frequent in the 2026 analysis (odds ratio 1.67) but not in that of 2022.",
+     "vi": "Ba phân tích gộp, gồm 9 nghiên cứu năm 2016, 14 nghiên cứu năm 2022 và 18 nghiên cứu năm 2026, ghi nhận nằm viện ngắn hơn và ít biến chứng chung hơn sau mổ nội soi so với mổ mở, đồng thời xoắn ruột sau mổ nhiều hơn (tỉ số chênh 2,97 năm 2022 và 3,26 năm 2026). Mổ lại nhiều hơn có ý nghĩa trong phân tích năm 2026 (tỉ số chênh 1,67) nhưng không có ý nghĩa trong phân tích năm 2022."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}

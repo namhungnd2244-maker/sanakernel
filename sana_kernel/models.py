@@ -77,7 +77,7 @@ TREND_SOURCE_TYPES = {"review", "guideline", "consensus_statement"}
 # A trend older than this is stale history, not a trend.
 TREND_MAX_REVIEW_DAYS = 731
 # Priority words need the source's own words behind them: "firsts" are often mis-credited.
-PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|lần đầu|tiên phong|phát minh", re.IGNORECASE)
+PRIORITY_WORDS = re.compile(r"\b(first|earliest|pioneer\w*|invent\w*)\b|đầu tiên|lần đầu|sớm nhất|tiên phong|phát minh", re.IGNORECASE)
 # A history entry is never clinical sign-off, whatever its review state.
 TIMELINE_BLOCKED_STATUSES = {"CLINICALLY_APPROVED"}
 
