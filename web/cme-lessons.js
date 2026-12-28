@@ -9862,8 +9862,8 @@ window.SANA_CME = [
      },
      {
       "text": [
-       "The clavicle is the commonest site, at 2.7 to 5.7 per 1,000 births.",
-       "Xương đòn là vị trí hay gặp nhất, 2,7 đến 5,7 trên 1.000 trẻ sinh."
+       "Clavicle fractures occur in 2.7 to 5.7 per 1,000 births.",
+       "Gãy xương đòn gặp ở 2,7 đến 5,7 trên 1.000 trẻ sinh."
       ],
       "refs": [
        1
@@ -9951,8 +9951,8 @@ window.SANA_CME = [
     "Liệt Erb là C5 và C6; MRI thấy đứt rễ và giả thoát vị màng tủy."
    ],
    [
-    "The clavicle is the commonest fracture; tell birth fractures from abuse.",
-    "Xương đòn là gãy hay gặp nhất; phân biệt gãy xương khi sinh với bạo hành."
+    "Clavicle fractures often come with brachial plexus injury; tell birth fractures from abuse.",
+    "Gãy xương đòn thường kèm tổn thương đám rối cánh tay; phân biệt gãy xương khi sinh với bạo hành."
    ],
    [
     "Emphysema soon after a difficult birth: think tracheal rupture.",
@@ -10055,34 +10055,34 @@ window.SANA_CME = [
    },
    {
     "stem": [
-     "What is the commonest birth fracture?",
-     "Gãy xương nào hay gặp nhất khi sinh?"
+     "Which injury often coexists with a birth clavicle fracture?",
+     "Tổn thương nào thường đi kèm gãy xương đòn khi sinh?"
     ],
     "options": [
      [
-      "Femur",
-      "Xương đùi"
+      "Skull fracture",
+      "Vỡ xương sọ"
      ],
      [
-      "Skull",
-      "Xương sọ"
+      "Adrenal haemorrhage",
+      "Xuất huyết thượng thận"
      ],
      [
-      "Rib",
-      "Xương sườn"
+      "Subdural haematoma",
+      "Máu tụ dưới màng cứng"
      ],
      [
-      "Clavicle",
-      "Xương đòn"
+      "Brachial plexus injury",
+      "Tổn thương đám rối cánh tay"
      ]
     ],
     "answer": 3,
     "outcome": 3,
     "why": [
-     "Clavicle fractures occur in 2.7 to 5.7 per 1,000 births, often with dystocia or forceps.",
-     "Gãy xương đòn gặp ở 2,7 đến 5,7 trên 1.000 trẻ sinh, thường kèm đẻ khó hoặc forceps."
+     "Clavicle fractures often coexist with brachial plexus injury, so check arm movement and the plexus too.",
+     "Gãy xương đòn thường đi kèm tổn thương đám rối cánh tay, nên cần kiểm tra cả cử động tay và đám rối."
     ],
-    "quote": "Clavicular fractures (Fig. 16) can occur with dystocic birth or with forceps delivery."
+    "quote": "Clavicular fractures often co-exist with brachial plexus injuries"
    },
    {
     "stem": [
@@ -11672,7 +11672,7 @@ window.SANA_CME = [
      "Biopsy is recommended when work-up and imaging are inconclusive, for example a solitary or atypical lesion.",
      "Sinh thiết được khuyến cáo khi thăm khám và hình ảnh chưa kết luận, ví dụ tổn thương đơn độc hoặc không điển hình."
     ],
-    "quote": "Biopsy was suggested for atypical findings such as solitary lesion or multifocal atypical lesions."
+    "quote": "Biopsy is recommended in all studies, if results of clinical work-up and imaging are inconclusive."
    },
    {
     "stem": [
@@ -12101,7 +12101,7 @@ window.SANA_CME = [
      "Non-Hodgkin lymphoma, frequently Burkitt, is the commonest.",
      "Lymphoma không Hodgkin, thường là Burkitt, hay gặp nhất."
     ],
-    "quote": "Burkitt lymphoma is the most frequent subtype of non-Hodgkin's lymphoma in childhood."
+    "quote": "Non-Hodgkin’s lymphoma (NHL) is the most frequent tumor of the GI tract in children"
    },
    {
     "stem": [
@@ -12759,7 +12759,7 @@ window.SANA_CME = [
      "Leukaemic infiltration is the commonest, often a painless unilateral or bilateral mass.",
      "Thâm nhiễm bạch cầu hay gặp nhất, thường là khối không đau một hoặc hai bên."
     ],
-    "quote": "The typical clinical presentation is as unilateral or bilateral painless testicular mass."
+    "quote": "The most common secondary tumour is the leukemic infiltration."
    }
   ],
   "disclosure": {
@@ -14175,7 +14175,7 @@ window.SANA_CME = [
      "Early contrast CT gives cause, extent and severity and guides lavage or biopsy.",
      "CT tiêm thuốc sớm cho biết nguyên nhân, mức độ lan và độ nặng, và hướng dẫn rửa phế quản hoặc sinh thiết."
     ],
-    "quote": "CT may also indicate the best location for bronchoalveolar lavage or the most appropriate nodule for biopsy if required."
+    "quote": "but early chest contrast-enhanced CT remains crucial for obtaining accurate information about the possible etiology, extent, and severity of the infection"
    },
    {
     "stem": [
@@ -14729,7 +14729,7 @@ window.SANA_CME = [
      "Radiographs remain the mainstay of initial work-up, with MRI for further characterisation.",
      "X-quang vẫn là chủ lực trong đánh giá ban đầu, MRI để mô tả thêm."
     ],
-    "quote": "MR has some distinct advantages for further characterization and assessment of potential complications."
+    "quote": "Plain-film radiography remains the mainstay in initial work-up."
    },
    {
     "stem": [
