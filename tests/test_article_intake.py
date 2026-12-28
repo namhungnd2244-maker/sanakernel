@@ -478,6 +478,13 @@ class SettingsTests(unittest.TestCase):
             self.run_main("--doi", "x")
         self.assertEqual(os.environ["SANA_PROVENANCE_CONTACT_EMAIL"], "ops@example.org")
 
+    def test_a_whole_page_of_requests_can_wait_at_once(self):
+        # The server is not answering yet, so every connection has to wait in the queue.
+        server = web_server.Workbench(0, self.home)
+        self.addCleanup(server.server_close)
+        for _ in range(40):
+            self.addCleanup(socket.create_connection(("127.0.0.1", server.server_port), timeout=5).close)
+
     def test_a_second_start_shows_the_first(self):
         first = web_server.Workbench(0, self.home)
         self.addCleanup(first.server_close)
