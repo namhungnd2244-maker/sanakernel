@@ -3,10 +3,10 @@
 window.SANA_REPORT_PAGE = (ui) => {
   "use strict";
 
-  const { bi, esc, fold, heading, rule, notice, ask, isLocal, connected, safeLink, gallery } = ui;
+  const { bi, esc, fold, heading, rule, notice, ask, isLocal, connected, safeLink, gallery, relations } = ui;
 
   const byId = (id) => document.getElementById(id);
-  const sizes = window.SANA_NORMALS_PANEL({ bi, esc, safeLink });
+  const sizes = window.SANA_NORMALS_PANEL({ bi, esc, safeLink, usedBy: (measure) => relations().measure(measure) });
   // The files in reports/ come after report-data.js: an exam or condition there replaces the one with the same id.
   const DATA = (window.SANA_REPORT_PARTS || []).reduce((all, part) => {
     const merged = { ...all, exams: [...all.exams], conditions: [...all.conditions], refs: { ...all.refs, ...(part.refs || {}) }, labels: { ...(all.labels || {}), ...(part.labels || {}) } };
@@ -18,7 +18,7 @@ window.SANA_REPORT_PAGE = (ui) => {
   }, window.SANA_REPORTS);
   const exams = Object.fromEntries(DATA.exams.map((exam) => [exam.id, exam]));
   const state = { words: "", mod: "", region: "", chosen: "", only: false, side: "vi", plain: false, values: { side: "right" }, picks: {}, free: null, recheck: false };
-  let mine = { own: [], pins: {} }, similar = null, asked = 0, sheet = null, compare = null, own = "";
+  let mine = { own: [], pins: {} }, similar = null, asked = 0, sheet = null, compare = null, own = "", left = null;
 
   const modalities = { us: ["Ultrasound", "Siêu âm"], echo: ["Echocardiography", "Siêu âm tim"], xr: ["Radiography", "X-quang"], fl: ["Fluoroscopy", "Soi, chụp cản quang"], ct: ["CT", "CLVT"], mr: ["MRI", "CHT"], ir: ["Intervention", "Can thiệp"] };
   const regions = { gi: ["Bowel", "Ống tiêu hóa"], liver: ["Liver, bile ducts, pancreas", "Gan mật tụy"], urinary: ["Kidneys and bladder", "Tiết niệu"], genital: ["Genital organs", "Sinh dục"], chest: ["Chest", "Ngực"], airway: ["Airway", "Đường thở"], heart: ["Heart", "Tim mạch"], neuro: ["Brain and spine", "Thần kinh"], head: ["Sinuses and ear", "Xoang, tai"], neck: ["Neck", "Vùng cổ"], msk: ["Bones, joints, soft tissue", "Xương khớp, phần mềm"], trauma: ["Trauma", "Chấn thương"], tumour: ["Tumours", "U bướu"], blood: ["Blood disorders", "Huyết học"], intervention: ["Interventional radiology", "Điện quang can thiệp"], normal: ["Normal reports", "Phiếu bình thường"] };
@@ -165,22 +165,23 @@ window.SANA_REPORT_PAGE = (ui) => {
 
   // -- What stands beside the report --------------------------------------------------------------------
 
-  // Other templates worth opening from here: those named in the differential diagnosis first, then those of the
-  // same region that share the most words.
+  // Other templates worth opening from here, beside the look-alikes of the map: those of the same region that
+  // share the most words.
   function related(condition) {
+    const linked = new Set(relations().looks(condition.id));
     const words = (one) => new Set(fold(`${one.name.join(" ")} ${one.also} ${one.fig}`).split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !COMMON.has(word)));
     const mine = words(condition), told = fold(condition.notes.filter((note) => note.kind === "ddx").map((note) => note.text.join(" ")).join(" "));
-    return conditions.filter((one) => one !== condition && one.region !== "normal").map((one) => {
+    return conditions.filter((one) => one !== condition && one.region !== "normal" && !linked.has(one.id)).map((one) => {
       const shared = [...words(one)].filter((word) => mine.has(word)).length;
       return { one, score: (one.name.some((name) => told.includes(fold(name))) ? 10 : 0) + shared * 2 + (one.region === condition.region ? 1 : 0) };
-    }).filter(({ score }) => score > 2).sort((a, b) => b.score - a.score).slice(0, 6).map(({ one }) => one);
+    }).filter(({ score }) => score > 2).sort((a, b) => b.score - a.score).slice(0, 4).map(({ one }) => one);
   }
 
   // Radiopaedia does not let programs copy its pages, so its cases are only linked and open in the reader's browser.
   function topics(condition) {
     const near = related(condition), query = encodeURIComponent(condition.name[0].split(/[:,(]/)[0].trim());
-    return `<section class="topics" aria-label="${document.documentElement.lang === "en" ? "Extended topics" : "Chủ đề mở rộng"}">${bi(["Extended topics", "Chủ đề mở rộng"], "h2", "stack")}
-      ${near.length ? `<div>${bi(["Related templates", "Mẫu liên quan"], "h3", "stack")}<ul>${near.map((one) => `<li><button type="button" class="plain" data-report="${esc(`${one.id}/${one.variants[0].id}`)}">${bi(one.name, "span", "inline")}</button></li>`).join("")}</ul></div>` : ""}
+    return `<section class="topics" aria-label="${document.documentElement.lang === "en" ? "Extended topics" : "Chủ đề mở rộng"}">${bi(["Extended topics", "Chủ đề mở rộng"], "h2", "stack")}${relations().template(condition.id)}
+      ${near.length ? `<div>${bi(["Templates on a near subject", "Mẫu cùng chủ đề"], "h3", "stack")}<ul>${near.map((one) => `<li><button type="button" class="plain" data-report="${esc(`${one.id}/${one.variants[0].id}`)}">${bi(one.name, "span", "inline")}</button></li>`).join("")}</ul></div>` : ""}
       <div>${bi(["On other sites", "Trên trang khác"], "h3", "stack")}<ul><li>${safeLink(`https://radiopaedia.org/search?scope=cases&q=${query}`, bi(["Radiopaedia: cases", "Radiopaedia: ca bệnh"], "span", "inline"))}</li><li>${safeLink(`https://radiopaedia.org/search?scope=articles&q=${query}`, bi(["Radiopaedia: articles", "Radiopaedia: bài viết"], "span", "inline"))}</li><li>${safeLink(`https://pubmed.ncbi.nlm.nih.gov/?term=${query}%20imaging%20child&filter=simsearch2.ffrft`, bi(["PubMed: free full text", "PubMed: toàn văn miễn phí"], "span", "inline"))}</li></ul></div></section>`;
   }
 
@@ -228,7 +229,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     return `<button class="back" type="button" data-all-reports>${bi(["All templates", "Mọi mẫu"], "span", "inline")}</button>
       <p class="num-line">${bi(modalities[exam.mod], "span", "inline")} · ${bi(regions[condition.region], "span", "inline")}</p><h1 class="doc-title">${bi(condition.name, "span", "stack")}</h1>
       ${condition.variants.length > 1 ? `<div class="variants">${groups.map((id) => `<div role="group" aria-label="${esc(exams[id].name[1])}">${groups.length > 1 ? bi(modalities[exams[id].mod], "b", "inline") : ""}${condition.variants.filter((one) => one.exam === id).map((one) => `<button type="button" data-report="${esc(`${condition.id}/${one.id}`)}" aria-pressed="${one === variant}">${bi(one.name, "span", "inline")}</button>`).join("")}</div>`).join("")}</div>` : ""}
-      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id)}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div><div class="aside">${context(condition)}${condition.region === "normal" ? "" : topics(condition)}</div></div>
+      <div class="report"><div class="report-main"><div id="report-tools">${tools()}</div>${sizes.panel(exam.id, relations().normals(condition.id))}<div id="report-frame">${frame()}</div><div id="report-buttons">${buttons()}</div></div><div class="aside">${context(condition)}${DATA.conditions.includes(condition) ? topics(condition) : ""}</div></div>
       <div id="report-figures">${figureStrip(condition)}</div>
       ${rule(["A draft for a doctor to complete", "Bản nháp để bác sĩ hoàn thiện"], ["Written with AI and *not reviewed* by a doctor. Every line, normal ones included, must match what *you* saw. The signature under the report is yours.", "Soạn với AI và *chưa có bác sĩ thẩm định*. Mọi dòng, kể cả dòng bình thường, phải đúng với điều *bạn* đã thấy. Người ký phiếu chịu trách nhiệm về nội dung."])}`;
   }
@@ -331,7 +332,7 @@ window.SANA_REPORT_PAGE = (ui) => {
 
   const api = {
     page, load, count: () => DATA.conditions.reduce((sum, one) => sum + one.variants.length, 0) + normals.length,
-    leave() { if (compare && compare.mine) URL.revokeObjectURL(compare.mine); compare = null; Object.assign(state, { chosen: "", free: null }); },
+    leave() { if (compare && compare.mine) URL.revokeObjectURL(compare.mine); compare = null; if (state.chosen) left = { chosen: state.chosen, free: state.free, values: state.values, picks: state.picks, recheck: state.recheck }; Object.assign(state, { chosen: "", free: null }); },
     click(target) {
       const near = (name) => target.closest(`[data-${name}]`);
       const facet = near("facet-mod") || near("facet-region");
@@ -389,7 +390,16 @@ window.SANA_REPORT_PAGE = (ui) => {
       }
     },
     submit() {},
-    show(chosen) { choose(chosen); }
+    // Coming back by the button on top finds the report as it was left; any other way opens an empty one.
+    show(chosen, back = false) {
+      const before = left;
+      left = null;
+      choose(chosen);
+      if (back && before && before.chosen === chosen) { Object.assign(state, before); redraw(); }
+    },
+    measures() { sizes.open(); },
+    conditions: () => DATA.conditions,
+    at: () => state.chosen
   };
 
   // The browser's Back button leaves a template before it leaves the page.

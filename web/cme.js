@@ -4,7 +4,7 @@
 window.SANA_LESSONS = (ui) => {
   "use strict";
 
-  const { bi, biHtml, esc, notice, heading, section, rule, ask, isLocal, connected, safeLink, gallery, video } = ui;
+  const { bi, biHtml, esc, notice, heading, section, rule, ask, isLocal, connected, safeLink, gallery, video, relations } = ui;
 
   const byId = (id) => document.getElementById(id);
   const PASS = 80;
@@ -118,7 +118,7 @@ window.SANA_LESSONS = (ui) => {
     const count = { figures: 0 }, { source, disclosure } = lesson;
     const facts = [[["For", "Đối tượng"], bi(lesson.audience, "span", "stack")], [["Why this lesson", "Vì sao có bài này"], bi(lesson.needs, "span", "stack")], [["Time", "Thời lượng"], bi([`${lesson.minutes} minutes, ${lesson.questions.length} questions, pass mark ${PASS}%`, `${lesson.minutes} phút, ${lesson.questions.length} câu hỏi, cần đạt ${PASS}%`], "span", "stack")],
       [["Prepared, valid until", "Ngày soạn, hiệu lực đến"], bi([`${long(lesson.prepared)[0]}, ${long(lesson.expires)[0]}`, `${long(lesson.prepared)[1]}, ${long(lesson.expires)[1]}`], "span", "inline")], [["Source", "Nguồn"], `<span lang="en">${esc(source.authors)} ${esc(source.title)} ${esc(source.journal)}, ${esc(source.year)}.</span> ${safeLink(link(source.doi), esc(source.doi))} · ${safeLink(source.licence[1], esc(source.licence[0]))}`]];
-    const parts = [["about", ["About this lesson", "Thông tin bài học"]], ...lesson.sections.map((part, i) => [`step-${i}`, part.title]), ["points", ["Key points", "Điểm cần nhớ"]], ["test", ["Test yourself", "Kiểm tra kiến thức"]], ["opinion", ["Your feedback", "Góp ý của bạn"]], ["disclosures", ["Disclosures and references", "Công bố và tài liệu"]], ["readiness", ["European criteria", "Tiêu chuẩn châu Âu"]], ...(isLocal() ? [["video", ["Make a video", "Tạo video"]]] : [])];
+    const parts = [["about", ["About this lesson", "Thông tin bài học"]], ...lesson.sections.map((part, i) => [`step-${i}`, part.title]), ["points", ["Key points", "Điểm cần nhớ"]], ...(relations().lesson(lesson) ? [["related", ["Related in SANA", "Liên quan trong SANA"]]] : []), ["test", ["Test yourself", "Kiểm tra kiến thức"]], ["opinion", ["Your feedback", "Góp ý của bạn"]], ["disclosures", ["Disclosures and references", "Công bố và tài liệu"]], ["readiness", ["European criteria", "Tiêu chuẩn châu Âu"]], ...(isLocal() ? [["video", ["Make a video", "Tạo video"]]] : [])];
     return `<button class="back" type="button" data-lessons>${bi(["All lessons", "Mọi bài học"], "span", "inline")}</button><div class="poster"><article>
       <p class="num-line">CME · ${esc(lesson.id)}</p><h1 class="doc-title">${bi(lesson.title, "span", "stack")}</h1>
       ${bi(["Draft written with AI, *not reviewed* by a doctor. No CME credit.", "Bản nháp soạn với AI, *chưa có bác sĩ thẩm định*. Không cấp tín chỉ CME."], "p", "columns missing")}
@@ -126,6 +126,7 @@ window.SANA_LESSONS = (ui) => {
       ${bi(["After this lesson you will be able to", "Sau bài học này, bạn có thể"], "h2", "stack")}<ol class="sources">${lesson.outcomes.map((outcome) => `<li>${bi(outcome, "span", "columns")}</li>`).join("")}</ol></section>
       ${lesson.sections.map((part, i) => `<section id="step-${i}">${bi(part.title, "h2", "stack")}${part.blocks.map((one) => block(one, lesson, count)).join("")}</section>`).join("")}
       <section id="points">${bi(["Key points", "Điểm cần nhớ"], "h2", "stack")}<ul class="claims">${lesson.points.map((point) => `<li>${bi(point, "span", "columns")}</li>`).join("")}</ul></section>
+      ${relations().lesson(lesson)}
       <section id="test">${bi(["Test yourself", "Kiểm tra kiến thức"], "h2", "stack")}<div id="quiz-box">${questions(lesson)}</div></section>
       <section id="opinion">${bi(["Your feedback", "Góp ý của bạn"], "h2", "stack")}<div id="feedback-box">${feedback(lesson)}</div><p class="links"><button type="button" data-discuss-lesson>${bi(["Discuss this lesson", "Thảo luận bài này"], "span", "inline")}</button></p></section>
       <section id="disclosures">${bi(["Disclosures and references", "Công bố và tài liệu"], "h2", "stack")}<dl class="facts">${[["authors", ["Author", "Người soạn"]], ["conflicts", ["Conflicts of interest", "Xung đột lợi ích"]], ["funding", ["Funding", "Tài trợ"]], ["ai", ["Use of AI", "Sử dụng AI"]]].map(([name, title]) => `<div><dt>${bi(title, "span", "stack")}</dt><dd>${bi(disclosure[name], "span", "stack")}</dd></div>`).join("")}</dl>
@@ -225,7 +226,7 @@ ${text}
 
   return {
     page, load, lessonRequest, lessons, records: () => records,
-    show,
+    show, at: () => (open ? open.id : ""),
     leave() { video.leave(); open = null; },
     // The figures of the lessons that come with the program, for a page without the local server.
     lessonFigures: () => (window.SANA_CME || []).flatMap((lesson) => lesson.sections.flatMap((part) => part.blocks).filter((one) => one.figure).map(({ figure, point }) => ({

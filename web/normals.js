@@ -2,11 +2,12 @@
 window.SANA_NORMALS_PANEL = (ui) => {
   "use strict";
 
-  const { bi, esc, safeLink } = ui;
+  const { bi, esc, safeLink, usedBy } = ui;
 
   const DATA = window.SANA_NORMALS;
   const state = { open: false, years: "", months: "", height: "", sex: "", measured: {} };
-  let shown = null;
+  let shown = null, also = [];
+  const wanted = () => DATA.filter((measure) => !shown || measure.exams.includes(shown) || also.includes(measure.id));
 
   const number = (text) => { const value = parseFloat(String(text).replace(",", ".")); return Number.isFinite(value) && value >= 0 ? value : null; };
   const age = () => { const years = number(state.years), months = number(state.months); return years === null && months === null ? null : (years || 0) + (months || 0) / 12; };
@@ -60,9 +61,8 @@ window.SANA_NORMALS_PANEL = (ui) => {
   }
 
   function results() {
-    const wanted = DATA.filter((measure) => !shown || measure.exams.includes(shown));
-    if (age() === null && number(state.height) === null) return `${bi(["Enter the *age*; for the liver and kidneys, the *height* is better.", "Nhập *tuổi*; với gan và thận, nhập *chiều cao* sẽ sát hơn."], "p", "quiet stack")}${wanted.some((measure) => measure.list) ? `<ul class="normal-list">${wanted.filter((measure) => measure.list).map(item).join("")}</ul>` : ""}`;
-    const html = wanted.map(item).join("");
+    if (age() === null && number(state.height) === null) return `${bi(["Enter the *age*; for the liver and kidneys, the *height* is better.", "Nhập *tuổi*; với gan và thận, nhập *chiều cao* sẽ sát hơn."], "p", "quiet stack")}${wanted().some((measure) => measure.list) ? `<ul class="normal-list">${wanted().filter((measure) => measure.list).map(item).join("")}</ul>` : ""}`;
+    const html = wanted().map(item).join("");
     return html ? `<ul class="normal-list">${html}</ul>${bi(["These children are *not Vietnamese*, and a value outside the range is not a diagnosis. Read it together with the child's build and illness.", "Đây *không phải trẻ Việt Nam*, và số đo ngoài khoảng chưa phải là chẩn đoán. Hãy đọc cùng thể trạng và bệnh cảnh của trẻ."], "p", "quiet stack")}`
       : bi(["No published value here for this age or height.", "Chưa có số liệu cho tuổi hoặc chiều cao này."], "p", "quiet stack");
   }
@@ -70,16 +70,17 @@ window.SANA_NORMALS_PANEL = (ui) => {
   const field = (name, pair, size) => `<label>${bi(pair, "span", "inline")}<input type="text" inputmode="decimal" data-normal="${name}" value="${esc(state[name])}" size="${size}" maxlength="5" autocomplete="off"></label>`;
 
   return {
-    // For one exam, or for every measurement when no exam is given.
-    panel(exam) {
+    // For one exam and the measurements linked to its condition, or for every measurement when no exam is given.
+    panel(exam, linked = []) {
       shown = exam || null;
-      const names = DATA.filter((measure) => !shown || measure.exams.includes(shown)).map((measure) => measure.name);
-      if (!names.length) return "";
+      also = linked;
+      if (!wanted().length) return "";
       const option = (value, pair) => `<option value="${value}"${state.sex === value ? " selected" : ""}>${esc(pair[document.documentElement.lang === "en" ? 0 : 1])}</option>`;
       return `<details class="normals"${state.open ? " open" : ""}><summary data-normals>${bi(["Normal measurements by age", "Số đo bình thường theo tuổi"], "span", "inline")}</summary>
         <div class="normal-form">${field("years", ["Age, years", "Tuổi"], 3)}${field("months", ["Months", "Tháng"], 3)}${field("height", ["Height, cm", "Chiều cao, cm"], 5)}<label>${bi(["Sex", "Giới"], "span", "inline")}<select data-normal="sex">${option("", ["Both", "Cả hai"])}${option("m", ["Boy", "Nam"])}${option("f", ["Girl", "Nữ"])}</select></label></div>
-        <div id="normal-results" aria-live="polite">${results()}</div></details>`;
+        <div id="normal-results" aria-live="polite">${results()}</div>${shown ? "" : `<div class="used"><p>${bi(["Templates that use each measurement", "Mẫu dùng từng số đo"], "b", "stack")}</p>${DATA.map((measure) => `<p>${bi(measure.name, "span", "inline")}: ${usedBy(measure.id)}</p>`).join("")}</div>`}</details>`;
     },
+    open() { state.open = true; const node = document.querySelector("details.normals"); if (node) { node.open = true; node.scrollIntoView({ block: "center" }); } },
     toggle() { state.open = !state.open; },
     clear() { Object.assign(state, { years: "", months: "", height: "", sex: "", measured: {} }); },
     // True when the field belonged to this panel.

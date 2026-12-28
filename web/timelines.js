@@ -3,7 +3,7 @@
 window.SANA_TIMELINES = (ui) => {
   "use strict";
 
-  const { bi, biHtml, esc, heading, section, rule, ask, safeLink, isLocal, connected } = ui;
+  const { bi, biHtml, esc, heading, section, rule, ask, safeLink, isLocal, connected, relations } = ui;
 
   const state = { id: "", view: "resident", entity: "" };
   let known = null, shown = null, problem = "", request = 0;
@@ -86,7 +86,7 @@ window.SANA_TIMELINES = (ui) => {
     return `<p class="links"><button type="button" data-history-back>${bi(["All diseases", "Tất cả bệnh"], "span", "inline")}</button></p>${pair(shown.title, "h2", "pair")}
       ${shown.content_status.banner ? pair(shown.content_status.banner, "p", "columns") : ""}${pair(shown.translation.notice, "p", "columns quiet")}${pair(shown.scope, "p", "columns quiet")}
       <div class="history-pick" role="group">${choice("history-view", "resident", !full, bi(["Key milestones (resident)", "Mốc chính (nội trú)"], "span", "inline"))}${choice("history-view", "specialist", full, bi(["Everything (specialist)", "Bản đầy đủ (chuyên gia)"], "span", "inline"))}</div>
-      ${types.length > 1 ? `<div class="history-pick" role="group">${choice("history-entity", "", !shown.entity, bi(["All types", "Mọi loại"], "span", "inline"))}${types.map(([name, label]) => choice("history-entity", name, shown.entity === name, pair(label))).join("")}</div>` : ""}
+      ${types.length > 1 ? `<div class="history-pick" role="group">${choice("history-entity", "", !shown.entity, bi(["All types", "Mọi loại"], "span", "inline"))}${types.map(([name, label]) => choice("history-entity", name, shown.entity === name, pair(label))).join("")}</div>` : ""}${relations().history(state.id, state.entity)}
       <details class="more"><summary>${bi(["What the labels mean", "Ý nghĩa các nhãn"], "span", "inline")}</summary><ul class="claims">${legend}</ul></details>${parts.join("")}`;
   }
 
@@ -128,6 +128,15 @@ window.SANA_TIMELINES = (ui) => {
 
   return {
     page, load,
+    at: () => (state.entity ? `${state.id}/${state.entity}` : state.id),
+    // Opens one history, or one type of tumour in it: "peds-mediastinal-tumour/lymphoma".
+    show(name) {
+      const [id, entity = ""] = name.split("/");
+      Object.assign(state, { id, entity });
+      shown = null;
+      draw();
+      load();
+    },
     click(target) {
       const at = (name) => target.closest(`[data-${name}]`);
       const moved = at("history-back") || at("history");

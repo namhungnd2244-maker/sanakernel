@@ -141,6 +141,7 @@ window.SANA_FIGURES = (ui) => {
     },
     // Another page shows its own figures in the same viewer.
     open(figures, index) { show(index, figures); },
+    search(words) { this.source(""); state.words = words; },
     source(code) { Object.assign(state, { source: code, words: "", kind: "", region: "", age: "" }); found = null; },
     click(target) {
       const at = (name) => target.closest(`[data-${name}]`);
