@@ -7,7 +7,7 @@ window.SANA_TRANSLATE = (ui) => {
   const E = window.SANA_ENGINE;
   const byId = (id) => document.getElementById(id);
   const MOST = 60000;
-  const TERMS = E.mergeTerms(window.SANA_TERMS.clinical.terms.map(([, en, vi]) => ({ en, vi })));
+  const TERMS = E.mergeTerms(window.SANA_TRANSLATE_TERMS.map(([en, vi]) => ({ en, vi })), window.SANA_TERMS.clinical.terms.map(([, en, vi]) => ({ en, vi })));
   const state = { text: "", direction: "", model: "" };
   let status = null, parts = [], run = 0, busy = false, last = Promise.resolve(), cut = false;
 
@@ -78,14 +78,15 @@ window.SANA_TRANSLATE = (ui) => {
     await last;
     for (const part of parts) {
       if (mine !== run) return;
-      const terms = E.termsIn(part.source, TERMS, from).map((term) => [term[from], term[to]]);
+      const glossary = direction === "en-vi" ? [...TERMS, ...E.agesIn(part.source)] : TERMS;
+      const terms = E.termsIn(part.source, glossary, from).map((term) => [term[from], term[to]]);
       try {
         const request = ask("translate", { text: part.source, direction, terms });
         last = request.catch(() => null);
         const response = await request;
         const answer = await response.json();
         if (mine !== run) return;
-        if (response.ok) Object.assign(part, { target: answer.text, flags: [...(answer.complete ? [] : [{ kind: "cut", detail: "" }]), ...E.check(part.source, answer.text, TERMS, direction)] });
+        if (response.ok) Object.assign(part, { target: answer.text, flags: [...(answer.complete ? [] : [{ kind: "cut", detail: "" }]), ...E.check(part.source, answer.text, glossary, direction)] });
         else part.flags = [{ kind: "failed", detail: answer.error || "" }];
       } catch {
         if (mine !== run) return;

@@ -250,6 +250,14 @@ class BilingualTests(unittest.TestCase):
             values = [term[column].casefold() for term in terms]
             self.assertEqual(len(values), len(set(values)))
 
+    def test_translation_terms_are_unique_and_marked_as_unreviewed(self):
+        script = (WEB / "translate-terms.js").read_text(encoding="utf-8")
+        self.assertIn("not yet reviewed", script)
+        pairs = json.loads(script.split("window.SANA_TRANSLATE_TERMS = ", 1)[1].rstrip().rstrip(";"))
+        english = [en.lower() for en, _vi in pairs]
+        self.assertEqual(len(english), len(set(english)))
+        self.assertTrue(all(vi.strip() for _en, vi in pairs))
+
     def test_vietnamese_terms_are_marked_as_unreviewed(self):
         js = (WEB / "app.js").read_text(encoding="utf-8")
         self.assertIn("This wording still needs a radiologist", js)

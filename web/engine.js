@@ -231,6 +231,10 @@
     return found;
   }
 
+  // "5-week-old" is easily read as "after 5 weeks", so each age is given as a term of its own.
+  const AGES = { day: "ngày", week: "tuần", month: "tháng", year: "năm" };
+  const agesIn = (text) => [...String(text).matchAll(/\b(\d+)[\s-]+(day|week|month|year)s?[\s-]+old\b/gi)].map(([en, number, unit]) => ({ en, vi: `${number}${unit.toLowerCase() === "year" ? "" : ` ${AGES[unit.toLowerCase()]}`} tuổi`, from: "" }));
+
   // Later lists win: SANA's own terms, then the article's, then the reader's.
   function mergeTerms(...lists) {
     const merged = new Map();
@@ -261,7 +265,7 @@
   // -- Numbers, read the way each language writes them: 1,500 in English is 1.500 in Vietnamese.
 
   const ROMAN = { I: "1", II: "2", III: "3", IV: "4", V: "5", VI: "6", VII: "7", VIII: "8", IX: "9", X: "10" };
-  const GRADED = /(?<!\p{L})(grade|type|stage|class|group|độ|loại|típ|type|giai đoạn|nhóm|bậc)\s+(VIII|VII|VI|IV|IX|III|II|I|V|X)(?![\p{L}\d])/giu;
+  const GRADED = /(?<!\p{L})(grade|type|stage|class|group|độ|loại|típ|type|giai đoạn|nhóm|bậc)\s+(?:thứ\s+)?(VIII|VII|VI|IV|IX|III|II|I|V|X)(?![\p{L}\d])/giu;
   const WORDS_EN = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   // "Năm" also means year and "một" is an article, so these two are not read as numbers.
   const WORDS_VI = { hai: 2, ba: 3, bốn: 4, sáu: 6, bảy: 7, tám: 8, chín: 9, mười: 10 };
@@ -518,7 +522,7 @@ ${pairs.map(({ id, source, target }) => JSON.stringify({ id, source, translation
 
   const isVietnamese = (text) => (String(text).normalize("NFC").match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).length > String(text).length * 0.03;
 
-  const engine = { reference, sentencesOf, blocksOf, sectionsOf, pdfBlocks, words, plain, termsIn, termPattern, mergeTerms, readTermFile, check, solid, batches, termsPrompt, translatePrompt, reviewPrompt, readLines, signTest, isVietnamese };
+  const engine = { reference, sentencesOf, blocksOf, sectionsOf, pdfBlocks, words, plain, agesIn, termsIn, termPattern, mergeTerms, readTermFile, check, solid, batches, termsPrompt, translatePrompt, reviewPrompt, readLines, signTest, isVietnamese };
   if (typeof module !== "undefined" && module.exports) module.exports = engine;
   else root.SANA_ENGINE = engine;
 })(typeof window === "undefined" ? globalThis : window);

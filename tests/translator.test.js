@@ -123,6 +123,12 @@ test("correct translations are mostly left alone", () => {
   ]) assert.deepEqual(kinds(source, target, [], direction), [], `${source} | ${target}`);
 });
 
+test("an age is given as a term", () => {
+  assert.deepEqual(E.agesIn("A 5-week-old infant and a 12 year old boy.").map(({ en, vi }) => [en, vi]), [["5-week-old", "5 tuần tuổi"], ["12 year old", "12 tuổi"]]);
+  const source = "Seen in a 5-week-old infant.";
+  assert.deepEqual(kinds(source, "Thấy ở trẻ sau 5 tuần.", E.agesIn(source)), ["terms"]);
+});
+
 test("sentences are separated without losing a word", () => {
   assert.deepEqual(E.sentencesOf("No free fluid. The appendix (e.g. Fig. 2) is 4.5 mm.\nIt is\nnormal.\n- Liver normal\n- Spleen 9.5 cm\n\nA\tB\n1\t2"), ["No free fluid.", "The appendix (e.g. Fig. 2) is 4.5 mm.", "It is normal.", "- Liver normal", "- Spleen 9.5 cm", "A\tB", "1\t2"]);
   const long = "đậm độ thấp, ".repeat(400).trim(), pieces = E.sentencesOf(long);
