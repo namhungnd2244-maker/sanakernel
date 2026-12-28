@@ -21,7 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import gallery
+from . import free_copies, gallery
 from .article_intake import EUTILS, PMC_BUCKET, IntakeError, _json, _licence, _open_full_text, open_pdf, read_figures
 from .provenance import USER_AGENT, ProvenanceError, _NoRedirectHandler, _http_get, _now, _provider_params
 from .store import secure_database_file
@@ -106,6 +106,7 @@ class Shelf:
             db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS texts USING fts5(
                 key UNINDEXED, body, tokenize = 'porter unicode61 remove_diacritics 2')""")
             gallery.create(db)
+            free_copies.create(db)
 
     @contextmanager
     def _connect(self):
@@ -125,6 +126,12 @@ class Shelf:
                 "pmcid": row["pmcid"], "licence": [row["licence"], row["licence_url"]], "bytes": row["bytes"],
                 "saved": row["state"] == "saved", "url": f"{PMC_BUCKET}/{urllib.parse.quote(row['source'])}",
             } for row in db.execute("SELECT * FROM articles WHERE state <> 'closed'")}
+
+    def elsewhere(self) -> Dict[str, Dict[str, str]]:
+        """Free copies on other sites, for articles whose PDF is not on this shelf."""
+        with self._connect() as db:
+            here = {row[0] for row in db.execute("SELECT key FROM articles WHERE state <> 'closed'")}
+            return {doi: copy for doi, copy in free_copies.entries(db).items() if doi not in here}
 
     def notices(self) -> Dict[str, str]:
         with self._connect() as db:
@@ -304,6 +311,10 @@ class Shelf:
                 self._check_all(items)
             except (ProvenanceError, IntakeError) as exc:
                 problem = str(exc)
+            try:
+                self.ask_elsewhere(items)
+            except (ProvenanceError, IntakeError) as exc:
+                problem = problem or str(exc)
             with self._connect() as db:
                 waiting = gallery.unread(db)
             self._each(self._list_figures_quietly, waiting, workers=12, name="figures")
@@ -314,6 +325,20 @@ class Shelf:
         finally:
             self.activity = ""
         return {**self.status(), "problem": problem}
+
+    def ask_elsewhere(self, items: List[Dict[str, Any]]) -> None:
+        """Where the other articles can be read. The first refusal ends the round."""
+        here = self.entries()
+        with self._connect() as db:
+            wanted = free_copies.due(db, [item["doi"] for item in items if item.get("doi") and item_key(item) not in here])
+        for start in range(0, len(wanted), free_copies.BATCH):
+            if self.stopping.is_set():
+                return
+            batch = wanted[start:start + free_copies.BATCH]
+            self.activity = f"elsewhere {start + len(batch)}/{len(wanted)}"
+            rows = free_copies.ask(batch, self.fetch)
+            with self._connect() as db:
+                free_copies.keep(db, rows)
 
     def _check_all(self, items) -> None:
         old = (datetime.now(timezone.utc) - RECHECK).isoformat()

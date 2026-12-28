@@ -589,7 +589,8 @@
     connected: () => connection,
     refresh: () => { if (currentView === "documents") setView("documents", false); },
     analyse: (doi) => openArticle(doi),
-    toDiscussion: () => goTo("discussion")
+    toDiscussion: () => goTo("discussion"),
+    safeLink, relist: () => documents.load()
   });
 
   // -- Knowledge desk ---------------------------------------------------------

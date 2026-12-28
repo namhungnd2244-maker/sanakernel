@@ -44,6 +44,73 @@ window.SANA_COMMUNITY = (ui) => {
       <a href="${esc(pdf.licence[1])}" target="_blank" rel="noopener noreferrer">${esc(pdf.licence[0])}</a><span>${esc(size.slice(3))}</span>`;
   }
 
+  // The reader's own copy. It is theirs alone, so no licence stands beside it.
+  const ownLink = (file) => `<a class="pdf" href="./own/${encodeURIComponent(file.id)}.pdf" target="_blank" rel="noopener noreferrer">${bi(["My PDF", "PDF của tôi"], "span", "inline")}</a>`;
+
+  // A copy on another site: only a link. "Free to read" is not a permission to copy, and says so.
+  function copyLink(copy) {
+    const label = copy.kind === "licensed" ? [`Open licence ${copy.licence}: read or save at the source`, `Giấy phép mở ${copy.licence}: đọc hoặc tải tại nguồn`] : ["Free to read at the source", "Đọc miễn phí tại nguồn"];
+    const [en, vi] = label.map(esc);
+    return ui.safeLink(copy.url, `${biHtml(en, vi, "span", "inline")} (${esc(copy.site)})`);
+  }
+
+  // -- The reader's own PDFs ----------------------------------------------------
+  // Files the reader obtained personally. They stay in a private folder of this computer, and are in
+  // no export, no search index and no shared file.
+
+  const ownFiles = () => (shelf && shelf.own) || [];
+  const chooser = (label, key = "", look = "") => `<label class="button ${look} choose">${bi(label, "span", "inline")}<input type="file" name="own-pdf" data-key="${esc(key)}" accept=".pdf,.zip"${key ? "" : " multiple"}></label>`;
+
+  function ownRow(file) {
+    const titles = new Map(library.items.map((item) => [keyOf(item), item.title]));
+    const same = file.suggested.map((key) => `<li>${bi(["Same title", "Trùng tên bài"], "span", "inline")}: <span lang="en">${esc(titles.get(key))}</span> <button type="button" data-own-match="${esc(file.id)}" data-key="${esc(key)}">${bi(["Yes, file it here", "Đúng, ghép vào bài này"], "span", "inline")}</button></li>`).join("");
+    return `<li class="ref"><h3 lang="und">${esc(file.title || file.name)}</h3><p class="quiet">${esc([file.name, file.doi, `${megabytes(file.bytes)} MB`].filter(Boolean).join(" · "))}</p>
+      ${file.key ? "" : bi(same ? ["Not matched by DOI yet.", "Chưa khớp theo DOI."] : ["Not in the library. You can still read it here.", "Không có trong thư viện. Bạn vẫn đọc được tại đây."], "p", "columns quiet")}${same ? `<ul>${same}</ul>` : ""}
+      <p class="ref-foot">${ownLink(file)}${file.key ? `<button type="button" data-open="${esc(file.key)}">${bi(["Open the article", "Mở bài"], "span", "inline")}</button>` : ""}<button type="button" data-own-remove="${esc(file.id)}">${bi(["Remove from this program", "Gỡ khỏi chương trình"], "span", "inline")}</button></p></li>`;
+  }
+
+  function ownPanel() {
+    const files = ownFiles(), loose = files.filter((file) => !file.key).length;
+    const count = files.length ? bi([`*${files.length}* files, ${files.length - loose} beside their article.`, `*${files.length}* tệp, ${files.length - loose} tệp đã nằm cạnh bài báo.`], "p", "columns quiet") : "";
+    return section(["My PDFs", "PDF của tôi"], `<div class="actions">${chooser(["Add PDFs or a ZIP", "Thêm PDF hoặc tệp ZIP"], "", "primary")}</div><div class="own-status" role="status"></div>${count}
+      ${files.length ? `<details${loose && loose === files.length ? " open" : ""}><summary>${bi(["Show my files", "Xem các tệp của tôi"], "span", "inline")}</summary><ul class="refs">${[...files].sort((a, b) => Boolean(a.key) - Boolean(b.key)).map(ownRow).join("")}</ul></details>` : ""}`,
+      ["For PDFs you downloaded *yourself*. They are filed beside their article by DOI and stay *on this computer*, for your own reading: never in an export or on GitHub.", "Dành cho PDF *chính bạn* đã tải. Tệp được ghép vào đúng bài theo DOI và chỉ nằm *trên máy này* để bạn tự đọc: không vào tệp xuất, không lên GitHub."]);
+  }
+
+  const ownSay = (pair, detail = "") => document.querySelectorAll(".own-status").forEach((node) => { node.innerHTML = notice(pair, { detail }); });
+  const ownErrors = [[/too large|too much|empty/, ["The file is empty or too large.", "Tệp trống hoặc quá lớn."]], [/damaged/, ["The ZIP is damaged.", "Tệp ZIP bị hỏng."]], [/one PDF for/, ["Choose *one PDF* for this article.", "Hãy chọn *một tệp PDF* cho bài này."]], [/PDF/, ["This is *not a PDF* or a ZIP of PDFs.", "Đây *không phải PDF* hoặc ZIP chứa PDF."]]];
+
+  async function changeOwn(work) {
+    try {
+      const pair = await work();
+      await watchShelf();
+      const panel = document.getElementById("own-pdfs");
+      if (panel) panel.innerHTML = ownPanel();
+      await ui.relist();
+      ownSay(...pair);
+    } catch { ownSay(["The local server *did not answer*.", "Máy chủ trên máy *không trả lời*."]); }
+  }
+
+  const addOwn = (files, key) => changeOwn(async () => {
+    let kept = 0, matched = 0, differs = false;
+    const refused = [];
+    for (const file of files) {
+      ownSay([`Reading ${files.length > 1 ? `${files.length} files` : "the file"}.`, `Đang đọc ${files.length > 1 ? `${files.length} tệp` : "tệp"}.`]);
+      const response = await ask(`own?name=${encodeURIComponent(file.name)}&key=${encodeURIComponent(key)}`, file);
+      const result = await response.json();
+      if (response.ok) {
+        kept += result.kept;
+        matched += result.matched;
+        differs = differs || result.files.some((one) => one.differs);
+        refused.push(...result.refused.map((one) => one.name));
+      } else refused.push(`${file.name}: ${((ownErrors.find(([words]) => words.test(result.error)) || [, [result.error, result.error]])[1][document.documentElement.lang === "en" ? 0 : 1]).replace(/\*/g, "")}`);
+    }
+    if (differs) return [["Saved. This PDF names *another DOI*: please check that it belongs here.", "Đã lưu. PDF này ghi *một DOI khác*: hãy kiểm tra xem có đúng bài không."]];
+    return [[`Kept *${kept}*; ${matched} beside their article.${refused.length ? ` Not taken: ${refused.length}.` : ""}`, `Đã lưu *${kept}* tệp; ${matched} tệp khớp với bài trong thư viện.${refused.length ? ` Không nhận: ${refused.length}.` : ""}`], refused.join("; ")];
+  });
+
+  const sendOwn = (path, body, done) => changeOwn(async () => ((await ask(path, body)).ok ? [done] : [["This could *not* be saved.", "*Chưa* lưu được."]]));
+
   function shelfLine() {
     if (!shelf) return "";
     const { found, saved, bytes, activity } = shelf.status;
@@ -51,6 +118,7 @@ window.SANA_COMMUNITY = (ui) => {
     const steps = {
       licence: [`Checking licences: ${count}.`, `Đang kiểm tra giấy phép: ${count}.`],
       pubmed: [`Asking PubMed about retractions: ${count}.`, `Đang hỏi PubMed về bài bị rút: ${count}.`],
+      elsewhere: [`Looking for free copies on other sites: ${count}.`, `Đang tìm bản đọc miễn phí ở nơi khác: ${count}.`],
       pdf: [`Saving PDFs: ${count}.`, `Đang lưu PDF: ${count}.`]
     };
     const kept = isLocal()
@@ -120,9 +188,9 @@ window.SANA_COMMUNITY = (ui) => {
     loading = loading || read().then(() => {
       done = true;
       refresh();
-      return { library, shelf };
     });
-    return loading;
+    // The shelf changes while the page is open: its present state, not the first one.
+    return loading.then(() => ({ library, shelf }));
   }
 
   async function read() {
@@ -397,7 +465,7 @@ window.SANA_COMMUNITY = (ui) => {
   // Below the results: approved knowledge, and moving the library to another computer.
   function libraryExtras() {
     if (!library) return "";
-    return `${isLocal() ? section(["Approved knowledge", "Tri thức đã phê duyệt"], approvedList()) : ""}
+    return `${isLocal() && shelf ? `<div id="own-pdfs">${ownPanel()}</div>` : ""}${isLocal() ? section(["Approved knowledge", "Tri thức đã phê duyệt"], approvedList()) : ""}
       ${isLocal() || !saver ? "" : section(["Take this library to your computer", "Đưa thư viện này vào máy của bạn"], `<div class="actions"><button type="button" class="button primary" data-save-library>${bi(["Save library file", "Lưu tệp thư viện"], "span", "inline")}</button></div><div id="library-status" role="status"></div>`, ["For SANA Kernel on your own computer. The file holds titles, authors and links; keep it within your *named internal group*.", "Dùng cho SANA Kernel trên máy của bạn. Tệp chứa tên bài, tác giả và đường dẫn; chỉ dùng trong *nhóm nội bộ có tên*."])}
       ${isLocal() ? section(["This library on another computer", "Dùng thư viện này trên máy khác"], fileChooser(["Replace with another file", "Thay bằng tệp khác"]), ["The file holds titles, authors and links only. PRKI-NETWORK's rights policy allows it for a *named internal group*, not for the public.", "Tệp chỉ chứa tên bài, tác giả và đường dẫn. Chính sách quyền của PRKI-NETWORK chỉ cho phép dùng trong *nhóm nội bộ có tên*, không công khai."]) : ""}`;
   }
@@ -434,15 +502,18 @@ window.SANA_COMMUNITY = (ui) => {
   }
 
   return {
-    draw, pdfLink, load, kinds, connectBox, topicPanel, libraryExtras, contribute, noticeOf, shelfLine, searchInside, exportList,
+    draw, pdfLink, ownLink, copyLink, ownFor: (key) => ownFiles().find((file) => file.key === key), ownChooser: (key) => `${chooser(["Add my PDF", "Thêm PDF của tôi"], key)}`,  load, kinds, connectBox, topicPanel, libraryExtras, contribute, noticeOf, shelfLine, searchInside, exportList,
     data: () => ({ library, shelf }),
     click(target) {
       if (target.closest("[data-save-library]")) saveLibrary();
+      else if (target.closest("[data-own-match]")) sendOwn("own/match", { id: target.closest("[data-own-match]").dataset.ownMatch, key: target.closest("[data-own-match]").dataset.key }, ["Filed beside the article.", "Đã ghép vào bài."]);
+      else if (target.closest("[data-own-remove]")) sendOwn("own/remove", { id: target.closest("[data-own-remove]").dataset.ownRemove }, ["Removed. The file you downloaded is untouched.", "Đã gỡ. Tệp gốc bạn đã tải vẫn còn nguyên."]);
       else if (target.closest("[data-new]")) searchNewer(target.closest("[data-new]").dataset.new);
       else if (target.closest("[data-suggest]")) suggest(target.closest("[data-suggest]").dataset.suggest);
       else if (target.closest("[data-analyse]")) ui.analyse(target.closest("[data-analyse]").dataset.analyse);
     },
-    input({ id, name, value, files }) {
+    input({ id, name, value, files, dataset }) {
+      if (name === "own-pdf") { if (files.length) addOwn([...files], dataset.key); return; }
       if (id === "library-file" && files.length) chooseLibrary(files[0]);
       else if (name === "proposal-kind") choose(value);
     },

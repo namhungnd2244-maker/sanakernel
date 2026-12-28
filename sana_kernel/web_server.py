@@ -32,6 +32,7 @@ from .engine import KnowledgeEngine
 from .iam import IAMAuthenticationError, IAMSettings
 from .inventory import take_inventory
 from .models import ValidationError
+from .own_pdfs import MAX_UPLOAD_BYTES, OwnPdfError, OwnPdfs
 from .provenance import ProvenanceError, _http_get, _provider_contact_email
 from .reader import Reader, read_document
 from .reports import ReportDesk
@@ -80,6 +81,8 @@ class Workbench(ThreadingHTTPServer):
         self.library = library
         self.inbox = Path(inbox)
         self.shelf = shelf
+        # Beside the shelf, never in it: these files are the reader's own and nothing here shares them.
+        self.own = OwnPdfs((shelf.root if shelf else self.inbox).with_name("my-pdfs"))
         self.channels = channels or {}
         self.academy = academy or Academy(self.inbox.with_name("learning.sqlite3"), read_shipped(self.web_root / "cme-lessons.js"))
         self.reader = reader or Reader(read_document)
@@ -163,6 +166,8 @@ POST_ACTIONS = {
     "/api/cme/feedback": _feedback,
     "/api/cme/add": _add_lesson,
     "/api/cme/remove": _remove_lesson,
+    "/api/own/match": lambda server, value: server.own.match(value.get("id"), value.get("key"), server.library_items()),
+    "/api/own/remove": lambda server, value: server.own.remove(value.get("id")),
     "/api/reports/save": lambda server, value: server.reports.save(value),
     "/api/reports/remove": lambda server, value: server.reports.remove(value.get("id")),
     "/api/reports/pin": lambda server, value: server.reports.pin(value.get("template"), value.get("figure")),
@@ -285,6 +290,8 @@ class Handler(BaseHTTPRequestHandler):
         length = self.headers.get("Content-Length", "")
         if not refused and self.path == "/api/library":
             return self._library(length)
+        if not refused and urlsplit(self.path).path == "/api/own":
+            return self._own(length, parse_qs(urlsplit(self.path).query))
         if refused or action is None:
             self.close_connection = True
             return self._json(403 if refused else 404, {"error": refused or "not found"})
@@ -301,18 +308,26 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(201 if self.path == "/api/proposals" else 200, action(self.server, value))
         except SignInNeeded as exc:
             return self._json(401, {"error": str(exc)})
-        except (CommunityError, DeskError, LessonError, IntakeError, ProvenanceError, ValidationError) as exc:
+        except (CommunityError, DeskError, OwnPdfError, LessonError, IntakeError, ProvenanceError, ValidationError) as exc:
             return self._json(422, {"error": str(exc)})
         except (OSError, sqlite3.Error) as exc:
             print(f"not saved: {type(exc).__name__}: {exc}", file=sys.stderr)
             return self._json(500, {"error": "this could not be saved"})
 
     def _library(self, length):
-        if not length.isdigit() or not 0 < int(length) <= MAX_LIBRARY_BYTES:
+        return self._upload(length, MAX_LIBRARY_BYTES, self.server.connect_library)
+
+    def _own(self, length, asked):
+        name, key = (asked.get(part, [""])[0] for part in ("name", "key"))
+        return self._upload(length, MAX_UPLOAD_BYTES, lambda file: self.server.own.add(file, name, self.server.library_items(), key))
+
+    def _upload(self, length, limit, use):
+        """One file as the body of a request, handed on from a temporary folder."""
+        if not length.isdigit() or not 0 < int(length) <= limit:
             self.close_connection = True
             return self._json(413, {"error": "the file is empty or too large"})
         with tempfile.TemporaryDirectory() as folder:
-            uploaded = Path(folder) / "library"
+            uploaded = Path(folder) / "upload"
             left = int(length)
             with uploaded.open("wb") as target:
                 while left:
@@ -323,11 +338,11 @@ class Handler(BaseHTTPRequestHandler):
                     target.write(part)
                     left -= len(part)
             try:
-                return self._json(200, self.server.connect_library(uploaded))
-            except CommunityError as exc:
+                return self._json(200, use(uploaded))
+            except (CommunityError, OwnPdfError) as exc:
                 return self._json(422, {"error": str(exc)})
-            except OSError as exc:
-                print(f"library not saved: {exc}", file=sys.stderr)
+            except (OSError, sqlite3.Error) as exc:
+                print(f"file not saved: {type(exc).__name__}: {exc}", file=sys.stderr)
                 return self._json(500, {"error": "this could not be saved"})
 
     def do_GET(self):
@@ -338,7 +353,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit("/" + self.path.lstrip("/"))
         if url.path.startswith("/api/"):
             return self._api(url)
-        if url.path.startswith("/pdf/"):
+        if url.path.startswith(("/pdf/", "/own/")):
             return self._pdf(url.path)
         return self._file(url.path)
 
@@ -376,7 +391,8 @@ class Handler(BaseHTTPRequestHandler):
             shelf = self.server.shelf
             if shelf is None:
                 return self._json(404, {"error": "the PDF shelf is off"})
-            return self._json(200, {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices()})
+            return self._json(200, {"status": shelf.status(), "articles": shelf.entries(), "notices": shelf.notices(),
+                                    "elsewhere": shelf.elsewhere(), "own": self.server.own.list(self.server.library_items())})
         if url.path == "/api/figures":
             return self._figures({name: values[0][:200] for name, values in parse_qs(url.query).items()})
         if url.path in READ_ACTIONS:
@@ -458,12 +474,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def _pdf(self, path):
         # Opened by following a link, which cannot carry the API header. Other sites are refused.
-        name = re.fullmatch(r"/pdf/(PMC\d+)\.pdf", path)
-        if self.server.shelf is None or not name or self.headers.get("Sec-Fetch-Site", "none") not in {"none", "same-origin"}:
+        name = re.fullmatch(r"/(pdf|own)/(PMC\d+|[0-9a-f]{64})\.pdf", path)
+        if not name or name.group(1) == "pdf" and self.server.shelf is None or self.headers.get("Sec-Fetch-Site", "none") not in {"none", "same-origin"}:
             return self._json(404, {"error": "not found"})
         try:
-            pdf = self.server.shelf.open(name.group(1))
-        except (ShelfError, OSError) as exc:
+            pdf = (self.server.own if name.group(1) == "own" else self.server.shelf).open(name.group(2))
+        except (OwnPdfError, ShelfError, OSError) as exc:
             return self._json(404, {"error": str(exc)})
         with pdf.open("rb") as handle:
             self.send_response(200)

@@ -8,7 +8,7 @@ window.SANA_DOCUMENTS = (ui) => {
 
   const byId = (id) => document.getElementById(id);
   const LIBRARY = "library", PAGE = 25, CHOICES = 8;
-  const state = { channel: LIBRARY, words: "", picked: {}, pdf: false, wide: {}, shown: PAGE, open: "" };
+  const state = { channel: LIBRARY, words: "", picked: {}, pdf: false, free: false, wide: {}, shown: PAGE, open: "" };
   const held = {};            // entries of each channel, once read
   let channels = [], covers = {}, inside = null, article = null, problem = "", asked = 0, pause = 0, timer = 0;
 
@@ -38,7 +38,7 @@ window.SANA_DOCUMENTS = (ui) => {
     return library.items.map((item) => {
       const key = item.doi ? item.doi.toLowerCase() : `pmid:${item.pmid}`;
       const [cover, figures] = covers[key] || ["", 0];
-      return prepare({ key, item, title: item.title, vi: item.vi, authors: item.by, in: item.in, year: item.year, doi: item.doi, pmid: item.pmid, cover, figures, pdf: shelf && shelf.articles[key], notice: shelf && shelf.notices[item.pmid] },
+      return prepare({ key, item, title: item.title, vi: item.vi, authors: item.by, in: item.in, year: item.year, doi: item.doi, pmid: item.pmid, cover, figures, pdf: shelf && shelf.articles[key], own: station.ownFor(key), free: shelf && shelf.elsewhere && shelf.elsewhere[key], notice: shelf && shelf.notices[item.pmid] },
         { topic: item.at.map(([index]) => library.topics[index].code), part: item.at.filter(([, part]) => part !== null && part !== undefined).map((place) => place.join(":")), kind: [item.kind], mod: item.mod, age: item.age, org: item.org, year: [String(item.year || "")] });
     });
   }
@@ -96,7 +96,7 @@ window.SANA_DOCUMENTS = (ui) => {
     const words = fold(state.words).split(/\s+/).filter(Boolean);
     const english = fold(toEnglish(state.words)).split(/\s+/).filter(Boolean);
     const picked = Object.entries(state.picked).filter(([name, value]) => value && name !== except);
-    return (held[state.channel] || []).filter((entry) => (!state.pdf || entry.pdf) && picked.every(([name, value]) => entry.facets[name].includes(value)) &&
+    return (held[state.channel] || []).filter((entry) => (!state.pdf || entry.pdf || entry.own) && (!state.free || entry.pdf || entry.own || entry.free) && picked.every(([name, value]) => entry.facets[name].includes(value)) &&
       (words.every((word) => entry.text.includes(word)) || (english.length > 0 && english.every((word) => entry.text.includes(word))) || (inside && inside.has(entry.key))));
   }
 
@@ -118,6 +118,9 @@ window.SANA_DOCUMENTS = (ui) => {
     return `<div class="facet" role="group" aria-label="${esc(title[document.documentElement.lang === "en" ? 0 : 1])}">${bi(title, "b", "stack")}<div>${listed.map(([value, count]) => `<button type="button" data-facet="${name}" data-value="${esc(value)}" aria-pressed="${value === chosen}">${bi(label(value), "span", "inline")} <small>${count.toLocaleString("vi-VN")}</small></button>`).join("")}${all.length > CHOICES ? `<button type="button" class="wider" data-wide="${name}">${bi(state.wide[name] ? ["− fewer", "− thu gọn"] : ["+ more", "+ thêm"], "span", "inline")}</button>` : ""}</div></div>`;
   }
 
+  // Every way to the full text, the nearest first.
+  const copies = (entry) => `${entry.own ? station.ownLink(entry.own) : ""}${entry.pdf ? station.pdfLink(entry.pdf) : ""}${entry.free && !entry.pdf ? station.copyLink(entry.free) : ""}`;
+
   function card(entry) {
     const line = [entry.in, entry.year && !String(entry.in).includes(entry.year) ? entry.year : ""].filter(Boolean).join(" · ") || names[state.channel][1];
     const number = state.channel === "epos" ? `ECR ${entry.year} / ${entry.key.split("/")[1]}` : line;
@@ -127,7 +130,7 @@ window.SANA_DOCUMENTS = (ui) => {
     return `<li class="doc"><button type="button" class="cover" data-open="${esc(entry.key)}" tabindex="-1" aria-hidden="true">${small && isLocal() ? `<img src="${esc(small)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(entry.year || "SANA")}</span>`}</button>
       <div><p class="num-line">${esc(number)}</p><h2 lang="und"><button type="button" data-open="${esc(entry.key)}">${esc(entry.title)}</button></h2>${entry.vi ? `<p class="vi-title" lang="vi">${esc(entry.vi)}</p>` : ""}
       <p class="quiet">${esc(entry.authors)}</p>${station.noticeOf(entry)}
-      <p class="ref-foot">${entry.pdf ? station.pdfLink(entry.pdf) : ""}${labels.map((pair) => bi(pair, "span", "inline")).join("")}${entry.figures ? bi([`${entry.figures} figures`, `${entry.figures} hình`], "span", "inline") : ""}</p></div>
+      <p class="ref-foot">${copies(entry)}${labels.map((pair) => bi(pair, "span", "inline")).join("")}${entry.figures ? bi([`${entry.figures} figures`, `${entry.figures} hình`], "span", "inline") : ""}</p></div>
       ${entry.award ? `<p class="award">${esc(entry.award)}</p>` : ""}</li>`;
   }
 
@@ -148,7 +151,7 @@ window.SANA_DOCUMENTS = (ui) => {
       return status.problem ? `${bi(["The list *could not be read*: the source did not answer or refused this computer. SANA Kernel asks again at the next start.", "*Chưa đọc được* danh sách: nguồn không trả lời hoặc đang từ chối máy này. SANA Kernel sẽ hỏi lại ở lần mở sau."], "p", "columns none")}<p class="quiet">${esc(status.problem)}</p>`
         : bi(["The list is being read for the first time. It appears here within a few minutes.", "Đang đọc danh sách lần đầu. Danh sách sẽ hiện sau vài phút."], "p", "columns none");
     }
-    const found = matching(), chosen = Object.values(state.picked).some(Boolean) || state.words || state.pdf;
+    const found = matching(), chosen = Object.values(state.picked).some(Boolean) || state.words || state.pdf || state.free;
     const more = found.length - state.shown;
     return `<div class="facets">${rowsOf(state.channel).map(choices).join("")}</div>
       <div class="found"><p>${biHtml(`<b>${found.length.toLocaleString("en-US")}</b> ${found.length === 1 ? "document" : "documents"} found`, `Tìm thấy <b>${found.length.toLocaleString("vi-VN")}</b> tài liệu`, "span", "inline")}</p>
@@ -175,7 +178,7 @@ window.SANA_DOCUMENTS = (ui) => {
       <div id="documents-tabs">${tabs()}</div><div id="documents-about">${aboutChannel()}</div>
       <form class="tool find" id="documents-form"><label for="documents-query">${bi(["Search in English or Vietnamese: title, author, journal, DOI", "Tìm bằng tiếng Việt hoặc tiếng Anh: tên bài, tác giả, tạp chí, DOI"], "span", "inline")}</label>
         <input id="documents-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="lồng ruột, intussusception">
-        ${state.channel === LIBRARY && station.data().shelf ? `<div class="chips"><label><input type="checkbox" id="documents-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label></div><div id="shelf-line">${station.shelfLine()}</div>` : ""}</form>
+        ${state.channel === LIBRARY && station.data().shelf ? `<div class="chips"><label><input type="checkbox" id="documents-pdf"${state.pdf ? " checked" : ""}>${bi(["Only articles with a PDF", "Chỉ bài có PDF"], "span", "inline")}</label><label><input type="checkbox" id="documents-free"${state.free ? " checked" : ""}>${bi(["Full text free anywhere", "Đọc được toàn văn miễn phí"], "span", "inline")}</label></div><div id="shelf-line">${station.shelfLine()}</div>` : ""}</form>
       <div id="documents-results" aria-live="polite">${results()}</div>
       <div id="inside-results" aria-live="polite"></div>
       ${state.channel === LIBRARY ? station.libraryExtras() : ""}
@@ -273,7 +276,7 @@ window.SANA_DOCUMENTS = (ui) => {
       <h1 class="doc-title" lang="und">${esc(doc.title)}</h1>${doc.vi ? `<p class="vi-title" lang="vi">${esc(doc.vi)}</p>` : ""}
       ${doc.retracted ? bi(["*Retracted.* Do not use this article as evidence.", "*Đã bị rút.* Không dùng bài này làm bằng chứng."], "p", "columns missing") : ""}
       <dl class="facts">${facts.map(([name, value]) => `<div><dt>${bi(name, "span", "stack")}</dt><dd>${value}</dd></div>`).join("")}</dl>
-      <p class="links doc-actions">${entry.pdf ? station.pdfLink(entry.pdf) : ""}${safeLink(original, bi(["Open the original", "Mở bài gốc"], "span", "inline"))}${translateLink({ pmcid: doc.pmcid, pmid: doc.pmid })}<button type="button" data-talk>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button><button type="button" data-cite-doc>${bi(["Copy the citation", "Chép trích dẫn"], "span", "inline")}</button>${doc.pmcid && doc.licence.open && doc.sections.length > 2 ? `<button type="button" data-make-lesson>${bi(["Make a CME lesson", "Soạn bài CME"], "span", "inline")}</button>` : ""}</p><div id="document-status" role="status"></div>
+      <p class="links doc-actions">${copies(entry)}${doc.channel === LIBRARY && isLocal() && !entry.own ? station.ownChooser(doc.key) : ""}${safeLink(original, bi(["Open the original", "Mở bài gốc"], "span", "inline"))}${translateLink({ pmcid: doc.pmcid, pmid: doc.pmid })}<button type="button" data-talk>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button><button type="button" data-cite-doc>${bi(["Copy the citation", "Chép trích dẫn"], "span", "inline")}</button>${doc.pmcid && doc.licence.open && doc.sections.length > 2 ? `<button type="button" data-make-lesson>${bi(["Make a CME lesson", "Soạn bài CME"], "span", "inline")}</button>` : ""}</p><div id="document-status" role="status"></div><div class="own-status" role="status"></div>
       ${doc.note === "images_only" ? bi(["Only the *images* are shown here. Read the *text* on the original page.", "Ở đây chỉ hiện *hình ảnh*. Hãy đọc *phần chữ* tại trang gốc."], "p", "columns missing") : ""}
       ${doc.abstract.length ? `<section id="abstract">${bi(["Abstract", "Tóm tắt"], "h2", "stack")}${doc.abstract.map((part) => `<p lang="en">${part.heading ? `<b>${esc(part.heading)}.</b> ` : ""}${esc(part.text)}</p>`).join("")}</section>` : doc.sections.length ? "" : bi(["This article has *no abstract* in PubMed.", "Bài này *không có tóm tắt* trên PubMed."], "p", "columns none")}
       ${doc.sections.map((part, i) => `<section id="part-${i}">${part.title ? `<h${Math.min(part.level + 1, 4)} lang="en">${esc(part.title)}</h${Math.min(part.level + 1, 4)}>` : ""}${part.blocks.map(block).join("")}${part.link ? `<p class="links">${safeLink(part.link, bi(["Read this part on the original page", "Đọc phần này tại trang gốc"], "span", "inline"))}</p>` : ""}</section>`).join("")}
@@ -292,9 +295,9 @@ window.SANA_DOCUMENTS = (ui) => {
   const api = {
     page, load,
     // Opens the list on a filter, a search or a channel; other pages call this.
-    show({ channel = LIBRARY, words = "", topic = "", kind = "", label = "", year = 0, pdf = false }) {
+    show({ channel = LIBRARY, words = "", topic = "", kind = "", label = "", year = 0, pdf = false, free = false }) {
       const group = label && ["mod", "age", "org"].find((name) => label.startsWith({ mod: "MOD.", age: "AGE.", org: "ORG." }[name]));
-      Object.assign(state, { channel, words, pdf, shown: PAGE, open: "", picked: { topic, kind, year: year ? String(year) : "", ...(group ? { [group]: label } : {}) } });
+      Object.assign(state, { channel, words, pdf, free, shown: PAGE, open: "", picked: { topic, kind, year: year ? String(year) : "", ...(group ? { [group]: label } : {}) } });
       byId("page-content").innerHTML = page();
       station.draw();
       window.scrollTo(0, 0);
@@ -333,6 +336,7 @@ window.SANA_DOCUMENTS = (ui) => {
     input(field) {
       if (field.id === "documents-query") { Object.assign(state, { words: field.value, shown: PAGE }); searchInside(); draw(); }
       else if (field.id === "documents-pdf") { Object.assign(state, { pdf: field.checked, shown: PAGE }); draw(); }
+      else if (field.id === "documents-free") { Object.assign(state, { free: field.checked, shown: PAGE }); draw(); }
       else station.input(field);
     },
     names, channelStatus: () => channels
