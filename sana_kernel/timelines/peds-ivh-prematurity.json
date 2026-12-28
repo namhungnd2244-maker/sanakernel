@@ -1,0 +1,1744 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-ivh-prematurity",
+ "title": {
+  "en": "Intraventricular haemorrhage of the preterm infant",
+  "vi": "Xuất huyết não thất ở trẻ sinh non"
+ },
+ "scope": {
+  "en": "Germinal matrix and intraventricular haemorrhage in preterm infants: from CT and the four grades to bedside cranial ultrasound, ventricular measurement and routine scanning, with the trials of prevention and of treating dilatation. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Xuất huyết mầm sinh và não thất ở trẻ sinh non: từ CT và bốn độ đến siêu âm qua thóp tại giường, đo não thất và siêu âm thường quy, cùng các thử nghiệm dự phòng và điều trị giãn não thất. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "ivh": {
+   "en": "Intraventricular haemorrhage",
+   "vi": "Xuất huyết não thất"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Neuroimaging of the preterm brain",
+    "vi": "Hình ảnh học thần kinh ở trẻ sinh non"
+   },
+   "links": [
+    {
+     "title": "Routine Neuroimaging of the Preterm Brain.",
+     "pmid": "33106343",
+     "year": 2020,
+     "doi": "10.1542/peds.2020-029082"
+    },
+    {
+     "title": "Consensus Approach for Standardizing the Screening and Classification of Preterm Brain Injury Diagnosed With Cranial Ultrasound: A Canadian Perspective.",
+     "pmid": "33763394",
+     "year": 2021,
+     "doi": "10.3389/fped.2021.618236"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Cranial ultrasound technique and reporting",
+    "vi": "Kỹ thuật và cách báo cáo siêu âm qua thóp"
+   },
+   "links": [
+    {
+     "title": "State-of-the-art neonatal cerebral ultrasound: technique and reporting.",
+     "pmid": "32218539",
+     "year": 2020,
+     "doi": "10.1038/s41390-020-0776-y"
+    },
+    {
+     "title": "Cranial ultrasound findings in preterm germinal matrix haemorrhage, sequelae and outcome.",
+     "pmid": "32218535",
+     "year": 2020,
+     "doi": "10.1038/s41390-020-0780-2"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Hydrocephalus after haemorrhage: guideline",
+    "vi": "Não úng thủy sau xuất huyết: hướng dẫn"
+   },
+   "links": [
+    {
+     "title": "Pediatric hydrocephalus: systematic literature review and evidence-based guidelines. Part 2: Management of posthemorrhagic hydrocephalus in premature infants.",
+     "pmid": "25988778",
+     "year": 2014,
+     "doi": "10.3171/2014.7.PEDS14322"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Prevention: recent reviews",
+    "vi": "Dự phòng: các tổng quan gần đây"
+   },
+   "links": [
+    {
+     "title": "Antenatal and perinatal preventative strategies for intraventricular hemorrhage.",
+     "pmid": "41956863",
+     "year": 2026,
+     "doi": "10.1016/j.siny.2026.101727"
+    },
+    {
+     "title": "Strategies for prevention of intraventricular hemorrhage in the neonatal intensive care unit.",
+     "pmid": "42230217",
+     "year": 2026,
+     "doi": "10.1016/j.siny.2026.101730"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "The full text of the 2020 American Academy of Pediatrics report on neuroimaging could not be opened, so its timing of scans is not quoted.",
+   "vi": "Không mở được toàn văn báo cáo năm 2020 của Viện Hàn lâm Nhi khoa Hoa Kỳ về hình ảnh học thần kinh, nên thời điểm siêu âm trong đó không được trích dẫn."
+  },
+  {
+   "en": "White matter injury, periventricular leukomalacia and haemorrhage in term infants are not covered.",
+   "vi": "Chưa bao gồm tổn thương chất trắng, nhuyễn chất trắng quanh não thất và xuất huyết ở trẻ đủ tháng."
+  },
+  {
+   "en": "Trials of antenatal corticosteroids are told only through a review, in a trend note.",
+   "vi": "Các thử nghiệm corticosteroid trước sinh chỉ được nêu qua một tổng quan, trong ghi chú xu hướng."
+  },
+  {
+   "en": "Newer guidelines were searched on PubMed only, on 2026-12-26; guidelines published elsewhere may be missing. Sources were read as PubMed abstracts, not full papers, unless a record says otherwise.",
+   "vi": "Hướng dẫn mới hơn chỉ được tìm trên PubMed ngày 2026-12-26, có thể thiếu hướng dẫn công bố nơi khác. Nguồn được đọc qua tóm tắt trên PubMed, không phải toàn văn, trừ khi bản ghi nói khác."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-0251",
+   "title": "CT matched the pathology of haemorrhage in newborn brains (1976)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Pevsner and colleagues scan 11 brains after autopsy.",
+   "claims": [
+    {
+     "text": "In 11 fixed brains of newborns, CT showed subependymal or intraventricular haemorrhage in six, with a very close correlation between the scans and the sectioned brains.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-943799"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-943799",
+     "title": "Subependymal and intraventricular hemorrhage in neonates. Early diagnosis by computed tomography.",
+     "pmid": "943799",
+     "year": 1976,
+     "journal": "Radiology",
+     "first_author": "Pevsner PH",
+     "publication_type": "journal_article",
+     "doi": "10.1148/119.1.111"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Brains examined after death, not living infants."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1976-04",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 11 fixed brains of newborns, CT showed subependymal or intraventricular haemorrhage in six, with a very close correlation between the scans and the sectioned brains.",
+     "vi": "Ở 11 não trẻ sơ sinh đã cố định, CT cho thấy xuất huyết dưới màng não thất hoặc trong não thất ở sáu ca, tương quan rất chặt giữa hình chụp và lát cắt não."
+    },
+    "people_as_listed": [
+     "Pevsner PH",
+     "Garcia-Bunuel R",
+     "Leeds N",
+     "et al."
+    ],
+    "evidence_design": "laboratory",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "Bedside ultrasound took over: a 2002 American practice parameter (PMID 12084869) names ultrasound for routine screening of the preterm brain.",
+     "vi": "Siêu âm tại giường đã thay vai trò này: một tài liệu thực hành của Hoa Kỳ năm 2002 (PMID 12084869) nêu siêu âm cho việc tầm soát thường quy não trẻ sinh non."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0252",
+   "title": "Papile and colleagues: haemorrhage in 20 of 46 small infants, in four grades (1978)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "CT of consecutive infants under 1,500 g.",
+   "claims": [
+    {
+     "text": "CT of 46 consecutive infants with birth weights under 1,500 g showed intraventricular haemorrhage in 20; four grades were identified, grade I and II lesions resolved spontaneously and hydrocephalus developed with grades III and IV. Seven of the surviving infants with haemorrhage had no clinical sign of it.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-305471"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-305471",
+     "title": "Incidence and evolution of subependymal and intraventricular hemorrhage: a study of infants with birth weights less than 1,500 gm.",
+     "pmid": "305471",
+     "year": 1978,
+     "journal": "J Pediatr",
+     "first_author": "Papile LA",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3476(78)80282-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The abstract does not define the four grades.",
+    "The grades were made on CT and later carried over to ultrasound (editor's note).",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus states that the Papile grading, with small changes made by Volpe, is still commonly used (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1978-04",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "CT of 46 consecutive infants with birth weights under 1,500 g showed intraventricular haemorrhage in 20; four grades were identified, grade I and II lesions resolved spontaneously and hydrocephalus developed with grades III and IV. Seven of the surviving infants with haemorrhage had no clinical sign of it.",
+     "vi": "CT ở 46 trẻ liên tiếp có cân nặng lúc sinh dưới 1.500 g cho thấy xuất huyết não thất ở 20 trẻ; bốn độ được xác định, tổn thương độ I và II tự hết, còn não úng thủy xuất hiện ở độ III và IV. Bảy trẻ sống sót có xuất huyết không có dấu hiệu lâm sàng."
+    },
+    "people_as_listed": [
+     "Papile LA",
+     "Burstein J",
+     "Burstein R",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0253",
+   "title": "Letter in The Lancet on scanning the brain through the anterior fontanelle (1979)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Lipscombe, Blackwell, Reynolds and colleagues.",
+   "claims": [
+    {
+     "text": "Lipscombe, Blackwell, Reynolds and colleagues published a letter on ultrasound scanning of the brain of newborn infants through the anterior fontanelle.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-87913"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-87913",
+     "title": "Ultrasound scanning of brain through anterior fontanelle of newborn infants.",
+     "pmid": "87913",
+     "year": 1979,
+     "journal": "Lancet",
+     "first_author": "Lipscombe AP",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0140-6736(79)90201-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus calls cranial ultrasound the modality of choice for evaluating preterm brain injury (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1979-07-07",
+    "date_precision": "day",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Lipscombe, Blackwell, Reynolds and colleagues published a letter on ultrasound scanning of the brain of newborn infants through the anterior fontanelle.",
+     "vi": "Lipscombe, Blackwell, Reynolds và cộng sự công bố một thư ngắn về siêu âm não trẻ sơ sinh qua thóp trước."
+    },
+    "people_as_listed": [
+     "Lipscombe AP",
+     "Blackwell RJ",
+     "Reynolds EO",
+     "et al."
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The study design is assumed.",
+      "Another letter on ultrasound of newborn heads appears on the page before it (PMID 87910)."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0254",
+   "title": "Serial CT: bleeding often seen within 48 hours, and poorly matched by clinical signs (1979)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Lee and colleagues scan 30 ventilated infants repeatedly.",
+   "claims": [
+    {
+     "text": "In 30 ventilated infants under 1,500 g scanned repeatedly, haemorrhage was frequently detected within 48 hours of birth, two infants bled after a normal scan, and the correlation between CT and clinical evidence of haemorrhage was poor.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-313409"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-313409",
+     "title": "Neonatal intraventricular hemorrhage: a serial computed tomography study.",
+     "pmid": "313409",
+     "year": 1979,
+     "journal": "J Comput Assist Tomogr",
+     "first_author": "Lee BC",
+     "publication_type": "journal_article",
+     "doi": "10.1097/00004728-197908000-00009"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1979-08",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "In 30 ventilated infants under 1,500 g scanned repeatedly, haemorrhage was frequently detected within 48 hours of birth, two infants bled after a normal scan, and the correlation between CT and clinical evidence of haemorrhage was poor.",
+     "vi": "Ở 30 trẻ thở máy dưới 1.500 g được chụp nhiều lần, xuất huyết thường được phát hiện trong vòng 48 giờ sau sinh, hai trẻ chảy máu sau một lần chụp bình thường, và tương quan giữa CT với bằng chứng lâm sàng của xuất huyết là kém."
+    },
+    "people_as_listed": [
+     "Lee BC",
+     "Grassi AE",
+     "Schechner S",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "The finding on timing remains of interest, but serial CT gave way to ultrasound, which a 2002 American practice parameter (PMID 12084869) names for screening.",
+     "vi": "Kết quả về thời điểm vẫn đáng quan tâm, nhưng CT nhiều lần đã nhường chỗ cho siêu âm, phương pháp mà một tài liệu thực hành của Hoa Kỳ năm 2002 (PMID 12084869) nêu cho việc tầm soát."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0255",
+   "title": "Bedside ultrasound compared with CT in 35 premature infants (1980)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "London, Carroll and Enzmann scan through the anterior fontanelle.",
+   "claims": [
+    {
+     "text": "Through the anterior fontanelle, ultrasound measured ventricular size in close agreement with CT in 29 infants (r = 0.83 to 0.92) and showed germinal matrix and intraventricular haemorrhage; it missed blood lying only in the posterior part of the ventricles, while small haemorrhages isodense on CT seemed better seen.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6773378"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound",
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-6773378",
+     "title": "Sonography of ventricular size and germinal matrix hemorrhage in premature infants.",
+     "pmid": "6773378",
+     "year": 1980,
+     "journal": "AJR Am J Roentgenol",
+     "first_author": "London DA",
+     "publication_type": "journal_article",
+     "doi": "10.2214/ajr.135.3.559"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors found that CT showed the full extent of haemorrhages better.",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus calls cranial ultrasound the modality of choice for evaluating preterm brain injury (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1980-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Through the anterior fontanelle, ultrasound measured ventricular size in close agreement with CT in 29 infants (r = 0.83 to 0.92) and showed germinal matrix and intraventricular haemorrhage; it missed blood lying only in the posterior part of the ventricles, while small haemorrhages isodense on CT seemed better seen.",
+     "vi": "Qua thóp trước, siêu âm đo kích thước não thất khớp chặt với CT ở 29 trẻ (r = 0,83 đến 0,92) và cho thấy xuất huyết mầm sinh và não thất; phương pháp này bỏ sót máu chỉ nằm ở phần sau não thất, trong khi các xuất huyết nhỏ đồng tỉ trọng trên CT dường như được thấy rõ hơn."
+    },
+    "people_as_listed": [
+     "London DA",
+     "Carroll BA",
+     "Enzmann DR"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0256",
+   "title": "Levene charts the normal ventricular index from 27 to 42 weeks (1981)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Measurements in 273 infants.",
+   "claims": [
+    {
+     "text": "Levene measured the ventricular index, from the lateral wall of the lateral ventricle to the falx, with real-time ultrasound in 273 infants and drew centile charts for 27 to 42 weeks' postmenstrual age, so that dilatation could be detected early and followed.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-7332336"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-7332336",
+     "title": "Measurement of the growth of the lateral ventricles in preterm infants with real-time ultrasound.",
+     "pmid": "7332336",
+     "year": 1981,
+     "journal": "Arch Dis Child",
+     "first_author": "Levene MI",
+     "publication_type": "journal_article",
+     "doi": "10.1136/adc.56.12.900"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Measured in an axial plane through the temporoparietal bone; the coronal plane was compared in 50 infants.",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus still uses the ventricular index, together with the anterior horn width, to follow dilatation (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1981-12",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Levene measured the ventricular index, from the lateral wall of the lateral ventricle to the falx, with real-time ultrasound in 273 infants and drew centile charts for 27 to 42 weeks' postmenstrual age, so that dilatation could be detected early and followed.",
+     "vi": "Levene đo chỉ số não thất, từ thành ngoài não thất bên đến liềm đại não, bằng siêu âm thời gian thực ở 273 trẻ và lập biểu đồ bách phân vị cho tuổi sau kinh chót 27 đến 42 tuần, nhờ đó giãn não thất được phát hiện sớm và theo dõi được."
+    },
+    "people_as_listed": [
+     "Levene MI"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0257",
+   "title": "After haemorrhage, some dilatation was common but rapidly progressive hydrocephalus rare (1981)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Levene and Starte follow a regional unit's admissions.",
+   "claims": [
+    {
+     "text": "Of 202 consecutive admissions, 68 (34%) had intracranial haemorrhage; of the 39 followed for at least 30 days, 15 developed some ventricular dilatation, which was transient in four, persistent but not progressive in seven and rapidly progressive in three, with cerebral atrophy in one.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-7332337"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-7332337",
+     "title": "A longitudinal study of post-haemorrhagic ventricular dilatation in the newborn.",
+     "pmid": "7332337",
+     "year": 1981,
+     "journal": "Arch Dis Child",
+     "first_author": "Levene MI",
+     "publication_type": "journal_article",
+     "doi": "10.1136/adc.56.12.905"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1981-12",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Of 202 consecutive admissions, 68 (34%) had intracranial haemorrhage; of the 39 followed for at least 30 days, 15 developed some ventricular dilatation, which was transient in four, persistent but not progressive in seven and rapidly progressive in three, with cerebral atrophy in one.",
+     "vi": "Trong 202 trẻ nhập đơn vị liên tiếp, 68 trẻ (34%) bị xuất huyết nội sọ; trong 39 trẻ được theo dõi ít nhất 30 ngày, 15 trẻ có giãn não thất ở mức nào đó, thoáng qua ở bốn trẻ, kéo dài nhưng không tiến triển ở bảy trẻ, tiến triển nhanh ở ba trẻ, và một trẻ bị teo não."
+    },
+    "people_as_listed": [
+     "Levene MI",
+     "Starte DR"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0258",
+   "title": "Small trial: less haemorrhage with phenobarbitone (1981)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Donn, Roloff and Goldstein randomise 60 infants.",
+   "claims": [
+    {
+     "text": "In 60 infants under 1,500 g, haemorrhage occurred in 4 of 30 (13.3%) given phenobarbitone and 14 of 30 (46.7%) controls; the authors wrote that the drug may reduce the incidence.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6114279"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-6114279",
+     "title": "Prevention of intraventricular haemorrhage in preterm infants by phenobarbitone. A controlled trial.",
+     "pmid": "6114279",
+     "year": 1981,
+     "journal": "Lancet",
+     "first_author": "Donn SM",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/s0140-6736(81)90470-0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1981-08-01",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 60 infants under 1,500 g, haemorrhage occurred in 4 of 30 (13.3%) given phenobarbitone and 14 of 30 (46.7%) controls; the authors wrote that the drug may reduce the incidence.",
+     "vi": "Ở 60 trẻ dưới 1.500 g, xuất huyết xảy ra ở 4 trên 30 trẻ (13,3%) dùng phenobarbital và 14 trên 30 trẻ (46,7%) nhóm chứng; các tác giả viết rằng thuốc có thể làm giảm tỉ lệ mắc."
+    },
+    "people_as_listed": [
+     "Donn SM",
+     "Roloff DW",
+     "Goldstein GW"
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    },
+    "status_note": {
+     "en": "A 2023 Cochrane review of 10 trials (PMID 36924438) suggests little to no difference in haemorrhage with phenobarbital, with low certainty.",
+     "vi": "Một tổng quan Cochrane năm 2023 gồm 10 thử nghiệm (PMID 36924438) gợi ý phenobarbital tạo ra rất ít hoặc không tạo ra khác biệt về xuất huyết, với độ chắc chắn thấp."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0259",
+   "title": "Size of the echodensity beside the ventricle separates good from poor outcome (1984)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "McMenamin, Shackelford and Volpe study 460 preterm infants.",
+   "claims": [
+    {
+     "text": "Among 460 preterm infants under 2,250 g, 39% had haemorrhage, and 64 of those with haemorrhage also had an echodensity in the nearby brain tissue; every survivor with a large echodensity had moderate to severe neurological deficits, while 70% of survivors with a small one had none.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-6721450"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-6721450",
+     "title": "Outcome of neonatal intraventricular hemorrhage with periventricular echodense lesions.",
+     "pmid": "6721450",
+     "year": 1984,
+     "journal": "Ann Neurol",
+     "first_author": "McMenamin JB",
+     "publication_type": "journal_article",
+     "doi": "10.1002/ana.410150315"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "1984-03",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Among 460 preterm infants under 2,250 g, 39% had haemorrhage, and 64 of those with haemorrhage also had an echodensity in the nearby brain tissue; every survivor with a large echodensity had moderate to severe neurological deficits, while 70% of survivors with a small one had none.",
+     "vi": "Trong 460 trẻ sinh non dưới 2.250 g, 39% bị xuất huyết, và 64 trẻ trong số bị xuất huyết còn có vùng tăng âm ở nhu mô não lân cận; mọi trẻ sống sót có vùng tăng âm lớn đều có khiếm khuyết thần kinh vừa đến nặng, trong khi 70% trẻ sống sót có vùng nhỏ không có khiếm khuyết."
+    },
+    "people_as_listed": [
+     "McMenamin JB",
+     "Shackelford GD",
+     "Volpe JJ"
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0260",
+   "title": "Indomethacin: severe haemorrhage less frequent, no better survival without impairment (2001)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Schmidt and colleagues randomise 1,202 infants of 500 to 999 g.",
+   "claims": [
+    {
+     "text": "Prophylactic indomethacin lowered severe haemorrhage (9% versus 13%) and patent ductus arteriosus (24% versus 50%), but death or impairment at 18 months was no different (47% versus 46%).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-11430325"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-11430325",
+     "title": "Long-term effects of indomethacin prophylaxis in extremely-low-birth-weight infants.",
+     "pmid": "11430325",
+     "year": 2001,
+     "journal": "N Engl J Med",
+     "first_author": "Schmidt B",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1056/NEJM200106283442602"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: a 2026 review still lists prophylactic indomethacin among evidence-based strategies, and asks that overall benefits and risks be weighed (PMID 42230217, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2001-06-28",
+    "date_precision": "day",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Prophylactic indomethacin lowered severe haemorrhage (9% versus 13%) and patent ductus arteriosus (24% versus 50%), but death or impairment at 18 months was no different (47% versus 46%).",
+     "vi": "Indomethacin dự phòng làm giảm xuất huyết nặng (9% so với 13%) và còn ống động mạch (24% so với 50%), nhưng tử vong hoặc di chứng lúc 18 tháng không khác biệt (47% so với 46%)."
+    },
+    "people_as_listed": [
+     "Schmidt B",
+     "Davis P",
+     "Moddemann D",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0261",
+   "title": "American neurology practice parameter sets out screening by ultrasound (2002)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "American Academy of Neurology and Child Neurology Society.",
+   "claims": [
+    {
+     "text": "The authors stated that routine cranial ultrasound should be done in all infants born before 30 weeks, once between 7 and 14 days of age and optimally again at 36 to 40 weeks' postmenstrual age, and found insufficient evidence for routine MRI after an abnormal ultrasound in very low birth weight infants.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-12084869"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound",
+    "mri"
+   ],
+   "sources": [
+    {
+     "id": "PMID-12084869",
+     "title": "Practice parameter: neuroimaging of the neonate: report of the Quality Standards Subcommittee of the American Academy of Neurology and the Practice Committee of the Child Neurology Society.",
+     "pmid": "12084869",
+     "year": 2002,
+     "journal": "Neurology",
+     "first_author": "Ment LR",
+     "publication_type": "guideline",
+     "doi": "10.1212/wnl.58.12.1726"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The same document also covers term infants with encephalopathy, which is outside this timeline.",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus proposes more scans, at 4 to 7 days, at 4 to 6 weeks and near 36 weeks (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2002-06-25",
+    "date_precision": "day",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The authors stated that routine cranial ultrasound should be done in all infants born before 30 weeks, once between 7 and 14 days of age and optimally again at 36 to 40 weeks' postmenstrual age, and found insufficient evidence for routine MRI after an abnormal ultrasound in very low birth weight infants.",
+     "vi": "Các tác giả nêu rằng siêu âm qua thóp thường quy cần được làm ở mọi trẻ sinh trước 30 tuần, một lần lúc 7 đến 14 ngày tuổi và tốt nhất lặp lại lúc 36 đến 40 tuần tuổi sau kinh chót, và nhận thấy chưa đủ bằng chứng cho MRI thường quy sau siêu âm bất thường ở trẻ rất nhẹ cân."
+    },
+    "people_as_listed": [
+     "Ment LR",
+     "Bada HS",
+     "Barnes P",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0262",
+   "title": "Adding the posterior fontanelle raised detection of grade II haemorrhage by 32% (2004)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Correa and colleagues scan 164 premature newborns through two windows.",
+   "claims": [
+    {
+     "text": "In 164 premature newborns under 2,000 g, adding views through the posterior fontanelle increased the diagnosis of grade II haemorrhage by 32% and showed two cerebellar haemorrhages, but did not help with periventricular leukomalacia.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-15313724"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-15313724",
+     "title": "Posterior fontanelle sonography: an acoustic window into the neonatal brain.",
+     "pmid": "15313724",
+     "year": 2004,
+     "journal": "AJNR Am J Neuroradiol",
+     "first_author": "Correa F",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus says that the posterior fontanelle view may help when blood in the occipital horn is uncertain (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2004-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 164 premature newborns under 2,000 g, adding views through the posterior fontanelle increased the diagnosis of grade II haemorrhage by 32% and showed two cerebellar haemorrhages, but did not help with periventricular leukomalacia.",
+     "vi": "Ở 164 trẻ sơ sinh non tháng dưới 2.000 g, thêm mặt cắt qua thóp sau làm tăng 32% chẩn đoán xuất huyết độ II và cho thấy hai ca xuất huyết tiểu não, nhưng không giúp ích cho nhuyễn chất trắng quanh não thất."
+    },
+    "people_as_listed": [
+     "Correa F",
+     "Enríquez G",
+     "Rosselló J",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no DOI for this paper."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0263",
+   "title": "Cerebellar haemorrhage described on ultrasound in 35 preterm infants (2005)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Limperopoulos and colleagues compare cases with 70 matched controls.",
+   "claims": [
+    {
+     "text": "Of 35 preterm infants with cerebellar haemorrhage on ultrasound, 25 (71%) had it on one side and 27 also had lesions above the tentorium; deaths and complications were more frequent than in 70 matched controls, and the authors called the lesion underrecognised.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16140713"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-16140713",
+     "title": "Cerebellar hemorrhage in the preterm infant: ultrasonographic findings and risk factors.",
+     "pmid": "16140713",
+     "year": 2005,
+     "journal": "Pediatrics",
+     "first_author": "Limperopoulos C",
+     "publication_type": "journal_article",
+     "doi": "10.1542/peds.2005-0556"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The figure 27 is worked out from 8 of 35 with isolated haemorrhage.",
+    "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus includes cerebellar haemorrhage among the injuries to look for and classify (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2005-09",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Of 35 preterm infants with cerebellar haemorrhage on ultrasound, 25 (71%) had it on one side and 27 also had lesions above the tentorium; deaths and complications were more frequent than in 70 matched controls, and the authors called the lesion underrecognised.",
+     "vi": "Trong 35 trẻ sinh non có xuất huyết tiểu não trên siêu âm, 25 trẻ (71%) bị một bên và 27 trẻ còn có tổn thương trên lều; tử vong và biến chứng gặp nhiều hơn so với 70 trẻ chứng ghép cặp, và các tác giả cho rằng tổn thương này chưa được nhận biết đầy đủ."
+    },
+    "people_as_listed": [
+     "Limperopoulos C",
+     "Benson CB",
+     "Bassan H",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0264",
+   "title": "Drainage, irrigation and fibrinolytic therapy: less severe cognitive disability at 2 years (2010)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Whitelaw and colleagues randomise 77 infants with ventricular dilatation.",
+   "claims": [
+    {
+     "text": "Death or severe disability at 2 years occurred in 21 of 39 (54%) after drainage, irrigation and fibrinolytic therapy and in 27 of 38 (71%) after standard care, and severe cognitive disability in 31% versus 59% of survivors, despite more secondary bleeding into the ventricles.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-20211949"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-20211949",
+     "title": "Randomized trial of drainage, irrigation and fibrinolytic therapy for premature infants with posthemorrhagic ventricular dilatation: developmental outcome at 2 years.",
+     "pmid": "20211949",
+     "year": 2010,
+     "journal": "Pediatrics",
+     "first_author": "Whitelaw A",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1542/peds.2009-1960"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The reduction in death or severe disability is given as an adjusted odds ratio (0.25, 95% CI 0.08 to 0.82); severe sensorimotor disability was not significantly reduced.",
+    "Not replaced in this timeline. Later source checked: a 2014 US guideline does not support intraventricular thrombolytic agents as a way to reduce shunting, an outcome other than the one reported here (PMID 25988778, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2010-04",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Death or severe disability at 2 years occurred in 21 of 39 (54%) after drainage, irrigation and fibrinolytic therapy and in 27 of 38 (71%) after standard care, and severe cognitive disability in 31% versus 59% of survivors, despite more secondary bleeding into the ventricles.",
+     "vi": "Tử vong hoặc khuyết tật nặng lúc 2 tuổi gặp ở 21 trên 39 trẻ (54%) sau dẫn lưu, tưới rửa và tiêu sợi huyết và ở 27 trên 38 trẻ (71%) sau điều trị chuẩn, còn khuyết tật nhận thức nặng ở 31% so với 59% trẻ sống sót, dù chảy máu thứ phát vào não thất nhiều hơn."
+    },
+    "people_as_listed": [
+     "Whitelaw A",
+     "Jary S",
+     "Kmita G",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0265",
+   "title": "US guideline on hydrocephalus after haemorrhage (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Systematic review with seven recommendations.",
+   "claims": [
+    {
+     "text": "The guideline made seven recommendations on hydrocephalus after haemorrhage in premature infants, three of them at Level I; it did not support routine serial lumbar puncture, intraventricular thrombolytic agents, or acetazolamide and furosemide as ways to reduce shunting, and found insufficient evidence on when to place a shunt.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-25988778"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-25988778",
+     "title": "Pediatric hydrocephalus: systematic literature review and evidence-based guidelines. Part 2: Management of posthemorrhagic hydrocephalus in premature infants.",
+     "pmid": "25988778",
+     "year": 2014,
+     "journal": "J Neurosurg Pediatr",
+     "first_author": "Mazzola CA",
+     "publication_type": "guideline",
+     "doi": "10.3171/2014.7.PEDS14322"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Written before the 2019 trial of treatment thresholds."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2014-11",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "The guideline made seven recommendations on hydrocephalus after haemorrhage in premature infants, three of them at Level I; it did not support routine serial lumbar puncture, intraventricular thrombolytic agents, or acetazolamide and furosemide as ways to reduce shunting, and found insufficient evidence on when to place a shunt.",
+     "vi": "Hướng dẫn đưa ra bảy khuyến cáo về não úng thủy sau xuất huyết ở trẻ sinh non, trong đó ba khuyến cáo ở mức I; tài liệu không ủng hộ chọc dò thắt lưng lặp lại thường quy, thuốc tiêu huyết khối trong não thất, hay acetazolamide và furosemide như cách làm giảm việc đặt shunt, và nhận thấy chưa đủ bằng chứng về thời điểm đặt shunt."
+    },
+    "people_as_listed": [
+     "Mazzola CA",
+     "Choudhri AF",
+     "Auguste KI",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0266",
+   "title": "Outcome tracked with late ultrasound and near-term MRI rather than early ultrasound (2015)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Hintz and colleagues follow 480 infants born before 28 weeks.",
+   "claims": [
+    {
+     "text": "In 480 infants born before 28 weeks who survived to near term, late ultrasound and near-term MRI, but not early ultrasound, were independently associated with death or neurodevelopmental impairment at 18 to 22 months; cerebellar lesions were rarely identified by ultrasound.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-25554820"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound",
+    "mri"
+   ],
+   "sources": [
+    {
+     "id": "PMID-25554820",
+     "title": "Neuroimaging and neurodevelopmental outcome in extremely preterm infants.",
+     "pmid": "25554820",
+     "year": 2015,
+     "journal": "Pediatrics",
+     "first_author": "Hintz SR",
+     "publication_type": "journal_article",
+     "doi": "10.1542/peds.2014-0898"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Infants who died before near-term imaging were not included, so early severe haemorrhage is under-represented (editor's appraisal)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2015-01",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 480 infants born before 28 weeks who survived to near term, late ultrasound and near-term MRI, but not early ultrasound, were independently associated with death or neurodevelopmental impairment at 18 to 22 months; cerebellar lesions were rarely identified by ultrasound.",
+     "vi": "Ở 480 trẻ sinh trước 28 tuần sống đến gần đủ tháng, siêu âm muộn và MRI gần đủ tháng, chứ không phải siêu âm sớm, liên quan độc lập với tử vong hoặc suy giảm phát triển thần kinh lúc 18 đến 22 tháng; tổn thương tiểu não hiếm khi được siêu âm nhận ra."
+    },
+    "people_as_listed": [
+     "Hintz SR",
+     "Barnes PD",
+     "Bulas D",
+     "et al."
+    ],
+    "evidence_design": "cohort",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0267",
+   "title": "Early or late treatment of dilatation: shunt or death did not differ (2019)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "ELVIS trial, with outcome at 2 years reported in 2020.",
+   "claims": [
+    {
+     "text": "In 126 infants, shunt or death followed treatment at a lower ventricular threshold in 30% and at a higher one in 37% (P = 0.45), with more invasive procedures at the lower one. At 2 years, death or severe disability was seen in 35% and 51% (P = 0.07); after adjustment, the odds were lower with early treatment (odds ratio 0.24, 95% CI 0.07 to 0.87).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-29440132",
+      "PMID-32800815"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-29440132",
+     "title": "Treatment thresholds for intervention in posthaemorrhagic ventricular dilation: a randomised controlled trial.",
+     "pmid": "29440132",
+     "year": 2019,
+     "journal": "Arch Dis Child Fetal Neonatal Ed",
+     "first_author": "de Vries LS",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1136/archdischild-2017-314206"
+    },
+    {
+     "id": "PMID-32800815",
+     "title": "Randomized Controlled Early versus Late Ventricular Intervention Study in Posthemorrhagic Ventricular Dilatation: Outcome at 2 Years.",
+     "pmid": "32800815",
+     "year": 2020,
+     "journal": "J Pediatr",
+     "first_author": "Cizmeci MN",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1016/j.jpeds.2020.08.014"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The authors describe the adjusted 2-year result as a post hoc analysis; 113 of 126 infants were assessed.",
+    "Not replaced in this timeline. Later source checked: a 2026 multicentre comparison found no significant difference in surgical complications between early and late intervention centres (PMID 42320053, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2019-01",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 126 infants, shunt or death followed treatment at a lower ventricular threshold in 30% and at a higher one in 37% (P = 0.45), with more invasive procedures at the lower one. At 2 years, death or severe disability was seen in 35% and 51% (P = 0.07); after adjustment, the odds were lower with early treatment (odds ratio 0.24, 95% CI 0.07 to 0.87).",
+     "vi": "Ở 126 trẻ, đặt shunt hoặc tử vong gặp ở 30% khi điều trị ở ngưỡng não thất thấp và 37% ở ngưỡng cao (P = 0,45), với nhiều thủ thuật xâm lấn hơn ở ngưỡng thấp. Lúc 2 tuổi, tử vong hoặc khuyết tật nặng gặp ở 35% và 51% (P = 0,07); sau hiệu chỉnh, khả năng này thấp hơn khi điều trị sớm (tỉ số chênh 0,24, KTC 95% 0,07 đến 0,87)."
+    },
+    "people_as_listed": [
+     "de Vries LS",
+     "Groenendaal F",
+     "Liem KD",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0268",
+   "title": "Trial of cord milking stopped after more severe haemorrhage than with delayed clamping (2019)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Katheria and colleagues, infants born at 23 to 31 weeks.",
+   "claims": [
+    {
+     "text": "Among 474 infants, severe haemorrhage occurred in 8% after umbilical cord milking and 3% after delayed clamping, and in 22% versus 6% of those born at 23 to 27 weeks; death or severe haemorrhage together did not differ significantly (12% versus 8%).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-31742630"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-31742630",
+     "title": "Association of Umbilical Cord Milking vs Delayed Umbilical Cord Clamping With Death or Severe Intraventricular Hemorrhage Among Preterm Infants.",
+     "pmid": "31742630",
+     "year": 2019,
+     "journal": "JAMA",
+     "first_author": "Katheria A",
+     "publication_type": "randomized_controlled_trial",
+     "doi": "10.1001/jama.2019.16004"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The trial ended early and the comparison was made afterwards, which the authors say precludes definitive conclusions.",
+    "Not replaced in this timeline. Later source checked: a 2023 meta-analysis of individual data found no clear difference in death between milking and deferred clamping; its abstract does not report haemorrhage (PMID 37977169, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2019-11-19",
+    "date_precision": "day",
+    "milestone_type": "safety",
+    "what_changed": {
+     "en": "Among 474 infants, severe haemorrhage occurred in 8% after umbilical cord milking and 3% after delayed clamping, and in 22% versus 6% of those born at 23 to 27 weeks; death or severe haemorrhage together did not differ significantly (12% versus 8%).",
+     "vi": "Trong 474 trẻ, xuất huyết nặng xảy ra ở 8% sau vuốt máu cuống rốn và 3% sau kẹp rốn chậm, và ở 22% so với 6% trẻ sinh lúc 23 đến 27 tuần; tử vong hoặc xuất huyết nặng gộp lại không khác biệt có ý nghĩa (12% so với 8%)."
+    },
+    "people_as_listed": [
+     "Katheria A",
+     "Reister F",
+     "Essers J",
+     "et al."
+    ],
+    "evidence_design": "rct",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0269",
+   "title": "American Academy of Pediatrics report on routine neuroimaging of the preterm brain (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Clinical report on modality and timing.",
+   "claims": [
+    {
+     "text": "An American Academy of Pediatrics clinical report reviewed the imaging modalities available for the preterm brain, their indications, timing and prognostic value, and noted significant variability between neonatal units.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-33106343"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound",
+    "mri",
+    "ct"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33106343",
+     "title": "Routine Neuroimaging of the Preterm Brain.",
+     "pmid": "33106343",
+     "year": 2020,
+     "journal": "Pediatrics",
+     "first_author": "Hand IL",
+     "publication_type": "guideline",
+     "doi": "10.1542/peds.2020-029082"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The modality tags are the editor's; the abstract does not name the modalities."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2020-11",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "An American Academy of Pediatrics clinical report reviewed the imaging modalities available for the preterm brain, their indications, timing and prognostic value, and noted significant variability between neonatal units.",
+     "vi": "Một báo cáo lâm sàng của Viện Hàn lâm Nhi khoa Hoa Kỳ xem xét các phương pháp hình ảnh dùng cho não trẻ sinh non, chỉ định, thời điểm và giá trị tiên lượng, và ghi nhận sự khác nhau đáng kể giữa các đơn vị sơ sinh."
+    },
+    "people_as_listed": [
+     "Hand IL",
+     "Shellhaas RA",
+     "Milla SS"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "The abstract does not give the timing; the publisher's page did not open on 2026-12-26, so the full text was not read.",
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-0270",
+   "title": "Canadian consensus standardises screening and grading on ultrasound (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Experts from 31 neonatal units and their radiology departments.",
+   "claims": [
+    {
+     "text": "A Canadian task force kept the established grades, added a measurement of anterior horn width above 6 mm for grade III, graded each side of the brain separately, and proposed at least three routine scans, at 4 to 7 days, at 4 to 6 weeks and at about 36 weeks' corrected age.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-33763394"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33763394",
+     "title": "Consensus Approach for Standardizing the Screening and Classification of Preterm Brain Injury Diagnosed With Cranial Ultrasound: A Canadian Perspective.",
+     "pmid": "33763394",
+     "year": 2021,
+     "journal": "Front Pediatr",
+     "first_author": "Mohammad K",
+     "publication_type": "consensus_statement",
+     "doi": "10.3389/fped.2021.618236"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Read in the full text, only the parts on methods, grading and timing.",
+    "It addresses infants born before 32 weeks in one country."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "event_date": "2021",
+    "date_precision": "year",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "A Canadian task force kept the established grades, added a measurement of anterior horn width above 6 mm for grade III, graded each side of the brain separately, and proposed at least three routine scans, at 4 to 7 days, at 4 to 6 weeks and at about 36 weeks' corrected age.",
+     "vi": "Một nhóm công tác Canada giữ nguyên các độ đã có, thêm số đo bề rộng sừng trước trên 6 mm cho độ III, phân độ riêng từng bên não, và đề xuất ít nhất ba lần siêu âm thường quy, lúc 4 đến 7 ngày, lúc 4 đến 6 tuần và lúc khoảng 36 tuần tuổi hiệu chỉnh."
+    },
+    "people_as_listed": [
+     "Mohammad K",
+     "Scott JN",
+     "Leijser LM",
+     "et al."
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; none of the sources read for this timeline confirms it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0135",
+   "title": "Cranial ultrasound: more windows, more structured reports",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "One 2020 review describes extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and notes that the value of ultrasound depends highly on the observer; another from 2020 proposes a more detailed description of haemorrhage and infarction. A 2021 Canadian consensus likewise standardises grading and timing.",
+   "claims": [
+    {
+     "text": "One 2020 review describes extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and notes that the value of ultrasound depends highly on the observer; another from 2020 proposes a more detailed description of haemorrhage and infarction. A 2021 Canadian consensus likewise standardises grading and timing.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-32218539",
+      "PMID-32218535",
+      "PMID-33763394"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32218539",
+     "title": "State-of-the-art neonatal cerebral ultrasound: technique and reporting.",
+     "pmid": "32218539",
+     "year": 2020,
+     "journal": "Pediatr Res",
+     "first_author": "Dudink J",
+     "publication_type": "review",
+     "doi": "10.1038/s41390-020-0776-y"
+    },
+    {
+     "id": "PMID-32218535",
+     "title": "Cranial ultrasound findings in preterm germinal matrix haemorrhage, sequelae and outcome.",
+     "pmid": "32218535",
+     "year": 2020,
+     "journal": "Pediatr Res",
+     "first_author": "Parodi A",
+     "publication_type": "review",
+     "doi": "10.1038/s41390-020-0780-2"
+    },
+    {
+     "id": "PMID-33763394",
+     "title": "Consensus Approach for Standardizing the Screening and Classification of Preterm Brain Injury Diagnosed With Cranial Ultrasound: A Canadian Perspective.",
+     "pmid": "33763394",
+     "year": 2021,
+     "journal": "Front Pediatr",
+     "first_author": "Mohammad K",
+     "publication_type": "consensus_statement",
+     "doi": "10.3389/fped.2021.618236"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Whether structured reports change outcomes is not shown in these sources."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "statement": {
+     "en": "One 2020 review describes extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and notes that the value of ultrasound depends highly on the observer; another from 2020 proposes a more detailed description of haemorrhage and infarction. A 2021 Canadian consensus likewise standardises grading and timing.",
+     "vi": "Một tổng quan năm 2020 mô tả thêm các cửa sổ siêu âm, như xương chũm và thóp sau, đầu dò tần số cao hơn và báo cáo theo cấu trúc, và lưu ý giá trị của siêu âm phụ thuộc nhiều vào người làm; một tổng quan khác cũng năm 2020 đề xuất cách mô tả chi tiết hơn về xuất huyết và nhồi máu. Một đồng thuận Canada năm 2021 cũng chuẩn hóa phân độ và thời điểm."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0136",
+   "title": "Prevention: antenatal corticosteroids probably help, phenobarbital shows little or no difference",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2020 Cochrane review reports that antenatal corticosteroids probably reduce intraventricular haemorrhage (risk ratio 0.58, 12 studies, moderate certainty). A 2023 Cochrane review suggests that postnatal phenobarbital makes little to no difference (risk ratio 1.00, 10 trials, low certainty). A 2026 review lists indomethacin among several strategies and says that overall benefits and risks need to be considered before any is made routine.",
+   "claims": [
+    {
+     "text": "A 2020 Cochrane review reports that antenatal corticosteroids probably reduce intraventricular haemorrhage (risk ratio 0.58, 12 studies, moderate certainty). A 2023 Cochrane review suggests that postnatal phenobarbital makes little to no difference (risk ratio 1.00, 10 trials, low certainty). A 2026 review lists indomethacin among several strategies and says that overall benefits and risks need to be considered before any is made routine.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-33368142",
+      "PMID-36924438",
+      "PMID-42230217"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate"
+   ],
+   "sources": [
+    {
+     "id": "PMID-33368142",
+     "title": "Antenatal corticosteroids for accelerating fetal lung maturation for women at risk of preterm birth.",
+     "pmid": "33368142",
+     "year": 2020,
+     "journal": "Cochrane Database Syst Rev",
+     "first_author": "McGoldrick E",
+     "publication_type": "review",
+     "doi": "10.1002/14651858.CD004454.pub4"
+    },
+    {
+     "id": "PMID-36924438",
+     "title": "Postnatal phenobarbital for the prevention of intraventricular haemorrhage in preterm infants.",
+     "pmid": "36924438",
+     "year": 2023,
+     "journal": "Cochrane Database Syst Rev",
+     "first_author": "Romantsik O",
+     "publication_type": "review",
+     "doi": "10.1002/14651858.CD001691.pub4"
+    },
+    {
+     "id": "PMID-42230217",
+     "title": "Strategies for prevention of intraventricular hemorrhage in the neonatal intensive care unit.",
+     "pmid": "42230217",
+     "year": 2026,
+     "journal": "Semin Fetal Neonatal Med",
+     "first_author": "Abda A",
+     "publication_type": "review",
+     "doi": "10.1016/j.siny.2026.101730"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The three reviews ask different questions, so they do not rank the measures against each other."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-ivh-prematurity",
+    "entity": "ivh",
+    "statement": {
+     "en": "A 2020 Cochrane review reports that antenatal corticosteroids probably reduce intraventricular haemorrhage (risk ratio 0.58, 12 studies, moderate certainty). A 2023 Cochrane review suggests that postnatal phenobarbital makes little to no difference (risk ratio 1.00, 10 trials, low certainty). A 2026 review lists indomethacin among several strategies and says that overall benefits and risks need to be considered before any is made routine.",
+     "vi": "Một tổng quan Cochrane năm 2020 ghi nhận corticosteroid trước sinh có lẽ làm giảm xuất huyết não thất (tỉ số nguy cơ 0,58, 12 nghiên cứu, độ chắc chắn trung bình). Một tổng quan Cochrane năm 2023 gợi ý phenobarbital sau sinh tạo ra rất ít hoặc không tạo ra khác biệt (tỉ số nguy cơ 1,00, 10 thử nghiệm, độ chắc chắn thấp). Một tổng quan năm 2026 liệt kê indomethacin trong số nhiều chiến lược, và các tác giả kết luận rằng cần cân nhắc lợi ích và nguy cơ tổng thể trước khi áp dụng thường quy."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}

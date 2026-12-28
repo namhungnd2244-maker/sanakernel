@@ -137,7 +137,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Status 'current': a 2022 meta-analysis finds ultrasound the most accurate way to make the diagnosis (PMID 36043474, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2022 meta-analysis finds ultrasound the most accurate way to make the diagnosis (PMID 36043474, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -241,7 +241,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -316,7 +316,7 @@
      ],
      "unverified": [
       "The limitation about later overlap and cut-offs rests on the 2022 meta-analysis in this timeline, not on this paper.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -357,7 +357,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Ten cases without a comparison group.",
-    "Status 'current': a 2025 meta-analysis still compares laparoscopic with open surgery and finds both effective (PMID 41283384, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2025 meta-analysis still compares laparoscopic with open surgery and finds both effective (PMID 41283384, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -430,7 +430,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "Single centre; negative scans were confirmed by chart review.",
-    "Status 'current': a 2022 meta-analysis finds ultrasound the most accurate way to make the diagnosis (PMID 36043474, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2022 meta-analysis finds ultrasound the most accurate way to make the diagnosis (PMID 36043474, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -537,7 +537,7 @@
      ],
      "unverified": [
       "PubMed labels the study a controlled clinical trial, but its abstract describes no control group; it is recorded as a case series.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -610,8 +610,8 @@
       "PubMed"
      ],
      "unverified": [
-      "PubMed lists a published correction (Lancet 2000;355(9205):758); it has no PubMed record of its own that could be found, and its content was not read.",
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "PubMed lists a published correction (Lancet 2000;355(9205):758); a search found no PubMed record of its own, and its content was not read.",
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -684,7 +684,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -758,7 +758,7 @@
       "PubMed"
      ],
      "unverified": [
-      "Status 'current' means only that no later milestone in this timeline replaces it; no current guideline was found to confirm it as today's practice."
+      "Not replaced in this timeline: this says only that no later milestone here replaces it; no current guideline was found to confirm it as today's practice."
      ]
     }
    }
@@ -796,7 +796,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "The review reports large heterogeneity and could not pool canal length or diameter."
+    "The review reports large heterogeneity and did not pool canal length or diameter."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,

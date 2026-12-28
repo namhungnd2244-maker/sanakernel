@@ -104,7 +104,7 @@ class TopHundredBatchOneTests(unittest.TestCase):
         for bundle in self.bundles.values():
             for record in bundle.milestones:
                 self.assertEqual(record.timeline["milestone_status"], "current")
-                named = any(n.startswith("Status 'current': ") and "PMID" in n for n in record.limitations)
+                named = any(n.startswith("Not replaced in this timeline. Later source checked: ") and "PMID" in n for n in record.limitations)
                 caveat = any("no current guideline was found" in n for n in record.timeline["verification"]["unverified"])
                 self.assertNotEqual(named, caveat, record.id)
 
