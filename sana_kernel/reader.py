@@ -11,6 +11,7 @@ import threading
 from typing import Any, Callable, Dict, List, Optional
 import xml.etree.ElementTree as ET  # nosec B405 - parsing goes through article_intake
 
+from .abstracts import from_europe
 from .article_intake import (Fetch, IntakeError, _licence, _open_full_text, _pmc_abstract, _pubmed,
                              _pubmed_record, _text, open_pdf, read_figures)
 from .provenance import ProvenanceError, _http_get
@@ -141,6 +142,16 @@ def read_document(item: Dict[str, Any], pmcid: str = "", *, fetch: Optional[Fetc
             record = _pubmed(item["doi"].lower(), fetch)[0]
     except (ProvenanceError, IntakeError) as exc:
         problems.append({"provider": "PubMed", "problem": str(exc)})
+    # PubMed may refuse this computer. Europe PMC carries the same abstracts.
+    if pubmed and not (record or {}).get("abstract") and re.fullmatch(r"[1-9]\d{0,8}", item.get("pmid") or ""):
+        try:
+            other = from_europe([item["pmid"]], fetch).get(item["pmid"])
+            if other:
+                record = {**(record or {}), "abstract": other["abstract"], "authors": (record or {}).get("authors") or other["authors"], "mesh": (record or {}).get("mesh") or other["keywords"]}
+                if other["abstract"]:
+                    problems = [one for one in problems if one["provider"] != "PubMed"]
+        except (ProvenanceError, IntakeError) as exc:
+            problems.append({"provider": "Europe PMC", "problem": str(exc)})
     pmcid = pmcid or (record or {}).get("pmcid") or item.get("pmc") or ""
     full = None
     try:
