@@ -260,7 +260,7 @@
    "summary": "Ein, Marshall and Girvan treat perforation without laparotomy.",
    "claims": [
     {
-     "text": "Five newborns weighing 760 to 1600 g, too ill for laparotomy, had their perforated enterocolitis drained through a small incision under local anaesthesia; all improved within a week, two died of other causes, and one of the three survivors later needed a stricture resected.",
+     "text": "Five newborns weighing 760 to 1600 g, too ill for laparotomy, had their perforated enterocolitis drained through a small incision under local anaesthesia; the abdomen improved in all within a week, two died of other causes, and one of the three survivors later needed a stricture resected.",
      "kind": "evidence",
      "source_ids": [
       "PMID-592076"
@@ -300,8 +300,8 @@
     "date_precision": "month",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "Five newborns weighing 760 to 1600 g, too ill for laparotomy, had their perforated enterocolitis drained through a small incision under local anaesthesia; all improved within a week, two died of other causes, and one of the three survivors later needed a stricture resected.",
-     "vi": "Năm trẻ sơ sinh nặng 760 đến 1600 g, quá nặng để mổ bụng, được dẫn lưu ổ bụng do viêm ruột hoại tử thủng qua một đường rạch nhỏ dưới gây tê tại chỗ; tất cả cải thiện trong vòng một tuần, hai trẻ tử vong vì nguyên nhân khác, và một trong ba trẻ sống sót về sau cần cắt đoạn hẹp."
+     "en": "Five newborns weighing 760 to 1600 g, too ill for laparotomy, had their perforated enterocolitis drained through a small incision under local anaesthesia; the abdomen improved in all within a week, two died of other causes, and one of the three survivors later needed a stricture resected.",
+     "vi": "Năm trẻ sơ sinh cân nặng 760 đến 1600 g, bệnh quá nguy kịch để mổ bụng, được dẫn lưu ổ bụng do viêm ruột hoại tử thủng qua một đường rạch nhỏ dưới gây tê tại chỗ; tình trạng bụng của tất cả cải thiện trong vòng một tuần, hai trẻ tử vong vì nguyên nhân khác, và một trong ba trẻ sống sót về sau cần cắt đoạn hẹp."
     },
     "people_as_listed": [
      "Ein SH",
@@ -789,7 +789,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Retrospective, one centre's cases from 2003 to 2005.",
+    "Retrospective, cases from 2003 to 2005.",
     "Not replaced in this timeline. Later source checked: a 2022 review still describes ultrasound as a complement to radiographs in this disease (PMID 34654968, read as an abstract)."
    ],
    "evidence_population": "pediatric",
@@ -804,7 +804,7 @@
     "milestone_type": "imaging_method",
     "what_changed": {
      "en": "Among 40 infants scanned before any operation, free gas (six) and focal fluid collections (three) were seen only in the 22 who needed surgery or died; three or more of seven other signs, among them absent perfusion, wall thinning and portal venous gas, also went with an adverse outcome.",
-     "vi": "Trong 40 trẻ được siêu âm trước mọi phẫu thuật, khí tự do (sáu trẻ) và ổ dịch khu trú (ba trẻ) chỉ gặp ở nhóm 22 trẻ được mổ hoặc tử vong; có từ ba trở lên trong bảy dấu hiệu khác, gồm mất tưới máu, mỏng thành ruột và khí tĩnh mạch cửa, cũng đi kèm kết cục xấu."
+     "vi": "Trong 40 trẻ được siêu âm trước mọi phẫu thuật, khí tự do (sáu trẻ) và ổ dịch khu trú (ba trẻ) chỉ gặp ở nhóm 22 trẻ được mổ hoặc tử vong; có từ ba trở lên trong bảy dấu hiệu khác, trong đó có mất tưới máu, mỏng thành ruột và khí tĩnh mạch cửa, cũng đi kèm kết cục xấu."
     },
     "people_as_listed": [
      "Silva CT",
@@ -1008,7 +1008,7 @@
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
     "The reference standard, modified Bell staging, itself includes radiographic signs (editor's appraisal).",
-    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports that ultrasound and radiographs each show some signs more often than the other (PMID 42591361, read as an abstract)."
+    "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports that ultrasound shows portal venous gas more often than radiographs, with no significant difference for the other signs compared (PMID 42591361, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1195,7 +1195,7 @@
    "summary": "Colaizy and colleagues randomise 483 infants.",
    "claims": [
     {
-     "text": "Cognitive scores at 22 to 26 months did not differ between donor milk and preterm formula (80.7 and 81.1); enterocolitis occurred in 4.2% on donor milk and 9.0% on formula, and weight gain was slower on donor milk.",
+     "text": "In infants who received little or no milk from their own mothers, cognitive scores at 22 to 26 months did not differ between donor milk and preterm formula (80.7 and 81.1); enterocolitis occurred in 4.2% on donor milk and 9.0% on formula, and weight gain was slower on donor milk.",
      "kind": "evidence",
      "source_ids": [
       "PMID-38497706"
@@ -1235,8 +1235,8 @@
     "date_precision": "day",
     "milestone_type": "treatment_trial",
     "what_changed": {
-     "en": "Cognitive scores at 22 to 26 months did not differ between donor milk and preterm formula (80.7 and 81.1); enterocolitis occurred in 4.2% on donor milk and 9.0% on formula, and weight gain was slower on donor milk.",
-     "vi": "Điểm nhận thức lúc 22 đến 26 tháng không khác biệt giữa sữa hiến tặng và sữa công thức cho trẻ non tháng (80,7 và 81,1); viêm ruột hoại tử xảy ra ở 4,2% trẻ dùng sữa hiến tặng và 9,0% trẻ dùng sữa công thức, và tăng cân chậm hơn khi dùng sữa hiến tặng."
+     "en": "In infants who received little or no milk from their own mothers, cognitive scores at 22 to 26 months did not differ between donor milk and preterm formula (80.7 and 81.1); enterocolitis occurred in 4.2% on donor milk and 9.0% on formula, and weight gain was slower on donor milk.",
+     "vi": "Ở trẻ được rất ít hoặc không được sữa của mẹ ruột, điểm nhận thức lúc 22 đến 26 tháng không khác biệt giữa sữa hiến tặng và sữa công thức cho trẻ non tháng (80,7 và 81,1); viêm ruột hoại tử xảy ra ở 4,2% trẻ dùng sữa hiến tặng và 9,0% trẻ dùng sữa công thức, và tăng cân chậm hơn khi dùng sữa hiến tặng."
     },
     "people_as_listed": [
      "Colaizy TT",
@@ -1398,7 +1398,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "The 2026 analysis compared how often signs were seen, not how often they were right."
+    "The 2026 analysis compared how often signs were seen, not how often they were right.",
+    "The Turkish guideline was read in the full text."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1427,10 +1428,10 @@
    "title": "Probiotics: pooled trials look favourable, society papers differ",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly, with little or no effect shown in extremely preterm infants. A 2020 European position paper gives a conditional recommendation for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
+   "summary": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly; in extremely preterm infants, on few data, they may have little or no effect. A 2020 European position paper gives a conditional recommendation, with low certainty, for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
    "claims": [
     {
-     "text": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly, with little or no effect shown in extremely preterm infants. A 2020 European position paper gives a conditional recommendation for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
+     "text": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly; in extremely preterm infants, on few data, they may have little or no effect. A 2020 European position paper gives a conditional recommendation, with low certainty, for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-37493095",
@@ -1480,7 +1481,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "Products and strains differ between trials; sepsis caused by a probiotic has been reported (PMID 42671836).",
+    "Products and strains differ between trials; one cohort that saw less enterocolitis with probiotics also reported a sepsis case caused by the probiotic, and more deaths from other causes, with overall deaths unchanged (PMID 42671836).",
     "The American paper is a clinical report and concerns the products available in the United States."
    ],
    "evidence_population": "pediatric",
@@ -1492,8 +1493,8 @@
     "disease_id": "peds-necrotising-enterocolitis",
     "entity": "nec",
     "statement": {
-     "en": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly, with little or no effect shown in extremely preterm infants. A 2020 European position paper gives a conditional recommendation for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
-     "vi": "Một tổng quan Cochrane năm 2023 gồm 60 thử nghiệm ghi nhận men vi sinh có thể làm giảm viêm ruột hoại tử (tỉ số nguy cơ 0,54, độ chắc chắn thấp) và có lẽ làm giảm nhẹ tử vong, còn ở trẻ cực non thì ít hoặc không thấy tác dụng. Một tài liệu quan điểm châu Âu năm 2020, do nhóm chuyên gia về dinh dưỡng đề xuất, ủng hộ có điều kiện một số chủng nếu đạt các yêu cầu an toàn, trong khi một tài liệu năm 2021 của Viện Hàn lâm Nhi khoa Hoa Kỳ nêu rằng bằng chứng hiện có không ủng hộ việc dùng thường quy cho mọi trẻ."
+     "en": "A 2023 Cochrane review of 60 trials reports that probiotics may reduce enterocolitis (risk ratio 0.54, low certainty) and probably reduce mortality slightly; in extremely preterm infants, on few data, they may have little or no effect. A 2020 European position paper gives a conditional recommendation, with low certainty, for certain strains if safety conditions are met, while a 2021 paper of the American Academy of Pediatrics states that current evidence does not support routine, universal use.",
+     "vi": "Một tổng quan Cochrane năm 2023 gồm 60 thử nghiệm ghi nhận men vi sinh có thể làm giảm viêm ruột hoại tử (tỉ số nguy cơ 0,54, độ chắc chắn thấp) và có lẽ làm giảm nhẹ tử vong, còn ở trẻ cực non, với ít dữ liệu, có thể ít hoặc không có tác dụng. Nhóm tác giả của một tài liệu quan điểm châu Âu năm 2020 đưa ra khuyến cáo có điều kiện, độ chắc chắn thấp, cho một số chủng nếu đạt các yêu cầu an toàn, trong khi một tài liệu năm 2021 của Viện Hàn lâm Nhi khoa Hoa Kỳ nêu rằng bằng chứng hiện có không ủng hộ việc dùng thường quy cho mọi trẻ."
     },
     "as_of": "2026-12-26",
     "verification": {

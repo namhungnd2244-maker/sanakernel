@@ -81,8 +81,8 @@
  ],
  "gaps": [
   {
-   "en": "No formal imaging guideline for suspected malrotation was found on PubMed; a 2026 international survey also says that formal guidelines are awaited.",
-   "vi": "Không tìm thấy hướng dẫn hình ảnh học chính thức nào về nghi ngờ ruột xoay bất toàn trên PubMed; một khảo sát quốc tế năm 2026 cũng cho biết hướng dẫn chính thức vẫn đang được chờ đợi."
+   "en": "No formal imaging guideline for suspected malrotation was found on PubMed; in a 2026 international survey, respondents named formal guidelines as what would most help ultrasound to be adopted.",
+   "vi": "Không tìm thấy hướng dẫn hình ảnh học chính thức nào về nghi ngờ ruột xoay bất toàn trên PubMed; trong một khảo sát quốc tế năm 2026, người trả lời nêu hướng dẫn chính thức là điều giúp ích nhất cho việc áp dụng siêu âm."
   },
   {
    "en": "William Ladd's own papers of the 1930s were not found on PubMed, so his operation has no milestone here.",
@@ -843,7 +843,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Nine children in one centre over 18 months; the length of follow-up is not in the abstract.",
+    "Nine children over 18 months; the length of follow-up is not in the abstract.",
     "Not replaced in this timeline. Later source checked: a 2026 meta-analysis reports faster recovery and fewer complications with laparoscopy, but more postoperative volvulus and reoperation (PMID 42264504, read as an abstract)."
    ],
    "evidence_population": "pediatric",
@@ -1152,7 +1152,8 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "A systematic review by a society committee, not a graded guideline."
+    "A systematic review by a society committee, not a graded guideline.",
+    "The review also gives views on when surgery or observation fits patients without symptoms; they are left out here because this timeline gives no advice."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -1549,6 +1550,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "In a survey of 179 hospitals (PMID 42776228), ultrasound was the initial test in 78.2% of European, 28.9% of North American and 61.1% of other hospitals.",
+    "The figures for the contrast series come from the full text of the 2021 meta-analysis.",
     "Pooled accuracy leaves out much of the problem of inconclusive scans: 37.8% in one 2026 American study (PMID 43072556)."
    ],
    "evidence_population": "mixed",

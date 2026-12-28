@@ -154,11 +154,12 @@ bên nào.
 
 ## Top 100 common pediatric diseases / 100 bệnh nhi thường gặp
 
-[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batches 1
-and 2 add three each, with 6 or 7 key milestones per timeline, all DRAFT, AI-assisted and checked on PubMed
-(abstracts or titles, not full papers, unless a record says otherwise) on 2026-12-26. / Danh sách 100 bệnh dự
-kiến kèm căn cứ; đợt 1 và đợt 2 mỗi đợt thêm ba trục, mỗi trục 6 hoặc 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
-không phải toàn văn, trừ khi bản ghi nói khác).
+[top-100.md](top-100.md) lists the 100 diseases planned for timelines, with the basis for each. Batches 1,
+2 and 3 add three each, with 6 or 7 key milestones per timeline, all DRAFT, AI-assisted and checked on PubMed
+(abstracts or titles, not full papers, unless a record says otherwise) on 2026-12-26.
+Their Vietnamese notes are unreviewed AI drafts too. / Danh sách 100 bệnh dự
+kiến kèm căn cứ; đợt 1, 2 và 3 mỗi đợt thêm ba trục, mỗi trục 6 hoặc 7 mốc chính, đều là BẢN NHÁP, có AI hỗ trợ, đã kiểm tra trên PubMed (tóm tắt hoặc tựa đề,
+không phải toàn văn, trừ khi bản ghi nói khác). Phần ghi chú tiếng Việt cũng là bản nháp AI chưa được duyệt.
 
 | Timeline / Trục | Milestones / Mốc | Trends / Xu hướng |
 |---|---|---|
@@ -168,3 +169,6 @@ không phải toàn văn, trừ khi bản ghi nói khác).
 | `peds-pneumonia.json`: community-acquired pneumonia / viêm phổi cộng đồng | 20 (1978–2026) | 2 |
 | `peds-appendicitis.json`: acute appendicitis / viêm ruột thừa cấp | 17 (1983–2025), one shared / 1 mốc dùng chung | 3 |
 | `peds-uti-reflux.json`: urinary tract infection and vesicoureteral reflux / nhiễm khuẩn tiết niệu và trào ngược bàng quang - niệu quản | 20 (1960–2026) | 3 |
+| `peds-malrotation.json`: malrotation and midgut volvulus / ruột xoay bất toàn và xoắn ruột giữa | 18 (1972–2025) | 2 |
+| `peds-necrotising-enterocolitis.json`: necrotising enterocolitis / viêm ruột hoại tử | 17 (1964–2025) | 2 |
+| `peds-ivh-prematurity.json`: intraventricular haemorrhage of prematurity / xuất huyết não thất ở trẻ sinh non | 20 (1976–2021) | 2 |

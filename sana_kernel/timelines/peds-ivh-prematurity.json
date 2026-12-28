@@ -331,14 +331,15 @@
       "PubMed"
      ],
      "unverified": [
-      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. Another letter on ultrasound of newborn heads appears on the page before it (PMID 87910)."
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content. The study design is assumed.",
+      "Another letter on ultrasound of newborn heads appears on the page before it (PMID 87910)."
      ]
     }
    }
   },
   {
    "id": "SANA-HIS-D02-0254",
-   "title": "Serial CT: most bleeding seen early, and poorly predicted by clinical signs (1979)",
+   "title": "Serial CT: bleeding often seen within 48 hours, and poorly matched by clinical signs (1979)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Lee and colleagues scan 30 ventilated infants repeatedly.",
@@ -448,6 +449,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
+    "The authors found that CT showed the full extent of haemorrhages better.",
     "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus calls cranial ultrasound the modality of choice for evaluating preterm brain injury (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
    ],
    "evidence_population": "pediatric",
@@ -519,7 +521,7 @@
    "certainty": "not_assessed",
    "limitations": [
     "Historical milestone: describes what changed, not what to do today.",
-    "Measured in an axial plane through the temporal bone; the coronal plane was compared in 50 infants.",
+    "Measured in an axial plane through the temporoparietal bone; the coronal plane was compared in 50 infants.",
     "Not replaced in this timeline. Later source checked: a 2021 Canadian consensus still uses the ventricular index, together with the anterior horn width, to follow dilatation (PMID 33763394, read in the full text, only the parts on methods, grading and timing)."
    ],
    "evidence_population": "pediatric",
@@ -770,7 +772,7 @@
   },
   {
    "id": "SANA-HIS-D02-0260",
-   "title": "Indomethacin: less severe haemorrhage, no better survival without impairment (2001)",
+   "title": "Indomethacin: severe haemorrhage less frequent, no better survival without impairment (2001)",
    "record_type": "HISTORY_MILESTONE",
    "domain": "D02",
    "summary": "Schmidt and colleagues randomise 1,202 infants of 500 to 999 g.",
@@ -1587,10 +1589,10 @@
    "title": "Cranial ultrasound: more windows, more structured reports",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "Two 2020 reviews by European groups describe extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and propose a more detailed description of haemorrhage and infarction; they note that the value of ultrasound depends highly on the observer. A 2021 Canadian consensus likewise standardises grading and timing.",
+   "summary": "One 2020 review describes extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and notes that the value of ultrasound depends highly on the observer; another from 2020 proposes a more detailed description of haemorrhage and infarction. A 2021 Canadian consensus likewise standardises grading and timing.",
    "claims": [
     {
-     "text": "Two 2020 reviews by European groups describe extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and propose a more detailed description of haemorrhage and infarction; they note that the value of ultrasound depends highly on the observer. A 2021 Canadian consensus likewise standardises grading and timing.",
+     "text": "One 2020 review describes extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and notes that the value of ultrasound depends highly on the observer; another from 2020 proposes a more detailed description of haemorrhage and infarction. A 2021 Canadian consensus likewise standardises grading and timing.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-32218539",
@@ -1647,8 +1649,8 @@
     "disease_id": "peds-ivh-prematurity",
     "entity": "ivh",
     "statement": {
-     "en": "Two 2020 reviews by European groups describe extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and propose a more detailed description of haemorrhage and infarction; they note that the value of ultrasound depends highly on the observer. A 2021 Canadian consensus likewise standardises grading and timing.",
-     "vi": "Hai tổng quan năm 2020 của các nhóm châu Âu mô tả thêm các cửa sổ siêu âm, như xương chũm và thóp sau, đầu dò tần số cao hơn và báo cáo theo cấu trúc, và đề xuất cách mô tả chi tiết hơn về xuất huyết và nhồi máu; các tác giả lưu ý giá trị của siêu âm phụ thuộc nhiều vào người làm. Một đồng thuận Canada năm 2021 cũng chuẩn hóa phân độ và thời điểm."
+     "en": "One 2020 review describes extra acoustic windows, such as the mastoid and posterior fontanelle, higher transducer frequencies and structured reporting, and notes that the value of ultrasound depends highly on the observer; another from 2020 proposes a more detailed description of haemorrhage and infarction. A 2021 Canadian consensus likewise standardises grading and timing.",
+     "vi": "Một tổng quan năm 2020 mô tả thêm các cửa sổ siêu âm, như xương chũm và thóp sau, đầu dò tần số cao hơn và báo cáo theo cấu trúc, và lưu ý giá trị của siêu âm phụ thuộc nhiều vào người làm; một tổng quan khác cũng năm 2020 đề xuất cách mô tả chi tiết hơn về xuất huyết và nhồi máu. Một đồng thuận Canada năm 2021 cũng chuẩn hóa phân độ và thời điểm."
     },
     "as_of": "2026-12-26",
     "verification": {
@@ -1662,7 +1664,7 @@
   },
   {
    "id": "SANA-TRN-D02-0136",
-   "title": "Prevention: reviews favour measures around birth and do not support phenobarbital",
+   "title": "Prevention: antenatal corticosteroids probably help, phenobarbital shows little or no difference",
    "record_type": "TREND_NOTE",
    "domain": "D02",
    "summary": "A 2020 Cochrane review reports that antenatal corticosteroids probably reduce intraventricular haemorrhage (risk ratio 0.58, 12 studies, moderate certainty). A 2023 Cochrane review suggests that postnatal phenobarbital makes little to no difference (risk ratio 1.00, 10 trials, low certainty). A 2026 review lists indomethacin among several strategies and says that overall benefits and risks need to be considered before any is made routine.",
@@ -1726,7 +1728,7 @@
     "entity": "ivh",
     "statement": {
      "en": "A 2020 Cochrane review reports that antenatal corticosteroids probably reduce intraventricular haemorrhage (risk ratio 0.58, 12 studies, moderate certainty). A 2023 Cochrane review suggests that postnatal phenobarbital makes little to no difference (risk ratio 1.00, 10 trials, low certainty). A 2026 review lists indomethacin among several strategies and says that overall benefits and risks need to be considered before any is made routine.",
-     "vi": "Một tổng quan Cochrane năm 2020 ghi nhận corticosteroid trước sinh có lẽ làm giảm xuất huyết não thất (tỉ số nguy cơ 0,58, 12 nghiên cứu, độ chắc chắn trung bình). Một tổng quan Cochrane năm 2023 gợi ý phenobarbital sau sinh tạo ra rất ít hoặc không tạo ra khác biệt (tỉ số nguy cơ 1,00, 10 thử nghiệm, độ chắc chắn thấp). Một tổng quan năm 2026 liệt kê indomethacin trong số nhiều chiến lược và lưu ý việc cân nhắc lợi ích và nguy cơ tổng thể trước khi áp dụng thường quy."
+     "vi": "Một tổng quan Cochrane năm 2020 ghi nhận corticosteroid trước sinh có lẽ làm giảm xuất huyết não thất (tỉ số nguy cơ 0,58, 12 nghiên cứu, độ chắc chắn trung bình). Một tổng quan Cochrane năm 2023 gợi ý phenobarbital sau sinh tạo ra rất ít hoặc không tạo ra khác biệt (tỉ số nguy cơ 1,00, 10 thử nghiệm, độ chắc chắn thấp). Một tổng quan năm 2026 liệt kê indomethacin trong số nhiều chiến lược, và các tác giả kết luận rằng cần cân nhắc lợi ích và nguy cơ tổng thể trước khi áp dụng thường quy."
     },
     "as_of": "2026-12-26",
     "verification": {

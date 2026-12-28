@@ -9,7 +9,10 @@ from sana_kernel.models import ValidationError
 from sana_kernel.timeline import PILOT_DIR, TimelineBundle, build_view, load_bundle, packaged_diseases, render_markdown
 from sana_kernel.timeline_vi import figures, translation_problems
 
-TRANSLATED = ("peds-mediastinal-tumour", "peds-renal-tumour", "peds-retroperitoneal-tumour")
+TRANSLATED = ("peds-mediastinal-tumour", "peds-renal-tumour", "peds-retroperitoneal-tumour",
+              "peds-intussusception", "peds-pyloric-stenosis", "peds-hip-dysplasia",
+              "peds-pneumonia", "peds-appendicitis", "peds-uti-reflux",
+              "peds-malrotation", "peds-necrotising-enterocolitis", "peds-ivh-prematurity")
 
 
 def vi_file(disease):
