@@ -13,7 +13,7 @@ import urllib.parse
 from sana_kernel import web_server
 from sana_kernel.provenance import ProvenanceError
 from sana_kernel.shelf import Shelf, ShelfError, download_file, item_key
-from test_article_intake import DOI, Providers, figure
+from test_article_intake import CC_BY, DOI, Providers, figure
 
 PDF = b"%PDF-1.7 synthetic"
 ITEM = {"doi": DOI, "pmid": "99", "pmc": "PMC1"}
@@ -95,6 +95,24 @@ class KeepingTests(ShelfCase):
                 self.assertEqual(dataset.downloads, [])
                 with self.assertRaises(ShelfError):
                     shelf.open("PMC1")
+
+    def test_a_waiver_for_the_data_does_not_hide_the_licence_of_the_article(self):
+        # The wording of BioMed Central: CC BY for the article, CC0 for its data.
+        self.dataset.licence_url = f"{CC_BY}</license-p><license-p>https://creativecommons.org/publicdomain/zero/1.0/"
+        self.assertEqual(self.shelf.sync([ITEM])["found"], 1)
+        self.assertEqual(self.shelf.entries()[DOI]["licence"][0], "CC BY 4.0")
+
+    def test_two_licences_of_the_article_are_still_not_a_confirmation(self):
+        self.dataset.licence_url = f"{CC_BY}</license-p><license-p>https://creativecommons.org/licenses/by-nc/4.0/"
+        self.assertEqual(self.shelf.sync([ITEM])["found"], 0)
+
+    def test_closed_articles_are_looked_at_again_once_after_the_rules_change(self):
+        self.shelf.record(DOI, "PMC1", None, "")
+        with self.shelf._connect() as db:
+            db.execute("PRAGMA user_version = 0")
+        self.assertEqual(self.new_shelf().sync([ITEM])["found"], 1)
+        self.shelf.record(DOI, "PMC1", None, "")
+        self.assertEqual(self.new_shelf().sync([ITEM])["found"], 0)
 
     def test_an_article_without_a_doi_is_matched_by_its_pmid(self):
         self.shelf.sync([{"doi": "", "pmid": "99", "pmc": "PMC1"}, {"doi": "", "pmid": "98", "pmc": "PMC1"}])
