@@ -79,6 +79,10 @@
    "vi": "Phẫu thuật mở cơ môn vị (Ramstedt, khoảng 110 năm trước một tổng quan lịch sử năm 2021, PMID 34172284) chưa có mốc vì chưa tìm được báo cáo gốc trên PubMed."
   },
   {
+   "en": "The 2021 Cochrane review dates the first description of laparoscopic pyloromyotomy to 1990 (PMID 33686649); that report was not found, so the 1991 paper stands in for it, with no claim that it was the first.",
+   "vi": "Tổng quan Cochrane năm 2021 ghi mô tả đầu tiên về mở cơ môn vị nội soi là năm 1990 (PMID 33686649); chưa tìm được báo cáo đó, vì vậy bài năm 1991 được dùng thay, không khẳng định đây là bài đầu tiên."
+  },
+  {
    "en": "The barium-meal signs used before ultrasound have no milestone yet.",
    "vi": "Chưa có mốc về các dấu hiệu chụp dạ dày với barium dùng trước thời siêu âm."
   },
@@ -886,13 +890,13 @@
   },
   {
    "id": "SANA-TRN-D02-0106",
-   "title": "Atropine described as a possible alternative",
+   "title": "Atropine described as a possible alternative to pyloromyotomy",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2016 meta-analysis reports benefit in 288 of 345 infants (83.5%) treated with atropine by vein and then by mouth, and describes it as a possible alternative, particularly in infants with major concurrent disease.",
+   "summary": "A 2016 meta-analysis opens by noting that pyloromyotomy is universally considered the treatment, then reports benefit in 288 of 345 infants (83.5%) treated with atropine by vein and then by mouth, and describes atropine as a possible alternative to surgery, particularly in infants with major concurrent disease.",
    "claims": [
     {
-     "text": "A 2016 meta-analysis reports benefit in 288 of 345 infants (83.5%) treated with atropine by vein and then by mouth, and describes it as a possible alternative, particularly in infants with major concurrent disease.",
+     "text": "A 2016 meta-analysis opens by noting that pyloromyotomy is universally considered the treatment, then reports benefit in 288 of 345 infants (83.5%) treated with atropine by vein and then by mouth, and describes atropine as a possible alternative to surgery, particularly in infants with major concurrent disease.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-27215474"
@@ -917,7 +921,8 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
-    "A ten-year-old review; no newer review was read."
+    "A ten-year-old review; no newer review was read.",
+    "The review pools 11 reports with 455 infants in all; the 2025 meta-analysis in this timeline calls pyloromyotomy the gold standard (PMID 41283384, read as an abstract)."
    ],
    "evidence_population": "pediatric",
    "ai_assisted": true,
@@ -928,8 +933,8 @@
     "disease_id": "peds-pyloric-stenosis",
     "entity": "pyloric stenosis",
     "statement": {
-     "en": "A 2016 meta-analysis reports benefit in 288 of 345 infants (83.5%) treated with atropine by vein and then by mouth, and describes it as a possible alternative, particularly in infants with major concurrent disease.",
-     "vi": "Một phân tích gộp năm 2016 ghi nhận 288 trên 345 nhũ nhi (83,5%) có lợi khi dùng atropine tĩnh mạch rồi uống, và mô tả đây là một lựa chọn thay thế có thể có, nhất là ở trẻ có bệnh nặng kèm theo."
+     "en": "A 2016 meta-analysis opens by noting that pyloromyotomy is universally considered the treatment, then reports benefit in 288 of 345 infants (83.5%) treated with atropine by vein and then by mouth, and describes atropine as a possible alternative to surgery, particularly in infants with major concurrent disease.",
+     "vi": "Một phân tích gộp năm 2016 mở đầu bằng nhận định phẫu thuật mở cơ môn vị được xem rộng rãi là điều trị chuẩn, rồi ghi nhận 288 trên 345 nhũ nhi (83,5%) có lợi khi dùng atropine tĩnh mạch rồi uống, và mô tả atropine là một lựa chọn thay thế có thể có cho phẫu thuật, nhất là ở trẻ có bệnh nặng kèm theo."
     },
     "as_of": "2026-12-26",
     "verification": {

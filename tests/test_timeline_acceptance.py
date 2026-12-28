@@ -54,11 +54,20 @@ class RecordFixTests(unittest.TestCase):
         self.assertNotIn("28674120", pmids)
 
     def test_steps_later_work_moved_on_from_are_not_called_current(self):
-        for bundle, numbers in ((self.renal, (46, 49, 51)), (self.retro, (9, 35, 41)), (self.pilot, (9,))):
+        for bundle, numbers in ((self.renal, (46, 49, 51)), (self.retro, (35, 41))):
             for number in numbers:
                 found = entry(bundle, number)
                 self.assertEqual(found["milestone_status"], "historical", number)
                 self.assertTrue(found["status_note"]["en"] and found["status_note"]["vi"])
+
+    def test_anti_gd2_antibody_is_not_called_a_step_left_behind(self):
+        """Review of PR #27, M-1: the 2018 trial dropped interleukin-2, not the antibody."""
+        for bundle in (self.pilot, self.retro):
+            found = entry(bundle, 9)
+            self.assertEqual(found["milestone_status"], "current")
+            self.assertIn("both groups received the anti-GD2 antibody", found["status_note"]["en"])
+            self.assertIn("cả hai nhóm đều dùng kháng thể kháng GD2", found["status_note"]["vi"])
+            self.assertIn("standard of care", found["status_note"]["en"])
 
     def test_later_trials_are_cited_as_sources(self):
         self.assertIn("31454045", [s["pmid"] for s in record(self.retro, 35).sources])

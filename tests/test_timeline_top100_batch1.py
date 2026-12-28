@@ -166,5 +166,29 @@ class TopHundredBatchOneTests(unittest.TestCase):
             self.assertIn(f"`{disease}`", text)
 
 
+class Batch1ReviewFollowUpTests(unittest.TestCase):
+    """Findings of the independent review of PR #26 (REVIEW_PR26_3f0b9be.md)."""
+
+    def setUp(self):
+        self.by_id = {r.id: r for d in BATCH for r in load_bundle(disease=d).records}
+
+    def test_atropine_trend_names_surgery_as_the_standard(self):
+        trend = self.by_id["SANA-TRN-D02-0106"]
+        statement = trend.timeline["statement"]
+        self.assertIn("pyloromyotomy is universally considered the treatment", statement["en"])
+        self.assertIn("điều trị chuẩn", statement["vi"])
+        self.assertIn("pyloromyotomy", trend.title)
+        self.assertTrue(any("41283384" in note for note in trend.limitations))
+
+    def test_barium_milestone_points_to_the_later_methods(self):
+        notes = self.by_id["SANA-HIS-D02-0101"].limitations
+        self.assertTrue(any("air and to saline" in note and "10052810" in note for note in notes))
+
+    def test_air_liquid_trend_keeps_the_cochrane_direction(self):
+        statement = self.by_id["SANA-TRN-D02-0103"].timeline["statement"]
+        self.assertIn("risk ratio 1.28", statement["en"])
+        self.assertIn("1,28", statement["vi"])
+
+
 if __name__ == "__main__":
     unittest.main()

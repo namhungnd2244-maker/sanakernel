@@ -134,6 +134,7 @@
    ],
    "certainty": "not_assessed",
    "limitations": [
+    "Later milestones in this timeline move to air and to saline under ultrasound; in the 1999 Cairo comparison, barium had 3 perforations in 50 children and air none in 50 (PMID 10052810).",
     "Historical milestone: describes what changed, not what to do today.",
     "Not replaced in this timeline. Later source checked: a 2026 European paediatric radiology paper calls enema reduction a common but very variable procedure (PMID 41364218, read as an abstract)."
    ],
@@ -1136,10 +1137,10 @@
    "title": "Air ahead of liquid overall, similar in recent studies",
    "record_type": "TREND_NOTE",
    "domain": "D02",
-   "summary": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
+   "summary": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had found that air may be more successful (risk ratio 1.28) but rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
    "claims": [
     {
-     "text": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
+     "text": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had found that air may be more successful (risk ratio 1.28) but rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
      "kind": "interpretation",
      "source_ids": [
       "PMID-41180717",
@@ -1198,8 +1199,8 @@
     "disease_id": "peds-intussusception",
     "entity": "intussusception",
     "statement": {
-     "en": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
-     "vi": "Một phân tích gộp năm 2025 gồm 29 nghiên cứu (9.281 bệnh nhân) ghi nhận hơi thành công nhiều hơn chất lỏng (tỉ số nguy cơ 1,22) nhưng tương đương trong các nghiên cứu sau năm 2011, và không khác biệt về thủng ruột; một tổng quan Cochrane năm 2017 từng xếp bằng chứng từ hai thử nghiệm (199 người tham gia) là chất lượng thấp. Một phân tích gộp năm 2026 về tháo bằng chất lỏng dưới siêu âm ở trẻ dưới 12 tháng ghi nhận 80% thành công và 2% thủng, với độ chắc chắn thấp."
+     "en": "A 2025 meta-analysis of 29 studies (9,281 patients) reports higher success with air than with liquid (risk ratio 1.22) but similar success in studies after 2011 and no difference in perforation; a 2017 Cochrane review had found that air may be more successful (risk ratio 1.28) but rated the evidence from two trials (199 participants) as low quality. A 2026 meta-analysis of ultrasound-guided liquid reduction in infants under 12 months reports 80% success and 2% perforation, with low certainty.",
+     "vi": "Một phân tích gộp năm 2025 gồm 29 nghiên cứu (9.281 bệnh nhân) ghi nhận hơi thành công nhiều hơn chất lỏng (tỉ số nguy cơ 1,22) nhưng tương đương trong các nghiên cứu sau năm 2011, và không khác biệt về thủng ruột; một tổng quan Cochrane năm 2017 từng ghi nhận hơi có thể thành công hơn (tỉ số nguy cơ 1,28) nhưng xếp bằng chứng từ hai thử nghiệm (199 người tham gia) là chất lượng thấp. Một phân tích gộp năm 2026 về tháo bằng chất lỏng dưới siêu âm ở trẻ dưới 12 tháng ghi nhận 80% thành công và 2% thủng, với độ chắc chắn thấp."
     },
     "as_of": "2026-12-26",
     "verification": {
