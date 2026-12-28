@@ -660,4 +660,12 @@ b.match{background:var(--mark);box-shadow:0 0 0 3px var(--mark);border-radius:3p
   .ask{flex-direction:column}
   .rule{padding:22px 18px}
 }
+/* Medical translation: source and draft side by side */
+.translation{list-style:none;margin:20px 0;padding:0}
+.translation>li{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);padding:16px 0;border-top:1px solid var(--line)}
+.translation>li.look{background:linear-gradient(var(--mark) 0 0) left/4px 100% no-repeat;padding-inline-start:16px}
+.translation p{white-space:pre-line;overflow-wrap:anywhere}
+.flags{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.flags li{padding:4px 10px;border-radius:6px;background:var(--mark);font-size:14px}
+@media(max-width:760px){.translation>li{grid-template-columns:1fr;gap:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

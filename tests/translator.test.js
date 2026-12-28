@@ -2,7 +2,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const E = require("../translator/engine.js");
+const E = require("../web/engine.js");
 
 const kinds = (source, target, terms, direction) => E.check(source, target, terms, direction).map((flag) => flag.kind);
 
@@ -90,6 +90,17 @@ test("what a machine can verify is verified", () => {
   assert.deepEqual(kinds("Ultrasound is the first examination here.", "Ultrasound is the first examination here."), ["untranslated"]);
   assert.deepEqual(kinds("text", ""), ["untranslated"]);
   assert.equal(E.solid(E.check("88%", "98%")).length, 1);
+});
+
+test("units, both sides and denials are compared", () => {
+  assert.deepEqual(kinds("The cyst is 12 mm wide.", "Nang rộng 12 cm."), ["units"]);
+  assert.deepEqual(kinds("A dose of 0.1 mmol/kg, 5 mL.", "Liều 0,1 mmol/kg, 5 ml."), []);
+  assert.deepEqual(kinds("The left kidney is small and the right is normal.", "Thận phải nhỏ và bên trái bình thường."), ["sides"]);
+  assert.deepEqual(kinds("The left kidney is small and the right is normal.", "Thận trái nhỏ và bên phải bình thường."), []);
+  assert.deepEqual(kinds("No fluid and no free air.", "Có dịch, không có khí tự do."), ["negation"]);
+  assert.deepEqual(kinds("The spleen is enlarged.", "Lách không to."), ["added_negation"]);
+  assert.deepEqual(kinds("The study was negative.", "Kết quả âm tính."), []);
+  assert.deepEqual(kinds("Thận trái nhỏ.", "The right kidney is small.", [], "vi-en"), ["left"]);
 });
 
 test("Vietnamese to English is checked too", () => {

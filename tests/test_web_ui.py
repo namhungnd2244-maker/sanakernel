@@ -53,7 +53,7 @@ class WebPreviewTests(unittest.TestCase):
             self.assertIn(required_id, parser.ids)
         self.assertEqual(
             parser.nav_views,
-            {"overview", "documents", "cme", "reports", "discussion", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
+            {"overview", "documents", "cme", "translate", "reports", "discussion", "desk", "evidence", "figures", "rights", "review", "audit", "governance", "terms"},
         )
 
     def test_six_governance_gates_are_explicit_and_distinct(self):
@@ -144,8 +144,8 @@ class NavigationTests(unittest.TestCase):
     def test_the_menu_starts_with_what_a_reader_opens_every_day(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         menu = html.split('<nav id="nav">', 1)[1].split("</nav>", 1)[0]
-        self.assertEqual(re.findall(r'data-view="(\w+)"|id="(nav-translator)"', menu)[:7],
-                         [("overview", ""), ("documents", ""), ("cme", ""), ("", "nav-translator"), ("figures", ""), ("reports", ""), ("discussion", "")])
+        self.assertEqual(re.findall(r'data-view="(\w+)"', menu)[:7],
+                         ["overview", "documents", "cme", "translate", "figures", "reports", "discussion"])
         js = (WEB / "app.js").read_text(encoding="utf-8")
         for name in ('documents: ["Documents", "Tài liệu"]', 'discussion: ["Discussion", "Thảo luận"]', 'cme: ["CME", "CME"]'):
             self.assertIn(name, js)
@@ -158,9 +158,12 @@ class FigureLibraryTests(unittest.TestCase):
             self.assertIn(part, js)
         self.assertNotIn("fetch(", js)
 
-    def test_the_translation_page_is_offered_only_when_it_is_set(self):
-        self.assertIn('id="nav-translator" target="_blank" rel="noopener noreferrer" hidden', (WEB / "index.html").read_text(encoding="utf-8"))
-        self.assertIn("translator && (pmcid || pmid)", (WEB / "app.js").read_text(encoding="utf-8"))
+    def test_translation_stays_in_the_program_and_is_labelled_a_draft(self):
+        self.assertNotIn("claude.ai", (WEB / "app.js").read_text(encoding="utf-8") + (WEB / "index.html").read_text(encoding="utf-8"))
+        js = (WEB / "translate.js").read_text(encoding="utf-8")
+        self.assertNotRegex(js, r"https?:|fetch\(|localStorage")
+        for part in ("Không dùng cho lâm sàng", "chưa có bác sĩ kiểm tra", "Không có cảnh báo không có nghĩa là không có lỗi"):
+            self.assertIn(part, js)
 
 
 class DashboardTests(unittest.TestCase):

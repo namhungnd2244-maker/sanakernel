@@ -37,6 +37,7 @@ from .reader import Reader, read_document
 from .reports import ReportDesk
 from .shelf import DEFAULT_LIMIT_GB, DEFAULT_SHELF, Shelf, ShelfError, _spellings, item_key
 from .store import SQLiteStore
+from .translation import TranslationError, Translator
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -70,7 +71,8 @@ class Workbench(ThreadingHTTPServer):
                  find: Callable = find_by_title, library: Optional[dict] = None, shelf: Optional[Shelf] = None,
                  inbox: str | Path = DEFAULT_INBOX, store: str | Path = DEFAULT_STORE,
                  desk: Optional[Desk] = None, channels: Optional[Dict[str, Channel]] = None,
-                 academy: Optional[Academy] = None, reader: Optional[Reader] = None, fetch: Callable = _http_get):
+                 academy: Optional[Academy] = None, reader: Optional[Reader] = None, fetch: Callable = _http_get,
+                 translation: Optional[Translator] = None):
         self.web_root = Path(web_root).resolve()
         self.analyze = analyze
         self.find = find
@@ -84,6 +86,7 @@ class Workbench(ThreadingHTTPServer):
         self.academy = academy or Academy(self.inbox.with_name("learning.sqlite3"), read_shipped(self.web_root / "cme-lessons.js"))
         self.reader = reader or Reader(read_document)
         self.fetch = fetch
+        self.translation = translation or Translator()
         self.reports = ReportDesk(self.inbox.with_name("reports.sqlite3"))
         self.cases = Cases(self.inbox.with_name("cases.sqlite3"))
         self.store = Path(store)
@@ -169,6 +172,7 @@ POST_ACTIONS = {
     "/api/reports/unpin": lambda server, value: server.reports.unpin(value.get("template"), value.get("image")),
     "/api/cases/add": lambda server, value: server.cases.add(value),
     "/api/cases/remove": _remove_case,
+    "/api/translate": lambda server, value: server.translation.translate(value),
     "/api/desk/sign-in": lambda server, _value: server.desk.sign_in(),
     "/api/desk/sign-out": lambda server, _value: server.desk.sign_out(),
     "/api/desk/check": lambda server, value: server.desk.check(value.get("form")),
@@ -262,6 +266,7 @@ READ_ACTIONS = {
     "/api/latest": _latest,
     "/api/like": _like,
     "/api/reports": lambda server, _asked: server.reports.everything(),
+    "/api/translation": lambda server, _asked: server.translation.status(),
     "/api/cases": lambda server, _asked: {"cases": server.cases.list()},
     "/api/case": lambda server, asked: server.cases.case(asked.get("id")),
     "/api/cme": lambda server, _asked: {"own": server.academy.own(), "records": server.academy.records()},
@@ -301,7 +306,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(201 if self.path == "/api/proposals" else 200, action(self.server, value))
         except SignInNeeded as exc:
             return self._json(401, {"error": str(exc)})
-        except (CommunityError, DeskError, LessonError, IntakeError, ProvenanceError, ValidationError) as exc:
+        except (CommunityError, DeskError, LessonError, IntakeError, ProvenanceError, TranslationError, ValidationError) as exc:
             return self._json(422, {"error": str(exc)})
         except (OSError, sqlite3.Error) as exc:
             print(f"not saved: {type(exc).__name__}: {exc}", file=sys.stderr)

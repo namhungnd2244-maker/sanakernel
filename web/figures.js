@@ -3,7 +3,7 @@
 window.SANA_FIGURES = (ui) => {
   "use strict";
 
-  const { bi, biHtml, esc, section, ask, isLocal, connected, toEnglish, term, TERMS, translateLink, safeLink } = ui;
+  const { bi, biHtml, esc, section, ask, isLocal, connected, toEnglish, term, TERMS, safeLink } = ui;
 
   const state = { source: "", words: "", kind: "", region: "", age: "" };
   // `list` is what the viewer steps through: the page's figures, or those of one article.
@@ -104,7 +104,7 @@ window.SANA_FIGURES = (ui) => {
       <div class="film"><img src="${esc(figure.image)}" alt="${esc(`${figure.label}. ${figure.caption.slice(0, 300)}`)}"></div>
       <p class="caption" lang="en">${esc(figure.caption)}</p>
       <p lang="en"><b>${esc(article.title || figure.key)}</b><br>${esc([article.by, article.in, article.year].filter(Boolean).join(", "))}</p>
-      <p class="links">${safeLink(figure.licence[1], esc(figure.licence[0]))}${safeLink(figure.page, bi(["Article page", "Trang bài báo"], "span", "inline"))}<button type="button" data-discuss-figure>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button>${list === (found && found.figures) ? `<button type="button" data-read="${esc(figure.key)}">${bi(["Read the whole article", "Đọc cả bài"], "span", "inline")}</button>` : ""}${translateLink({ pmcid: figure.pmcid, pmid: article.pmid })}<button type="button" data-credit>${bi(["Copy the credit line", "Chép dòng ghi công"], "span", "inline")}</button></p>
+      <p class="links">${safeLink(figure.licence[1], esc(figure.licence[0]))}${safeLink(figure.page, bi(["Article page", "Trang bài báo"], "span", "inline"))}<button type="button" data-discuss-figure>${bi(["Discuss", "Thảo luận"], "span", "inline")}</button>${list === (found && found.figures) ? `<button type="button" data-read="${esc(figure.key)}">${bi(["Read the whole article", "Đọc cả bài"], "span", "inline")}</button>` : ""}<button type="button" data-credit>${bi(["Copy the credit line", "Chép dòng ghi công"], "span", "inline")}</button></p>
       ${labels.length ? `<p class="quiet">${bi(["Suggested from the caption, not checked:", "Gợi ý từ chú thích, chưa kiểm tra:"], "span", "inline")} ${labels.map((pair) => bi(pair, "span", "inline")).join(" · ")}</p>` : ""}`;
   }
 

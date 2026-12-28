@@ -225,11 +225,14 @@
   const CITE = /\^\[[^\]]*\]\^/g;
   const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
   const NUMBER_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|first|second|third|fourth|half|quarter|twice|double|once|both|single|triad|dozen)\b/i;
-  const SOLID = new Set(["numbers", "citations", "symbols", "length", "untranslated"]);
+  const SOLID = new Set(["numbers", "units", "citations", "symbols", "length", "untranslated"]);
+  const UNIT = /(\d)\s*(mm[23²³]?|cm[23²³]?|ml|mL|dl|dL|l|L|mcg|µg|μg|mg|kg|g|mSv|mGy|Gy|HU|MHz|kHz|Hz|mmHg|cm\/s|m\/s|kV|kVp|mAs?|T|bpm|IU|UI)(?:\/(kg|ml|mL|dl|dL|l|L|min|h|s))?(?![\p{L}\d])/gu;
 
   function numbersIn(text) {
     return (String(text).replace(CITE, " ").match(/(?<![\p{L}\d])\d+(?:[.,]\d+)*/gu) || []).map((number) => number.replace(/,/g, "."));
   }
+
+  const unitsIn = (text) => [...String(text).replace(CITE, " ").matchAll(UNIT)].map(([, , unit, per]) => (unit + (per ? `/${per}` : "")).replace(/²/g, "2").replace(/³/g, "3").replace(/μ|µ/g, "µ").replace(/^UI/, "IU").replace(/L/g, "l"));
 
   function lacking(wanted, given) {
     const left = [...given];
@@ -255,6 +258,25 @@
     ["decrease", /\b(decrease[sd]?|reduc(ed|es|tion)|lower(?! (quadrant|limb|lobe|extremit|abdom|pole|gastro|urinary|respiratory)))\b/i, /(giảm|thấp|ít|hạ|kém|nhỏ|bớt)/i]
   ];
 
+  // How often each side is said, in which order, and how often something is denied. "Phải" also means "must".
+  const NOT = /\b(no|not|without|never|neither|nor|cannot|none|absence|absent|negative|unremarkable|un(?:able|likely|changed|clear|known)|non-?\w+|rule[sd]? out|exclude[sd]?|excluding|lacks?|lacking|fail(?:s|ed)?|less|free of)\b|n['’]t\b/gi;
+  const KHONG = /(không|chưa|chẳng|loại trừ|âm tính|vắng|thiếu)/gi;
+  function meaning(english, vietnamese, from) {
+    const en = (english.match(/\b(left|right)\b/gi) || []).map((word) => (word.toLowerCase() === "left" ? "L" : "R"));
+    const vi = (vietnamese.match(/(?<!\p{L})(trái|phải)(?!\p{L})/giu) || []).map((word) => (word.toLowerCase() === "trái" ? "L" : "R"));
+    const count = (list, side) => list.filter((one) => one === side).length, found = [];
+    const [source, target] = from === "en" ? [en, vi] : [vi, en];
+    if (count(source, "L") > count(target, "L")) found.push("left");
+    if (from === "en" && count(source, "R") > count(target, "R")) found.push("right");
+    if (!found.length && en.length && (en.join("") !== vi.join(""))) found.push("sides");
+    if (!en.length && vi.includes("L") && from === "en") found.push("sides");
+    const denied = (english.match(NOT) || []).length, khong = (vietnamese.match(KHONG) || []).length;
+    const strict = (english.match(/\b(no|not|without|never|cannot)\b|n['’]t\b/gi) || []).length;
+    if (from === "en" ? strict > khong : khong > denied) found.push("negation");
+    if (from === "en" ? khong && !denied : strict > khong) found.push("added_negation");
+    return found;
+  }
+
   function check(source, target, glossary = [], direction = "en-vi") {
     const flags = [];
     const add = (kind, detail = "") => flags.push({ kind, detail });
@@ -274,6 +296,9 @@
     const lost = abbreviations(source).filter((word) => !new RegExp(`(?<![\\p{L}\\d])${escapeRe(word)}`, "u").test(target));
     if (lost.length) add("abbreviations", lost.join(", "));
     for (const [kind, en, vi] of PAIRS) if ((from === "en" ? en : vi).test(source) && !(to === "vi" ? vi : en).test(target) && (from === "en" || kind === "negation" || kind === "bilateral")) add(kind);
+    const units = [...lacking(unitsIn(source), unitsIn(target)), ...lacking(unitsIn(target), unitsIn(source))];
+    if (units.length) add("units", [...new Set(units)].join(", "));
+    for (const kind of meaning(from === "en" ? source : target, to === "vi" ? target : source, from)) if (!flags.some((flag) => flag.kind === kind)) add(kind);
     const unused = termsIn(source, glossary, from).filter((term) => !plain(target).includes(plain(term[to])));
     if (unused.length) add("terms", unused.map((term) => `${term[from]} → ${term[to]}`).join("; "));
     const ratio = target.length / source.length;
