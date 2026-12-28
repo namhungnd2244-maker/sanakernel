@@ -13,7 +13,6 @@ import json
 import os
 from pathlib import Path
 import socket
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,8 +21,9 @@ import webbrowser
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent / "sanakernel-full"
-REFUSED = HERE / "refused-version.txt"  # A version that failed with the reader's own data.
 DATA = Path(os.environ.get("SANA_FULL_DATA") or HERE / "data")
+REFUSED = DATA / "refused-version.txt"  # A version that failed with the reader's own data.
+TRYING = DATA / "version-before-trial.txt"  # There only while a new version is on trial.
 BRANCH, MARKER = "integrate/full-app", "web/timelines.js"
 FIRST_PORT = 17272  # The older shortcut uses 17262 to 17271.
 ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
@@ -58,12 +58,13 @@ def works(limit=45):
     with socket.socket() as spare:
         spare.bind(("127.0.0.1", 0))
         port = spare.getsockname()[1]
-    folder = tempfile.mkdtemp(prefix="sana-trial-")
+    folder = DATA / "trial"  # Small, and used again each time.
+    folder.mkdir(parents=True, exist_ok=True)
     code = "import sys; sys.path.insert(0, sys.argv.pop(1)); from sana_kernel import web_server; sys.exit(web_server.main(sys.argv[1:]))"
     trial = subprocess.Popen(
         [sys.executable, "-B", "-c", code, str(REPO), "--port", str(port), "--web-root", str(REPO / "web"), "--store", f"{folder}/k.sqlite3",
          "--inbox", f"{folder}/c.sqlite3", "--shelf", f"{folder}/shelf", "--no-pdf-download", "--no-channels", "--no-browser"],
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**ENV, "USERPROFILE": folder, "HOME": folder})
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**ENV, "USERPROFILE": str(folder), "HOME": str(folder)})
     try:
         end = time.monotonic() + limit
         while time.monotonic() < end and trial.poll() is None:
@@ -74,7 +75,6 @@ def works(limit=45):
     finally:
         if trial.poll() is None:
             stop(trial)
-        shutil.rmtree(folder, ignore_errors=True)
 
 
 def page_opens(port):
@@ -97,6 +97,22 @@ def stop(process):
         pass
 
 
+def move(before, after):
+    """Go to a version, with a note of the way back should the window be closed before it is proven."""
+    TRYING.write_text(before, encoding="utf-8")
+    git("checkout", "--quiet", "--detach", after)
+
+
+def go_back():
+    """Return to the version noted, if a trial did not end well or did not end at all."""
+    if not TRYING.is_file():
+        return
+    before = TRYING.read_text(encoding="utf-8").strip()
+    if before:  # An empty note means that the window closed before anything was moved.
+        git("checkout", "--quiet", "--detach", before)
+    TRYING.unlink()
+
+
 def update():
     """Move this copy to the newest version. Returns the one before, when it moved."""
     before = git("rev-parse", "HEAD")
@@ -109,10 +125,11 @@ def update():
         return ""
     if REFUSED.is_file() and REFUSED.read_text(encoding="utf-8").strip() == after:
         raise RuntimeError("the newest version failed here before, so the previous one is used")
-    git("checkout", "--quiet", "--detach", after)
+    move(before, after)
     if not works():
-        git("checkout", "--quiet", "--detach", before)
+        go_back()
         raise RuntimeError("the newest version does not start here, so the previous one is used")
+    TRYING.unlink()
     return before
 
 
@@ -144,6 +161,8 @@ def main():
                 webbrowser.open(f"http://127.0.0.1:{port}/#overview")
             return 0
         port += 1
+    DATA.mkdir(parents=True, exist_ok=True)
+    go_back()
     before = ""
     if "--no-update" not in sys.argv:
         try:
@@ -162,8 +181,9 @@ def main():
         return code
     # It started on trial but not with the reader's own data: go back, once, in a fresh process.
     print("Bản mới không chạy được, đang quay lại bản trước. The new version failed; going back to the one before.", flush=True)
+    TRYING.write_text(before, encoding="utf-8")
     REFUSED.write_text(git("rev-parse", "HEAD"), encoding="utf-8")
-    git("checkout", "--quiet", "--detach", before)
+    go_back()
     return subprocess.run([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:], "--no-update"]).returncode
 
 
