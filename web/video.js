@@ -10,7 +10,8 @@ window.SANA_VIDEO = (ui) => {
   const byId = (id) => document.getElementById(id);
   const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
   // A changed version may be shown only when the licence allows changes.
-  const allowed = (lesson) => !/\bND\b/i.test(lesson.source.licence[0]);
+  // A lesson built on PubMed abstracts quotes them briefly and has no licence to publish a video under.
+  const allowed = (lesson) => lesson.source.kind !== "abstracts" && !/\bND\b/i.test(lesson.source.licence[0]);
 
   // -- Slides ------------------------------------------------------------------------------
 
@@ -24,7 +25,7 @@ window.SANA_VIDEO = (ui) => {
       let lines = [];
       const flush = () => { if (lines.length) slides.push({ title: say(part.title), lines, chapter: true }); lines = []; };
       part.blocks.forEach((one) => {
-        if (one.text) { lines.push(say(one.text)); if (lines.length === 2) flush(); }
+        if (one.text || one.reason) { lines.push(say(one.text || one.reason)); if (lines.length === 2) flush(); }
         else if (one.figure) { flush(); slides.push({ kind: "figure", title: `${say(part.title)}: ${one.figure.label}`, image: one.figure.image, lines: [say(one.point)], credit: `${one.figure.label}. ${credit}` }); }
         else { flush(); slides.push({ kind: "ask", title: words("Think first", "Suy nghĩ trước"), lines: [say(one.ask)] }, { title: words("Answer", "Lời giải"), lines: [say(one.answer)] }); }
       });
@@ -196,6 +197,7 @@ window.SANA_VIDEO = (ui) => {
   }
 
   function panel(lesson) {
+    if (lesson.source.kind === "abstracts") return bi(["This lesson quotes *PubMed abstracts* briefly, under no open licence, so no video is made from it.", "Bài này trích ngắn *tóm tắt PubMed*, không có giấy phép mở, nên không tạo video."], "p", "columns missing");
     if (!allowed(lesson)) return bi([`The licence of the source, *${lesson.source.licence[0]}*, does not allow changed versions, so no video can be made.`, `Giấy phép của bài gốc, *${lesson.source.licence[0]}*, không cho phép chỉnh sửa nên không tạo video được.`], "p", "columns missing");
     const ready = made && made.id === lesson.id;
     const pick = (name, options) => `<div class="chips">${options.map(([value, label], i) => `<label><input type="radio" name="${name}" value="${value}"${i ? "" : " checked"}>${bi(label, "span", "inline")}</label>`).join("")}</div>`;

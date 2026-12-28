@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from sana_kernel import web_server
 from sana_kernel.channels import Assistant, Channel
-from sana_kernel.cme import PASS_MARK, Academy, LessonError, check_lesson, missing_quotes, quotes_of, read_shipped
+from sana_kernel.cme import PASS_MARK, Academy, LessonError, check_lesson, cited_quotes, missing_cited, missing_quotes, part_files, quotes_of, read_part, read_shipped
 from sana_kernel.provenance import ProvenanceError
 from sana_kernel.reader import Reader, read_document
 from sana_kernel.shelf import Shelf
@@ -36,7 +36,8 @@ class LessonFormTests(unittest.TestCase):
         self.assertEqual(len({lesson["id"] for lesson in SHIPPED}), len(SHIPPED))
         for lesson in SHIPPED:
             with self.subTest(lesson["id"]):
-                self.assertEqual(lesson["source"]["licence"][0], "CC BY 4.0")
+                if lesson["source"]["kind"] == "article":
+                    self.assertEqual(lesson["source"]["licence"][0], "CC BY 4.0")
                 self.assertGreaterEqual(len(lesson["questions"]) * 6, lesson["minutes"])
                 self.assertGreaterEqual(sum("ask" in block for part in lesson["sections"] for block in part["blocks"]), 2)
                 # The right answer does not stand in one favourite place, and every outcome is tested.
@@ -69,6 +70,64 @@ class LessonFormTests(unittest.TestCase):
         self.assertEqual(missing_quotes(lesson, document_for(lesson)), [])
         gone = lesson["questions"][0]["quote"]
         self.assertEqual(missing_quotes(lesson, document_for(lesson, without=gone)), [gone])
+
+
+    def test_the_batch_files_are_loaded_after_the_first_lessons(self):
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        place = html.index('src="./cme-lessons.js"')
+        files = part_files(ROOT / "web" / "cme-lessons.js")
+        self.assertEqual(len(files), 20)
+        for path in files:
+            self.assertGreater(html.index(f'src="./cme/{path.name}"'), place, path.name)
+        self.assertLess(html.index('src="./cme/c20.js"'), html.index('src="./cme.js"'))
+
+    def test_a_lesson_for_a_report_condition_links_it_and_explains_every_option(self):
+        new = [lesson for path in part_files(ROOT / "web" / "cme-lessons.js") for lesson in map(check_lesson, read_part(path))]
+        for lesson in new:
+            with self.subTest(lesson["id"]):
+                self.assertEqual(lesson["id"], f"cme-tpl-{lesson['links']['condition']}")
+                self.assertTrue(lesson["links"]["variants"])
+                self.assertTrue(all(ref.get("level") and ref.get("level_by") for ref in lesson["references"]))
+                for question in lesson["questions"]:
+                    self.assertEqual(len(question["reasons"]), len(question["options"]))
+                    self.assertIn("refs", question)
+                # A quotation from an abstract, which is not under an open licence, stays short.
+                for quote, refs in cited_quotes(lesson):
+                    if not all(lesson["references"][ref - 1].get("pmcid") for ref in refs):
+                        self.assertLessEqual(len(quote.split()), 45, quote)
+        self.assertEqual(len({lesson["links"]["condition"] for lesson in new}), len(new))
+
+    def test_links_classifications_and_abstract_sources_have_their_form(self):
+        lesson = copy.deepcopy(SHIPPED[0])
+        lesson["links"] = {"condition": "torsion", "compares": ["epididymitis"], "variants": ["torsion/typical"]}
+        lesson["classifications"] = [{"name": ["Grade", "Độ"], "version": "UTD 2014", "ref": 1}]
+        lesson["references"][0].update({"level": "OCEBM 2011 level 5", "level_by": "AI", "design": "narrative review"})
+        checked = check_lesson(lesson)
+        self.assertEqual((checked["links"]["condition"], checked["classifications"][0]["version"], checked["references"][0]["level_by"]), ("torsion", "UTD 2014", "AI"))
+        for broken in ({"condition": "torsion", "compares": ["torsion"], "variants": ["torsion/typical"]}, {"condition": "torsion", "variants": []},
+                       {"condition": "Torsion", "variants": ["torsion/typical"]}, {"condition": "torsion", "variants": ["typical"]}):
+            with self.subTest(broken), self.assertRaises(LessonError):
+                check_lesson({**lesson, "links": broken})
+        with self.assertRaises(LessonError):
+            check_lesson({**lesson, "references": [{**lesson["references"][0], "level_by": ""}]})
+        with self.assertRaises(LessonError):
+            check_lesson({**lesson, "questions": [{**question, "reasons": [["only one", "chỉ một"]]} for question in lesson["questions"]]})
+        abstracts = {**lesson, "source": {"kind": "abstracts", "pmid": "123", "doi": "", "pmcid": "", "title": "T", "authors": "A", "journal": "J", "year": "2020",
+                                          "licence": ["PubMed abstract, quoted briefly", "https://pubmed.ncbi.nlm.nih.gov/123/"]}}
+        with self.assertRaises(LessonError):
+            check_lesson(abstracts)  # it still shows a figure
+        abstracts["sections"] = [{**part, "blocks": [block for block in part["blocks"] if "figure" not in block]} for part in abstracts["sections"]]
+        self.assertEqual(check_lesson(abstracts)["source"]["kind"], "abstracts")
+
+    def test_a_quotation_is_looked_up_in_the_reference_it_cites(self):
+        lesson = copy.deepcopy(SHIPPED[0])
+        lesson["references"].append({"text": "Second. J, 2020.", "pmid": "2"})
+        lesson["questions"][0]["refs"] = [2]
+        checked = check_lesson(lesson)
+        first = document_for(checked)
+        second = {"abstract": [{"heading": "", "text": checked["questions"][0]["quote"]}]}
+        self.assertEqual(missing_cited(checked, {1: first, 2: second}), [])
+        self.assertEqual(missing_cited(checked, {1: first, 2: {"abstract": []}}), [checked["questions"][0]["quote"]])
 
 
 class AcademyTests(unittest.TestCase):
@@ -234,13 +293,14 @@ class VideoTests(unittest.TestCase):
         script = r"""
             const fs = require("node:fs"), assert = require("node:assert");
             global.window = {};
-            for (const file of ["cme-lessons.js", "video.js"]) eval(fs.readFileSync(`web/${file}`, "utf8"));
+            const parts = fs.readdirSync("web/cme").filter((name) => name.endsWith(".js")).sort().map((name) => `cme/${name}`);
+            for (const file of ["cme-lessons.js", ...parts, "video.js"]) eval(fs.readFileSync(`web/${file}`, "utf8"));
             const video = window.SANA_VIDEO({ bi: (pair) => pair.join("|"), esc: String, ask: null, safeLink: (url) => url });
-            for (const lesson of window.SANA_CME) for (const side of [0, 1]) {
+            for (const lesson of window.SANA_CME.filter((one) => one.source.kind !== "abstracts")) for (const side of [0, 1]) {
               const slides = video.slidesOf(lesson, side);
               assert.equal(slides.filter((slide) => slide.kind === "figure").length, lesson.sections.flatMap((part) => part.blocks).filter((block) => block.figure).length);
               const total = slides.reduce((sum, slide) => sum + slide.seconds, 0);
-              assert(total > 180 && total < 600, String(total));
+              assert(total > 180 && total < 900, String(total));
               let at = 0;
               const times = slides.map((slide) => ({ slide, from: at, to: at += slide.seconds }));
               const cues = video.captions(times);

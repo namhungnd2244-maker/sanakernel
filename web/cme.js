@@ -60,7 +60,14 @@ window.SANA_LESSONS = (ui) => {
 
   // -- One lesson ----------------------------------------------------------------------
 
-  const quoted = (quote, source) => `<details class="proof"><summary>${bi(["Evidence", "Bằng chứng"], "span", "inline")}</summary><blockquote lang="en">${esc(quote)}</blockquote><p class="quiet" lang="en">${esc(source.authors)} ${esc(source.journal)}, ${esc(source.year)}</p></details>`;
+  const quoted = (quote, source) => `<details class="proof"><summary>${bi(["Evidence", "Bằng chứng"], "span", "inline")}</summary><blockquote lang="en">${esc(quote)}</blockquote><p class="quiet" lang="en">${typeof source === "string" ? esc(source) : `${esc(source.authors)} ${esc(source.journal)}, ${esc(source.year)}`}</p></details>`;
+  // A quotation is shown with the reference it comes from; a PubMed abstract says so.
+  const cited = (lesson, refs) => {
+    const first = (refs || [1])[0], ref = lesson.references[first - 1];
+    if (first === 1 && lesson.source.kind !== "abstracts") return lesson.source;
+    return ref ? `${ref.text}${ref.pmcid ? "" : " (abstract)"}` : lesson.source;
+  };
+  const level = (ref) => ref.level ? ` ${ref.design ? `${ref.design}, ` : ""}${ref.level}${ref.level_by === "AI" ? " (level assigned by AI)" : ""}.` : "";
 
   function figures(lesson) {
     const { source } = lesson;
@@ -69,7 +76,8 @@ window.SANA_LESSONS = (ui) => {
   }
 
   function block(part, lesson, count) {
-    if (part.text) return `${bi(part.text, "p", "columns")}${quoted(part.quote, lesson.source)}`;
+    if (part.text) return `${bi(part.text, "p", "columns")}${quoted(part.quote, cited(lesson, part.refs))}`;
+    if (part.reason) return `<div class="reasoning">${bi(["Reasoning, not quoted from a source", "Lập luận, không trích từ nguồn"], "b", "stack")}${bi(part.reason, "p", "columns")}</div>`;
     if (part.ask) return `<div class="think">${bi(["Think first", "Suy nghĩ trước"], "b", "stack")}${bi(part.ask, "p", "columns")}<details><summary>${bi(["Show the answer", "Xem lời giải"], "span", "inline")}</summary>${bi(part.answer, "p", "columns")}</details></div>`;
     const index = count.figures++;
     return `<figure><button type="button" class="shot" data-lesson-zoom="${index}" aria-label="${esc(part.figure.label)}">${isLocal() ? `<img src="${esc(part.figure.image)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(part.figure.label)}</span>`}</button>${bi(part.point, "p", "columns")}<figcaption lang="en"><b>${esc(part.figure.label)}</b> ${esc(part.figure.caption)}</figcaption></figure>`;
@@ -79,7 +87,7 @@ window.SANA_LESSONS = (ui) => {
     return `<form id="quiz">${lesson.questions.map((question, number) => `<fieldset class="question"><legend>${biHtml(`${number + 1}. ${esc(question.stem[0])}`, `${number + 1}. ${esc(question.stem[1])}`, "span", "stack")}</legend>${question.options.map((option, place) => {
       const mark = !result ? "" : place === question.answer ? "right" : answers[number] === place ? "wrong" : "";
       return `<label class="${mark}"><input type="radio" name="q${number}" value="${place}"${answers[number] === place ? " checked" : ""}${result ? " disabled" : ""}>${bi(option, "span", "stack")}${mark ? bi(mark === "right" ? ["Right answer", "Đáp án đúng"] : ["Your answer", "Bạn chọn"], "small", "inline") : ""}</label>`;
-    }).join("")}${result ? `<div class="why">${bi(question.why, "p", "columns")}${quoted(question.quote, lesson.source)}</div>` : ""}</fieldset>`).join("")}
+    }).join("")}${result ? `<div class="why">${bi(question.why, "p", "columns")}${question.reasons ? `<ol class="reasons" type="A">${question.reasons.map((reason, place) => `<li class="${place === question.answer ? "right" : ""}">${bi(reason, "span", "stack")}</li>`).join("")}</ol>` : ""}${quoted(question.quote, cited(lesson, question.refs))}</div>` : ""}</fieldset>`).join("")}
       <div id="quiz-result" role="status">${result ? verdict() : ""}</div>
       <div class="actions"><span>${result ? `<button type="button" class="button" data-again>${bi(["Try again", "Làm lại"], "span", "inline")}</button>` : `<button type="submit" class="button primary">${bi(["Check my answers", "Chấm điểm"], "span", "inline")}</button>`}</span></div></form>`;
   }
@@ -118,6 +126,7 @@ window.SANA_LESSONS = (ui) => {
     const count = { figures: 0 }, { source, disclosure } = lesson;
     const facts = [[["For", "Đối tượng"], bi(lesson.audience, "span", "stack")], [["Why this lesson", "Vì sao có bài này"], bi(lesson.needs, "span", "stack")], [["Time", "Thời lượng"], bi([`${lesson.minutes} minutes, ${lesson.questions.length} questions, pass mark ${PASS}%`, `${lesson.minutes} phút, ${lesson.questions.length} câu hỏi, cần đạt ${PASS}%`], "span", "stack")],
       [["Prepared, valid until", "Ngày soạn, hiệu lực đến"], bi([`${long(lesson.prepared)[0]}, ${long(lesson.expires)[0]}`, `${long(lesson.prepared)[1]}, ${long(lesson.expires)[1]}`], "span", "inline")], [["Source", "Nguồn"], `<span lang="en">${esc(source.authors)} ${esc(source.title)} ${esc(source.journal)}, ${esc(source.year)}.</span> ${safeLink(link(source.doi), esc(source.doi))} · ${safeLink(source.licence[1], esc(source.licence[0]))}`]];
+    if (lesson.classifications && lesson.classifications.length) facts.push([["Classifications taught", "Phân loại trong bài"], lesson.classifications.map((one) => `${bi(one.name, "span", "stack")} <span class="quiet" lang="en">${esc(one.version)}. ${esc((lesson.references[one.ref - 1] || {}).text || "")}</span>`).join("<br>")]);
     const parts = [["about", ["About this lesson", "Thông tin bài học"]], ...lesson.sections.map((part, i) => [`step-${i}`, part.title]), ["points", ["Key points", "Điểm cần nhớ"]], ["test", ["Test yourself", "Kiểm tra kiến thức"]], ["opinion", ["Your feedback", "Góp ý của bạn"]], ["disclosures", ["Disclosures and references", "Công bố và tài liệu"]], ["readiness", ["European criteria", "Tiêu chuẩn châu Âu"]], ...(isLocal() ? [["video", ["Make a video", "Tạo video"]]] : [])];
     return `<button class="back" type="button" data-lessons>${bi(["All lessons", "Mọi bài học"], "span", "inline")}</button><div class="poster"><article>
       <p class="num-line">CME · ${esc(lesson.id)}</p><h1 class="doc-title">${bi(lesson.title, "span", "stack")}</h1>
@@ -129,7 +138,7 @@ window.SANA_LESSONS = (ui) => {
       <section id="test">${bi(["Test yourself", "Kiểm tra kiến thức"], "h2", "stack")}<div id="quiz-box">${questions(lesson)}</div></section>
       <section id="opinion">${bi(["Your feedback", "Góp ý của bạn"], "h2", "stack")}<div id="feedback-box">${feedback(lesson)}</div><p class="links"><button type="button" data-discuss-lesson>${bi(["Discuss this lesson", "Thảo luận bài này"], "span", "inline")}</button></p></section>
       <section id="disclosures">${bi(["Disclosures and references", "Công bố và tài liệu"], "h2", "stack")}<dl class="facts">${[["authors", ["Author", "Người soạn"]], ["conflicts", ["Conflicts of interest", "Xung đột lợi ích"]], ["funding", ["Funding", "Tài trợ"]], ["ai", ["Use of AI", "Sử dụng AI"]]].map(([name, title]) => `<div><dt>${bi(title, "span", "stack")}</dt><dd>${bi(disclosure[name], "span", "stack")}</dd></div>`).join("")}</dl>
-        <ol class="sources" lang="en">${lesson.references.map((ref) => `<li>${esc(ref.text)} ${ref.doi ? safeLink(link(ref.doi), "DOI") : ""}</li>`).join("")}</ol></section>
+        <ol class="sources" lang="en">${lesson.references.map((ref) => `<li>${esc(ref.text)}${esc(level(ref))} ${ref.doi ? safeLink(link(ref.doi), "DOI") : ""}${ref.pmid ? ` ${safeLink(`https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(ref.pmid)}/`, "PubMed")}` : ""}</li>`).join("")}</ol></section>
       <section id="readiness">${bi(["Compared with the European criteria", "So với tiêu chuẩn châu Âu"], "h2", "stack")}${bi(["UEMS-EACCME criteria for *e-learning materials*, 2023. SANA Kernel is independent of UEMS.", "Tiêu chuẩn UEMS-EACCME cho *học liệu trực tuyến*, 2023. SANA Kernel độc lập với UEMS."], "p", "columns quiet")}${readiness(lesson)}</section>
       ${isLocal() ? `<section id="video">${bi(["Make a video for YouTube", "Tạo video cho YouTube"], "h2", "stack")}<div id="video-box">${video.panel(lesson)}</div></section>` : ""}
       </article><nav class="parts" aria-label="${document.documentElement.lang === "en" ? "Sections" : "Các phần của bài"}">${bi(["Sections", "Các phần"], "h2", "stack")}<ul>${parts.map(([id, title]) => `<li><button type="button" data-part="${id}">${bi(title, "span", "inline")}</button></li>`).join("")}</ul></nav></div>`;

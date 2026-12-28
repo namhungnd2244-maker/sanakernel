@@ -53,14 +53,21 @@ def check_lesson(raw: Any) -> Dict[str, Any]:
           "the dates of preparation and expiry are needed")
     _need(type(raw.get("minutes")) is int and 30 <= raw["minutes"] <= 180, "a lesson lasts 30 minutes to 3 hours")
     source = raw.get("source")
-    _need(isinstance(source, dict) and re.fullmatch(r"10\.\d{4,9}/\S+", str(source.get("doi"))) and re.fullmatch(r"PMC\d+", str(source.get("pmcid"))),
-          "the source article needs its DOI and PMC number")
+    # An open article whose figures may be shown, or PubMed abstracts that are only quoted briefly.
+    kind = source.get("kind", "article") if isinstance(source, dict) else ""
+    _need(kind in ("article", "abstracts"), "the source is an open article or PubMed abstracts")
+    if kind == "article":
+        _need(re.fullmatch(r"10\.\d{4,9}/\S+", str(source.get("doi"))) and re.fullmatch(r"PMC\d+", str(source.get("pmcid"))),
+              "the source article needs its DOI and PMC number")
+    else:
+        _need(re.fullmatch(r"\d{1,9}", str(source.get("pmid"))), "a lesson built on abstracts names the PubMed number of its main source")
     licence = source.get("licence")
-    _need(isinstance(licence, list) and len(licence) == 2 and re.match(r"https://creativecommons\.org/", str(licence[1])), "the source article needs an open licence")
+    _need(isinstance(licence, list) and len(licence) == 2 and re.match(r"https://creativecommons\.org/" if kind == "article" else r"https://pubmed\.ncbi\.nlm\.nih\.gov/\d+/", str(licence[1])),
+          "the source article needs an open licence" if kind == "article" else "an abstract is cited by its PubMed page")
     lesson: Dict[str, Any] = {
         "format": "SANA-CME", "version": 1, "id": raw["id"], "prepared": raw["prepared"], "expires": raw["expires"], "minutes": raw["minutes"],
         "title": _pair(raw.get("title"), "the title", 300), "audience": _pair(raw.get("audience"), "the audience"), "needs": _pair(raw.get("needs"), "the educational need"),
-        "source": {name: str(source.get(name) or "")[:400] for name in ("doi", "pmid", "pmcid", "title", "authors", "journal", "year")} | {"licence": [str(part)[:200] for part in licence]},
+        "source": {name: str(source.get(name) or "")[:400] for name in ("doi", "pmid", "pmcid", "title", "authors", "journal", "year")} | {"licence": [str(part)[:200] for part in licence], "kind": kind},
         "keywords": [_pair(word, "a keyword", 80) for word in (raw.get("keywords") or [])[:12]],
     } if isinstance(source, dict) else {}
     # It stands before the journal, so it ends like a sentence.
@@ -70,51 +77,109 @@ def check_lesson(raw: Any) -> Dict[str, Any]:
     lesson["outcomes"] = [_pair(outcome, "a learning outcome", 400) for outcome in outcomes]
     references = raw.get("references")
     _need(isinstance(references, list) and 1 <= len(references) <= 40, "a lesson needs its references")
-    lesson["references"] = [{name: str(ref.get(name) or "")[:600] for name in ("text", "doi", "pmid")} for ref in references if isinstance(ref, dict)]
-    _need(len(lesson["references"]) == len(references) and all(ref["text"] for ref in lesson["references"]), "every reference needs its text")
+    lesson["references"] = [_reference(ref) for ref in references]
     sections = raw.get("sections")
     _need(isinstance(sections, list) and 1 <= len(sections) <= 20, "a lesson needs its content")
-    lesson["sections"] = [_section(section, len(references)) for section in sections]
+    lesson["sections"] = [_section(section, len(references), kind) for section in sections]
     points = raw.get("points")
     _need(isinstance(points, list) and 2 <= len(points) <= 10, "a lesson has 2 to 10 key points")
     lesson["points"] = [_pair(point, "a key point", 500) for point in points]
     questions = raw.get("questions")
     _need(isinstance(questions, list) and len(questions) <= 40 and len(questions) >= -(-raw["minutes"] // 30) * 5, "at least five questions for each half hour are needed")
-    lesson["questions"] = [_question(question, len(outcomes)) for question in questions]
+    lesson["questions"] = [_question(question, len(outcomes), len(references)) for question in questions]
     disclosure = raw.get("disclosure")
     _need(isinstance(disclosure, dict), "the disclosures are needed")
     lesson["disclosure"] = {name: _pair(disclosure.get(name), f"the disclosure '{name}'", 600) for name in ("authors", "conflicts", "funding", "ai")}
     lesson["responsible"] = str(raw.get("responsible") or "")[:200]
+    if "classifications" in raw:
+        found = raw["classifications"]
+        _need(isinstance(found, list) and len(found) <= 8, "a lesson names at most 8 classifications")
+        lesson["classifications"] = [_classification(one, len(references)) for one in found]
+    if "links" in raw:
+        lesson["links"] = _links(raw["links"])
     return lesson
 
 
-def _section(raw: Any, references: int) -> Dict[str, Any]:
+CONDITION = r"[a-z0-9]+(?:-[a-z0-9]+)*"
+
+
+def _refs(value: Any, references: int) -> List[int]:
+    refs = value if value is not None else [1]
+    _need(isinstance(refs, list) and refs and all(type(ref) is int and 1 <= ref <= references for ref in refs), "a statement cites a reference that is not listed")
+    return refs
+
+
+def _reference(raw: Any) -> Dict[str, str]:
+    """A reference, and for new lessons how it may be read and how strong its evidence is."""
+    _need(isinstance(raw, dict) and str(raw.get("text") or "").strip(), "every reference needs its text")
+    ref = {name: str(raw.get(name) or "")[:600] for name in ("text", "doi", "pmid")}
+    if raw.get("pmcid"):
+        _need(re.fullmatch(r"PMC\d+", str(raw["pmcid"])), "a PMC number looks like PMC123")
+        ref["pmcid"] = str(raw["pmcid"])
+    for name in ("design", "level"):
+        if raw.get(name):
+            ref[name] = str(raw[name])[:120]
+    if raw.get("level"):
+        # A level the source states for itself, or one the author of the lesson judged.
+        _need(raw.get("level_by") in ("source", "AI"), "say who assigned the level of evidence")
+        ref["level_by"] = raw["level_by"]
+    return ref
+
+
+def _classification(raw: Any, references: int) -> Dict[str, Any]:
+    _need(isinstance(raw, dict) and isinstance(raw.get("version"), str) and 2 <= len(raw["version"]) <= 120, "a classification names its version")
+    _need(type(raw.get("ref")) is int and 1 <= raw["ref"] <= references, "a classification cites its source")
+    return {"name": _pair(raw.get("name"), "the name of a classification", 200), "version": raw["version"], "ref": raw["ref"]}
+
+
+def _links(raw: Any) -> Dict[str, Any]:
+    """Where a lesson meets the report templates: its condition, the look-alikes it compares, the wording it explains."""
+    _need(isinstance(raw, dict) and isinstance(raw.get("condition"), str) and re.fullmatch(CONDITION, raw["condition"]), "a lesson links one condition")
+    compares, variants = raw.get("compares", []), raw.get("variants")
+    _need(isinstance(compares, list) and len(compares) <= 8 and len(set(compares)) == len(compares)
+          and all(isinstance(one, str) and re.fullmatch(CONDITION, one) and one != raw["condition"] for one in compares), "look-alikes are 0 to 8 other conditions")
+    _need(isinstance(variants, list) and 1 <= len(variants) <= 12 and len(set(variants)) == len(variants)
+          and all(isinstance(one, str) and re.fullmatch(CONDITION + "/" + CONDITION, one) for one in variants), "a lesson explains 1 to 12 variants, written condition/variant")
+    return {"condition": raw["condition"], "compares": list(compares), "variants": list(variants)}
+
+
+def _section(raw: Any, references: int, kind: str = "article") -> Dict[str, Any]:
     _need(isinstance(raw, dict) and isinstance(raw.get("blocks"), list) and raw["blocks"], "a section needs a title and content")
     blocks: List[Dict[str, Any]] = []
     for block in raw["blocks"][:40]:
         _need(isinstance(block, dict), "a part of a section is not readable")
         if "figure" in block:
             figure = block["figure"]
+            _need(kind == "article", "a lesson built on abstracts shows no figures")
             _need(isinstance(figure, dict) and re.fullmatch(re.escape(PMC_BUCKET) + r"/PMC\d+\.\d+/[\w.%()-]+", str(figure.get("image"))), "a figure must come from the open-access collection")
             blocks.append({"figure": {"image": figure["image"], "label": str(figure.get("label") or "")[:80], "caption": str(figure.get("caption") or "")[:4000], "page": str(figure.get("page") or "")[:300]},
                            "point": _pair(block.get("point"), "the teaching point of a figure", 900)})
+        elif "reason" in block:
+            # The writer's own reasoning, shown apart from what a source states; it carries no quotation.
+            blocks.append({"reason": _pair(block["reason"], "a line of reasoning", 1500)})
         elif "ask" in block:
             blocks.append({"ask": _pair(block["ask"], "a question to think about", 900), "answer": _pair(block.get("answer"), "its answer", 1500)})
         else:
-            refs = block.get("refs") or [1]
-            _need(isinstance(refs, list) and all(type(ref) is int and 1 <= ref <= references for ref in refs), "a statement cites a reference that is not listed")
+            refs = _refs(block.get("refs"), references)
             blocks.append({"text": _pair(block.get("text"), "a statement"), "refs": refs, "quote": _quote(block.get("quote"), "a statement")})
     return {"title": _pair(raw.get("title"), "a section title", 200), "blocks": blocks}
 
 
-def _question(raw: Any, outcomes: int) -> Dict[str, Any]:
+def _question(raw: Any, outcomes: int, references: int = 1) -> Dict[str, Any]:
     _need(isinstance(raw, dict) and isinstance(raw.get("options"), list) and 3 <= len(raw["options"]) <= 5, "a question has 3 to 5 options")
     _need(type(raw.get("answer")) is int and 0 <= raw["answer"] < len(raw["options"]), "a question needs one right answer")
     _need(type(raw.get("outcome")) is int and 0 <= raw["outcome"] < outcomes, "a question must test one of the outcomes")
     options = [_pair(option, "an option", 500) for option in raw["options"]]
     _need(len({option[0].casefold() for option in options}) == len(options), "two options of a question are the same")
-    return {"stem": _pair(raw.get("stem"), "a question", 1500), "options": options, "answer": raw["answer"], "outcome": raw["outcome"],
-            "why": _pair(raw.get("why"), "the explanation of an answer", 1500), "quote": _quote(raw.get("quote"), "an answer")}
+    question = {"stem": _pair(raw.get("stem"), "a question", 1500), "options": options, "answer": raw["answer"], "outcome": raw["outcome"],
+                "why": _pair(raw.get("why"), "the explanation of an answer", 1500), "quote": _quote(raw.get("quote"), "an answer")}
+    if "refs" in raw:
+        question["refs"] = _refs(raw["refs"], references)
+    if "reasons" in raw:
+        # Single best answer: why each option is right or wrong.
+        _need(isinstance(raw["reasons"], list) and len(raw["reasons"]) == len(options), "each option has its reason")
+        question["reasons"] = [_pair(reason, "the reason for an option", 600) for reason in raw["reasons"]]
+    return question
 
 
 # -- Evidence ---------------------------------------------------------------------------
@@ -128,12 +193,32 @@ def quotes_of(lesson: Dict[str, Any]) -> List[str]:
     return [block["quote"] for section in lesson["sections"] for block in section["blocks"] if "quote" in block] + [q["quote"] for q in lesson["questions"]]
 
 
+def cited_quotes(lesson: Dict[str, Any]) -> List[tuple]:
+    """Each quotation with the references it may be found in."""
+    return ([(block["quote"], block.get("refs") or [1]) for section in lesson["sections"] for block in section["blocks"] if "quote" in block]
+            + [(q["quote"], q.get("refs") or [1]) for q in lesson["questions"]])
+
+
+def _document_text(document: Dict[str, Any]) -> str:
+    return _plain(" ".join([*(part["text"] for part in document["abstract"]),
+                            *(words for section in document.get("sections", []) for block in section["blocks"] for words in [block.get("text", ""), *block.get("list", [])]),
+                            *(figure["caption"] for figure in document.get("figures", []))]))
+
+
+def _found(quote: str, text: str) -> bool:
+    return all(_plain(part) in text for part in quote.split("…") if part.strip())
+
+
+def missing_cited(lesson: Dict[str, Any], documents: Dict[int, Dict[str, Any]]) -> List[str]:
+    """Quotations not found word for word in any of the references they cite. documents: reference number to its text."""
+    texts = {number: _document_text(document) for number, document in documents.items() if document}
+    return [quote for quote, refs in cited_quotes(lesson) if not any(_found(quote, texts[ref]) for ref in refs if ref in texts)]
+
+
 def missing_quotes(lesson: Dict[str, Any], document: Dict[str, Any]) -> List[str]:
     """Quotations that the source article does not contain, word for word."""
-    text = _plain(" ".join([*(part["text"] for part in document["abstract"]),
-                            *(words for section in document["sections"] for block in section["blocks"] for words in [block.get("text", ""), *block.get("list", [])]),
-                            *(figure["caption"] for figure in document["figures"])]))
-    return [quote for quote in quotes_of(lesson) if not all(_plain(part) in text for part in quote.split("…") if part.strip())]
+    text = _document_text(document)
+    return [quote for quote in quotes_of(lesson) if not _found(quote, text)]
 
 
 # -- Lessons and what the reader did with them ----------------------------------------------
@@ -144,7 +229,23 @@ def read_shipped(path: Path) -> List[Dict[str, Any]]:
         return []
     text = Path(path).read_text(encoding="utf-8")
     start = text.index("window.SANA_CME = ") + len("window.SANA_CME = ")
-    return [check_lesson(lesson) for lesson in json.loads(text[start:].rstrip().rstrip(";"))]
+    lessons = json.loads(text[start:].rstrip().rstrip(";"))
+    for one in part_files(path):
+        lessons += read_part(one)
+    return [check_lesson(lesson) for lesson in lessons]
+
+
+PART = "(window.SANA_CME = window.SANA_CME || []).push(..."
+
+
+def part_files(path: Path) -> List[Path]:
+    """The batch files of web/cme/, in the order the page loads them, after the lessons of cme-lessons.js."""
+    return sorted((Path(path).parent / "cme").glob("*.js"))
+
+
+def read_part(path: Path) -> List[Any]:
+    text = Path(path).read_text(encoding="utf-8")
+    return json.loads(text.split(PART, 1)[1].rstrip().removesuffix(";").rstrip().removesuffix(")"))
 
 
 class Academy:
