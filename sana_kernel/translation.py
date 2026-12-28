@@ -6,9 +6,10 @@ import json
 from typing import Callable, List, Optional
 
 HOST, PORT = "127.0.0.1", 11434
-# Only models made for translation, best first. A general model such as llama3.1 is never used in their place:
+# Only models made for translation and tested here, best first. web/translate.js states the error figure of the
+# model in use, so a new model (translategemma:12b is next) is added together with its own figure. A general model such as llama3.1 is never used in their place:
 # tested on radiology sentences, it wrote "eyesight" for "muscle thickness".
-MODELS = ("translategemma:12b", "translategemma:4b")
+MODELS = ("translategemma:4b",)
 LANGUAGES = {"en": "English", "vi": "Vietnamese"}
 MAX_TEXT = 1500
 MAX_TERMS = 40
