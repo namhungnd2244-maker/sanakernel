@@ -10,7 +10,7 @@ import unittest
 
 from sana_kernel.cases import Cases
 from sana_kernel.community import CommunityError
-from sana_kernel.reports import ReportDesk, check_templates, read_shipped, tokens
+from sana_kernel.reports import ReportDesk, check_templates, merge_parts, part_files, read_part, read_shipped, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -20,9 +20,197 @@ DATA = read_shipped(WEB / "report-data.js")
 class TemplateTests(unittest.TestCase):
     def test_every_template_can_be_filled_in_both_languages(self):
         counted = check_templates(DATA)
-        self.assertGreaterEqual(counted["variants"], 200)
-        self.assertGreaterEqual(counted["quotes"], 90)
+        self.assertGreaterEqual(counted["variants"], 750)
+        self.assertGreaterEqual(counted["quotes"], 1200)
         self.assertEqual({exam["mod"] for exam in DATA["exams"]}, {"us", "echo", "xr", "fl", "ct", "mr", "ir"})
+
+    def test_the_files_in_reports_are_loaded_and_replace_by_id(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        files = part_files(WEB / "report-data.js")
+        self.assertTrue(files)
+        place = html.index('src="./report-data.js"')
+        for path in files:
+            self.assertGreater(html.index(f'src="./reports/{path.name}"'), place, path.name)
+        base = read_shipped(WEB / "report-data.js", parts=False)
+        merged = merge_parts(base, [{"conditions": [{**base["conditions"][0], "name": ["New", "Mới"]}, {**base["conditions"][0], "id": "added"}], "refs": {}}])
+        self.assertEqual((merged["conditions"][0]["name"], merged["conditions"][-1]["id"], len(merged["conditions"])), (["New", "Mới"], "added", len(base["conditions"]) + 1))
+        self.assertEqual(base["conditions"][0]["name"], read_shipped(WEB / "report-data.js", parts=False)["conditions"][0]["name"])
+
+    def test_every_new_condition_cites_its_sources(self):
+        # A rewritten or new condition says where its numbers come from: at least three quoted notes and a next step.
+        for path in part_files(WEB / "report-data.js"):
+            part = read_part(path)
+            for condition in part["conditions"]:
+                with self.subTest(condition["id"]):
+                    self.assertGreaterEqual(sum("quote" in note for note in condition["notes"]), 3)
+                    self.assertGreaterEqual(len(condition["variants"]), 3)
+                    self.assertTrue({"ctx", "ddx", "next"} <= {note["kind"] for note in condition["notes"]})
+                    for note in condition["notes"]:
+                        if "quote" in note:
+                            self.assertLessEqual(len(note["quote"].split()), 45, "a quotation stays short")
+
+    def test_batch_one_covers_the_digestive_tract(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"hirschsprung", "malrotation", "nec", "bowel-atresia", "anorectal", "oesophageal-atresia", "cdh", "abdominal-wall", "ibd", "meckel", "gastroenteritis", "constipation", "reflux", "dengue"}, ids)
+        # The ids that other pages may link to stay valid after a rewrite.
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertLessEqual({"malrotation/volvulus", "malrotation/noVolvulus", "nec/us", "nec/xr"}, variants)
+
+    def test_batch_two_covers_the_chest(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"asthma", "bronchiolitis", "pneumonia", "effusion-us", "tuberculosis", "foreign-body", "pneumothorax", "neonatal-chest", "bpd", "lung-malformation", "bronchiectasis"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"pneumonia/lobar", "pneumonia/broncho", "pneumonia/round", "pneumonia/complicated", "pneumonia/ct", "bronchiolitis/typical", "foreign-body/trapping", "foreign-body/normal",
+                "pneumothorax/simple", "pneumothorax/tension", "neonatal-chest/rds", "neonatal-chest/ttn", "neonatal-chest/mas", "neonatal-chest/cdh", "neonatal-chest/tubes",
+                "tuberculosis/primary", "tuberculosis/miliary", "effusion-us/simple", "effusion-us/complex", "lung-malformation/cpam", "lung-malformation/sequestration"}
+        self.assertLessEqual(kept, variants)
+
+    def test_batch_three_covers_the_urinary_tract(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"uti", "vur", "hydronephrosis", "puv", "duplex", "mcdk", "stones-kidney", "nephrotic", "undescended", "ovarian-torsion", "varicocele", "appendix-testis", "epididymitis"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"uti/pyelo", "uti/abscess", "uti/cystitis", "hydronephrosis/p1", "hydronephrosis/p2", "hydronephrosis/p3", "hydronephrosis/upj", "puv/typical", "duplex/ureterocele", "mcdk/typical",
+                "stones-kidney/stone", "undescended/inguinal", "undescended/notseen", "ovarian-torsion/acute", "varicocele/grade", "appendix-testis/acute", "epididymitis/simple", "epididymitis/orchitis", "epididymitis/abscess"}
+        self.assertLessEqual(kept, variants)
+        # A finding on one side never sits beside the normal line of that same side.
+        exams = {exam["id"]: exam for exam in DATA["exams"]}
+        for condition in DATA["conditions"]:
+            for variant in condition["variants"]:
+                lines = [name for name, _ in exams[variant["exam"]]["lines"]]
+                if variant["exam"] in {"us-urinary", "fl-vcug", "us-cevus"} and "{side}" in variant["set"].get("right", ["", ""])[0]:
+                    with self.subTest(f"{condition['id']}/{variant['id']}"):
+                        self.assertTrue("left" in variant["set"] or "left" in variant["drop"] or "left" not in lines)
+
+    def test_batch_four_covers_the_brain(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"ivh", "pvl", "hie", "head-trauma", "abusive-head-trauma", "hydrocephalus", "brain-infection", "epilepsy", "stroke", "craniosynostosis", "nf1", "headache"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"ivh/g1", "ivh/g2", "ivh/g3", "ivh/g4", "ivh/phh", "pvl/echogenic", "pvl/cystic", "hie/central", "hie/watershed", "hie/stroke",
+                "head-trauma/epidural", "head-trauma/subdural", "head-trauma/contusion", "head-trauma/fracture", "hydrocephalus/obstructive", "hydrocephalus/shunt",
+                "brain-infection/abscess", "brain-infection/encephalitis", "brain-infection/adem", "brain-infection/meningitis", "epilepsy/fcd", "epilepsy/mts", "epilepsy/tsc", "brain-tumour/posterior"}
+        self.assertLessEqual(kept, variants)
+        self.assertIn("us-skull", {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_five_covers_the_spine_head_and_neck(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"dysraphism", "spine-mr", "myelitis", "spine-trauma", "torticollis", "neck-cyst", "neck-nodes", "croup", "thyroid", "sinus-mastoid", "salivary"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"dysraphism/tethered", "dysraphism/dimple", "spine-mr/tethered", "spine-mr/discitis", "spine-mr/compression", "torticollis/typical",
+                "neck-cyst/thyroglossal", "neck-cyst/branchial", "neck-cyst/lymphatic", "neck-nodes/reactive", "neck-nodes/abscess", "neck-nodes/suspicious",
+                "croup/croup", "croup/retro", "croup/ctabscess", "thyroid/nodule", "thyroid/thyroiditis", "sinus-mastoid/orbital", "sinus-mastoid/mastoid"}
+        self.assertLessEqual(kept, variants)
+        self.assertLessEqual({"xr-neck", "xr-cspine"}, {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_six_covers_bones_and_joints(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"ddh", "hip-effusion", "perthes", "scfe", "osteomyelitis-mr", "fracture", "physeal-injury", "abuse-skeletal", "rickets",
+                              "bone-lesion", "bone-sarcoma", "jia", "knee-ocd", "soft-tissue"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"ddh/g2a", "ddh/g2b", "ddh/g34", "hip-effusion/simple", "hip-effusion/septic", "osteomyelitis-mr/osteomyelitis", "osteomyelitis-mr/tumour",
+                "fracture/torus", "fracture/supracondylar", "fracture/salter", "fracture/toddler", "fracture/occult", "bone-lesion/osteomyelitis",
+                "bone-lesion/rickets", "bone-lesion/benign", "bone-lesion/aggressive", "soft-tissue/haemangioma", "soft-tissue/venous", "soft-tissue/abscess",
+                "hip-xr/ddh", "hip-xr/perthes", "hip-xr/scfe"}
+        self.assertLessEqual(kept, variants)
+        self.assertLessEqual({"xr-survey", "us-synovial"}, {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_seven_covers_the_heart(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"vsd", "asd", "pda", "avsd", "cyanotic", "coarctation", "pulmonary-stenosis", "kawasaki", "pericardial", "pphn", "myocarditis", "rhd"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"vsd/small", "vsd/large", "asd/secundum", "asd/pfo", "pda/preterm", "pda/child", "cyanotic/tof", "cyanotic/tga", "coarctation/typical",
+                "avsd/complete", "pulmonary-stenosis/valve", "kawasaki/coronary", "pericardial/effusion", "pphn/typical"}
+        self.assertLessEqual(kept, variants)
+        self.assertIn("mr-heart", {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_eight_covers_tumours_and_blood(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"renal-tumour", "neuroblastoma", "adrenal-newborn", "mediastinal-mass", "lymphoma", "rhabdomyosarcoma", "germ-cell", "lch",
+                              "leukaemia", "sickle-cell", "thalassaemia", "haemophilia"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertLessEqual({"renal-tumour/wilms", "renal-tumour/neuroblastoma", "renal-tumour/haemorrhage"}, variants)
+        self.assertLessEqual({"us-tcd", "mr-iron"}, {exam["id"] for exam in DATA["exams"]})
+        regions = (WEB / "reports.js").read_text(encoding="utf-8")
+        for region in {condition["region"] for condition in DATA["conditions"]}:
+            self.assertIn(f"{region}: [", regions, region)
+
+    def test_batch_nine_covers_the_liver_and_abdominal_trauma(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"choledochal", "biliary-atresia", "gallstones", "liver-focal", "hepatoblastoma", "pancreatitis", "trauma-abdomen",
+                              "portal-hypertension", "fatty-liver", "liver-transplant"}, ids)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"choledochal/type1", "choledochal/type4", "biliary-atresia/suspected", "biliary-atresia/nosign", "gallstones/stones", "gallstones/cholecystitis",
+                "liver-focal/abscess", "liver-focal/tumour", "liver-focal/haemangioma", "pancreatitis/acute", "pancreatitis/pseudocyst",
+                "trauma-abdomen/fast", "trauma-abdomen/spleen", "trauma-abdomen/liver", "trauma-abdomen/kidney"}
+        self.assertLessEqual(kept, variants)
+        self.assertIn("us-liver-doppler", {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_ten_covers_intervention_and_incidental_findings(self):
+        conditions = {condition["id"]: condition for condition in DATA["conditions"]}
+        self.assertLessEqual({"incidental-brain", "incidental-abdomen"}, set(conditions))
+        for cid in ("ir-intussusception", "ir-drainage", "ir-chestdrain", "ir-sclerotherapy", "ir-access", "ir-biopsy", "ir-embolisation", "ir-biliary", "ir-oesophagus"):
+            self.assertGreaterEqual(len(conditions[cid]["variants"]), 3, cid)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        kept = {"ir-intussusception/success", "ir-intussusception/failed", "ir-drainage/drain", "ir-drainage/aspiration", "ir-chestdrain/drain",
+                "ir-sclerotherapy/venous", "ir-sclerotherapy/lymphatic", "ir-access/picc", "ir-biopsy/biopsy", "ir-embolisation/arterial",
+                "ir-biliary/ptbd", "ir-oesophagus/dilatation"}
+        self.assertLessEqual(kept, variants)
+
+    def test_batch_eleven_deepens_the_thin_digestive_templates(self):
+        conditions = {condition["id"]: condition for condition in DATA["conditions"]}
+        for cid in ("appendicitis", "intussusception", "pyloric", "adenitis", "obstruction", "swallowed", "contrast-studies"):
+            self.assertGreaterEqual(sum("quote" in note for note in conditions[cid]["notes"]), 5, cid)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertLessEqual({"appendicitis/normal", "appendicitis/equivocal", "intussusception/recurrence", "pyloric/newborn", "adenitis/normal-nodes",
+                              "obstruction/us", "swallowed/battery-passed", "contrast-studies/meconium"}, variants)
+
+    def test_batch_twelve_deepens_genital_hip_brain_and_mrcp(self):
+        conditions = {condition["id"]: condition for condition in DATA["conditions"]}
+        for cid in ("torsion", "hernia", "ovarian-cyst", "hematocolpos", "hip-xr", "brain-tumour", "mrcp"):
+            self.assertGreaterEqual(len(conditions[cid]["variants"]), 3, cid)
+            self.assertGreaterEqual(sum("quote" in note for note in conditions[cid]["notes"]), 5, cid)
+        variants = {f"{condition['id']}/{variant['id']}" for condition in DATA["conditions"] for variant in condition["variants"]}
+        self.assertLessEqual({"torsion/whirlpool", "hernia/ovary", "ovarian-cyst/neonatal", "hematocolpos/ohvira", "hip-xr/scfe-frog",
+                              "brain-tumour/dipg", "brain-tumour/posterior", "mrcp/psc"}, variants)
+
+    def test_batch_thirteen_adds_conditions_that_had_no_template(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"scoliosis", "bone-age", "precocious-puberty", "orbital-cellulitis", "deep-neck-infection", "iga-vasculitis",
+                              "cystic-kidney", "csvt", "bess", "cystic-fibrosis", "dvt"}, ids)
+        self.assertLessEqual({"xr-spine", "xr-hand", "mr-chest", "us-venous"}, {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_fourteen_adds_more_new_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"spondylolysis", "renovascular", "breast-mass", "skeletal-dysplasia", "spleen", "retinoblastoma",
+                              "tarsal-coalition", "lymphatic-malformation"}, ids)
+        self.assertLessEqual({"us-renal-doppler", "us-breast", "us-eye"}, {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_fifteen_adds_more_new_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"brain-malformation", "vein-of-galen", "pectus-excavatum", "vascular-ring", "kidney-transplant",
+                              "neurogenic-bladder", "pyomyositis", "hearing-loss"}, ids)
+        self.assertLessEqual({"us-renal-transplant", "ct-temporal", "mr-iac"}, {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_sixteen_adds_more_new_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"tuberous-sclerosis", "demyelination", "leukodystrophy", "child-ild", "pulmonary-embolism",
+                              "cardiomyopathy", "knee-injury", "oesophagus"}, ids)
+        self.assertIn("mr-knee", {exam["id"] for exam in DATA["exams"]})
+
+    def test_batch_seventeen_adds_more_new_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"apophysitis", "hus", "stomach", "duplication-cyst", "omental-infarction", "pituitary", "urachus",
+                              "neonatal-rvt", "dermatomyositis", "endocarditis"}, ids)
+
+    def test_batch_eighteen_adds_more_new_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"choanal-atresia", "dsd", "parasitic", "hypoglycaemia-kernicterus", "chylothorax", "tapvr",
+                              "pulmonary-hypertension", "hlhs", "spinal-cord-tumour", "laryngeal-airway"}, ids)
+
+    def test_batch_nineteen_brings_the_library_to_two_hundred_conditions(self):
+        ids = {condition["id"] for condition in DATA["conditions"]}
+        self.assertLessEqual({"congenital-cmv", "cerebral-palsy", "scrotal-trauma", "orbital-fracture", "cholesteatoma", "nasal-mass",
+                              "lung-metastases", "ptld", "aortopathy", "coronary-anomaly", "phaeochromocytoma"}, ids)
+        self.assertGreaterEqual(len(ids), 200)
 
     def test_damaged_templates_are_found(self):
         self.assertEqual(tokens("a {b} {c|d {e} f|} g {x|{y|z}}"), ({"b", "e"}, [3, 2, 2]))
@@ -63,9 +251,11 @@ class TemplateTests(unittest.TestCase):
         variants = {f"{condition['id']}/{variant['id']}": variant for condition in DATA["conditions"] for variant in condition["variants"]}
         self.assertTrue(variants["trauma-abdomen/fast"]["set"]["fluid"][1].startswith("{Không có dịch tự do|"))
         self.assertTrue(variants["trauma-abdomen/fast"]["end"][0][1].startswith("{Không có dịch tự do"))
-        self.assertTrue(variants["avsd/complete"]["set"]["ventricular"][1].startswith("{Lỗ thông liên thất"))
-        self.assertIn("{hẹp nhẹ phần phễu|", variants["cyanotic/tof"]["set"]["outflow"][1])
-        self.assertIn("{giảm đập|", variants["coarctation/typical"]["set"]["function"][1])
+        # Batch 7 rewrote these three; the findings' first choices still describe the same case as the conclusion's.
+        self.assertIn("Thông liên thất phần buồng nhận", variants["avsd/complete"]["set"]["ventricular"][1])
+        self.assertIn("hẹp phễu {và van |}", variants["cyanotic/tof"]["set"]["outflow"][1])
+        self.assertIn("{tại phễu và van|", variants["cyanotic/tof"]["end"][0][1])
+        self.assertIn("{dạng giảm, mạch đập thấp|", variants["coarctation/typical"]["set"]["function"][1])
 
     def test_emergencies_say_what_to_do(self):
         for condition in DATA["conditions"]:
@@ -83,6 +273,7 @@ class TemplateTests(unittest.TestCase):
             let copied = "";
             Object.defineProperty(globalThis, "navigator", { value: { clipboard: { writeText: async (text) => { copied = text; } } }, configurable: true });
             eval(fs.readFileSync("web/report-data.js", "utf8"));
+            for (const part of PARTS) eval(fs.readFileSync(part, "utf8"));
             eval(fs.readFileSync("web/normals-data.js", "utf8"));
             eval(fs.readFileSync("web/normals.js", "utf8"));
             eval(fs.readFileSync("web/reports.js", "utf8"));
@@ -91,7 +282,7 @@ class TemplateTests(unittest.TestCase):
             const press = (name, value) => page.click({ closest: (selector) => (selector === `[data-${name}]` ? { dataset: { [name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())]: value } } : null) });
             (async () => {
               let count = 0;
-              const all = [...window.SANA_REPORTS.conditions.flatMap((one) => one.variants.map((variant) => `${one.id}/${variant.id}`)), ...window.SANA_REPORTS.exams.map((exam) => `normal-${exam.id}/normal`)];
+              const all = CHOSEN;
               for (const chosen of all) for (const [side, first, second] of [["vi", "MÔ TẢ", "KẾT LUẬN"], ["en", "FINDINGS", "CONCLUSION"]]) {
                 page.show(chosen);
                 press("report-side", side);
@@ -116,6 +307,9 @@ class TemplateTests(unittest.TestCase):
               console.log(count);
             })().catch((error) => { console.error(error); process.exit(1); });
         """
+        chosen = [f"{one['id']}/{variant['id']}" for one in DATA["conditions"] for variant in one["variants"]] + [f"normal-{exam['id']}/normal" for exam in DATA["exams"]]
+        parts = [str(path.relative_to(ROOT)).replace("\\", "/") for path in part_files(WEB / "report-data.js")]
+        script = f"const PARTS = {json.dumps(parts)}, CHOSEN = {json.dumps(chosen)};" + script
         done = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=90, cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stderr[-2500:])
         self.assertEqual(int(done.stdout), 2 * (sum(len(condition["variants"]) for condition in DATA["conditions"]) + len(DATA["exams"])))
