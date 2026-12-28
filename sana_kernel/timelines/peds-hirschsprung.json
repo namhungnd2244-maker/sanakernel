@@ -1,0 +1,1227 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-hirschsprung",
+ "title": {
+  "en": "Hirschsprung disease",
+  "vi": "Bệnh Hirschsprung (phình đại tràng bẩm sinh)"
+ },
+ "scope": {
+  "en": "Hirschsprung disease from 1948: how aganglionosis came to be recognised, how rectal suction biopsy and the contrast enema found their places in diagnosis, and how pull-through surgery moved from open operations to laparoscopic and transanal ones. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Bệnh Hirschsprung từ năm 1948: bệnh vô hạch được nhận biết ra sao, sinh thiết hút trực tràng và chụp đại tràng cản quang có vai trò gì trong chẩn đoán, và phẫu thuật hạ đại tràng đã chuyển từ mổ mở sang nội soi và qua ngả hậu môn như thế nào. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "Hirschsprung disease": {
+   "en": "Hirschsprung disease",
+   "vi": "Bệnh Hirschsprung"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "European guideline (ERNICA)",
+    "vi": "Hướng dẫn châu Âu (ERNICA)"
+   },
+   "links": [
+    {
+     "title": "Updated European Reference Network for rare Inherited and Congenital Digestive and Gastrointestinal Anomalies guidelines for the management of rectosigmoid Hirschsprung's disease 2025.",
+     "pmid": "42057764",
+     "year": 2026,
+     "doi": "10.1002/jpn3.70442"
+    },
+    {
+     "title": "ERNICA guidelines for the management of rectosigmoid Hirschsprung's disease.",
+     "pmid": "32586397",
+     "year": 2020,
+     "doi": "10.1186/s13023-020-01362-3"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Accuracy of diagnostic tests",
+    "vi": "Độ chính xác của các xét nghiệm chẩn đoán"
+   },
+   "links": [
+    {
+     "title": "Diagnostic tests in Hirschsprung disease: a systematic review.",
+     "pmid": "16707970",
+     "year": 2006,
+     "doi": "10.1097/01.mpg.0000214164.90939.92"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Hirschsprung's own description (1888) is not on PubMed and has no milestone.",
+   "vi": "Mô tả gốc của Hirschsprung (1888) không có trên PubMed nên chưa có mốc."
+  },
+  {
+   "en": "Anorectal manometry, calretinin staining and the Soave operation have no milestone yet.",
+   "vi": "Chưa có mốc về đo áp lực hậu môn trực tràng, nhuộm calretinin và phẫu thuật Soave."
+  },
+  {
+   "en": "Hirschsprung-associated enterocolitis and total colonic aganglionosis are not covered.",
+   "vi": "Chưa đề cập viêm ruột liên quan bệnh Hirschsprung và vô hạch toàn bộ đại tràng."
+  },
+  {
+   "en": "No Vietnamese milestone yet; the one regional study is from Indonesia.",
+   "vi": "Chưa có mốc của Việt Nam; nghiên cứu duy nhất trong khu vực là của Indonesia."
+  },
+  {
+   "en": "Guidelines were searched on PubMed only, on 2026-12-26; sources were read as PubMed abstracts or titles, not full papers.",
+   "vi": "Hướng dẫn chỉ được tìm trên PubMed ngày 2026-12-26; nguồn được đọc qua tóm tắt hoặc tựa đề trên PubMed, không phải toàn văn."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-1001",
+   "title": "Functional obstruction on a congenital neurogenic basis described (1948)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Zuelzer and Wilson's report in the American Journal of Diseases of Children.",
+   "claims": [
+    {
+     "text": "Zuelzer and Wilson described functional intestinal obstruction in infancy on a congenital neurogenic basis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-18903381"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-18903381",
+     "title": "Functional intestinal obstruction on a congenital neurogenic basis in infancy.",
+     "pmid": "18903381",
+     "year": 1948,
+     "journal": "Am J Dis Child (1911)",
+     "first_author": "Zuelzer WW",
+     "publication_type": "journal_article",
+     "doi": "10.1001/archpedi.1948.02030020047005"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1948-01",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Zuelzer and Wilson described functional intestinal obstruction in infancy on a congenital neurogenic basis.",
+     "vi": "Zuelzer và Wilson mô tả tắc ruột cơ năng ở nhũ nhi do nguyên nhân thần kinh bẩm sinh."
+    },
+    "people_as_listed": [
+     "Zuelzer WW",
+     "Wilson JL"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content.",
+      "The study design is assumed from the title.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1002",
+   "title": "Resection of the rectum and rectosigmoid with the sphincter preserved (1948)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Swenson and Bill's experimental study in Surgery.",
+   "claims": [
+    {
+     "text": "Swenson and Bill reported an experimental study of resecting the rectum and rectosigmoid with preservation of the sphincter for megacolon.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-18872852"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-18872852",
+     "title": "Resection of rectum and rectosigmoid with preservation of the sphincter for benign spastic lesions producing megacolon; an experimental study.",
+     "pmid": "18872852",
+     "year": 1948,
+     "journal": "Surgery",
+     "first_author": "Swenson O",
+     "publication_type": "journal_article"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1948-08",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Swenson and Bill reported an experimental study of resecting the rectum and rectosigmoid with preservation of the sphincter for megacolon.",
+     "vi": "Swenson và Bill báo cáo một nghiên cứu thực nghiệm về cắt bỏ trực tràng và đại tràng chậu hông, bảo tồn cơ thắt, trong bệnh phình đại tràng."
+    },
+    "people_as_listed": [
+     "Swenson O",
+     "Bill AH"
+    ],
+    "evidence_design": "laboratory",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content.",
+      "Whether the paper also reported operations in children was not checked.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): an experimental study whose abstract is not on PubMed; whether animals, patients or both were studied was not checked."
+  },
+  {
+   "id": "SANA-HIS-D02-1003",
+   "title": "Duhamel's retrorectal operation (1960)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Duhamel's note in Archives of Disease in Childhood.",
+   "claims": [
+    {
+     "text": "Duhamel reported a new operation for Hirschsprung disease.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-13818513"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-13818513",
+     "title": "A new operation for the treatment of Hirschsprung's disease.",
+     "pmid": "13818513",
+     "year": 1960,
+     "journal": "Arch Dis Child",
+     "first_author": "Duhamel B",
+     "publication_type": "journal_article",
+     "doi": "10.1136/adc.35.179.38"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1960-02",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Duhamel reported a new operation for Hirschsprung disease.",
+     "vi": "Duhamel báo cáo một phương pháp phẫu thuật mới cho bệnh Hirschsprung."
+    },
+    "people_as_listed": [
+     "Duhamel B"
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content.",
+      "That the operation brings the colon down behind the rectum is taken from the title of his German paper of the same year (PMID 13724847), which was not read.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1004",
+   "title": "A rectal suction biopsy tube for diagnosis (1969)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Noblett's tube and Campbell and Noblett's experience, in the same issue of the Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "Noblett described a rectal suction biopsy tube for the diagnosis of Hirschsprung disease, and Campbell and Noblett reported their experience with rectal suction biopsy.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-5803818",
+      "PMID-5803819"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-5803818",
+     "title": "A rectal suction biopsy tube for use in the diagnosis of Hirschsprung's disease.",
+     "pmid": "5803818",
+     "year": 1969,
+     "journal": "J Pediatr Surg",
+     "first_author": "Noblett HR",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(69)90606-x"
+    },
+    {
+     "id": "PMID-5803819",
+     "title": "Experience with rectal suction biopsy in the diagnosis of Hirschsprung's disease.",
+     "pmid": "5803819",
+     "year": 1969,
+     "journal": "J Pediatr Surg",
+     "first_author": "Campbell PE",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(69)90607-1"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "No newer guideline text on biopsy technique was read; the 2006 systematic review in this timeline still found rectal suction biopsy the most accurate test (PMID 16707970, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1969-08",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Noblett described a rectal suction biopsy tube for the diagnosis of Hirschsprung disease, and Campbell and Noblett reported their experience with rectal suction biopsy.",
+     "vi": "Noblett mô tả ống sinh thiết hút trực tràng để chẩn đoán bệnh Hirschsprung, và Campbell cùng Noblett báo cáo kinh nghiệm sinh thiết hút trực tràng của họ."
+    },
+    "people_as_listed": [
+     "Noblett HR"
+    ],
+    "evidence_design": "technical_report",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for PMID 5803818, 5803819; only its title and citation were read, not its content."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1005",
+   "title": "Acetylcholinesterase activity in rectal suction biopsies (1972)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Meier-Ruge and colleagues in the Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "Meier-Ruge and colleagues reported acetylcholinesterase activity in rectal suction biopsies for the diagnosis of Hirschsprung disease.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-5013118"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-5013118",
+     "title": "Acetylcholinesterase activity in suction biopsies of the rectum in the diagnosis of Hirschsprung's disease.",
+     "pmid": "5013118",
+     "year": 1972,
+     "journal": "J Pediatr Surg",
+     "first_author": "Meier-Ruge W",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(72)90394-6"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1972-02",
+    "date_precision": "month",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Meier-Ruge and colleagues reported acetylcholinesterase activity in rectal suction biopsies for the diagnosis of Hirschsprung disease.",
+     "vi": "Meier-Ruge và cộng sự báo cáo hoạt tính acetylcholinesterase trong mẫu sinh thiết hút trực tràng để chẩn đoán bệnh Hirschsprung."
+    },
+    "people_as_listed": [
+     "Meier-Ruge W",
+     "Lutterbeck PM",
+     "Herzog B",
+     "Morger R",
+     "Moser R",
+     "Schärli A"
+    ],
+    "evidence_design": "laboratory",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content.",
+      "The 2025 ERNICA update (print 2026, PMID 42057764) revised its text on histopathological staining; its abstract does not name the stains, so whether acetylcholinesterase is among them was not checked.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1006",
+   "title": "Barium enema found not specific enough to rule out the disease (1986)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Taxman, Yulish and Rothstein's retrospective review in the American Journal of Diseases of Children.",
+   "claims": [
+    {
+     "text": "In 58 constipated infants and children who had rectal suction biopsy, a transition zone on barium enema was seen in 80% of those with aganglionosis, and 29% of suspected transition zones were not Hirschsprung disease; the authors concluded that the barium enema was not specific enough to rule the disease out in the unobstructed infant.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-3739995"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-3739995",
+     "title": "How useful is the barium enema in the diagnosis of infantile Hirschsprung's disease?",
+     "pmid": "3739995",
+     "year": 1986,
+     "journal": "Am J Dis Child",
+     "first_author": "Taxman TL",
+     "publication_type": "journal_article",
+     "doi": "10.1001/archpedi.1986.02140230051028"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, one centre, 58 children; PubMed tags it as a case report."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1986-09",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 58 constipated infants and children who had rectal suction biopsy, a transition zone on barium enema was seen in 80% of those with aganglionosis, and 29% of suspected transition zones were not Hirschsprung disease; the authors concluded that the barium enema was not specific enough to rule the disease out in the unobstructed infant.",
+     "vi": "Ở 58 nhũ nhi và trẻ bị táo bón đã được sinh thiết hút trực tràng, vùng chuyển tiếp trên phim chụp đại tràng với barium thấy ở 80% trẻ vô hạch, và 29% vùng chuyển tiếp nghi ngờ không phải bệnh Hirschsprung; các tác giả kết luận chụp đại tràng với barium không đủ đặc hiệu để loại trừ bệnh ở nhũ nhi không tắc ruột."
+    },
+    "people_as_listed": [
+     "Taxman TL",
+     "Yulish BS",
+     "Rothstein FC"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1007",
+   "title": "RET proto-oncogene mutations found in Hirschsprung disease (1994)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Two reports in the same issue of Nature, from Paris (Edery and colleagues) and Genoa (Romeo and colleagues).",
+   "claims": [
+    {
+     "text": "Two groups reported RET proto-oncogene mutations in Hirschsprung disease in the same issue of Nature: nonsense and missense mutations in six unrelated probands, and four mutations affecting the tyrosine kinase domain among 27 patients.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8114939",
+      "PMID-8114938"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-8114939",
+     "title": "Mutations of the RET proto-oncogene in Hirschsprung's disease.",
+     "pmid": "8114939",
+     "year": 1994,
+     "journal": "Nature",
+     "first_author": "Edery P",
+     "publication_type": "journal_article",
+     "doi": "10.1038/367378a0"
+    },
+    {
+     "id": "PMID-8114938",
+     "title": "Point mutations affecting the tyrosine kinase domain of the RET proto-oncogene in Hirschsprung's disease.",
+     "pmid": "8114938",
+     "year": 1994,
+     "journal": "Nature",
+     "first_author": "Romeo G",
+     "publication_type": "journal_article",
+     "doi": "10.1038/367377a0"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "not_assessed",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1994-01-27",
+    "date_precision": "day",
+    "milestone_type": "discovery",
+    "what_changed": {
+     "en": "Two groups reported RET proto-oncogene mutations in Hirschsprung disease in the same issue of Nature: nonsense and missense mutations in six unrelated probands, and four mutations affecting the tyrosine kinase domain among 27 patients.",
+     "vi": "Hai nhóm báo cáo đột biến gen tiền ung thư RET trong bệnh Hirschsprung trên cùng một số tạp chí Nature: đột biến vô nghĩa và sai nghĩa ở sáu người bệnh chỉ điểm không cùng huyết thống, và bốn đột biến ảnh hưởng vùng tyrosine kinase trong 27 người bệnh."
+    },
+    "people_as_listed": [
+     "Edery P",
+     "Lyonnet S",
+     "Mulligan LM",
+     "Pelet A",
+     "Dow E",
+     "Abel L",
+     "Holder S",
+     "Nihoul-Fékété C",
+     "Ponder BA",
+     "Munnich A"
+    ],
+    "evidence_design": "laboratory",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   },
+   "pediatric_appraisal": "Draft appraisal (AI-assisted, needs reviewer): the abstracts do not give the patients' ages; the disease is diagnosed mostly in childhood."
+  },
+  {
+   "id": "SANA-HIS-D02-1008",
+   "title": "Primary laparoscopic pull-through without a colostomy (1995)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Georgeson, Fuenfer and Hardin's series in the Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "Georgeson and colleagues reported 12 primary laparoscopic pull-through operations in children aged 3 days to 6 years, done without a colostomy, with a mean postoperative stay of 4 days.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-7472924"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-7472924",
+     "title": "Primary laparoscopic pull-through for Hirschsprung's disease in infants and children.",
+     "pmid": "7472924",
+     "year": 1995,
+     "journal": "J Pediatr Surg",
+     "first_author": "Georgeson KE",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(95)90333-x"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre, 12 children, no comparison group.",
+    "A 2024 network meta-analysis still compares laparoscopic-assisted endorectal pull-through with other operations (PMID 38702697, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1995-07",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Georgeson and colleagues reported 12 primary laparoscopic pull-through operations in children aged 3 days to 6 years, done without a colostomy, with a mean postoperative stay of 4 days.",
+     "vi": "Georgeson và cộng sự báo cáo 12 ca hạ đại tràng nội soi một thì ở trẻ từ 3 ngày đến 6 tuổi, không làm hậu môn tạm, thời gian nằm viện trung bình sau mổ 4 ngày."
+    },
+    "people_as_listed": [
+     "Georgeson KE",
+     "Fuenfer MM",
+     "Hardin WD"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1009",
+   "title": "Transanal endorectal pull-through without laparotomy or laparoscopy (1998)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "De la Torre-Mondragón and Ortega-Salgado's report in the Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "De la Torre-Mondragón and Ortega-Salgado performed the mucosectomy, colectomy and pull-through through the anus in five children, with no laparotomy or laparoscopy, and reported normal bowel movements in all of them during 6 to 15 months of follow-up.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9722005"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-9722005",
+     "title": "Transanal endorectal pull-through for Hirschsprung's disease.",
+     "pmid": "9722005",
+     "year": 1998,
+     "journal": "J Pediatr Surg",
+     "first_author": "De la Torre-Mondragón L",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0022-3468(98)90169-5"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Five children, short follow-up.",
+    "A 2024 network meta-analysis still includes transanal endorectal pull-through among the operations it compares (PMID 38702697, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "1998-08",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "De la Torre-Mondragón and Ortega-Salgado performed the mucosectomy, colectomy and pull-through through the anus in five children, with no laparotomy or laparoscopy, and reported normal bowel movements in all of them during 6 to 15 months of follow-up.",
+     "vi": "De la Torre-Mondragón và Ortega-Salgado thực hiện cắt niêm mạc, cắt đại tràng và hạ đại tràng hoàn toàn qua ngả hậu môn ở năm trẻ, không mở bụng hay nội soi, và ghi nhận cả năm trẻ đi tiêu bình thường trong 6 đến 15 tháng theo dõi."
+    },
+    "people_as_listed": [
+     "De la Torre-Mondragón L",
+     "Ortega-Salgado JA"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1010",
+   "title": "Systematic review: biopsy and manometry more accurate than contrast enema (2006)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "De Lorijn and colleagues' systematic review in the Journal of Pediatric Gastroenterology and Nutrition.",
+   "claims": [
+    {
+     "text": "A systematic review of 24 studies found rectal suction biopsy the most accurate test (mean sensitivity 93% and specificity 98%, 14 studies, 993 patients), anorectal manometry similar (91% and 94%, 9 studies, 400 patients) and the contrast enema significantly less accurate (70% and 83%, 12 studies, 425 patients).",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16707970"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-16707970",
+     "title": "Diagnostic tests in Hirschsprung disease: a systematic review.",
+     "pmid": "16707970",
+     "year": 2006,
+     "journal": "J Pediatr Gastroenterol Nutr",
+     "first_author": "de Lorijn F",
+     "publication_type": "review",
+     "doi": "10.1097/01.mpg.0000214164.90939.92"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Later enema studies, such as those of 2020 and 2023 in this timeline, are not in it."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "2006-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "A systematic review of 24 studies found rectal suction biopsy the most accurate test (mean sensitivity 93% and specificity 98%, 14 studies, 993 patients), anorectal manometry similar (91% and 94%, 9 studies, 400 patients) and the contrast enema significantly less accurate (70% and 83%, 12 studies, 425 patients).",
+     "vi": "Một tổng quan hệ thống gồm 24 nghiên cứu cho thấy sinh thiết hút trực tràng chính xác nhất (độ nhạy trung bình 93% và độ đặc hiệu 98%, 14 nghiên cứu, 993 người bệnh), đo áp lực hậu môn trực tràng tương đương (91% và 94%, 9 nghiên cứu, 400 người bệnh) và chụp đại tràng cản quang kém chính xác hơn có ý nghĩa (70% và 83%, 12 nghiên cứu, 425 người bệnh)."
+    },
+    "people_as_listed": [
+     "de Lorijn F",
+     "Kremer LC",
+     "Reitsma JB",
+     "Benninga MA"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1011",
+   "title": "Enema transition zone and the level of aganglionosis in Indonesia (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Haikal and colleagues' retrospective review in BMC Research Notes, from Yogyakarta.",
+   "claims": [
+    {
+     "text": "In 36 children under 2 years of age in Indonesia, the transition zone on contrast enema matched the aganglionosis level on intraoperative frozen section in 30.8% when it lay in the rectum and in 100% when it lay in the rectosigmoid, for an overall accuracy of 50%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32098631"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32098631",
+     "title": "Accuracy of transition zone in contrast enema to predict intraoperative aganglionosis level in patients with Hirschsprung disease.",
+     "pmid": "32098631",
+     "year": 2020,
+     "journal": "BMC Res Notes",
+     "first_author": "Haikal Z",
+     "publication_type": "journal_article",
+     "doi": "10.1186/s13104-020-04945-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, one centre, 36 children."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "2020-02-25",
+    "date_precision": "day",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 36 children under 2 years of age in Indonesia, the transition zone on contrast enema matched the aganglionosis level on intraoperative frozen section in 30.8% when it lay in the rectum and in 100% when it lay in the rectosigmoid, for an overall accuracy of 50%.",
+     "vi": "Ở 36 trẻ dưới 2 tuổi tại Indonesia, vùng chuyển tiếp trên phim chụp đại tràng cản quang khớp với mức vô hạch trên sinh thiết tức thì trong mổ ở 30,8% khi nằm ở trực tràng và 100% khi nằm ở đại tràng chậu hông, độ chính xác chung 50%."
+    },
+    "people_as_listed": [
+     "Haikal Z",
+     "Dwihantoro A",
+     "Gunarti H",
+     "Gunadi"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1012",
+   "title": "Mucosal irregularity on contrast enema as a sign (2020)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Vlok and colleagues' retrospective study in Pediatric Radiology, from Cape Town.",
+   "claims": [
+    {
+     "text": "In 92 children with suspected Hirschsprung disease, 50 of them proven on biopsy, any colonic mucosal irregularity on contrast enema had a sensitivity of 96% and a specificity of 71.4%, a transition zone 86% and 90.5%, and an inverted rectosigmoid ratio 78% and 83.3%.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32052081"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy",
+    "radiography"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32052081",
+     "title": "Accuracy of colonic mucosal patterns at contrast enema for diagnosis of Hirschsprung disease.",
+     "pmid": "32052081",
+     "year": 2020,
+     "journal": "Pediatr Radiol",
+     "first_author": "Vlok SSC",
+     "publication_type": "journal_article",
+     "doi": "10.1007/s00247-020-04631-2"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, one tertiary hospital."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "2020-05",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 92 children with suspected Hirschsprung disease, 50 of them proven on biopsy, any colonic mucosal irregularity on contrast enema had a sensitivity of 96% and a specificity of 71.4%, a transition zone 86% and 90.5%, and an inverted rectosigmoid ratio 78% and 83.3%.",
+     "vi": "Ở 92 trẻ nghi bệnh Hirschsprung, trong đó 50 trẻ được xác định qua sinh thiết, bất kỳ hình niêm mạc đại tràng không đều nào trên phim chụp đại tràng cản quang có độ nhạy 96% và độ đặc hiệu 71,4%, vùng chuyển tiếp 86% và 90,5%, và tỉ lệ trực tràng - đại tràng chậu hông đảo ngược 78% và 83,3%."
+    },
+    "people_as_listed": [
+     "Vlok SSC",
+     "Moore SW",
+     "Schubert PT",
+     "Pitcher RD"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1013",
+   "title": "Contrast enema and full-thickness biopsy for the resection level (2023)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Beltman and colleagues' retrospective study in the Journal of Pediatric Surgery, from Amsterdam.",
+   "claims": [
+    {
+     "text": "In 180 operated children (2000 to 2021), the contrast enema had a positive predictive value of 65.1% for the resection level, and no calibre change was seen in children with total colonic aganglionosis.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-36180266"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "modalities": [
+    "fluoroscopy"
+   ],
+   "sources": [
+    {
+     "id": "PMID-36180266",
+     "title": "Determining the Correct Resection Level in Patients with Hirschsprung Disease Using Contrast Enema and Full Thickness Biopsies: Can the Diagnostic Accuracy be Improved by Examining Submucosal Nerve Fiber Thickness?",
+     "pmid": "36180266",
+     "year": 2023,
+     "journal": "J Pediatr Surg",
+     "first_author": "Beltman L",
+     "publication_type": "journal_article",
+     "doi": "10.1016/j.jpedsurg.2022.08.019"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, one centre."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "event_date": "2023-08",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "In 180 operated children (2000 to 2021), the contrast enema had a positive predictive value of 65.1% for the resection level, and no calibre change was seen in children with total colonic aganglionosis.",
+     "vi": "Ở 180 trẻ được mổ (2000 đến 2021), chụp đại tràng cản quang có giá trị tiên đoán dương 65,1% đối với mức cắt bỏ, và không thấy thay đổi khẩu kính ở trẻ vô hạch toàn bộ đại tràng."
+    },
+    "people_as_listed": [
+     "Beltman L",
+     "Shirinskiy I",
+     "Donner N",
+     "Backes M",
+     "Benninga M",
+     "Roelofs J",
+     "van der Voorn P",
+     "van Schuppen J",
+     "Oosterlaan J",
+     "van Heurn E",
+     "Derikx J"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0501",
+   "title": "European guideline rests mostly on expert opinion; 2025 update revises ten topics",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "The 2020 ERNICA guideline (33 statements in 9 areas) reports that most of its recommendations rested on expert opinion; its 2025 update (print 2026) revised ten topics, among them histopathological staining in diagnosis and screening for renal anomalies before surgery, and states that routine preventive anal dilatations were no longer recommended.",
+   "claims": [
+    {
+     "text": "The 2020 ERNICA guideline (33 statements in 9 areas) reports that most of its recommendations rested on expert opinion; its 2025 update (print 2026) revised ten topics, among them histopathological staining in diagnosis and screening for renal anomalies before surgery, and states that routine preventive anal dilatations were no longer recommended.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-32586397",
+      "PMID-42057764"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "sources": [
+    {
+     "id": "PMID-32586397",
+     "title": "ERNICA guidelines for the management of rectosigmoid Hirschsprung's disease.",
+     "pmid": "32586397",
+     "year": 2020,
+     "journal": "Orphanet J Rare Dis",
+     "first_author": "Kyrklund K",
+     "publication_type": "guideline",
+     "doi": "10.1186/s13023-020-01362-3"
+    },
+    {
+     "id": "PMID-42057764",
+     "title": "Updated European Reference Network for rare Inherited and Congenital Digestive and Gastrointestinal Anomalies guidelines for the management of rectosigmoid Hirschsprung's disease 2025.",
+     "pmid": "42057764",
+     "year": 2026,
+     "journal": "J Pediatr Gastroenterol Nutr",
+     "first_author": "Rossi D",
+     "publication_type": "guideline",
+     "doi": "10.1002/jpn3.70442"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "European expert groups; read as abstracts."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "statement": {
+     "en": "The 2020 ERNICA guideline (33 statements in 9 areas) reports that most of its recommendations rested on expert opinion; its 2025 update (print 2026) revised ten topics, among them histopathological staining in diagnosis and screening for renal anomalies before surgery, and states that routine preventive anal dilatations were no longer recommended.",
+     "vi": "Hướng dẫn ERNICA năm 2020 (33 khuyến nghị trong 9 lĩnh vực) ghi nhận phần lớn khuyến nghị dựa trên ý kiến chuyên gia; bản cập nhật năm 2025 (in năm 2026) sửa đổi mười chủ đề, trong đó có nhuộm mô bệnh học trong chẩn đoán và sàng lọc dị tật thận trước mổ, và cho biết rằng nong hậu môn dự phòng thường quy không còn được khuyến nghị."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0502",
+   "title": "Network meta-analysis favours laparoscopic-assisted endorectal pull-through",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2024 Bayesian network meta-analysis of 62 studies (4,781 patients) reports fewer complications after laparoscopic-assisted endorectal pull-through than after open Duhamel, laparoscopic Duhamel or transanal endorectal pull-through, and its authors suggest that it may be the better operation.",
+   "claims": [
+    {
+     "text": "A 2024 Bayesian network meta-analysis of 62 studies (4,781 patients) reports fewer complications after laparoscopic-assisted endorectal pull-through than after open Duhamel, laparoscopic Duhamel or transanal endorectal pull-through, and its authors suggest that it may be the better operation.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-38702697"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool"
+   ],
+   "sources": [
+    {
+     "id": "PMID-38702697",
+     "title": "Duhamel and transanal endorectal pull-throughs for Hirschsprung disease: a Bayesian network meta-analysis.",
+     "pmid": "38702697",
+     "year": 2024,
+     "journal": "BMC Surg",
+     "first_author": "Sun D",
+     "publication_type": "review",
+     "doi": "10.1186/s12893-024-02416-0",
+     "correction": {
+      "pmid": "43099464"
+     }
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "The abstract does not say how many included studies were randomised."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-hirschsprung",
+    "entity": "Hirschsprung disease",
+    "statement": {
+     "en": "A 2024 Bayesian network meta-analysis of 62 studies (4,781 patients) reports fewer complications after laparoscopic-assisted endorectal pull-through than after open Duhamel, laparoscopic Duhamel or transanal endorectal pull-through, and its authors suggest that it may be the better operation.",
+     "vi": "Một phân tích gộp mạng lưới Bayes năm 2024 gồm 62 nghiên cứu (4.781 người bệnh) ghi nhận ít biến chứng hơn sau hạ đại tràng qua ngả nội trực tràng có nội soi hỗ trợ so với Duhamel mổ mở, Duhamel nội soi hay hạ đại tràng hoàn toàn qua ngả hậu môn, và các tác giả cho rằng đây có thể là phương pháp tốt hơn."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "A correction was published in 2026 (PMID 43099464) and was not read."
+     ]
+    }
+   }
+  }
+ ]
+}

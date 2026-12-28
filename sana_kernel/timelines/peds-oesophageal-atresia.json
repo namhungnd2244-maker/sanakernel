@@ -1,0 +1,824 @@
+{
+ "schema": "sana-timeline/1",
+ "disease_id": "peds-oesophageal-atresia",
+ "title": {
+  "en": "Oesophageal atresia with or without tracheo-oesophageal fistula",
+  "vi": "Teo thực quản có hoặc không kèm rò khí - thực quản"
+ },
+ "scope": {
+  "en": "Oesophageal atresia from 1944: primary anastomosis, the risk groups that tracked survival, the prenatal pouch sign, thoracoscopic repair, and the guidelines and consensus statements on long-term follow-up and long-gap atresia. The timeline explains how practice got here and gives no recommendation.",
+  "vi": "Teo thực quản từ năm 1944: phẫu thuật nối thì đầu, các nhóm nguy cơ dùng để theo dõi tỉ lệ sống, dấu hiệu túi cùng trước sinh, phẫu thuật nội soi lồng ngực, cùng các hướng dẫn và đồng thuận về theo dõi lâu dài và teo thực quản khoảng cách dài. Trục thời gian giải thích vì sao thực hành ngày nay như vậy và không đưa ra khuyến cáo."
+ },
+ "prepared_at": "2026-12-26",
+ "entities": {
+  "oesophageal atresia": {
+   "en": "Oesophageal atresia",
+   "vi": "Teo thực quản"
+  }
+ },
+ "shared_entities": {},
+ "current_practice": [
+  {
+   "topic": {
+    "en": "Gastrointestinal and nutritional follow-up",
+    "vi": "Theo dõi tiêu hóa và dinh dưỡng"
+   },
+   "links": [
+    {
+     "title": "ESPGHAN-NASPGHAN Guidelines for the Evaluation and Treatment of Gastrointestinal and Nutritional Complications in Children With Esophageal Atresia-Tracheoesophageal Fistula.",
+     "pmid": "27579697",
+     "year": 2016,
+     "doi": "10.1097/MPG.0000000000001401"
+    },
+    {
+     "title": "ERNICA Consensus Conference on the Management of Patients with Esophageal Atresia and Tracheoesophageal Fistula: Follow-up and Framework.",
+     "pmid": "31777030",
+     "year": 2020,
+     "doi": "10.1055/s-0039-3400284"
+    }
+   ]
+  },
+  {
+   "topic": {
+    "en": "Long-gap oesophageal atresia",
+    "vi": "Teo thực quản khoảng cách dài"
+   },
+   "links": [
+    {
+     "title": "ERNICA Consensus Conference on the Management of Patients with Long-Gap Esophageal Atresia: Perioperative, Surgical, and Long-Term Management.",
+     "pmid": "32668485",
+     "year": 2021,
+     "doi": "10.1055/s-0040-1713932"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "en": "Gross's anatomical classification (in a textbook) and the Foker traction technique have no milestone.",
+   "vi": "Chưa có mốc về phân loại giải phẫu của Gross (trong một sách giáo khoa) và kỹ thuật kéo giãn Foker."
+  },
+  {
+   "en": "Tracheomalacia, the VACTERL association and imaging of the gap before surgery are not covered.",
+   "vi": "Chưa đề cập nhuyễn khí quản, hội chứng VACTERL và chẩn đoán hình ảnh đo khoảng cách trước mổ."
+  },
+  {
+   "en": "No Vietnamese or regional milestone yet.",
+   "vi": "Chưa có mốc của Việt Nam hay khu vực."
+  },
+  {
+   "en": "Guidelines were searched on PubMed only, on 2026-12-26; sources were read as PubMed abstracts or titles, not full papers.",
+   "vi": "Hướng dẫn chỉ được tìm trên PubMed ngày 2026-12-26; nguồn được đọc qua tóm tắt hoặc tựa đề trên PubMed, không phải toàn văn."
+  }
+ ],
+ "records": [
+  {
+   "id": "SANA-HIS-D02-1051",
+   "title": "Reconstruction of oesophageal continuity by primary anastomosis (1944)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Haight's report in Annals of Surgery.",
+   "claims": [
+    {
+     "text": "Haight reported reconstruction of oesophageal continuity by primary anastomosis in congenital atresia of the oesophagus with tracheo-oesophageal fistula.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-17858517"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-17858517",
+     "title": "Congenital Atresia of the Esophagus With Tracheoesophageal Fistula : Reconstruction of Esophageal Continuity by Primary Anastomosis.",
+     "pmid": "17858517",
+     "year": 1944,
+     "journal": "Ann Surg",
+     "first_author": "Haight C",
+     "publication_type": "journal_article",
+     "doi": "10.1097/00000658-194410000-00018"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "1944-10",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "Haight reported reconstruction of oesophageal continuity by primary anastomosis in congenital atresia of the oesophagus with tracheo-oesophageal fistula.",
+     "vi": "Haight báo cáo phục hồi sự liên tục của thực quản bằng nối thì đầu trong teo thực quản bẩm sinh có rò khí - thực quản."
+    },
+    "people_as_listed": [
+     "Haight C"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content.",
+      "The number of infants and their outcome were not read.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1052",
+   "title": "Survival in 218 infants and the Waterston risk groups (1962)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Waterston, Carter and Aberdeen in The Lancet.",
+   "claims": [
+    {
+     "text": "Waterston and colleagues reported a study of survival in 218 infants with oesophageal atresia and tracheo-oesophageal fistula.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-14005235"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-14005235",
+     "title": "Oesophageal atresia: tracheo-oesophageal fistula. A study of survival in 218 infants.",
+     "pmid": "14005235",
+     "year": 1962,
+     "journal": "Lancet",
+     "first_author": "Waterston DJ",
+     "publication_type": "journal_article",
+     "doi": "10.1016/s0140-6736(62)91837-8"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "1962-04-21",
+    "date_precision": "day",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "Waterston and colleagues reported a study of survival in 218 infants with oesophageal atresia and tracheo-oesophageal fistula.",
+     "vi": "Waterston và cộng sự báo cáo một nghiên cứu về tỉ lệ sống ở 218 trẻ teo thực quản có rò khí - thực quản."
+    },
+    "people_as_listed": [
+     "Waterston DJ",
+     "Carter RE",
+     "Aberdeen E"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "historical",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "PubMed gives no abstract for this paper; only its title and citation were read, not its content.",
+      "That the paper defined risk groups A, B and C is taken from the 1994 paper in this timeline, not from this one."
+     ]
+    },
+    "status_note": {
+     "en": "In 1994 Spitz and colleagues found survival of 99%, 95% and 71% in Waterston's groups A, B and C and proposed a new classification based on birth weight and major cardiac disease (PMID 8078005).",
+     "vi": "Năm 1994 Spitz và cộng sự ghi nhận tỉ lệ sống 99%, 95% và 71% ở các nhóm A, B và C của Waterston và đề xuất cách phân loại mới dựa trên cân nặng lúc sinh và bệnh tim nặng (PMID 8078005)."
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1053",
+   "title": "Spitz classification by birth weight and cardiac disease (1994)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Spitz and colleagues in the Journal of Pediatric Surgery, from London.",
+   "claims": [
+    {
+     "text": "In 357 infants with oesophageal atresia treated from 1980 to 1992, survival was 97% with a birth weight of at least 1,500 g and no major cardiac disease, 59% with one of these risks and 22% with both, and the authors proposed these as three new risk groups.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-8078005"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-8078005",
+     "title": "Oesophageal atresia: at-risk groups for the 1990s.",
+     "pmid": "8078005",
+     "year": 1994,
+     "journal": "J Pediatr Surg",
+     "first_author": "Spitz L",
+     "publication_type": "journal_article",
+     "doi": "10.1016/0022-3468(94)90354-9"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "One centre; the group with both risks held only 9 infants."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "1994-06",
+    "date_precision": "month",
+    "milestone_type": "classification",
+    "what_changed": {
+     "en": "In 357 infants with oesophageal atresia treated from 1980 to 1992, survival was 97% with a birth weight of at least 1,500 g and no major cardiac disease, 59% with one of these risks and 22% with both, and the authors proposed these as three new risk groups.",
+     "vi": "Ở 357 trẻ teo thực quản được điều trị từ 1980 đến 1992, tỉ lệ sống là 97% khi cân nặng lúc sinh từ 1.500 g trở lên và không có bệnh tim nặng, 59% khi có một trong hai yếu tố nguy cơ này và 22% khi có cả hai, và các tác giả đề xuất đây là ba nhóm nguy cơ mới."
+    },
+    "people_as_listed": [
+     "Spitz L",
+     "Kiely EM",
+     "Morecroft JA",
+     "Drake DP"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1054",
+   "title": "The upper neck pouch sign on prenatal ultrasound (1998)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Kalache and colleagues' case report in Ultrasound in Obstetrics and Gynecology, from Berlin.",
+   "claims": [
+    {
+     "text": "Kalache and colleagues noted that prenatal suspicion of oesophageal atresia usually rested on a small or absent stomach with polyhydramnios, and described seeing the fluid-filled blind upper oesophagus during fetal swallowing, which they called the upper neck pouch sign.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-9549842"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus"
+   ],
+   "modalities": [
+    "ultrasound"
+   ],
+   "sources": [
+    {
+     "id": "PMID-9549842",
+     "title": "The upper neck pouch sign: a prenatal sonographic marker for esophageal atresia.",
+     "pmid": "9549842",
+     "year": 1998,
+     "journal": "Ultrasound Obstet Gynecol",
+     "first_author": "Kalache KD",
+     "publication_type": "journal_article",
+     "doi": "10.1046/j.1469-0705.1998.11020138.x"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "A single case.",
+    "A 2014 French review still describes the pouch sign as raising the specificity of the prenatal diagnosis (PMID 24440126, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "1998-02",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "Kalache and colleagues noted that prenatal suspicion of oesophageal atresia usually rested on a small or absent stomach with polyhydramnios, and described seeing the fluid-filled blind upper oesophagus during fetal swallowing, which they called the upper neck pouch sign.",
+     "vi": "Kalache và cộng sự ghi nhận nghi ngờ teo thực quản trước sinh thường dựa vào dạ dày nhỏ hoặc không thấy kèm đa ối, và mô tả việc thấy đoạn thực quản trên bịt đầu chứa dịch khi thai nuốt, mà họ gọi là dấu hiệu túi cùng ở cổ."
+    },
+    "people_as_listed": [
+     "Kalache KD",
+     "Chaoui R",
+     "Mau H",
+     "Bollmann R"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1055",
+   "title": "Thoracoscopic repair in 104 newborns from several centres (2005)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Holcomb and colleagues' multi-institutional review in Annals of Surgery.",
+   "claims": [
+    {
+     "text": "In 104 newborns repaired thoracoscopically, 12 (11.5%) had an early anastomotic leak or stricture, 33 (31.7%) needed at least one dilatation, 5 (4.8%) were converted to thoracotomy, and the authors found the results comparable to earlier reports of repair through a thoracotomy.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-16135928"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-16135928",
+     "title": "Thoracoscopic repair of esophageal atresia and tracheoesophageal fistula: a multi-institutional analysis.",
+     "pmid": "16135928",
+     "year": 2005,
+     "journal": "Ann Surg",
+     "first_author": "Holcomb GW",
+     "publication_type": "journal_article",
+     "doi": "10.1097/01.sla.0000179649.15576.db"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Retrospective, experienced surgeons only, no comparison group.",
+    "A 2025 meta-analysis still compares thoracoscopic and open repair (PMID 40582398, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "2005-09",
+    "date_precision": "month",
+    "milestone_type": "treatment_trial",
+    "what_changed": {
+     "en": "In 104 newborns repaired thoracoscopically, 12 (11.5%) had an early anastomotic leak or stricture, 33 (31.7%) needed at least one dilatation, 5 (4.8%) were converted to thoracotomy, and the authors found the results comparable to earlier reports of repair through a thoracotomy.",
+     "vi": "Ở 104 trẻ sơ sinh được mổ nội soi lồng ngực, 12 trẻ (11,5%) bị rò hoặc hẹp miệng nối sớm, 33 trẻ (31,7%) cần nong ít nhất một lần, 5 trẻ (4,8%) phải chuyển mổ mở ngực, và các tác giả nhận định kết quả tương đương các báo cáo mổ mở ngực trước đó."
+    },
+    "people_as_listed": [
+     "Holcomb GW",
+     "Rothenberg SS",
+     "Bax KM",
+     "Martinez-Ferro M",
+     "Albanese CT",
+     "Ostlie DJ",
+     "van Der Zee DC",
+     "Yeung CK"
+    ],
+    "evidence_design": "case_series",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1056",
+   "title": "French review: fewer than half diagnosed before birth (2014)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Garabedian and colleagues' review in the Journal de Gynécologie, Obstétrique et Biologie de la Reproduction, from Lille.",
+   "claims": [
+    {
+     "text": "A French review reported that fewer than 50% of cases of oesophageal atresia were diagnosed before birth, that the usual signs were indirect, and that seeing the upper pouch on ultrasound or MRI made the diagnosis more specific.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-24440126"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus"
+   ],
+   "modalities": [
+    "ultrasound",
+    "MRI"
+   ],
+   "sources": [
+    {
+     "id": "PMID-24440126",
+     "title": "[Esophageal atresia: prevalence, prenatal diagnosis and prognosis].",
+     "pmid": "24440126",
+     "year": 2014,
+     "journal": "J Gynecol Obstet Biol Reprod (Paris)",
+     "first_author": "Garabedian C",
+     "publication_type": "review",
+     "doi": "10.1016/j.jgyn.2013.11.014"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "2014-06",
+    "date_precision": "month",
+    "milestone_type": "imaging_method",
+    "what_changed": {
+     "en": "A French review reported that fewer than 50% of cases of oesophageal atresia were diagnosed before birth, that the usual signs were indirect, and that seeing the upper pouch on ultrasound or MRI made the diagnosis more specific.",
+     "vi": "Một tổng quan của Pháp ghi nhận dưới 50% trường hợp teo thực quản được chẩn đoán trước sinh, các dấu hiệu thường gặp là gián tiếp, và việc thấy túi cùng trên siêu âm hoặc MRI làm chẩn đoán đặc hiệu hơn."
+    },
+    "people_as_listed": [
+     "Garabedian C",
+     "Vaast P",
+     "Bigot J",
+     "Sfeir R",
+     "Michaud L",
+     "Gottrand F",
+     "Verpillat P",
+     "Coulon C",
+     "Subtil D",
+     "Houfflin Debarge V"
+    ],
+    "evidence_design": "review",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "Only the English abstract of this French paper was read.",
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1057",
+   "title": "ESPGHAN-NASPGHAN guidelines on gastrointestinal and nutritional complications (2016)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Krishnan and colleagues for the International Network on Esophageal Atresia, in the Journal of Pediatric Gastroenterology and Nutrition.",
+   "claims": [
+    {
+     "text": "A working group of the two societies answered 36 clinical questions on reflux, dysphagia, anastomotic strictures and other complications, using GRADE and expert opinion where no randomised trials were available.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-27579697"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-27579697",
+     "title": "ESPGHAN-NASPGHAN Guidelines for the Evaluation and Treatment of Gastrointestinal and Nutritional Complications in Children With Esophageal Atresia-Tracheoesophageal Fistula.",
+     "pmid": "27579697",
+     "year": 2016,
+     "journal": "J Pediatr Gastroenterol Nutr",
+     "first_author": "Krishnan U",
+     "publication_type": "guideline",
+     "doi": "10.1097/MPG.0000000000001401"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "The 2019 ERNICA consensus reports 82% concordance with these recommendations (PMID 31777030, read as an abstract)."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "2016-11",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "A working group of the two societies answered 36 clinical questions on reflux, dysphagia, anastomotic strictures and other complications, using GRADE and expert opinion where no randomised trials were available.",
+     "vi": "Một nhóm công tác của hai hội trả lời 36 câu hỏi lâm sàng về trào ngược, khó nuốt, hẹp miệng nối và các biến chứng khác, dùng phương pháp GRADE và ý kiến chuyên gia khi không có thử nghiệm ngẫu nhiên."
+    },
+    "people_as_listed": [
+     "Krishnan U",
+     "Mousa H",
+     "Dall'Oglio L",
+     "Homaira N",
+     "Rosen R",
+     "Faure C",
+     "Gottrand F"
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": true,
+    "imaging_thread": false,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-HIS-D02-1058",
+   "title": "ERNICA consensus on long-gap oesophageal atresia (2021)",
+   "record_type": "HISTORY_MILESTONE",
+   "domain": "D02",
+   "summary": "Dingemann and colleagues in the European Journal of Pediatric Surgery.",
+   "claims": [
+    {
+     "text": "Twenty-four experts from nine European countries reached full consensus on 56 of 97 items (58%), and the methods of measuring the gap were among the 19 items (20%) on which their votes ranged widely.",
+     "kind": "evidence",
+     "source_ids": [
+      "PMID-32668485"
+     ]
+    }
+   ],
+   "age_groups": [
+    "fetus",
+    "neonate",
+    "infant"
+   ],
+   "modalities": [],
+   "sources": [
+    {
+     "id": "PMID-32668485",
+     "title": "ERNICA Consensus Conference on the Management of Patients with Long-Gap Esophageal Atresia: Perioperative, Surgical, and Long-Term Management.",
+     "pmid": "32668485",
+     "year": 2021,
+     "journal": "Eur J Pediatr Surg",
+     "first_author": "Dingemann C",
+     "publication_type": "guideline",
+     "doi": "10.1055/s-0040-1713932"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Historical milestone: describes what changed, not what to do today.",
+    "Expert opinion."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "event_date": "2021-06",
+    "date_precision": "month",
+    "milestone_type": "guideline",
+    "what_changed": {
+     "en": "Twenty-four experts from nine European countries reached full consensus on 56 of 97 items (58%), and the methods of measuring the gap were among the 19 items (20%) on which their votes ranged widely.",
+     "vi": "Hai mươi bốn chuyên gia từ chín nước châu Âu đạt đồng thuận hoàn toàn ở 56 trong 97 nội dung (58%), và các phương pháp đo khoảng cách nằm trong số 19 nội dung (20%) có kết quả bỏ phiếu rất khác nhau."
+    },
+    "people_as_listed": [
+     "Dingemann C",
+     "Eaton S",
+     "Aksnes G",
+     "Bagolan P",
+     "Cross KM",
+     "De Coppi P",
+     "Fruithof J",
+     "Gamba P",
+     "Goldschmidt I",
+     "Gottrand F",
+     "Pirr S",
+     "Rasmussen L",
+     "Sfeir R",
+     "Slater G",
+     "Suominen J",
+     "Svensson JF",
+     "Thorup JM",
+     "Tytgat SHAJ",
+     "van der Zee DC",
+     "Wessel L",
+     "Widenmann-Grolig A",
+     "Wijnen R",
+     "Zetterquist W",
+     "Ure BM"
+    ],
+    "evidence_design": "consensus",
+    "milestone_status": "current",
+    "replaced_by": [],
+    "key_milestone": false,
+    "imaging_thread": true,
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": [
+      "'Not replaced in this timeline' means only that no later milestone here replaces it; no current guideline or review was checked to confirm it as today's practice."
+     ]
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0507",
+   "title": "European consensus on follow-up after primary anastomosis",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "The 2019 ERNICA consensus conference (print 2020) reports agreement of at least 75% on 18 of 25 follow-up items (72%), full agreement on 7 (28%), such as an interdisciplinary follow-up programme, and 82% concordance with the ESPGHAN-NASPGHAN guidelines.",
+   "claims": [
+    {
+     "text": "The 2019 ERNICA consensus conference (print 2020) reports agreement of at least 75% on 18 of 25 follow-up items (72%), full agreement on 7 (28%), such as an interdisciplinary follow-up programme, and 82% concordance with the ESPGHAN-NASPGHAN guidelines.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-31777030"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-31777030",
+     "title": "ERNICA Consensus Conference on the Management of Patients with Esophageal Atresia and Tracheoesophageal Fistula: Follow-up and Framework.",
+     "pmid": "31777030",
+     "year": 2020,
+     "journal": "Eur J Pediatr Surg",
+     "first_author": "Dingemann C",
+     "publication_type": "consensus_statement",
+     "doi": "10.1055/s-0039-3400284"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Expert opinion from nine European countries."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "statement": {
+     "en": "The 2019 ERNICA consensus conference (print 2020) reports agreement of at least 75% on 18 of 25 follow-up items (72%), full agreement on 7 (28%), such as an interdisciplinary follow-up programme, and 82% concordance with the ESPGHAN-NASPGHAN guidelines.",
+     "vi": "Hội nghị đồng thuận ERNICA năm 2019 (in năm 2020) ghi nhận mức đồng thuận từ 75% trở lên ở 18 trong 25 nội dung theo dõi (72%), đồng thuận hoàn toàn ở 7 nội dung (28%), như chương trình theo dõi liên chuyên khoa, và 82% phù hợp với hướng dẫn ESPGHAN-NASPGHAN."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  },
+  {
+   "id": "SANA-TRN-D02-0508",
+   "title": "Meta-analysis: fewer scoliosis and rib anomalies after thoracoscopic repair",
+   "record_type": "TREND_NOTE",
+   "domain": "D02",
+   "summary": "A 2025 meta-analysis of 4 retrospective studies (283 patients) reports scoliosis in 3.1% after thoracoscopic repair against 16% after open repair, and rib anomalies in 0% against 41.5%, while its authors note the small number of studies.",
+   "claims": [
+    {
+     "text": "A 2025 meta-analysis of 4 retrospective studies (283 patients) reports scoliosis in 3.1% after thoracoscopic repair against 16% after open repair, and rib anomalies in 0% against 41.5%, while its authors note the small number of studies.",
+     "kind": "interpretation",
+     "source_ids": [
+      "PMID-40582398"
+     ]
+    }
+   ],
+   "age_groups": [
+    "neonate",
+    "infant",
+    "toddler",
+    "preschool",
+    "school_age",
+    "adolescent"
+   ],
+   "sources": [
+    {
+     "id": "PMID-40582398",
+     "title": "Musculoskeletal Outcomes Following Thoracoscopic Versus Conventional Open Repair of Esophageal Atresia: A Systematic Review and Meta-Analysis from Pediatric Surgery Meta-Analysis (PESMA) Study Group.",
+     "pmid": "40582398",
+     "year": 2025,
+     "journal": "J Pediatr Surg",
+     "first_author": "Azizoglu M",
+     "publication_type": "review",
+     "doi": "10.1016/j.jpedsurg.2025.162431"
+    }
+   ],
+   "certainty": "not_assessed",
+   "limitations": [
+    "Four retrospective studies with varied diagnostic methods."
+   ],
+   "evidence_population": "pediatric",
+   "ai_assisted": true,
+   "status": "DRAFT",
+   "rights": "unknown",
+   "review_due": "2027-12-26",
+   "timeline": {
+    "disease_id": "peds-oesophageal-atresia",
+    "entity": "oesophageal atresia",
+    "statement": {
+     "en": "A 2025 meta-analysis of 4 retrospective studies (283 patients) reports scoliosis in 3.1% after thoracoscopic repair against 16% after open repair, and rib anomalies in 0% against 41.5%, while its authors note the small number of studies.",
+     "vi": "Một phân tích gộp năm 2025 gồm 4 nghiên cứu hồi cứu (283 người bệnh) ghi nhận vẹo cột sống ở 3,1% sau mổ nội soi lồng ngực so với 16% sau mổ mở, và bất thường xương sườn ở 0% so với 41,5%, đồng thời các tác giả lưu ý số nghiên cứu còn ít."
+    },
+    "as_of": "2026-12-26",
+    "verification": {
+     "checked_at": "2026-12-26",
+     "checked_in": [
+      "PubMed"
+     ],
+     "unverified": []
+    }
+   }
+  }
+ ]
+}
