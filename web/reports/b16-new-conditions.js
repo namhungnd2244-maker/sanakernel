@@ -155,8 +155,8 @@
 "Chuỗi T1 có và không xóa mỡ, T2 và DWI hai thận{, không tiêm thuốc|, trước và sau tiêm thuốc}."
 ],
 "spleen": [
-"Kidneys: {multiple|a few} cysts; {n} fat-containing angiomyolipomas, largest {size} mm in the {right|left} kidney{, and lipid-poor lesions|}; no renal mass without fat that grows.",
-"Thận: {nhiều|vài} nang; {n} u cơ mỡ mạch chứa mỡ, lớn nhất {size} mm ở thận {phải|trái}{, kèm tổn thương nghèo mỡ|}; không có khối không chứa mỡ tăng kích thước."
+"Kidneys: {multiple|a few} cysts; {n} fat-containing angiomyolipomas, largest {size} mm in the {right|left} kidney{, and lipid-poor lesions|}; no renal mass without fat that grows. Spleen and adrenal glands normal.",
+"Thận: {nhiều|vài} nang; {n} u cơ mỡ mạch chứa mỡ, lớn nhất {size} mm ở thận {phải|trái}{, kèm tổn thương nghèo mỡ|}; không có khối không chứa mỡ tăng kích thước. Lách và tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -352,8 +352,8 @@
 "Chuỗi T2 xóa mỡ và T1 sau tiêm thuốc vùng hốc mắt, kèm các chuỗi não."
 ],
 "vessels": [
-"{Both|Right|Left} optic nerve(s) swollen with high T2 signal and enhancement over {a long segment, more than half the nerve, with enhancement of the sheath (perineuritis)|a short segment}; chiasm {spared|involved}.",
-"Thần kinh thị {hai bên|phải|trái} sưng, tăng tín hiệu T2 và ngấm thuốc trên {một đoạn dài, hơn nửa chiều dài, kèm ngấm thuốc bao thần kinh (viêm quanh thần kinh)|một đoạn ngắn}; giao thoa thị {không bị tổn thương|bị tổn thương}."
+"{Both|Right|Left} optic nerve(s) swollen with high T2 signal and enhancement over {a long segment, more than half the nerve, with enhancement of the sheath (perineuritis)|a short segment}; chiasm {spared|involved}. Flow voids of the main arteries and venous sinuses preserved.",
+"Thần kinh thị {hai bên|phải|trái} sưng, tăng tín hiệu T2 và ngấm thuốc trên {một đoạn dài, hơn nửa chiều dài, kèm ngấm thuốc bao thần kinh (viêm quanh thần kinh)|một đoạn ngắn}; giao thoa thị {không bị tổn thương|bị tổn thương}. Tín hiệu dòng chảy các động mạch chính và xoang tĩnh mạch bình thường."
 ]
 },
 "drop": [],

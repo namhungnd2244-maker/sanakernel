@@ -86,8 +86,8 @@
 "Ruột thừa đè không xẹp, đường kính ngoài {d} mm, mất lớp dưới niêm mạc một đoạn, đoạn thành này không còn tưới máu, {không có sỏi phân|có sỏi phân {d2} mm}."
 ],
 "nodes": [
-"Thick echogenic fat around the appendix.",
-"Mỡ quanh ruột thừa thâm nhiễm dày, tăng âm."
+"Thick echogenic fat around the appendix. Mesenteric lymph nodes {not enlarged|enlarged, reactive}.",
+"Mỡ quanh ruột thừa thâm nhiễm dày, tăng âm. Hạch mạc treo {không to|to, phản ứng}."
 ],
 "fluid": [
 "Fluid next to the appendix, {depth} mm.",
@@ -214,8 +214,8 @@
 "Ruột thừa nằm giữa một đám quánh, đường kính {d} mm."
 ],
 "nodes": [
-"Conglomerate {size} mm of thickened bowel loops, omentum and echogenic fat in the right iliac fossa, no liquid part.",
-"Khối kết tụ {size} mm gồm các quai ruột dày thành, mạc nối và mỡ tăng âm ở hố chậu phải, chưa có phần hóa dịch."
+"Conglomerate {size} mm of thickened bowel loops, omentum and echogenic fat in the right iliac fossa, no liquid part. Mesenteric lymph nodes {not enlarged|enlarged, reactive}.",
+"Khối kết tụ {size} mm gồm các quai ruột dày thành, mạc nối và mỡ tăng âm ở hố chậu phải, chưa có phần hóa dịch. Hạch mạc treo {không to|to, phản ứng}."
 ],
 "bowel": [
 "Bowel loops around the mass with thickened walls. No obstruction.",

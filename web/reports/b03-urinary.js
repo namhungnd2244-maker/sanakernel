@@ -1197,8 +1197,8 @@
 "Thận trái: dài {len2} mm, hình ảnh tương tự."
 ],
 "other": [
-"Liver: {coarse echotexture, dilated intrahepatic ducts|normal echotexture on grey scale}. Spleen {size} mm.",
-"Gan: {nhu mô thô, đường mật trong gan giãn|nhu mô bình thường trên thang xám}. Lách {size} mm."
+"Liver: {coarse echotexture, dilated intrahepatic ducts|normal echotexture on grey scale}. Spleen {size} mm. Adrenal glands unremarkable.",
+"Gan: {nhu mô thô, đường mật trong gan giãn|nhu mô bình thường trên thang xám}. Lách {size} mm. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -1226,8 +1226,8 @@
 "Thận trái: dài {len2} mm, có {count2} nang."
 ],
 "other": [
-"{No liver cysts|Small liver cysts}.",
-"{Không có nang gan|Có nang gan nhỏ}."
+"{No liver cysts|Small liver cysts}. Adrenal glands unremarkable.",
+"{Không có nang gan|Có nang gan nhỏ}. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -1536,8 +1536,8 @@
 "Thận trái: dài {len2} mm, hình ảnh tương tự."
 ],
 "other": [
-"{Small|Moderate|Large} ascites. {No pleural effusion|Pleural effusions at the bases}. Renal veins patent.",
-"Dịch ổ bụng lượng {ít|vừa|nhiều}. {Không tràn dịch màng phổi|Tràn dịch màng phổi hai đáy}. Tĩnh mạch thận thông."
+"{Small|Moderate|Large} ascites. {No pleural effusion|Pleural effusions at the bases}. Renal veins patent. Adrenal glands unremarkable.",
+"Dịch ổ bụng lượng {ít|vừa|nhiều}. {Không tràn dịch màng phổi|Tràn dịch màng phổi hai đáy}. Tĩnh mạch thận thông. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -2196,8 +2196,8 @@
 ],
 "set": {
 "epididymis": [
-"At the upper pole of the {side} testis, a small calcified nodule {size} mm with shadowing, no hyperaemia.",
-"Ở cực trên tinh hoàn {side}, nốt vôi hóa nhỏ {size} mm có bóng lưng, không tăng tưới máu."
+"At the upper pole of the {side} testis, a small calcified nodule {size} mm with shadowing, no hyperaemia. Epididymis normal.",
+"Ở cực trên tinh hoàn {side}, nốt vôi hóa nhỏ {size} mm có bóng lưng, không tăng tưới máu. Mào tinh hoàn bình thường."
 ],
 "fluid": [
 "{No hydrocele|A free calcified body in a small hydrocele (scrotal pearl)}.",

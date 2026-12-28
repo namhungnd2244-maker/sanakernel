@@ -677,8 +677,8 @@
 "Cộng hưởng từ ngực mặt cắt ngang có chuỗi cine thì cuối thở ra, không tiêm thuốc."
 ],
 "pleura": [
-"Sternal depression deepest at {level}; Haller index {hi} at end-expiration; heart {displaced to the left|compressed}, biventricular function {normal|reduced}.",
-"Xương ức lõm sâu nhất ngang {level}; chỉ số Haller {hi} cuối thở ra; tim {bị đẩy sang trái|bị chèn ép}, chức năng hai thất {bình thường|giảm}."
+"Sternal depression deepest at {level}; Haller index {hi} at end-expiration; heart {displaced to the left|compressed}, biventricular function {normal|reduced}. No pleural effusion.",
+"Xương ức lõm sâu nhất ngang {level}; chỉ số Haller {hi} cuối thở ra; tim {bị đẩy sang trái|bị chèn ép}, chức năng hai thất {bình thường|giảm}. Không tràn dịch màng phổi."
 ]
 },
 "drop": [],
@@ -1285,8 +1285,8 @@
 "Thành bàng quang {thick} mm ở thể tích {vol} ml, {nhẵn|có bè nhẹ}; tồn lưu sau tiểu hoặc sau thông {vol2} ml."
 ],
 "other": [
-"No hydronephrosis; kidney lengths unchanged compared with {date}.",
-"Không ứ nước thận; chiều dài hai thận không đổi so với ngày {date}."
+"No hydronephrosis; kidney lengths unchanged compared with {date}. No collection around the kidneys; adrenal glands unremarkable.",
+"Không ứ nước thận; chiều dài hai thận không đổi so với ngày {date}. Không có tụ dịch quanh thận; tuyến thượng thận bình thường."
 ]
 },
 "drop": [],

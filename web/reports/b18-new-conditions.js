@@ -363,8 +363,8 @@
 ],
 "set": {
 "biliary": [
-"{Long echogenic tubular structure without shadowing in the common bile duct, with a central hypoechoic line, {moving|not moving}|Common bile duct normal}.",
-"{Cấu trúc ống dài tăng âm không bóng lưng trong ống mật chủ, có đường giảm âm ở giữa, {di động|không di động}|Ống mật chủ bình thường}."
+"{Long echogenic tubular structure without shadowing in the common bile duct, with a central hypoechoic line, {moving|not moving}|Common bile duct normal}. Gallbladder normal.",
+"{Cấu trúc ống dài tăng âm không bóng lưng trong ống mật chủ, có đường giảm âm ở giữa, {di động|không di động}|Ống mật chủ bình thường}. Túi mật bình thường."
 ],
 "bowel": [
 "{Bundles of parallel echogenic worms in the small bowel{, with dilated loops (obstruction)|}|Bowel normal}.",

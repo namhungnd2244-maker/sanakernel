@@ -200,8 +200,8 @@
 "Thận trái: dài {len2} mm, hình ảnh tương tự."
 ],
 "other": [
-"Intrarenal arteries: resistive index {ri}, {diastolic flow absent or reversed|diastolic flow reduced}. {A little|No} free fluid.",
-"Động mạch trong thận: chỉ số trở kháng {ri}, {mất hoặc đảo ngược dòng tâm trương|giảm dòng tâm trương}. {Có ít|Không có} dịch tự do."
+"Intrarenal arteries: resistive index {ri}, {diastolic flow absent or reversed|diastolic flow reduced}. {A little|No} free fluid. Adrenal glands unremarkable.",
+"Động mạch trong thận: chỉ số trở kháng {ri}, {mất hoặc đảo ngược dòng tâm trương|giảm dòng tâm trương}. {Có ít|Không có} dịch tự do. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -225,8 +225,8 @@
 "Thận phải: dài {len} mm, độ hồi âm {gần bình thường|còn tăng}."
 ],
 "other": [
-"Diastolic flow returned; resistive index {ri}.",
-"Dòng tâm trương đã trở lại; chỉ số trở kháng {ri}."
+"Diastolic flow returned; resistive index {ri}. Adrenal glands unremarkable.",
+"Dòng tâm trương đã trở lại; chỉ số trở kháng {ri}. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
@@ -684,8 +684,8 @@
 ],
 "set": {
 "bowel": [
-"Non-compressible echogenic mass of omental fat {size} × {size2} mm under the {right|left} abdominal wall at the point of tenderness, {without|with little} internal flow; appendix seen and normal.",
-"Khối mỡ mạc nối tăng âm, không đè xẹp, {size} × {size2} mm dưới thành bụng {phải|trái} tại điểm đau, {không có|có ít} tưới máu bên trong; ruột thừa thấy rõ, bình thường."
+"Non-compressible echogenic mass of omental fat {size} × {size2} mm under the {right|left} abdominal wall at the point of tenderness, {without|with little} internal flow; appendix seen and normal. Bowel loops normal.",
+"Khối mỡ mạc nối tăng âm, không đè xẹp, {size} × {size2} mm dưới thành bụng {phải|trái} tại điểm đau, {không có|có ít} tưới máu bên trong; ruột thừa thấy rõ, bình thường. Các quai ruột bình thường."
 ]
 },
 "drop": [],
@@ -1201,8 +1201,8 @@
 "Thận {phải|trái} dài {len} mm, {nhỏ hơn lần khám ngày {date}, vỏ mỏng tăng âm|đang hồi phục, kích thước và độ hồi âm cải thiện}."
 ],
 "other": [
-"Renal vein {flow restored|still occluded}{; calcification along the vein|}.",
-"Tĩnh mạch thận {đã có dòng chảy trở lại|vẫn tắc}{; vôi hóa dọc tĩnh mạch|}."
+"Renal vein {flow restored|still occluded}{; calcification along the vein|}. Adrenal glands unremarkable.",
+"Tĩnh mạch thận {đã có dòng chảy trở lại|vẫn tắc}{; vôi hóa dọc tĩnh mạch|}. Tuyến thượng thận bình thường."
 ]
 },
 "drop": [],
