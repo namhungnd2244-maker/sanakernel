@@ -98,7 +98,8 @@ def record(fetch: Fetch, *, pmid: str = "", doi: str = "") -> Optional[Dict[str,
         "title": _plain(one.get("title")), "journal": _plain(((one.get("journalInfo") or {}).get("journal") or {}).get("title")),
         "abstract": _abstract(str(one.get("abstractText") or "")),
         "authors": [name for name in (" ".join(filter(None, (_plain(a.get("firstName")), _plain(a.get("lastName"))))) or _plain(a.get("collectiveName"))
-                                      for a in inside("authorList", "author")) if name],
+                                      for a in inside("authorList", "author")) if name]
+                   or [name for name in str(one.get("authorString") or "").rstrip(".").split(", ") if name],
         "mesh": [_plain(heading.get("descriptorName")) for heading in inside("meshHeadingList", "meshHeading")],
         "retracted": any(str(kind).lower() == "retracted publication" for kind in inside("pubTypeList", "pubType")),
     }

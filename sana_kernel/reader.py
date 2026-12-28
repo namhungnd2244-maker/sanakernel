@@ -153,8 +153,7 @@ def read_document(item: Dict[str, Any], pmcid: str = "", *, fetch: Optional[Fetc
         try:
             other = from_europe([item["pmid"]], fetch).get(item["pmid"])
             if other:
-                names = (record or {}).get("authors") or []
-                record = {**(record or {}), "abstract": other["abstract"], "authors": names if names and "et al." not in names else other["authors"], "mesh": (record or {}).get("mesh") or other["keywords"]}
+                record = {**(record or {}), "abstract": other["abstract"], "authors": (record or {}).get("authors") or other["authors"], "mesh": (record or {}).get("mesh") or other["keywords"]}
                 if other["abstract"]:
                     problems = [one for one in problems if one["provider"] != "PubMed"]
         except (ProvenanceError, IntakeError) as exc:
