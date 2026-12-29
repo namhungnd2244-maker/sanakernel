@@ -1,7 +1,20 @@
-# Translation test, waiting for the large model
+# Comparison of the small and the large translation model, 2026-12-29
 
-- `unseen.json`: 60 invented sentences, written without sight of the term list (40 English, 20 Vietnamese).
-- `unseen_translategemma-4b_2026-12-28.txt`: what translategemma:4b wrote, with the program's warnings. Not judged yet.
-- `evaluate.py <clone> <cases.json> <model>`: needs Ollama, Node and the model. For 12b, first add it to `MODELS` in `sana_kernel/translation.py`.
+60 invented pediatric radiology sentences (40 English, 20 Vietnamese; easy, moderate and hard), written without sight of
+the term list. Both models had the same prompt, terms and automatic warnings. One reader, an AI and not a radiologist,
+graded each pair without knowing which model wrote which.
 
-Next: run translategemma:12b on the same sentences, have both judged side by side by a reader who does not know which is which, then decide.
+| | translategemma:4b | translategemma:12b |
+|---|---|---|
+| Correct | 17 | 35 |
+| Minor error | 18 | 13 |
+| Serious error | 25 (42%) | 12 (20%) |
+| Serious error without any warning | 12 | 8 |
+| Correct but warned | 3 | 7 |
+
+Serious in 4b only: 16 sentences; in 12b only: 3; in both: 9. 12b took a median of 8 seconds a sentence on this laptop
+(RTX 2070, 8 GB: 39% of the model runs on the processor); 4b took about 1.
+A warning beside a serious error does not always name that error.
+
+Files: `unseen.json`, the two `unseen_translategemma-*` outputs, `blind.txt` (what the reader saw), `blind_key.json` (which model was A),
+`grades.json`, `flags.json`, `evaluate.py`.
