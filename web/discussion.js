@@ -34,7 +34,7 @@ window.SANA_DISCUSSION = (ui) => {
 
   function figureCard(figure, index) {
     return `<li><button type="button" class="shot" data-lesson-figure="${index}" aria-label="${esc(figure.title)}">${isLocal() ? `<img src="${esc(figure.image)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(figure.title.split(". ")[0])}</span>`}</button>
-      <p class="kinds">${talk(count(figure.id))}</p>${bi(figure.point, "p", "caption")}<p class="quiet">${bi(figure.lesson, "span", "inline")}</p></li>`;
+      <p class="kinds">${talk(count(figure.id))}</p>${bi(figure.point, "p", "caption")}<p class="quiet">${bi(["AI draft, not reviewed", "AI soạn nháp, chưa thẩm định"], "span", "inline")}</p><p class="quiet">${bi(figure.lesson, "span", "inline")}</p></li>`;
   }
 
   function subjectRow(one) {
@@ -80,7 +80,7 @@ window.SANA_DISCUSSION = (ui) => {
         <label for="question-text">${bi(["What you already know or have checked", "Những gì bạn đã biết hoặc đã tra cứu"], "span", "inline")}</label><textarea id="question-text" rows="3" maxlength="3000" required></textarea><div><button class="button primary" type="submit"${isLocal() ? "" : " disabled"}>${bi(["Post question", "Gửi câu hỏi"], "span", "inline")}</button></div><div id="question-status" role="status"></div></form>`)}
       ${station.contribute()}
       ${section(["Improve SANA Kernel", "Góp ý cho SANA Kernel"], `<p>${safeLink(`${ISSUES}?title=${encodeURIComponent("Góp ý: ")}&body=${encodeURIComponent("Tôi đang ở trang nào / Which page:\n\nTôi muốn / I would like:\n\nVì sao / Why:\n\n(Trang này công khai. Không ghi thông tin người bệnh. / This page is public. No patient information.)")}`, bi(["Write a suggestion on GitHub", "Viết góp ý trên GitHub"], "span", "inline"))}</p>`, ["Suggestions are read *every day* and used to improve the next version. The page is *public* and needs a GitHub account.", "Góp ý được đọc *mỗi ngày* để cải tiến phiên bản sau. Trang này *công khai* và cần tài khoản GitHub."])}
-      ${rule(["Opinions, not approved knowledge", "Ý kiến trao đổi, không phải tri thức đã duyệt"], ["What people write here is *not reviewed*. Do not use it for a patient's care.", "Nội dung viết ở đây *chưa được thẩm định*. Không dùng để chăm sóc người bệnh."])}</div>`;
+      ${rule(["Opinions and drafts, not approved knowledge", "Ý kiến và bản nháp, không phải tri thức đã duyệt"], ["What people write here, and the captions *drafted with AI*, are *not reviewed*. Do not use them for a patient's care.", "Ý kiến ở đây và các chú thích do *AI soạn nháp* đều *chưa được thẩm định*. Không dùng để chăm sóc người bệnh."])}</div>`;
   }
 
   function draw() {

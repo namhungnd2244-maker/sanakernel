@@ -268,7 +268,7 @@ class PageTests(unittest.TestCase):
         # The parts no program can give are never shown as fulfilled.
         for missing in ("Level of evidence", "Independent scientific review", "Accreditation by an authorised body"):
             self.assertRegex(lessons, r"\[false, \[\"" + missing)
-        self.assertIn("Opinions, not approved knowledge", self.page("discussion.js"))
+        self.assertIn("Opinions and drafts, not approved knowledge", self.page("discussion.js"))
         self.assertIn("Nothing is uploaded", self.page("video.js"))
 
     def test_the_new_pages_ask_only_the_local_server_and_store_nothing(self):

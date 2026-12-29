@@ -450,7 +450,7 @@ class PromiseTests(unittest.TestCase):
         self.assertIn("chưa có bác sĩ thẩm định", self.read("reports.js"))
         self.assertIn("Phần không có mục *Bằng chứng* là kiến thức chung do AI soạn", self.read("reports.js"))
         about = self.read("about.js")
-        for text in ("Phòng khám Nhi Kiddo", "891 Quang Trung", "không phải thiết bị y tế", "*Không dùng cookie*", "*không phải* sản phẩm của Anthropic", "Không tổ chức nào kể trên đã thẩm định"):
+        for text in ("Phòng khám Nhi Kiddo", "891 Quang Trung", "không phải thiết bị y tế", "*Không theo dõi*", "*không phải* sản phẩm của Anthropic", "Không tổ chức nào kể trên đã thẩm định"):
             self.assertIn(text, about)
 
     def test_book_quotations_are_short_and_belong_to_a_note(self):

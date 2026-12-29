@@ -8,4 +8,4 @@
 
 Files here need `git add -f`: `.gitignore` leaves every folder named `evidence` out.
 
-A later test on the laptop, with 46 other sentences (12 seriously wrong, 4 without a warning), is not in the repository, so the page does not cite it.
+A later test on the laptop, with 46 other sentences (12 seriously wrong, 4 without a warning), is in `2026-12-28_retest_46_sentences.json`. The page cites the blind comparison above, which covers both models.

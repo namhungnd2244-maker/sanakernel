@@ -262,6 +262,13 @@ class BilingualTests(unittest.TestCase):
         for words in ("test of 60 invented", "60 câu tự soạn"):
             self.assertIn(words, page)
 
+    def test_every_page_with_ai_content_says_that_it_is_a_draft(self):
+        for name in ("reports.js", "cme.js", "discussion.js"):
+            page = (WEB / name).read_text(encoding="utf-8").split("  function page() {", 1)[1].split("\n  }\n", 1)[0]
+            self.assertIn("drafted with AI", page, name)
+            self.assertIn("AI soạn nháp", page, name)
+        self.assertIn("AI draft, not reviewed", (WEB / "discussion.js").read_text(encoding="utf-8"))
+
     def test_translation_terms_are_unique_and_marked_as_unreviewed(self):
         script = (WEB / "translate-terms.js").read_text(encoding="utf-8")
         self.assertIn("not yet reviewed", script)

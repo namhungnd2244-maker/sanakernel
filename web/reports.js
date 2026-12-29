@@ -257,6 +257,7 @@ window.SANA_REPORT_PAGE = (ui) => {
     if (state.chosen) return `<div id="reports">${template()}</div>`;
     const count = DATA.conditions.reduce((sum, one) => sum + one.variants.length, 0) + normals.length;
     return `<div id="reports">${heading(["Report templates", "Mẫu kết quả"], [`*${count}* templates for ultrasound, radiography, CT, MRI, echocardiography and intervention. Choose one, fill in the blanks, copy it to the *PACS*.`, `*${count}* mẫu cho siêu âm, X-quang, CLVT, CHT, siêu âm tim và can thiệp. Chọn mẫu, điền chỗ trống, chép sang *PACS*.`])}
+      ${rule(["Drafts, to be checked before use", "Bản nháp, phải kiểm tra trước khi dùng"], ["All templates were *drafted with AI* and no doctor has reviewed them. The doctor who signs the report checks *every line* first.", "Mọi mẫu đều do *AI soạn nháp*, chưa có bác sĩ thẩm định. Bác sĩ ký kết quả phải kiểm tra *từng dòng* trước."])}
       <form class="tool find" id="reports-form"><label for="reports-query">${bi(["Search: disease, sign, place", "Tìm theo bệnh, dấu hiệu, vị trí"], "span", "inline")}</label><input id="reports-query" type="search" autocomplete="off" value="${esc(state.words)}" placeholder="xoắn tinh hoàn, viêm ruột thừa mủ, whirlpool"></form>
       <div id="report-filters">${filters()}</div>${sizes.panel()}<div id="report-own">${ownList()}</div><div id="report-results" aria-live="polite">${results()}</div></div>`;
   }
