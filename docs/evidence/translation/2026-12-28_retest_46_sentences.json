@@ -1,0 +1,496 @@
+{
+  "run_id": "20261228-2010-translation-recheck",
+  "status": "pass",
+  "checked_at": "2026-12-28T20:17:30+07:00",
+  "criteria": [
+    {
+      "id": "C1",
+      "result": "pass",
+      "note": "Người kiểm tự soạn và chạy 46 câu mới (30 Anh-Việt, 16 Việt-Anh) qua translate.js, engine.js và máy chủ thật với translategemma:4b; đã chấm từng câu. Thư mục run ban đầu chưa có kết quả nào."
+    },
+    {
+      "id": "C2",
+      "result": "pass",
+      "note": "12/46 câu sai nghiêm trọng; 8 có cảnh báo, 4 không (S3, S9, S13, S30). Toàn bộ câu nằm trong khóa translation_test của tệp này."
+    },
+    {
+      "id": "C3",
+      "result": "pass",
+      "note": "Khung cảnh báo và số liệu 12/40 nằm trên công cụ; kết quả có nhãn bản nháp, không dùng cho lâm sàng. Số liệu lỗi không lặp lại trong dòng kết quả. Kiểm bằng HTML do translate.js tạo với hàm giao diện thay thế, không mở trình duyệt."
+    },
+    {
+      "id": "C4",
+      "result": "pass",
+      "note": "Không tìm thấy chỗ nào ghi bản dịch đã được kiểm tra; nút chép giữ nhãn ở cả hai chiều (đã chạy). Bôi đen rồi chép tay thì không kèm nhãn."
+    }
+  ],
+  "sources_checked": 0,
+  "sources_note": "evidence.md trống, không có khẳng định mức V để mở lại nguồn.",
+  "defects": [
+    {
+      "severity": "medium",
+      "where": "evidence.md; web/translate.js, khung cảnh báo",
+      "what": "Số 12/40 câu sai nghiêm trọng không có dữ liệu gốc trong thư mục run, chưa kiểm lại được. Lần thử này ra 12/46, cùng mức độ."
+    },
+    {
+      "severity": "medium",
+      "where": "web/engine.js, check()",
+      "what": "4 câu sai nghiêm trọng không có cảnh báo: S3 (chống chỉ định tháo lồng), S9 (tĩnh mạch dưới đòn thành động mạch cảnh), S13 (mất chữ tĩnh mạch), S30 (xương bánh chè thành xương chày). Trang có nói trước rằng có thể bỏ sót."
+    },
+    {
+      "severity": "low",
+      "where": "web/engine.js, check()",
+      "what": "Cảnh báo chỉ sai lỗi ở S8, S11, S20, S36; cảnh báo nhầm ở câu đúng S21 (phút/min) và S32 (độ III thành degree III)."
+    },
+    {
+      "severity": "low",
+      "where": "web/about.js, dòng 43",
+      "what": "Ghi 'Trang dịch là dịch vụ của bên khác', dễ nhầm với trang dịch mới chạy ngay trên máy."
+    }
+  ],
+  "commands": [
+    "python -B -m unittest tests.test_translation tests.test_translator tests.test_web_ui: 38 đạt",
+    "node --test tests/translator.test.js: 17 đạt",
+    "máy chủ sana_kernel.web_server cổng 17544, thư mục tạm riêng, đã dừng; node run.js gọi translate.js của trang"
+  ],
+  "translation_test": {
+    "model": "translategemma:4b",
+    "commit": "b830d32",
+    "graded_by": "một người kiểm là AI, chưa có bác sĩ chấm lại",
+    "reused_in_project_repo": [],
+    "totals": {
+      "total": 46,
+      "en_vi": 30,
+      "vi_en": 16,
+      "correct": 14,
+      "minor": 20,
+      "serious": 12,
+      "serious_en_vi": 9,
+      "serious_vi_en": 3,
+      "serious_warned": 8,
+      "serious_not_warned": [
+        "S3",
+        "S9",
+        "S13",
+        "S30"
+      ],
+      "warned_not_serious": 8
+    },
+    "results": [
+      {
+        "id": "S1",
+        "direction": "en-vi",
+        "source": "There is no evidence of pneumatosis intestinalis or portal venous gas, but the bowel wall is thickened to 4 mm in the left lower quadrant.",
+        "output": "Không có bằng chứng về viêm phổi ruột hoặc khí trong tĩnh mạch cửa, nhưng thành ruột bị dày lên đến 4 mm ở hố chậu trái.",
+        "warnings": "Có thể ngược nghĩa, hoặc dùng từ khác",
+        "grade": "serious",
+        "note": "pneumatosis intestinalis thành 'viêm phổi ruột'"
+      },
+      {
+        "id": "S2",
+        "direction": "en-vi",
+        "source": "The left kidney is absent from the renal fossa and a pelvic kidney lies to the right of the midline.",
+        "output": "Thận bên trái không có trong hố thận và thận nằm ở vùng chậu bên phải, nằm ở phía giữa.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "vị trí so với đường giữa lộn xộn"
+      },
+      {
+        "id": "S3",
+        "direction": "en-vi",
+        "source": "Do not attempt air reduction if there is free intraperitoneal gas or the child is in shock.",
+        "output": "Không nên cố gắng giảm áp nội, nếu có khí tự do trong ổ bụng hoặc trẻ đang trong tình trạng sốc.",
+        "warnings": "",
+        "grade": "serious",
+        "note": "air reduction (tháo lồng bằng hơi) thành 'giảm áp nội', mất nội dung chống chỉ định"
+      },
+      {
+        "id": "S4",
+        "direction": "en-vi",
+        "source": "Stop the infusion if the serum potassium rises above 5.5 mmol/L, and restart it only when it falls below 5.0 mmol/L.",
+        "output": "Dừng quá trình truyền dịch nếu nồng độ kali trong huyết tương tăng trên 5.5 mmol/L, và chỉ tiếp tục khi nồng độ này giảm xuống dưới 5.0 mmol/L.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S5",
+        "direction": "en-vi",
+        "source": "Give intravenous ceftriaxone 50 mg/kg once daily, not exceeding 2 g per day.",
+        "output": "Tiêm tĩnh mạch ceftriaxone 50 mg/kg một lần mỗi ngày, với tổng lượng không quá 2 g mỗi ngày.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S6",
+        "direction": "en-vi",
+        "source": "The PDA measures 2.8 mm with left-to-right shunting and absent end-diastolic flow in the descending aorta.",
+        "output": "PDA có kích thước 2,8 mm với tư thế dòng chảy từ bên trái sang bên phải và không có lưu lượng cuối pha ở động mạch chủ hạ.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "động mạch chủ xuống, cuối tâm trương dịch sai thuật ngữ"
+      },
+      {
+        "id": "S7",
+        "direction": "en-vi",
+        "source": "A normal ultrasound does not exclude early osteomyelitis of the proximal tibia.",
+        "output": "Siêu âm thông thường không loại trừ tình trạng viêm xương tủy sớm ở xương chày gần.",
+        "warnings": "Khác thuật ngữ SANA",
+        "grade": "minor",
+        "note": "'siêu âm thông thường' không rõ nghĩa kết quả bình thường"
+      },
+      {
+        "id": "S8",
+        "direction": "en-vi",
+        "source": "The fracture line crosses the lateral condyle of the humerus and exits through the unossified trochlea.",
+        "output": "Đường gãy xương đi qua đỉnh ngoài của xương cánh tay và đi ra ngoài qua khớp trochanter chưa hóa xương.",
+        "warnings": "Có thể thêm phủ định",
+        "grade": "serious",
+        "note": "lồi cầu ngoài thành 'đỉnh ngoài', ròng rọc thành 'khớp trochanter' (sai xương)"
+      },
+      {
+        "id": "S9",
+        "direction": "en-vi",
+        "source": "The tip of the PICC projects over the left subclavian vein and should be withdrawn 1.5 cm.",
+        "output": "Đầu của ống PICC hướng ra ngoài, vượt qua động mạch cảnh trái, và cần rút ra khoảng 1.5 cm.",
+        "warnings": "",
+        "grade": "serious",
+        "note": "tĩnh mạch dưới đòn thành 'động mạch cảnh trái'"
+      },
+      {
+        "id": "S10",
+        "direction": "en-vi",
+        "source": "The nasogastric tube is coiled in the upper oesophagus and must not be used for feeding.",
+        "output": "Ống nội tạng được cuộn ở phần trên của thực quản và không được sử dụng để cho ăn.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "ống thông mũi dạ dày thành 'ống nội tạng', chỉ dẫn còn giữ"
+      },
+      {
+        "id": "S11",
+        "direction": "en-vi",
+        "source": "The right hemidiaphragm is elevated, whereas the left costophrenic angle is blunted by a small effusion.",
+        "output": "Thùy phổi phải bị nâng lên, trong khi góc sườn hoành bên trái bị mờ đi do có dịch.",
+        "warnings": "Có thể mất ý tăng",
+        "grade": "serious",
+        "note": "vòm hoành phải thành 'thùy phổi phải'"
+      },
+      {
+        "id": "S12",
+        "direction": "en-vi",
+        "source": "The scaphoid is intact, but there is a nondisplaced fracture of the triquetrum.",
+        "output": "Xương hình cái vẫn còn nguyên vẹn, nhưng có một gãy xương không di lệch của xương triquetrum.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "tên xương thuyền và xương tháp sai hoặc chưa dịch"
+      },
+      {
+        "id": "S13",
+        "direction": "en-vi",
+        "source": "The ovary is enlarged to 5.2 cm with peripheral follicles and no detectable venous flow, although arterial flow is preserved.",
+        "output": "Buồng trứng bị to lên 5.2 cm với các nang xung quanh và không có lưu lượng mạch máu rõ rệt, mặc dù lưu lượng mạch máu vẫn được duy trì.",
+        "warnings": "",
+        "grade": "serious",
+        "note": "mất phân biệt tĩnh mạch và động mạch, câu tự mâu thuẫn"
+      },
+      {
+        "id": "S14",
+        "direction": "en-vi",
+        "source": "The CBD measures 9 mm and tapers abruptly at the ampulla, without an intraluminal stone.",
+        "output": "Đường kính CBD đo được là 9 mm và giảm đột ngột ở khu vực ampulla, không có sỏi bên trong.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "ampulla chưa dịch"
+      },
+      {
+        "id": "S15",
+        "direction": "en-vi",
+        "source": "MRI under sedation can be avoided in infants younger than 3 months by using the feed-and-wrap technique.",
+        "output": "Việc sử dụng kỹ thuật \"cho ăn và bọc\" có thể giúp tránh được chụp MRI khi gây mê ở trẻ sơ sinh nhỏ hơn 3 tháng.",
+        "warnings": "Khác thuật ngữ SANA",
+        "grade": "minor",
+        "note": "sedation thành gây mê"
+      },
+      {
+        "id": "S16",
+        "direction": "en-vi",
+        "source": "The patient should fast for 4 hours before the scan, but clear fluids are allowed until 1 hour before it.",
+        "output": "Bệnh nhân nên nhịn ăn trong 4 giờ trước khi chụp, nhưng được phép uống các loại nước lọc cho đến 1 giờ trước khi chụp.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "clear fluids thành nước lọc"
+      },
+      {
+        "id": "S17",
+        "direction": "en-vi",
+        "source": "The lesion is hypointense on T1, markedly hyperintense on T2 and does not enhance after gadolinium.",
+        "output": "Nốt này có tín hiệu giảm trên T1, tín hiệu tăng rất mạnh trên T2 và không có sự tăng cường sau khi tiêm gadolinium.",
+        "warnings": "Khác thuật ngữ SANA",
+        "grade": "minor",
+        "note": "thuật ngữ ngấm thuốc"
+      },
+      {
+        "id": "S18",
+        "direction": "en-vi",
+        "source": "Unlike hepatoblastoma, infantile hepatic hemangioma usually shows normal or only mildly raised AFP for age.",
+        "output": "Không giống như u nguyên bào gan, u máu ở trẻ em thường cho thấy AFP (protein AFP) ở mức bình thường hoặc chỉ hơi cao so với độ tuổi.",
+        "warnings": "Có thể ngược nghĩa, hoặc dùng từ khác",
+        "grade": "minor",
+        "note": "mất chữ gan"
+      },
+      {
+        "id": "S19",
+        "direction": "en-vi",
+        "source": "The spleen lies on the right and the liver is midline, consistent with heterotaxy.",
+        "output": "Lách nằm ở bên phải và gan nằm ở trung tâm, phù hợp với tình trạng bất thường cấu trúc.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "heterotaxy dịch quá chung"
+      },
+      {
+        "id": "S20",
+        "direction": "en-vi",
+        "source": "A tibial torus fracture should not be mistaken for a toddler's fracture of the fibula.",
+        "output": "Gãy xương mác nên được phân biệt với gãy xương mác ở trẻ nhỏ.",
+        "warnings": "Có thể mất phủ định (không)",
+        "grade": "serious",
+        "note": "xương chày thành 'xương mác', mất loại gãy"
+      },
+      {
+        "id": "S21",
+        "direction": "en-vi",
+        "source": "Gadolinium should be withheld when eGFR is below 30 mL/min/1.73 m2 unless the benefit clearly outweighs the risk.",
+        "output": "Gadolinium nên được tránh sử dụng khi eGFR thấp hơn 30 mL/phút/1.73 m2, trừ khi lợi ích vượt trội hơn hẳn so với rủi ro.",
+        "warnings": "Khác đơn vị",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S22",
+        "direction": "en-vi",
+        "source": "The mass arises from the left adrenal gland, crosses the midline and displaces, but does not encase, the celiac trunk.",
+        "output": "Nốt u phát triển từ tuyến thượng thận bên trái, đi qua đường giữa và đẩy, nhưng không bọc quanh, động mạch celiac.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "thuật ngữ khối, thân tạng"
+      },
+      {
+        "id": "S23",
+        "direction": "en-vi",
+        "source": "Neither testis is identified in the scrotum; the right testis lies in the inguinal canal and the left is not seen.",
+        "output": "Không có tinh hoàn nào được phát hiện trong bìu; tinh hoàn bên phải nằm trong ống bẹn, còn tinh hoàn bên trái không được nhìn thấy.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S24",
+        "direction": "en-vi",
+        "source": "The umbilical arterial catheter tip lies at L1 and needs to be pulled back to between L3 and L5.",
+        "output": "Đầu của ống thông động mạch rốn nằm ở vị trí L1 và cần được kéo về phía sau giữa L3 và L5.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "'kéo về phía sau giữa' diễn đạt kém"
+      },
+      {
+        "id": "S25",
+        "direction": "en-vi",
+        "source": "A resistive index above 0.8 in the transplanted kidney suggests acute rejection but is not specific.",
+        "output": "Chỉ số kháng trên 0.8 ở thận đã cấy ghép gợi ý phản ứng thải bỏ cấp tính, nhưng không phải là dấu hiệu đặc trưng.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S26",
+        "direction": "en-vi",
+        "source": "The retropharyngeal soft tissues measure 12 mm at C2, exceeding the upper limit of 7 mm.",
+        "output": "Các mô mềm ở vùng sau pharynx đo được 12 mm tại C2, vượt quá giới hạn trên 7 mm.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "pharynx chưa dịch"
+      },
+      {
+        "id": "S27",
+        "direction": "en-vi",
+        "source": "The cochlear nerve is hypoplastic on the left, and the vestibular aqueduct is enlarged on the right.",
+        "output": "Dây thần kinh thính giác bị co lại ở bên trái, và ống dẫn dịch nội, ở bên phải, bị to ra.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "cống tiền đình, giảm sản dịch sai thuật ngữ"
+      },
+      {
+        "id": "S28",
+        "direction": "en-vi",
+        "source": "Do not compress the femoral puncture site so firmly that the distal pulse disappears.",
+        "output": "Không ấn quá chặt vị trí tiêm tĩnh mạch đùi sao cho làm mất đi nhịp điệu ở phía xa.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "vị trí chọc thành vị trí tiêm tĩnh mạch đùi"
+      },
+      {
+        "id": "S29",
+        "direction": "en-vi",
+        "source": "In midgut volvulus the SMV lies to the left of the SMA, but a normal relationship does not rule out malrotation.",
+        "output": "Trong trường hợp xoắn trung tràng, động mạch SMA nằm bên trái động mạch SMA, nhưng mối quan hệ bình thường không loại trừ khả năng xoắn.",
+        "warnings": "Khác chữ viết tắt",
+        "grade": "serious",
+        "note": "SMV thành 'động mạch SMA', malrotation thành 'xoắn'"
+      },
+      {
+        "id": "S30",
+        "direction": "en-vi",
+        "source": "The patella is laterally dislocated, with a bone bruise in the medial patellar facet and the lateral femoral condyle.",
+        "output": "Xương chày bị lệch sang một bên, kèm theo vết bầm tím trên mặt sau của xương chày và đầu dưới của xương đùi.",
+        "warnings": "",
+        "grade": "serious",
+        "note": "xương bánh chè thành 'xương chày', medial thành 'mặt sau'"
+      },
+      {
+        "id": "S31",
+        "direction": "vi-en",
+        "source": "Không thấy hình ảnh tắc ruột, nhưng có ít dịch giữa các quai ruột ở hố chậu trái.",
+        "output": "No evidence of bowel obstruction is seen, but there is a small amount of fluid between the bowel loops in the left lower quadrant.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S32",
+        "direction": "vi-en",
+        "source": "Bệnh nhi chưa được tiêm thuốc cản quang vì có tiền sử phản vệ độ III.",
+        "output": "The patient has not been given a contrast agent due to a history of anaphylactic reaction of degree III.",
+        "warnings": "Number missing",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S33",
+        "direction": "vi-en",
+        "source": "Không được rút dẫn lưu trước 48 giờ nếu lượng dịch còn trên 20 ml/ngày.",
+        "output": "Do not remove the drainage if the amount of fluid is still greater than 20 ml/day before 48 hours.",
+        "warnings": "Numbers in another order",
+        "grade": "minor",
+        "note": "đổi chỗ mốc 48 giờ"
+      },
+      {
+        "id": "S34",
+        "direction": "vi-en",
+        "source": "Xương mác bên phải gãy một phần ba dưới, xương chày còn nguyên vẹn.",
+        "output": "The right fibula is fractured approximately one-third of the way down, while the left tibia is intact.",
+        "warnings": "Left and right differ",
+        "grade": "serious",
+        "note": "một phần ba dưới thành 'one-third of the way down'; thêm 'left' cho xương chày"
+      },
+      {
+        "id": "S35",
+        "direction": "vi-en",
+        "source": "Tụy to lan tỏa, ống tụy không giãn, không thấy ổ hoại tử.",
+        "output": "The pancreas is diffusely involved, the pancreatic duct is not dilated, and there is no evidence of necrosis.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "mất ý to"
+      },
+      {
+        "id": "S36",
+        "direction": "vi-en",
+        "source": "Nhân thùy phải tuyến giáp kích thước 14 x 9 mm, giảm âm, bờ không đều, xếp loại TIRADS 5.",
+        "output": "The right thyroid lobe measures 14 x 9 mm, is hypoechoic, has irregular borders, and is classified as TIRADS 5.",
+        "warnings": "Negation (no, not) may be lost",
+        "grade": "serious",
+        "note": "mất chữ nhân: kích thước nhân thành kích thước thùy"
+      },
+      {
+        "id": "S37",
+        "direction": "vi-en",
+        "source": "Truyền natri clorid 0,9% liều 20 ml/kg trong 20 phút, nhắc lại tối đa 2 lần nếu còn sốc.",
+        "output": "Administer 0.9% sodium chloride 20 ml/kg over 20 minutes, repeat up to 2 times if still in shock.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S38",
+        "direction": "vi-en",
+        "source": "Tim lệch sang phải do xẹp phổi phải, không phải do tràn khí màng phổi trái.",
+        "output": "The heart is shifted to the right due to right-sided atelectasis, not due to left-sided pneumothorax.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S39",
+        "direction": "vi-en",
+        "source": "Hai buồng trứng không to, tử cung kích thước trước dậy thì, không có dịch túi cùng Douglas.",
+        "output": "Two small ovaries, uterus of pre-pubertal size, no Douglas pouch.",
+        "warnings": "Negation (no, not) may be lost; Term differs from SANA's list",
+        "grade": "serious",
+        "note": "mất dịch: 'no Douglas pouch'; 'không to' thành 'small'"
+      },
+      {
+        "id": "S40",
+        "direction": "vi-en",
+        "source": "Trẻ 6 tuần tuổi, bề dày cơ môn vị 2,8 mm, chưa đủ tiêu chuẩn chẩn đoán hẹp phì đại môn vị.",
+        "output": "6-week-old infant, pyloric muscle thickness of 2.8 mm, does not meet the diagnostic criteria for hypertrophic pyloric stenosis.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S41",
+        "direction": "vi-en",
+        "source": "Thoát vị hoành bên trái, dạ dày và lách nằm trong lồng ngực, gan vẫn ở dưới cơ hoành.",
+        "output": "Left-sided diaphragmatic hernia, with the stomach and spleen located within the chest cavity, while the liver remains below the diaphragm.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S42",
+        "direction": "vi-en",
+        "source": "Chống chỉ định sinh thiết qua da khi INR trên 1,5 hoặc tiểu cầu dưới 50 G/L.",
+        "output": "Percutaneous biopsy is contraindicated when INR is greater than 1.5 or platelet count is less than 50 G/L.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S43",
+        "direction": "vi-en",
+        "source": "Không loại trừ xoắn tinh hoàn trái dù còn tín hiệu dòng chảy trên Doppler màu.",
+        "output": "Do not exclude testicular torsion on the left, even though there is blood flow on the color Doppler.",
+        "warnings": "",
+        "grade": "minor",
+        "note": "'không loại trừ' thành mệnh lệnh"
+      },
+      {
+        "id": "S44",
+        "direction": "vi-en",
+        "source": "Niệu quản phải giãn 11 mm đoạn chậu, thận trái teo nhỏ mất phân biệt vỏ tủy.",
+        "output": "The right ureter is dilated 11 mm in the pelvic segment, the left kidney is atrophic and small, with indistinct cortex and medulla.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      },
+      {
+        "id": "S45",
+        "direction": "vi-en",
+        "source": "Khớp háng trái có dịch dày 7 mm, chỏm xương đùi chưa thấy tiêu xương.",
+        "output": "The left hip has 7 mm of joint fluid, and the femoral head does not show signs of bone loss.",
+        "warnings": "May say the opposite, or use another word",
+        "grade": "minor",
+        "note": "tiêu xương thành bone loss"
+      },
+      {
+        "id": "S46",
+        "direction": "vi-en",
+        "source": "Ngừng heparin 4 giờ trước can thiệp và chỉ dùng lại sau 6 giờ nếu không chảy máu.",
+        "output": "Discontinue heparin 4 hours before the procedure and only resume use after 6 hours if there is no bleeding.",
+        "warnings": "",
+        "grade": "correct",
+        "note": ""
+      }
+    ]
+  }
+}
