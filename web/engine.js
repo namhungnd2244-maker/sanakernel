@@ -326,6 +326,10 @@
   const KHONG = /(không|chưa|chẳng|loại trừ|âm tính|vắng|thiếu|ít (?:có )?khả năng|ít nghĩ)/gi;
   const NOT_A_DENIAL = /không (khí|gian|đồng (?:nhất|đều))|thiếu (máu|sắt|oxy|ô-?xy|niên|tháng|nhi)/gi;
   const ENGLISH_VIETNAMESE = [
+    // Instructions that are dangerous the wrong way round.
+    [/\b(full bladder|bladder (?:is |was )?(?:\w+ )?(?:full|filled|distended)|(?:distended|filled) bladder|(hold|holding|held) (?:(?:the|her|his|their|your) )?(?:urine|bladder)|not (?:to )?(?:urinate|void|empty))/i, /(nhịn tiểu|bàng quang (?:căng|đầy))/i, /nhịn (?:đi )?tiểu/i], [/\b(empt(?:y|ied|ying) (?:the|her|his|their|your) bladder|(?:urinate|void) before)/i, /(đi tiểu|tiểu hết|làm trống|làm rỗng)/i, /(?<!nhịn )(đi tiểu|tiểu hết) (?:hết )?trước/i],
+    [/\b(fasting|fasted|(?:must|should|to) fast|nil by mouth|npo|not (?:to )?(?:eat|feed))\b/i, /(nhịn|đói|không ăn)/i, /nhịn (?:ăn|bú)/i], [/\bcontraindicat/i, /chống chỉ định/i, /chống chỉ định/i], [/\b(stop(?:ped)?|discontinu|withh[eo]ld|ceas)/i, /(ngừng|ngưng|dừng)/i, /(ngừng|ngưng) (?:dùng|thuốc|tiêm|truyền|ăn|bú|cho)/i],
+    [/\b(before|prior to)\b/i, /trước/i, null], [/\bafter\b/i, /(sau|khi)/i, null],
     [/\b(withdr[ae]w|pull(ed|ing)? back|retract|remov)/i, /(rút|kéo|lấy|tháo|co)/i, /(?<!\p{L})rút(?!\p{L})/iu], [/\b(advanc(e|ed|ing)\b(?! (disease|stage|age|imaging|tumou?r|cancer))|insert|push)/i, /(đẩy|đưa|đặt|luồn|tiến)/i, /(?<!\p{L})(đẩy|đưa|luồn) (vào|sâu|thêm)/iu],
     [/\brecessive\b/i, /lặn/i, /(?<!\p{L})lặn(?!\p{L})/iu], [/\bdominant\b/i, /(trội|ưu thế)/i, /di truyền trội/i], [/\bmild/i, /nhẹ/i, /(?<!\p{L})nhẹ(?!\p{L})/iu], [/\bmoderate/i, /(vừa|trung bình)/i, /mức độ (vừa|trung bình)/i], [/\bsevere/i, /(nặng|nghiêm trọng)/i, /(?<!\p{L})nặng(?!\p{L})/iu], [/\bmedian\b/i, /trung vị/i, /trung vị/i],
     [/\b(hyperechoic|echogenic)\b/i, /(tăng (hồi )?âm|âm vang|sáng|cản âm)/i, /tăng (hồi )?âm/i], [/\bhypoechoic\b/i, /(giảm|kém) (hồi )?âm/i, /(giảm|kém) (hồi )?âm/i],

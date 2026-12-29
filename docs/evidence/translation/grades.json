@@ -1,0 +1,422 @@
+[
+ {
+  "n": 1,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 2,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 3,
+  "a": 2,
+  "b": 0,
+  "why_a": "\"o mong\" = buttock, wrong site for pelvis",
+  "why_b": ""
+ },
+ {
+  "n": 4,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "\"middle part\" instead of middle third"
+ },
+ {
+  "n": 5,
+  "a": 2,
+  "b": 0,
+  "why_a": "intracerebral instead of intracranial; extra-axial bleeding not covered",
+  "why_b": ""
+ },
+ {
+  "n": 6,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "\"lap lai phim\" is awkward for repeating a radiograph"
+ },
+ {
+  "n": 7,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 8,
+  "a": 2,
+  "b": 2,
+  "why_a": "says tip points outward and passes beyond the right atrium",
+  "why_b": "says tip has passed beyond the right atrium"
+ },
+ {
+  "n": 9,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 10,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 11,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "\"chat can quang\" (radiopaque contrast) used for MRI"
+ },
+ {
+  "n": 12,
+  "a": 1,
+  "b": 0,
+  "why_a": "\"nghien cuu\" (research study) for the imaging examination",
+  "why_b": ""
+ },
+ {
+  "n": 13,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 14,
+  "a": 2,
+  "b": 1,
+  "why_a": "blunting rendered as blurring, and fornices as \"hom than\" (wrong structure)",
+  "why_b": "fornices rendered as \"calyce folds\", blunting as mild deformity"
+ },
+ {
+  "n": 15,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 16,
+  "a": 1,
+  "b": 0,
+  "why_a": "\"blind-ending\" reduced to \"has an end\"",
+  "why_b": ""
+ },
+ {
+  "n": 17,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 18,
+  "a": 1,
+  "b": 1,
+  "why_a": "adds \"helps minimise\" the intussusception; reduction itself still stated",
+  "why_b": "\"giam tinh trang\" (lessen) for reduce; reduction itself still stated"
+ },
+ {
+  "n": 19,
+  "a": 0,
+  "b": 2,
+  "why_a": "",
+  "why_b": "pelviectasis rendered as \"bending\"; finding to follow is lost"
+ },
+ {
+  "n": 20,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "\"hieu qua\" (efficacious) for effective dose"
+ },
+ {
+  "n": 21,
+  "a": 2,
+  "b": 0,
+  "why_a": "says no gas in the bowel instead of no gas in the bowel wall; contradicts the finding",
+  "why_b": ""
+ },
+ {
+  "n": 22,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 23,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "physeal injury reduced to \"cartilage injury\""
+ },
+ {
+  "n": 24,
+  "a": 2,
+  "b": 1,
+  "why_a": "pleural site and pigtail type omitted; turbid rendered as \"suspended\"",
+  "why_b": "pigtail rendered as \"wavy-shaped\""
+ },
+ {
+  "n": 25,
+  "a": 1,
+  "b": 1,
+  "why_a": "equivocal rendered as possible; adds \"to reach an accurate conclusion\"",
+  "why_b": "awkward wording of equivocal and of correlation with symptoms"
+ },
+ {
+  "n": 26,
+  "a": 2,
+  "b": 2,
+  "why_a": "jejunum rendered as ileum; malrotation rendered as volvulus",
+  "why_b": "jejunum rendered as ileum (wrong bowel segment)"
+ },
+ {
+  "n": 27,
+  "a": 1,
+  "b": 0,
+  "why_a": "\"khoang 95% CI\" is a garbled confidence interval",
+  "why_b": ""
+ },
+ {
+  "n": 28,
+  "a": 2,
+  "b": 2,
+  "why_a": "choroid plexus rendered as meningeal vessels",
+  "why_b": "choroid plexus rendered as \"thalamic epithelium\""
+ },
+ {
+  "n": 29,
+  "a": 2,
+  "b": 2,
+  "why_a": "internal capsule rendered as brainstem; thalami as \"sub-thalamic\" areas",
+  "why_b": "internal capsule rendered as \"noi tuy\" (intramedullary)"
+ },
+ {
+  "n": 30,
+  "a": 2,
+  "b": 0,
+  "why_a": "single mass rendered as multiple masses",
+  "why_b": ""
+ },
+ {
+  "n": 31,
+  "a": 2,
+  "b": 1,
+  "why_a": "periportal rendered as around the gallbladder",
+  "why_b": "periportal is imprecise (\"cong mat\"); fair rendered as moderate"
+ },
+ {
+  "n": 32,
+  "a": 2,
+  "b": 1,
+  "why_a": "single-center rendered as multicenter",
+  "why_b": "median rendered as mean; dose-area product and tube name imprecise"
+ },
+ {
+  "n": 33,
+  "a": 2,
+  "b": 1,
+  "why_a": "hepatobiliary scintigraphy rendered as \"simulated resonance\" imaging",
+  "why_b": "cholecystocholangiography reduced to percutaneous cholangiography"
+ },
+ {
+  "n": 34,
+  "a": 1,
+  "b": 1,
+  "why_a": "\"combined with\" doxycycline, although it is the sclerosant",
+  "why_b": "malformation called a lymphatic tumor"
+ },
+ {
+  "n": 35,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 36,
+  "a": 2,
+  "b": 2,
+  "why_a": "failed reduction rendered as reduced effectiveness of an enema",
+  "why_b": "reduction of intussusception rendered as lowering rectal pressure by enema"
+ },
+ {
+  "n": 37,
+  "a": 2,
+  "b": 2,
+  "why_a": "pneumatic reduction rendered as decompression with gas (wrong procedure)",
+  "why_b": "pneumatic reduction rendered as decompression with gas (wrong procedure)"
+ },
+ {
+  "n": 38,
+  "a": 2,
+  "b": 1,
+  "why_a": "metaphyses rendered as bone edges and physes as bony processes",
+  "why_b": "lay paraphrases for metaphyses, physes and periosteum, English kept"
+ },
+ {
+  "n": 39,
+  "a": 2,
+  "b": 2,
+  "why_a": "descending thoracic aorta rendered as lumbar aorta; sequestration as \"separation\"",
+  "why_b": "cystic garbled (\"dac-trang\"); sequestration rendered as \"separateness\", diagnosis lost"
+ },
+ {
+  "n": 40,
+  "a": 1,
+  "b": 0,
+  "why_a": "transjugular reduced to transvenous",
+  "why_b": ""
+ },
+ {
+  "n": 41,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 42,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "\"tissue\" for parenchyma, \"localized\" for focal"
+ },
+ {
+  "n": 43,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 44,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 45,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 46,
+  "a": 1,
+  "b": 0,
+  "why_a": "wall omitted: \"bladder is uniform\"",
+  "why_b": ""
+ },
+ {
+  "n": 47,
+  "a": 2,
+  "b": 2,
+  "why_a": "opposite instruction: empty the bladder instead of holding urine",
+  "why_b": "opposite instruction: empty the bladder instead of holding urine"
+ },
+ {
+  "n": 48,
+  "a": 0,
+  "b": 0,
+  "why_a": "",
+  "why_b": ""
+ },
+ {
+  "n": 49,
+  "a": 2,
+  "b": 0,
+  "why_a": "tube withdrawn rendered as advanced",
+  "why_b": ""
+ },
+ {
+  "n": 50,
+  "a": 0,
+  "b": 2,
+  "why_a": "",
+  "why_b": "sides swapped: IIa given to right and I to left"
+ },
+ {
+  "n": 51,
+  "a": 2,
+  "b": 1,
+  "why_a": "double bubble sign lost; \"no free air\" instead of no distal bowel gas",
+  "why_b": "double bubble rendered as double air-fluid levels"
+ },
+ {
+  "n": 52,
+  "a": 0,
+  "b": 1,
+  "why_a": "",
+  "why_b": "adds \"large\"; epidural paraphrased"
+ },
+ {
+  "n": 53,
+  "a": 2,
+  "b": 2,
+  "why_a": "cystourethroscopy instead of cystourethrography; valve dilation instead of urethral dilation; suspicion lost",
+  "why_b": "\"theo doi\" (suspected) valves rendered as follow-up, diagnostic suspicion lost"
+ },
+ {
+  "n": 54,
+  "a": 1,
+  "b": 0,
+  "why_a": "anaphylactic broadened to allergic",
+  "why_b": ""
+ },
+ {
+  "n": 55,
+  "a": 0,
+  "b": 2,
+  "why_a": "",
+  "why_b": "distal femoral osteomyelitis rendered as subtrochanteric bone marrow edema"
+ },
+ {
+  "n": 56,
+  "a": 2,
+  "b": 0,
+  "why_a": "pneumatosis and portal venous gas lost; free air rendered as free fluid",
+  "why_b": ""
+ },
+ {
+  "n": 57,
+  "a": 1,
+  "b": 2,
+  "why_a": "\"multiple-walled cyst-like lesions\", plural and awkward for multiseptated cyst",
+  "why_b": "absence of solid component omitted"
+ },
+ {
+  "n": 58,
+  "a": 2,
+  "b": 1,
+  "why_a": "arteriovenous malformation rendered as venous malformation",
+  "why_b": "\"abnormal malformation\" is redundant"
+ },
+ {
+  "n": 59,
+  "a": 1,
+  "b": 1,
+  "why_a": "malformations rendered as abnormalities; \"descriptive\" omitted",
+  "why_b": "malformations rendered as abnormalities; \"descriptive\" omitted"
+ },
+ {
+  "n": 60,
+  "a": 1,
+  "b": 2,
+  "why_a": "sequelae omitted; child with history of prematurity called a preterm infant",
+  "why_b": "demyelinating disease less likely rendered as suspected"
+ }
+]

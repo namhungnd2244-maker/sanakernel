@@ -47,14 +47,29 @@ window.SANA_TRANSLATE = (ui) => {
       <div id="translate-status" role="status">${status && !ready ? `${notice(problems[status.problem] || problems.preview)}${status.problem === "preview" ? "" : `<button type="button" class="button" data-check-translator>${bi(["Check again", "Kiểm tra lại"], "span", "inline")}</button>`}` : ready ? notice(["Model on this computer:", "Mô hình trên máy này:"], { detail: status.models[0] }) : ""}</div></form>`;
   }
 
+  // Both models translated the same 60 invented sentences; one AI reader graded them without knowing which was which.
+  // See docs/evidence/translation/comparison_2026-12-29.md.
+  const TESTED = { "translategemma:12b": [12, 8], "translategemma:4b": [25, 12] };
+
+  function caution() {
+    const model = status && status.ready ? status.models[0] : "", figures = Object.hasOwn(TESTED, model) ? TESTED[model] : null;
+    const found = figures ? [` In a test of 60 invented sentences, from easy to difficult, the model in use (${model}) made a *serious error in ${figures[0]}*, and *${figures[1]} of those had no warning*. The grading was done by AI, not by a doctor.`,
+      ` Khi thử 60 câu tự soạn, từ dễ đến khó, mô hình đang dùng (${model}) *sai nghiêm trọng ${figures[0]} câu*, trong đó *${figures[1]} câu không có cảnh báo*. Việc chấm do AI làm, không phải bác sĩ.`] : ["", ""];
+    return rule(["For reading only, not for clinical use", "Chỉ để đọc tham khảo, không dùng cho lâm sàng"], [`The program looks for some differences in *numbers, units, negation, left and right*, and SANA's own terms. It *can miss errors*, including a lost "no", a wrong side, a *wrong organ, bone or disease*, or a *reversed instruction*; a warning may point to something other than the real error.${found[0]} Read each part against its source before you use it.`,
+      `Chương trình dò một số khác biệt về *số, đơn vị, phủ định, trái phải* và thuật ngữ của SANA. Nó *có thể bỏ sót lỗi*, kể cả mất chữ "không", sai bên, *sai cơ quan, xương hay bệnh*, hoặc *ngược chỉ dẫn*; cảnh báo có thể không chỉ đúng lỗi thật.${found[1]} Hãy đọc từng đoạn cạnh bản gốc trước khi dùng.`]);
+  }
+
   function page() {
     return `${heading(["Medical translation", "Dịch y khoa"], ["English and Vietnamese, side by side, translated *on this computer*. The text is *not sent* to the internet and *not saved to disk*.", "Anh và Việt đặt cạnh nhau, dịch *ngay trên máy này*. Văn bản *không gửi* lên mạng và *không được ghi vào ổ đĩa*."])}
-      ${rule(["For reading only, not for clinical use", "Chỉ để đọc tham khảo, không dùng cho lâm sàng"], ["The program looks for some differences in *numbers, units, negation, left and right*, and SANA's own terms. It *can miss errors*, including a lost \"no\", a wrong side, a *wrong organ, bone or disease*, or a *reversed instruction*; a warning may point to something other than the real error. In a test of 60 invented sentences, from easy to difficult, it made a *serious error in 24*, and *11 of those had no warning*. The grading was done by AI, not by a doctor. Read each part against its source before you use it.", "Chương trình dò một số khác biệt về *số, đơn vị, phủ định, trái phải* và thuật ngữ của SANA. Nó *có thể bỏ sót lỗi*, kể cả mất chữ \"không\", sai bên, *sai cơ quan, xương hay bệnh*, hoặc *ngược chỉ dẫn*; cảnh báo có thể không chỉ đúng lỗi thật. Khi thử 60 câu tự soạn, từ dễ đến khó, mô hình *sai nghiêm trọng 24 câu*, trong đó *11 câu không có cảnh báo*. Việc chấm do AI thực hiện, không phải bác sĩ. Hãy đọc từng đoạn cạnh bản gốc trước khi dùng."])}
+      <div id="translate-caution">${caution()}</div>
       <div id="translate-tool">${panel()}</div><div id="translate-results">${results()}</div>`;
   }
 
   function draw(tool = false) {
-    if (tool && byId("translate-tool")) byId("translate-tool").innerHTML = panel();
+    if (tool && byId("translate-tool")) {
+      byId("translate-tool").innerHTML = panel();
+      byId("translate-caution").innerHTML = caution();
+    }
     if (byId("translate-results")) byId("translate-results").innerHTML = results();
   }
 

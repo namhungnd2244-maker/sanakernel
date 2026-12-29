@@ -1,5 +1,4 @@
 from html.parser import HTMLParser
-import csv
 import json
 from pathlib import Path
 import re
@@ -251,14 +250,16 @@ class BilingualTests(unittest.TestCase):
             values = [term[column].casefold() for term in terms]
             self.assertEqual(len(values), len(set(values)))
 
-    def test_the_translation_page_states_the_error_figure_that_the_repository_can_show(self):
-        with (WEB.parent / "docs/evidence/translation/scoring_60_2026-12-28.csv").open(encoding="utf-8-sig", newline="") as handle:
-            judged = list(csv.DictReader(handle))
-        wrong = [row for row in judged if row["Kết quả"] == "Sai nghiêm trọng"]
-        silent = [row for row in wrong if row["Cảnh báo của chương trình"] == "không có"]
+    def test_the_translation_page_states_the_error_figures_that_the_repository_can_show(self):
+        folder = WEB.parent / "docs/evidence/translation"
+        grades, key, flags = (json.loads((folder / name).read_text(encoding="utf-8")) for name in ("grades.json", "blind_key.json", "flags.json"))
         page = (WEB / "translate.js").read_text(encoding="utf-8")
-        for words in (f"test of {len(judged)} invented", f"serious error in {len(wrong)}*", f"*{len(silent)} of those had no warning*",
-                      f"{len(judged)} câu tự soạn", f"sai nghiêm trọng {len(wrong)} câu*", f"*{len(silent)} câu không có cảnh báo*"):
+        for model in ("4b", "12b"):
+            serious = [place for place, pair in enumerate(grades) if pair["a" if key[place] == model else "b"] == 2]
+            silent = [place for place in serious if not flags[model][place]]
+            self.assertIn(f'"translategemma:{model}": [{len(serious)}, {len(silent)}]', page)
+        self.assertEqual(len(grades), 60)
+        for words in ("test of 60 invented", "60 câu tự soạn"):
             self.assertIn(words, page)
 
     def test_translation_terms_are_unique_and_marked_as_unreviewed(self):

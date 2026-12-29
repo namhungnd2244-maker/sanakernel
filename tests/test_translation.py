@@ -1,4 +1,5 @@
 """Translation by the model on this computer. Ollama is replaced by a stand-in here."""
+from pathlib import Path
 import unittest
 
 from sana_kernel import translation
@@ -26,13 +27,21 @@ class TranslationTests(unittest.TestCase):
         with self.assertRaises(TranslationError):
             translator.translate({"text": "No fracture.", "direction": "en-vi", "model": "llama3.1:8b"})
 
-    def test_only_a_tested_model_translates(self):
+    def test_the_large_model_is_preferred(self):
         ollama = Ollama("translategemma:4b", "translategemma:12b")
-        found = Translator(ollama).translate({"text": " No intussusception. ", "direction": "en-vi", "model": "translategemma:12b", "terms": [["Intussusception", "Lồng ruột"], "bad", ["x"]]})
-        self.assertEqual(found, {"text": "Không thấy lồng ruột.", "model": "translategemma:4b", "complete": True})
+        found = Translator(ollama).translate({"text": " No intussusception. ", "direction": "en-vi", "model": "llama3.1:8b", "terms": [["Intussusception", "Lồng ruột"], "bad", ["x"]]})
+        self.assertEqual(found, {"text": "Không thấy lồng ruột.", "model": "translategemma:12b", "complete": True})
         asked = ollama.asked[0]["messages"][0]["content"]
         self.assertIn("- Intussusception = Lồng ruột\n", asked)
         self.assertTrue(asked.endswith("into Vietnamese:\n\n\nNo intussusception."))
+
+    def test_the_small_model_is_used_where_the_large_one_is_missing(self):
+        self.assertEqual(Translator(Ollama("translategemma:4b")).translate({"text": "a", "direction": "en-vi"})["model"], "translategemma:4b")
+
+    def test_every_model_in_use_has_its_own_error_figures_on_the_page(self):
+        script = (Path(__file__).resolve().parents[1] / "web" / "translate.js").read_text(encoding="utf-8")
+        for model in translation.MODELS:
+            self.assertRegex(script, rf'"{model}": \[\d+, \d+\]')
 
     def test_unusable_requests_are_refused(self):
         translator = Translator(Ollama("translategemma:4b"))
